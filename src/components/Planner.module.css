@@ -118,7 +118,7 @@
 .scheduleActions button:hover:not(:disabled) { border-color: #b8c0bb; background: var(--soft); }
 .scheduleActions button:disabled { opacity: .38; }
 .scheduleActions .iconButton { width: 36px; padding: 0; justify-content: center; color: #9d4333; }
-.planControls { margin-top: 22px; padding: 10px; border: 1px solid var(--line); border-radius: 13px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; background: #f7f8f6; }
+.planControls { margin-top: 22px; padding: 10px; border: 1px solid var(--line); border-radius: 13px; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; background: #f7f8f6; }
 .yearTabs { display: grid; grid-template-columns: repeat(4, minmax(70px, 1fr)); gap: 7px; }
 .yearTabs button { min-height: 48px; padding: 6px 12px; border: 1px solid transparent; border-radius: 9px; display: flex; align-items: center; justify-content: center; gap: 7px; color: #68726d; background: transparent; }
 .yearTabs button:hover { background: white; border-color: var(--line); }
@@ -126,7 +126,7 @@
 .yearTabs strong { font: 800 18px "Thammasat Bold", sans-serif; }
 .yearTabs .activePlanTab { color: white; border-color: var(--tu-red); background: var(--tu-red); box-shadow: inset 0 -3px 0 rgba(0,0,0,.12); }
 .yearTabs .activePlanTab:hover { color: white; border-color: var(--tu-red-dark); background: var(--tu-red-dark); }
-.termTabs { width: fit-content; display: flex; align-items: stretch; padding: 3px; border: 1px solid var(--line); border-radius: 10px; background: white; }
+.termTabs { width: fit-content; order: -1; display: flex; align-items: stretch; padding: 3px; border: 1px solid var(--line); border-radius: 10px; background: white; }
 .termTabs button { min-width: 68px; padding: 0 11px; border: 0; border-radius: 7px; color: #68726d; background: transparent; font-size: 10px; font-weight: 750; white-space: nowrap; }
 .termTabs button:hover { color: var(--ink); background: var(--soft); }
 .termTabs .activeTermTab { color: var(--tu-red); background: #f8e9ed; }
@@ -197,7 +197,9 @@
 .selectedGrid .sectionSwitchButton[aria-expanded="true"] { color: var(--tu-red); border-color: #d8a8b5; background: #fff8fa; }
 .selectedGrid .sectionSwitchButton[aria-expanded="true"] svg:last-child { transform: rotate(180deg); }
 .sectionPicker { position: absolute; z-index: 8; top: calc(100% + 5px); left: 0; min-width: 190px; max-width: min(280px, calc(100vw - 64px)); padding: 4px; border: 1px solid #d8dfdb; border-radius: 8px; display: grid; gap: 2px; background: white; box-shadow: 0 8px 18px rgba(25,35,31,.14); }
-.selectedGrid .sectionPicker button { width: 100%; min-height: 28px; height: auto; margin: 0; padding: 6px 8px; border: 0; border-radius: 5px; color: #4d5853; background: transparent; text-align: left; font-size: 9px; font-weight: 700; line-height: 1.4; }
+.selectedGrid .sectionPicker button { width: 100%; min-height: 28px; height: auto; margin: 0; padding: 6px 8px; border: 0; border-radius: 5px; display: grid; gap: 1px; color: #4d5853; background: transparent; text-align: left; font-size: 9px; font-weight: 700; line-height: 1.4; }
+.selectedGrid .sectionPicker button strong { color: inherit; font: 800 9px ui-monospace, monospace; }
+.selectedGrid .sectionPicker button span { color: #6c7671; font-size: 8px; font-weight: 600; }
 .selectedGrid .sectionPicker button:hover:not(:disabled) { color: var(--tu-red); background: #fff1f4; }
 .selectedGrid .sectionPicker .activeSectionOption { color: var(--success); background: #e7f4ed; }
 .examList { margin-top: 10px; display: grid; gap: 6px; }
@@ -254,7 +256,7 @@
   .yearTabs button { min-height: 45px; padding: 5px; display: grid; gap: 0; }
   .yearTabs small { font-size: 8px; }
   .yearTabs strong { font-size: 16px; }
-  .termTabs { width: 100%; min-height: 42px; }
+  .termTabs { width: 100%; min-height: 42px; order: initial; }
   .termTabs button { min-width: 0; padding: 0 6px; flex: 1; font-size: 9px; }
   .creditSummary { gap: 5px; }
   .creditSummary > div { min-height: 60px; padding: 8px 9px; }

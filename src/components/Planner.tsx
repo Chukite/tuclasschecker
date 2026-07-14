@@ -305,7 +305,11 @@ export default function Planner() {
       );
       if (!response.ok) return [courseSectionKey(course), []] as const;
       const payload = await response.json();
-      const sections = ((payload.courses || []) as Course[]).filter((item) => item.code === course.code);
+      const sections = ((payload.courses || []) as Course[]).filter((item) => (
+        item.code === course.code
+        && item.academicYear === course.academicYear
+        && item.semester === course.semester
+      ));
       return [courseSectionKey(course), sections] as const;
     })).then((entries) => {
       if (controller.signal.aborted) return;
@@ -685,11 +689,11 @@ export default function Planner() {
                 const isPickerOpen = sectionPickerCourse === sectionKey;
 
                 return <article key={`${course.id}-${course.planYear}-${course.planTerm}`} style={{ "--course-color": COURSE_COLORS[index % COURSE_COLORS.length] } as React.CSSProperties}>
-                  <span className={styles.colorBar} /><div><strong>{course.code}</strong><h4>{language === "th" ? course.nameTh || course.nameEn : course.nameEn || course.nameTh}</h4><p>{course.studyTime ? course.studyTime.replace(/\n/g, " · ") : t.noClassTime} · {course.credits} {t.credit}</p>
+                  <span className={styles.colorBar} /><div><strong>{course.code}</strong><h4>{language === "th" ? course.nameTh || course.nameEn : course.nameEn || course.nameTh}</h4><p>{t.section} {course.section} · {course.studyTime ? course.studyTime.replace(/\n/g, " · ") : t.noClassTime} · {course.credits} {t.credit}</p>
                     {hasMultipleSections && <div className={styles.sectionSwitch}>
                       <button aria-expanded={isPickerOpen} aria-controls={`sections-${course.id}`} className={styles.sectionSwitchButton} onClick={() => setSectionPickerCourse(isPickerOpen ? null : sectionKey)} type="button"><Repeat2 size={13} />{t.changeSection}<ChevronDown size={13} /></button>
                       {isPickerOpen && <div className={styles.sectionPicker} id={`sections-${course.id}`} role="group" aria-label={`${t.chooseSection}: ${course.code}`}>
-                        {sections.map((section) => <button className={section.id === course.id ? styles.activeSectionOption : ""} disabled={section.id === course.id} key={section.id} onClick={() => switchSection(course, section)} type="button">{section.studyTime ? section.studyTime.replace(/\n/g, " · ") : t.noClassTime}</button>)}
+                        {sections.map((section) => <button className={section.id === course.id ? styles.activeSectionOption : ""} disabled={section.id === course.id} key={section.id} onClick={() => switchSection(course, section)} type="button"><strong>{t.section} {section.section}</strong><span>{section.studyTime ? section.studyTime.replace(/\n/g, " · ") : t.noClassTime}</span></button>)}
                       </div>}
                     </div>}
                   </div>
