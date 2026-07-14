@@ -78,10 +78,10 @@ const copy = {
     title: "จัดตารางให้ลงตัว\nก่อนกดลงทะเบียนจริง",
     subtitle: "ค้นหารายวิชาของธรรมศาสตร์ เลือกเซกชัน แล้วเช็กเวลาเรียนและเวลาสอบชนกันในที่เดียว",
     searchTitle: "ค้นหารายวิชา",
-    searchHint: "ใช้รหัสวิชา เช่น TU100 หรือ CS101",
+    searchHint: "ค้นหาด้วยรหัสวิชา ชื่อวิชา หรือรหัสกลุ่ม เช่น EL105, English หรือ 910003",
     year: "ปีการศึกษา",
     semester: "ภาคเรียน",
-    courseCode: "รหัสวิชา",
+    courseCode: "วิชา / ชื่อวิชา / กลุ่ม",
     search: "ค้นหา",
     searching: "กำลังค้นหา",
     suggestions: "ลองค้นหา",
@@ -139,10 +139,10 @@ const copy = {
     title: "Build a schedule that fits before you register.",
     subtitle: "Search Thammasat courses, choose sections, and check class and exam conflicts in one place.",
     searchTitle: "Find a course",
-    searchHint: "Use a course code such as TU100 or CS101",
+    searchHint: "Search by course code, name, or section: EL105, English, or 910003",
     year: "Academic year",
     semester: "Semester",
-    courseCode: "Course code",
+    courseCode: "Course, name, or section",
     search: "Search",
     searching: "Searching",
     suggestions: "Try",
@@ -552,7 +552,7 @@ export default function Planner() {
               </div>
               <label className={styles.searchLabel}>{t.courseCode}
                 <div className={styles.searchControl}>
-                  <span className={styles.searchInputWrap}><Search size={18} /><input value={searchTerm} onChange={(event) => { setSearchTerm(event.target.value.toUpperCase()); setShowSuggestions(true); }} onFocus={() => setShowSuggestions(searchTerm.trim().length >= 2)} onBlur={() => window.setTimeout(() => setShowSuggestions(false), 160)} onKeyDown={(event) => { if (event.key === "Escape") setShowSuggestions(false); }} placeholder="เช่น AC201" autoComplete="off" aria-autocomplete="list" aria-controls="course-suggestions" aria-expanded={showSuggestions} role="combobox" /></span>
+                  <span className={styles.searchInputWrap}><Search size={18} /><input value={searchTerm} onChange={(event) => { setSearchTerm(event.target.value.toUpperCase()); setShowSuggestions(true); }} onFocus={() => setShowSuggestions(searchTerm.trim().length >= 2)} onBlur={() => window.setTimeout(() => setShowSuggestions(false), 160)} onKeyDown={(event) => { if (event.key === "Escape") setShowSuggestions(false); }} placeholder={language === "th" ? "เช่น EL105, English หรือ 910003" : "EL105, English, or 910003"} autoComplete="off" aria-autocomplete="list" aria-controls="course-suggestions" aria-expanded={showSuggestions} role="combobox" /></span>
                   {showSuggestions && <div className={styles.suggestionBox} id="course-suggestions" role="listbox">
                     <div className={styles.suggestionHeading}><span>{t.suggestionTitle}</span>{isSuggesting && <LoaderCircle className={styles.spinner} size={14} />}</div>
                     {!isSuggesting && courseSuggestions.length === 0 ? <p>{t.noSuggestions}</p> : courseSuggestions.map((course) => <button aria-selected="false" key={course.code} onMouseDown={(event) => event.preventDefault()} onClick={() => runSearch(course.code)} role="option" type="button"><span><strong>{course.code}</strong><small>{language === "th" ? course.nameTh || course.nameEn : course.nameEn || course.nameTh}</small></span><ChevronRight size={15} /></button>)}
