@@ -20,6 +20,7 @@ import {
   MapPin,
   Plus,
   Printer,
+  Repeat2,
   Search,
   Share2,
   Trash2,
@@ -62,8 +63,18 @@ function restoreCourses(value: string | null): PlannedCourse[] {
     .map((course) => ({
       ...course,
       planYear: parsePlanYear(course.planYear) ?? 1,
-      planTerm: parsePlanTerm(course.planTerm) ?? 1,
+      // Older saved schedules could place a class in a different term from the
+      // one supplied by REG. Keep the class, but move it to its real term.
+      planTerm: parsePlanTerm(course.semester) ?? parsePlanTerm(course.planTerm) ?? 1,
     }));
+}
+
+function courseSectionKey(course: Pick<Course, "code" | "academicYear" | "semester">) {
+  return `${course.code}:${course.academicYear}:${course.semester}`;
+}
+
+function isSectionQuery(value: string) {
+  return /^\d+$/.test(value.trim());
 }
 
 const copy = {
@@ -71,10 +82,10 @@ const copy = {
     title: "จัดตารางให้ลงตัว\nก่อนกดลงทะเบียนจริง",
     subtitle: "ค้นหารายวิชาของธรรมศาสตร์ เลือกเซกชัน แล้วเช็กเวลาเรียนและเวลาสอบชนกันในที่เดียว",
     searchTitle: "ค้นหารายวิชา",
-    searchHint: "ใช้รหัสวิชา เช่น TU100 หรือ CS101",
+    searchHint: "ค้นหาด้วยรหัสวิชา ชื่อวิชา หรือรหัสกลุ่ม เช่น EL105, English หรือ 910003",
     year: "ปีการศึกษา",
     semester: "ภาคเรียน",
-    courseCode: "รหัสวิชา",
+    courseCode: "วิชา / ชื่อวิชา / กลุ่ม",
     search: "ค้นหา",
     searching: "กำลังค้นหา",
     suggestions: "ลองค้นหา",
@@ -82,8 +93,12 @@ const copy = {
     noSuggestions: "ไม่พบรหัสวิชาที่ใกล้เคียง",
     results: "ผลการค้นหา",
     noResults: "ไม่พบรายวิชาในภาคเรียนนี้",
-    noResultsHint: "ตรวจรหัสวิชา หรือเปลี่ยนปีและภาคเรียนแล้วลองอีกครั้ง",
+    noResultsHint: "ตรวจรหัสวิชาหรือเทอมใหม่อีกครั้ง หรือลองใช้ข้อมูลจากปีก่อนหน้าเพื่อวางแผนล่วงหน้า",
+    previousYearResults: "ไม่พบข้อมูลในปีที่เลือก · แสดงข้อมูลจากปีการศึกษา",
+    noClassTime: "ไม่มีข้อมูลเวลาเรียน",
     section: "กลุ่ม",
+    changeSection: "เปลี่ยนกลุ่ม",
+    chooseSection: "เลือกกลุ่มเรียน",
     seats: "ที่นั่งว่าง",
     full: "เต็ม",
     add: "เพิ่มลงตาราง",
@@ -128,10 +143,10 @@ const copy = {
     title: "Build a schedule that fits before you register.",
     subtitle: "Search Thammasat courses, choose sections, and check class and exam conflicts in one place.",
     searchTitle: "Find a course",
-    searchHint: "Use a course code such as TU100 or CS101",
+    searchHint: "Search by course code, name, or section: EL105, English, or 910003",
     year: "Academic year",
     semester: "Semester",
-    courseCode: "Course code",
+    courseCode: "Course, name, or section",
     search: "Search",
     searching: "Searching",
     suggestions: "Try",
@@ -139,8 +154,12 @@ const copy = {
     noSuggestions: "No matching course codes",
     results: "Search results",
     noResults: "No courses found for this term",
-    noResultsHint: "Check the code or change the academic year and semester.",
+    noResultsHint: "Check the course code or term, or use an earlier academic year to plan ahead.",
+    previousYearResults: "No data for the selected year · Showing data from academic year",
+    noClassTime: "Class time not announced",
     section: "Section",
+    changeSection: "Change section",
+    chooseSection: "Choose a section",
     seats: "Seats left",
     full: "Full",
     add: "Add to schedule",
@@ -186,11 +205,11 @@ const copy = {
 export default function Planner() {
   const [language, setLanguage] = useState<Language>("th");
   const [year, setYear] = useState(2569);
-  const [semester, setSemester] = useState(1);
   const [activePlanYear, setActivePlanYear] = useState<1 | 2 | 3 | 4>(1);
   const [activePlanTerm, setActivePlanTerm] = useState<1 | 2 | 3>(1);
   const [searchTerm, setSearchTerm] = useState("");
   const [results, setResults] = useState<Course[]>([]);
+  const [resultsYear, setResultsYear] = useState<number | null>(null);
   const [courseSuggestions, setCourseSuggestions] = useState<Course[]>([]);
   const [selected, setSelected] = useState<PlannedCourse[]>([]);
   const [isSearching, setIsSearching] = useState(false);
@@ -203,8 +222,12 @@ export default function Planner() {
   const [showLimitModal, setShowLimitModal] = useState(false);
   const [limitType, setLimitType] = useState<"classes" | "credits" | null>(null);
   const [isResultsExpanded, setIsResultsExpanded] = useState(false);
+  const [sectionsByCourse, setSectionsByCourse] = useState<Record<string, Course[]>>({});
+  const [sectionPickerCourse, setSectionPickerCourse] = useState<string | null>(null);
   const scheduleRef = useRef<HTMLDivElement>(null);
   const t = copy[language];
+  const semester = activePlanTerm;
+  const isSectionSearch = isSectionQuery(searchTerm);
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
@@ -242,6 +265,7 @@ export default function Planner() {
 
   useEffect(() => {
     const code = searchTerm.trim().toUpperCase();
+    const searchBySection = isSectionQuery(code);
     const controller = new AbortController();
     const timer = window.setTimeout(async () => {
       if (code.length < 2) {
@@ -255,7 +279,7 @@ export default function Planner() {
         const payload = await response.json();
         if (!response.ok) throw new Error(payload.error || "Suggestion search failed");
         const courses = (payload.courses || []) as Course[];
-        const unique = Array.from(new Map(courses.map((course) => [course.code, course])).values()).slice(0, 3);
+        const unique = Array.from(new Map(courses.map((course) => [searchBySection ? course.id : course.code, course])).values()).slice(0, 3);
         setCourseSuggestions(unique);
       } catch (suggestionError) {
         if (!(suggestionError instanceof DOMException && suggestionError.name === "AbortError")) setCourseSuggestions([]);
@@ -274,6 +298,37 @@ export default function Planner() {
     () => selected.filter((course) => course.planYear === activePlanYear && course.planTerm === activePlanTerm),
     [selected, activePlanYear, activePlanTerm],
   );
+
+  useEffect(() => {
+    const coursesToLoad = activeCourses.filter((course) => sectionsByCourse[courseSectionKey(course)] === undefined);
+    if (coursesToLoad.length === 0) return;
+
+    const controller = new AbortController();
+    Promise.all(coursesToLoad.map(async (course) => {
+      const response = await fetch(
+        `/api/courses?q=${encodeURIComponent(course.code)}&year=${course.academicYear}&semester=${course.semester}`,
+        { signal: controller.signal },
+      );
+      if (!response.ok) return [courseSectionKey(course), []] as const;
+      const payload = await response.json();
+      const sections = ((payload.courses || []) as Course[]).filter((item) => (
+        item.code === course.code
+        && item.academicYear === course.academicYear
+        && item.semester === course.semester
+      ));
+      return [courseSectionKey(course), sections] as const;
+    })).then((entries) => {
+      if (controller.signal.aborted) return;
+      setSectionsByCourse((current) => ({ ...current, ...Object.fromEntries(entries) }));
+    }).catch((sectionError) => {
+      if (!(sectionError instanceof DOMException && sectionError.name === "AbortError")) {
+        console.error("Failed to load course sections:", sectionError);
+      }
+    });
+
+    return () => controller.abort();
+  }, [activeCourses, sectionsByCourse]);
+
   const meetings = useMemo(() => activeCourses.flatMap(parseMeetings), [activeCourses]);
   const exams = useMemo(() => activeCourses.flatMap(parseExams), [activeCourses]);
   const conflicts = useMemo(() => findConflicts(activeCourses), [activeCourses]);
@@ -282,7 +337,7 @@ export default function Planner() {
   const allCredits = selected.reduce((sum, course) => sum + (Number.parseFloat(course.credits) || 0), 0);
   const conflictingCodes = new Set(conflicts.flatMap((item) => [item.first, item.second]));
 
-  async function runSearch(code = searchTerm) {
+  async function runSearch(code = searchTerm, section?: string) {
     const cleanCode = code.trim().toUpperCase();
     if (cleanCode.length < 2) return;
     setSearchTerm(cleanCode);
@@ -291,13 +346,40 @@ export default function Planner() {
     setHasSearched(true);
     setShowSuggestions(false);
     setIsResultsExpanded(false);
+    setResultsYear(null);
     try {
-      const response = await fetch(`/api/courses?q=${encodeURIComponent(cleanCode)}&year=${year}&semester=${semester}`);
-      const payload = await response.json();
-      if (!response.ok) throw new Error(payload.error || "Search failed");
-      setResults(payload.courses || []);
+      const searchYear = async (academicYear: number) => {
+        const sectionQuery = section ? `&section=${encodeURIComponent(section)}` : "";
+        const response = await fetch(`/api/courses?q=${encodeURIComponent(cleanCode)}&year=${academicYear}&semester=${semester}${sectionQuery}`);
+        const payload = await response.json();
+        if (!response.ok) throw new Error(payload.error || "Search failed");
+        return (payload.courses || []) as Course[];
+      };
+
+      const currentYearResults = await searchYear(year);
+      if (currentYearResults.length > 0) {
+        setResults(currentYearResults);
+        setResultsYear(null);
+      } else {
+        const earlierYears = [2568, 2567].filter((academicYear) => academicYear < year);
+        let fallbackResults: Course[] = [];
+        let fallbackYear: number | null = null;
+
+        for (const academicYear of earlierYears) {
+          const previousYearResults = await searchYear(academicYear);
+          if (previousYearResults.length > 0) {
+            fallbackResults = previousYearResults;
+            fallbackYear = academicYear;
+            break;
+          }
+        }
+
+        setResults(fallbackResults);
+        setResultsYear(fallbackYear);
+      }
     } catch (searchError) {
       setResults([]);
+      setResultsYear(null);
       setError(searchError instanceof Error ? searchError.message : "Search failed");
     } finally {
       setIsSearching(false);
@@ -310,7 +392,10 @@ export default function Planner() {
   }
 
   function addCourse(course: Course) {
-    const isAlreadyAdded = activeCourses.some((item) => item.code === course.code);
+    if (course.semester !== activePlanTerm) {
+      setError(language === "th" ? "รายวิชานี้อยู่คนละภาคเรียนกับแผนการเรียนที่เลือก" : "This course belongs to a different term from the current study plan.");
+      return;
+    }
     const filteredActive = activeCourses.filter((item) => item.code !== course.code);
     const newClassCount = filteredActive.length + 1;
     const newCredits = filteredActive.reduce((sum, item) => sum + (Number.parseFloat(item.credits) || 0), 0) + (Number.parseFloat(course.credits) || 0);
@@ -331,6 +416,32 @@ export default function Planner() {
       ...current.filter((item) => !(item.code === course.code && item.planYear === activePlanYear && item.planTerm === activePlanTerm)),
       plannedCourse,
     ]);
+  }
+
+  function selectPlanTerm(planTerm: 1 | 2 | 3) {
+    setActivePlanTerm(planTerm);
+    setResults([]);
+    setResultsYear(null);
+    setCourseSuggestions([]);
+    setSearchTerm("");
+    setError("");
+    setHasSearched(false);
+    setShowSuggestions(false);
+    setIsResultsExpanded(false);
+  }
+
+  function switchSection(currentCourse: PlannedCourse, nextSection: Course) {
+    if (currentCourse.id === nextSection.id) {
+      setSectionPickerCourse(null);
+      return;
+    }
+
+    setSelected((current) => current.map((course) => (
+      course.id === currentCourse.id && course.planYear === currentCourse.planYear && course.planTerm === currentCourse.planTerm
+        ? { ...nextSection, planYear: currentCourse.planYear, planTerm: currentCourse.planTerm }
+        : course
+    )));
+    setSectionPickerCourse(null);
   }
 
   const handleExportImage = async () => {
@@ -444,14 +555,14 @@ export default function Planner() {
             <form onSubmit={submitSearch} className={styles.searchForm}>
               <div className={styles.termFields}>
                 <label>{t.year}<select value={year} onChange={(event) => setYear(Number(event.target.value))}><option>2569</option><option>2568</option><option>2567</option></select></label>
-                <label>{t.semester}<select value={semester} onChange={(event) => setSemester(Number(event.target.value))}><option value={1}>1</option><option value={2}>2</option><option value={3}>3</option></select></label>
+                <label>{t.semester}<select value={semester} disabled><option value={1}>1</option><option value={2}>2</option><option value={3}>3</option></select></label>
               </div>
               <label className={styles.searchLabel}>{t.courseCode}
                 <div className={styles.searchControl}>
-                  <span className={styles.searchInputWrap}><Search size={18} /><input value={searchTerm} onChange={(event) => { setSearchTerm(event.target.value.toUpperCase()); setShowSuggestions(true); }} onFocus={() => setShowSuggestions(searchTerm.trim().length >= 2)} onBlur={() => window.setTimeout(() => setShowSuggestions(false), 160)} onKeyDown={(event) => { if (event.key === "Escape") setShowSuggestions(false); }} placeholder="เช่น AC201" autoComplete="off" aria-autocomplete="list" aria-controls="course-suggestions" aria-expanded={showSuggestions} role="combobox" /></span>
+                  <span className={styles.searchInputWrap}><Search size={18} /><input value={searchTerm} onChange={(event) => { setSearchTerm(event.target.value.toUpperCase()); setShowSuggestions(true); }} onFocus={() => setShowSuggestions(searchTerm.trim().length >= 2)} onBlur={() => window.setTimeout(() => setShowSuggestions(false), 160)} onKeyDown={(event) => { if (event.key === "Escape") setShowSuggestions(false); }} placeholder={language === "th" ? "เช่น EL105, English หรือ 910003" : "EL105, English, or 910003"} autoComplete="off" aria-autocomplete="list" aria-controls="course-suggestions" aria-expanded={showSuggestions} role="combobox" /></span>
                   {showSuggestions && <div className={styles.suggestionBox} id="course-suggestions" role="listbox">
                     <div className={styles.suggestionHeading}><span>{t.suggestionTitle}</span>{isSuggesting && <LoaderCircle className={styles.spinner} size={14} />}</div>
-                    {!isSuggesting && courseSuggestions.length === 0 ? <p>{t.noSuggestions}</p> : courseSuggestions.map((course) => <button aria-selected="false" key={course.code} onMouseDown={(event) => event.preventDefault()} onClick={() => runSearch(course.code)} role="option" type="button"><span><strong>{course.code}</strong><small>{language === "th" ? course.nameTh || course.nameEn : course.nameEn || course.nameTh}</small></span><ChevronRight size={15} /></button>)}
+                    {!isSuggesting && courseSuggestions.length === 0 ? <p>{t.noSuggestions}</p> : courseSuggestions.map((course) => <button aria-selected="false" key={isSectionSearch ? course.id : course.code} onMouseDown={(event) => event.preventDefault()} onClick={() => runSearch(course.code, isSectionSearch ? course.section : undefined)} role="option" type="button"><span><strong>{isSectionSearch ? `${t.section} ${course.section}` : course.code}</strong><small>{isSectionSearch ? `${course.code} · ${course.studyTime || "—"}` : language === "th" ? course.nameTh || course.nameEn : course.nameEn || course.nameTh}</small></span><ChevronRight size={15} /></button>)}
                   </div>}
                 </div>
               </label>
@@ -465,6 +576,7 @@ export default function Planner() {
             {hasSearched && <div className={styles.resultsHeader}><h3>{t.results}</h3><span>{results.length}</span></div>}
             {error && <div className={styles.inlineError}><CircleAlert size={18} /><span>{error}</span></div>}
             {hasSearched && !isSearching && !error && results.length === 0 && <div className={styles.emptyResults}><BookOpen size={27} /><strong>{t.noResults}</strong><span>{t.noResultsHint}</span></div>}
+            {hasSearched && !isSearching && !error && resultsYear && <div className={styles.previousYearNotice}><CalendarDays size={15} /><span>{t.previousYearResults} <strong>{resultsYear}</strong></span></div>}
 
             <div className={styles.resultsList}>
               {results.slice(0, isResultsExpanded ? undefined : 3).map((course) => {
@@ -522,7 +634,7 @@ export default function Planner() {
                 {[1, 2, 3, 4].map((planYear) => <button className={activePlanYear === planYear ? styles.activePlanTab : ""} key={planYear} onClick={() => setActivePlanYear(planYear as 1 | 2 | 3 | 4)} type="button"><small>{t.studyYear}</small><strong>{planYear}</strong></button>)}
               </div>
               <div className={styles.termTabs}>
-                {[1, 2, 3].map((planTerm) => <button className={activePlanTerm === planTerm ? styles.activeTermTab : ""} key={planTerm} onClick={() => setActivePlanTerm(planTerm as 1 | 2 | 3)} type="button">{planTerm === 3 ? t.summer : `${t.termShort} ${planTerm}`}</button>)}
+                {[1, 2, 3].map((planTerm) => <button className={activePlanTerm === planTerm ? styles.activeTermTab : ""} key={planTerm} onClick={() => selectPlanTerm(planTerm as 1 | 2 | 3)} type="button">{planTerm === 3 ? t.summer : `${t.termShort} ${planTerm}`}</button>)}
               </div>
             </div>
 
@@ -577,10 +689,24 @@ export default function Planner() {
 
             {activeCourses.length > 0 && <div className={styles.selectedSection}>
               <div className={styles.sectionTitle}><h3>{t.selectedCourses}</h3><span>{t.privacy}</span></div>
-              <div className={styles.selectedGrid}>{activeCourses.map((course, index) => <article key={`${course.id}-${course.planYear}-${course.planTerm}`} style={{ "--course-color": COURSE_COLORS[index % COURSE_COLORS.length] } as React.CSSProperties}>
-                <span className={styles.colorBar} /><div><strong>{course.code}</strong><h4>{language === "th" ? course.nameTh || course.nameEn : course.nameEn || course.nameTh}</h4><p>{t.section} {course.section} · {course.credits} {t.credit}</p></div>
-                <button type="button" onClick={() => setSelected((current) => current.filter((item) => !(item.id === course.id && item.planYear === course.planYear && item.planTerm === course.planTerm)))} title={t.remove}><X size={17} /></button>
-              </article>)}</div>
+              <div className={styles.selectedGrid}>{activeCourses.map((course, index) => {
+                const sectionKey = courseSectionKey(course);
+                const sections = sectionsByCourse[sectionKey] || [];
+                const hasMultipleSections = sections.length > 1;
+                const isPickerOpen = sectionPickerCourse === sectionKey;
+
+                return <article key={`${course.id}-${course.planYear}-${course.planTerm}`} style={{ "--course-color": COURSE_COLORS[index % COURSE_COLORS.length] } as React.CSSProperties}>
+                  <span className={styles.colorBar} /><div><strong>{course.code}</strong><h4>{language === "th" ? course.nameTh || course.nameEn : course.nameEn || course.nameTh}</h4><p>{t.section} {course.section} · {course.studyTime ? course.studyTime.replace(/\n/g, " · ") : t.noClassTime} · {course.credits} {t.credit}</p>
+                    {hasMultipleSections && <div className={styles.sectionSwitch}>
+                      <button aria-expanded={isPickerOpen} aria-controls={`sections-${course.id}`} className={styles.sectionSwitchButton} onClick={() => setSectionPickerCourse(isPickerOpen ? null : sectionKey)} type="button"><Repeat2 size={13} />{t.changeSection}<ChevronDown size={13} /></button>
+                      {isPickerOpen && <div className={styles.sectionPicker} id={`sections-${course.id}`} role="group" aria-label={`${t.chooseSection}: ${course.code}`}>
+                        {sections.map((section) => <button className={section.id === course.id ? styles.activeSectionOption : ""} disabled={section.id === course.id} key={section.id} onClick={() => switchSection(course, section)} type="button"><strong>{t.section} {section.section}</strong><span>{section.studyTime ? section.studyTime.replace(/\n/g, " · ") : t.noClassTime}</span></button>)}
+                      </div>}
+                    </div>}
+                  </div>
+                  <button className={styles.removeCourseButton} type="button" onClick={() => setSelected((current) => current.filter((item) => !(item.id === course.id && item.planYear === course.planYear && item.planTerm === course.planTerm)))} title={t.remove}><X size={17} /></button>
+                </article>;
+              })}</div>
             </div>}
 
             {activeCourses.length > 0 && <div className={styles.examSection}>
