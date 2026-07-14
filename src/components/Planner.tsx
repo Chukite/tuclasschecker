@@ -32,7 +32,8 @@ const DAYS_TH = ["จันทร์", "อังคาร", "พุธ", "พ�
 const DAYS_EN = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const START_MINUTES = 8 * 60;
 const END_MINUTES = 20 * 60;
-const HOURS = Array.from({ length: 13 }, (_, index) => index + 8);
+// Each label names the hour column it sits above; the final grid edge is 20:00.
+const HOURS = Array.from({ length: 12 }, (_, index) => index + 8);
 
 type StoredPlannedCourse = Course & {
   planYear?: unknown;
@@ -541,11 +542,8 @@ export default function Planner() {
                 <div className={styles.timelineHeader}>
                   <span className={styles.timelineCorner}>{language === "th" ? "วัน / เวลา" : "Day / time"}</span>
                   <div className={styles.timeHeader}>{HOURS.map((hour) => {
-                    const isEndOfDay = hour * 60 === END_MINUTES;
-                    const position = isEndOfDay
-                      ? 100
-                      : ((hour * 60 - START_MINUTES + 30) / (END_MINUTES - START_MINUTES)) * 100;
-                    return <span key={hour} style={{ left: `${position}%`, transform: isEndOfDay ? "translateX(-100%)" : "translateX(-50%)" }}>{String(hour).padStart(2, "0")}:00</span>;
+                    const position = ((hour * 60 - START_MINUTES + 30) / (END_MINUTES - START_MINUTES)) * 100;
+                    return <span key={hour} style={{ left: `${position}%`, transform: "translateX(-50%)" }}>{String(hour).padStart(2, "0")}:00</span>;
                   })}</div>
                 </div>
                 <div className={styles.timelineBody}>
