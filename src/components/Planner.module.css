@@ -202,15 +202,7 @@
   .planControls { grid-template-columns: 1fr; }
   .termTabs { min-height: 42px; }
   .termTabs button { flex: 1; }
-  .weekScroll { display: none; }
-  .mobileAgenda { margin-top: 16px; display: grid; gap: 12px; }
-  .mobileAgenda > div { border: 1px solid var(--line); border-radius: 11px; overflow: hidden; }
-  .mobileAgenda h4 { margin: 0; padding: 8px 12px; background: var(--soft); font-size: 11px; }
-  .mobileAgenda > div > div { min-height: 50px; padding: 8px 12px; border-top: 1px solid var(--line); display: grid; grid-template-columns: 65px 1fr auto; align-items: center; gap: 10px; }
-  .mobileAgenda > div > div > span { color: var(--muted); font: 700 10px ui-monospace, monospace; }
-  .mobileAgenda span small { display: block; font-size: 8px; }
-  .mobileAgenda strong { font: 800 12px ui-monospace, monospace; color: var(--tu-red); }
-  .mobileAgenda em { color: var(--muted); font-size: 9px; font-style: normal; }
+  .weekScroll { display: block; }
 }
 
 @media (max-width: 590px) {
@@ -244,3 +236,205 @@
   .examList > div span:nth-of-type(3), .examList small { display: none; }
   .sectionTitle > span { max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
+
+.modalOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(15, 23, 20, 0.45);
+  backdrop-filter: blur(8px);
+  animation: fadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.modalContent {
+  width: 100%;
+  max-width: 440px;
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 20px;
+  box-shadow: 
+    0 10px 30px rgba(0, 0, 0, 0.08),
+    0 24px 64px rgba(25, 35, 31, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  overflow: hidden;
+  animation: slideUp 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  display: flex;
+  flex-direction: column;
+}
+
+.modalHeader {
+  padding: 28px 28px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 16px;
+}
+
+.modalIcon {
+  width: 58px;
+  height: 58px;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  color: #d64a35;
+  background: #fff0ec;
+  box-shadow: 0 4px 12px rgba(214, 74, 53, 0.12);
+  animation: pulseScale 2s infinite ease-in-out;
+}
+
+.modalHeader h3 {
+  margin: 0;
+  font-family: "Thammasat Bold", "Noto Sans Thai", sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.modalBody {
+  padding: 16px 28px 24px;
+  text-align: center;
+}
+
+.modalBody p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.modalFooter {
+  padding: 0 28px 28px;
+  display: flex;
+}
+
+.modalFooter button {
+  width: 100%;
+  height: 48px;
+  border: 0;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 750;
+  color: white;
+  background: var(--tu-red);
+  box-shadow: 
+    0 4px 12px rgba(166, 29, 63, 0.16),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.15);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  cursor: pointer;
+}
+
+.modalFooter button:hover {
+  background: var(--tu-red-dark);
+  transform: translateY(-1px);
+  box-shadow: 
+    0 6px 16px rgba(166, 29, 63, 0.24),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.15);
+}
+
+.modalFooter button:active {
+  transform: translateY(1px);
+  box-shadow: 
+    0 2px 6px rgba(166, 29, 63, 0.12),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.15);
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes pulseScale {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+.expandButton {
+  width: 100%;
+  height: 40px;
+  margin-top: 14px;
+  border: 1px dashed #cbd1cd;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: #4e5b56;
+  background: #f1f3f1;
+  font-size: 11px;
+  font-weight: 750;
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+.expandButton:hover {
+  border-color: #aeb5b1;
+  background: #e6e8e6;
+  color: var(--ink);
+}
+
+@media print {
+  body {
+    background: white !important;
+    color: black !important;
+    width: 1000px !important;
+    margin: 0 auto !important;
+  }
+  
+  .header,
+  .hero,
+  .searchPanel,
+  .footer,
+  .scheduleActions,
+  .planControls,
+  .expandButton,
+  .saveState {
+    display: none !important;
+  }
+  
+  .appShell,
+  .workspace,
+  .schedulePanel {
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    background: transparent !important;
+  }
+
+  .weekScroll {
+    display: block !important;
+    width: 980px !important;
+    overflow: visible !important;
+  }
+
+  .timelineHeader,
+  .dayRow {
+    min-width: 980px !important;
+    grid-template-columns: 94px minmax(0, 1fr) !important;
+  }
+}
+
+@page {
+  size: A4 landscape;
+  margin: 1cm;
+}
+
+

@@ -1,22 +1,25 @@
 "use client";
 
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertTriangle,
   BookOpen,
   CalendarDays,
   Check,
+  ChevronDown,
   ChevronRight,
+  ChevronUp,
   CircleAlert,
   Clock3,
+  Download,
   GraduationCap,
   Languages,
   LoaderCircle,
   MapPin,
   Plus,
+  Printer,
   Search,
   Share2,
-  Sparkles,
   Trash2,
   X,
 } from "lucide-react";
@@ -62,7 +65,6 @@ function restoreCourses(value: string | null): PlannedCourse[] {
 
 const copy = {
   th: {
-    tagline: "วางแผนก่อนลงทะเบียน",
     title: "จัดตารางให้ลงตัว\nก่อนกดลงทะเบียนจริง",
     subtitle: "ค้นหารายวิชาของธรรมศาสตร์ เลือกเซกชัน แล้วเช็กเวลาเรียนและเวลาสอบชนกันในที่เดียว",
     dataSource: "ข้อมูลรายวิชาจาก Appwrite",
@@ -115,9 +117,12 @@ const copy = {
     remove: "นำออก",
     privacy: "ตารางถูกเก็บไว้เฉพาะในเบราว์เซอร์ของคุณ",
     footer: "เครื่องมือช่วยวางแผนสำหรับนักศึกษา มธ. ไม่ได้มีส่วนเกี่ยวกับส่วนกลางของมธ. แต่อย่างใด  โปรดตรวจสอบข้อมูลกับ REG TU อีกครั้งก่อนลงทะเบียน",
+    showMore: "แสดงเพิ่มเติม",
+    showLess: "แสดงน้อยลง",
+    exportImage: "บันทึกรูปภาพ",
+    exportPdf: "บันทึก PDF",
   },
   en: {
-    tagline: "Plan before registration",
     title: "Build a schedule that fits before you register.",
     subtitle: "Search Thammasat courses, choose sections, and check class and exam conflicts in one place.",
     dataSource: "Course data from Appwrite",
@@ -170,6 +175,10 @@ const copy = {
     remove: "Remove",
     privacy: "Your schedule is stored only in this browser",
     footer: "A planning tool for TU students. Always verify course data with REG TU before registration.",
+    showMore: "Show more",
+    showLess: "Show less",
+    exportImage: "Export Image",
+    exportPdf: "Export PDF",
   },
 };
 
@@ -190,6 +199,10 @@ export default function Planner() {
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
   const [hasLoaded, setHasLoaded] = useState(false);
+  const [showLimitModal, setShowLimitModal] = useState(false);
+  const [limitType, setLimitType] = useState<"classes" | "credits" | null>(null);
+  const [isResultsExpanded, setIsResultsExpanded] = useState(false);
+  const scheduleRef = useRef<HTMLDivElement>(null);
   const t = copy[language];
 
   useEffect(() => {
@@ -276,6 +289,7 @@ export default function Planner() {
     setError("");
     setHasSearched(true);
     setShowSuggestions(false);
+    setIsResultsExpanded(false);
     try {
       const response = await fetch(`/api/courses?q=${encodeURIComponent(cleanCode)}&year=${year}&semester=${semester}`);
       const payload = await response.json();
@@ -295,12 +309,89 @@ export default function Planner() {
   }
 
   function addCourse(course: Course) {
+    const isAlreadyAdded = activeCourses.some((item) => item.code === course.code);
+    const filteredActive = activeCourses.filter((item) => item.code !== course.code);
+    const newClassCount = filteredActive.length + 1;
+    const newCredits = filteredActive.reduce((sum, item) => sum + (Number.parseFloat(item.credits) || 0), 0) + (Number.parseFloat(course.credits) || 0);
+
+    if (newClassCount > 7) {
+      setLimitType("classes");
+      setShowLimitModal(true);
+      return;
+    }
+    if (newCredits > 21) {
+      setLimitType("credits");
+      setShowLimitModal(true);
+      return;
+    }
+
     const plannedCourse: PlannedCourse = { ...course, planYear: activePlanYear, planTerm: activePlanTerm };
     setSelected((current) => [
       ...current.filter((item) => !(item.code === course.code && item.planYear === activePlanYear && item.planTerm === activePlanTerm)),
       plannedCourse,
     ]);
   }
+
+  const handleExportImage = async () => {
+    if (!scheduleRef.current) return;
+    try {
+      const { toPng } = await import("html-to-image");
+      const dataUrl = await toPng(scheduleRef.current, {
+        backgroundColor: "#ffffff",
+        width: 980,
+        style: {
+          width: "980px",
+          overflow: "visible",
+          transform: "scale(1)",
+          borderRadius: "0",
+        },
+      });
+      const link = document.createElement("a");
+      link.download = `TU_Schedule_${activePlanYear}_Term_${activePlanTerm}.png`;
+      link.href = dataUrl;
+      link.click();
+    } catch (err) {
+      console.error("Failed to export image:", err);
+      alert(language === "th" ? "เกิดข้อผิดพลาดในการบันทึกรูปภาพ" : "Failed to export image.");
+    }
+  };
+
+  const handlePrintPDF = async () => {
+    if (!scheduleRef.current) return;
+    try {
+      const { toPng } = await import("html-to-image");
+      const { jsPDF } = await import("jspdf");
+
+      const dataUrl = await toPng(scheduleRef.current, {
+        backgroundColor: "#ffffff",
+        width: 980,
+        style: {
+          width: "980px",
+          overflow: "visible",
+          transform: "scale(1)",
+          borderRadius: "0",
+        },
+      });
+
+      const pdf = new jsPDF({
+        orientation: "landscape",
+        unit: "mm",
+        format: "a4",
+      });
+
+      const imgWidth = 297;
+      const elHeight = scheduleRef.current.offsetHeight || 668;
+      const elWidth = 980;
+      const imgHeight = (elHeight * imgWidth) / elWidth;
+      const yOffset = imgHeight < 210 ? (210 - imgHeight) / 2 : 0;
+
+      pdf.addImage(dataUrl, "PNG", 0, yOffset, imgWidth, imgHeight);
+      pdf.save(`TU_Schedule_${activePlanYear}_Term_${activePlanTerm}.pdf`);
+    } catch (err) {
+      console.error("Failed to export PDF:", err);
+      alert(language === "th" ? "เกิดข้อผิดพลาดในการบันทึก PDF" : "Failed to export PDF.");
+    }
+  };
 
   async function copySchedule() {
     const text = activeCourses.map((course) => `${course.code} ${language === "th" ? "กลุ่ม" : "section"} ${course.section}`).join("\n");
@@ -330,7 +421,6 @@ export default function Planner() {
       <main id="top">
         <section className={styles.hero}>
           <div className={styles.heroCopy}>
-            <p className={styles.eyebrow}><Sparkles size={15} /> {t.tagline}</p>
             <h1>{t.title}</h1>
             <p>{t.subtitle}</p>
           </div>
@@ -373,7 +463,7 @@ export default function Planner() {
             {hasSearched && !isSearching && !error && results.length === 0 && <div className={styles.emptyResults}><BookOpen size={27} /><strong>{t.noResults}</strong><span>{t.noResultsHint}</span></div>}
 
             <div className={styles.resultsList}>
-              {results.map((course) => {
+              {results.slice(0, isResultsExpanded ? undefined : 3).map((course) => {
                 const isSelected = activeCourses.some((item) => item.id === course.id);
                 return <article className={`${styles.courseResult} ${isSelected ? styles.resultSelected : ""}`} key={course.id}>
                   <div className={styles.courseTop}><div><strong>{course.code}</strong><span>{t.section} {course.section}</span></div></div>
@@ -383,6 +473,26 @@ export default function Planner() {
                 </article>;
               })}
             </div>
+
+            {hasSearched && results.length > 3 && (
+              <button
+                type="button"
+                className={styles.expandButton}
+                onClick={() => setIsResultsExpanded(!isResultsExpanded)}
+              >
+                {isResultsExpanded ? (
+                  <>
+                    <ChevronUp size={14} />
+                    {t.showLess}
+                  </>
+                ) : (
+                  <>
+                    <ChevronDown size={14} />
+                    {t.showMore} (+{results.length - 3})
+                  </>
+                )}
+              </button>
+            )}
           </aside>
 
           <section className={styles.schedulePanel}>
@@ -390,6 +500,14 @@ export default function Planner() {
               <div><span className={styles.step}>2</span><div><h2>{t.schedule}</h2><p>{t.fourYearPlan} · {t.yearShort} {activePlanYear} · {planTermLabel}</p></div></div>
               <div className={styles.scheduleActions}>
                 <span className={styles.saveState}><Check size={14} />{t.saved}</span>
+                <button disabled={!activeCourses.length} onClick={handleExportImage} type="button">
+                  <Download size={16} />
+                  {t.exportImage}
+                </button>
+                <button disabled={!activeCourses.length} onClick={handlePrintPDF} type="button">
+                  <Printer size={16} />
+                  {t.exportPdf}
+                </button>
                 <button disabled={!activeCourses.length} onClick={copySchedule} type="button"><Share2 size={16} />{copied ? t.copied : t.share}</button>
                 <button className={styles.iconButton} disabled={!activeCourses.length} onClick={() => setSelected((current) => current.filter((course) => course.planYear !== activePlanYear || course.planTerm !== activePlanTerm))} title={t.clear} type="button"><Trash2 size={17} /></button>
               </div>
@@ -419,10 +537,16 @@ export default function Planner() {
             {activeCourses.length === 0 ? <div className={styles.emptySchedule}>
               <div className={styles.emptyCalendar}><CalendarDays size={34} /><span>+</span></div><strong>{t.emptyTitle}</strong><p>{t.emptyHint}</p>
             </div> : <>
-              <div className={styles.weekScroll}>
+              <div className={styles.weekScroll} ref={scheduleRef}>
                 <div className={styles.timelineHeader}>
                   <span className={styles.timelineCorner}>{language === "th" ? "วัน / เวลา" : "Day / time"}</span>
-                  <div className={styles.timeHeader}>{HOURS.map((hour, index) => <span key={hour} style={{ left: `${((hour * 60 - START_MINUTES) / (END_MINUTES - START_MINUTES)) * 100}%`, transform: index === 0 ? "none" : index === HOURS.length - 1 ? "translateX(-100%)" : "translateX(-50%)" }}>{String(hour).padStart(2, "0")}:00</span>)}</div>
+                  <div className={styles.timeHeader}>{HOURS.map((hour) => {
+                    const isEndOfDay = hour * 60 === END_MINUTES;
+                    const position = isEndOfDay
+                      ? 100
+                      : ((hour * 60 - START_MINUTES + 30) / (END_MINUTES - START_MINUTES)) * 100;
+                    return <span key={hour} style={{ left: `${position}%`, transform: isEndOfDay ? "translateX(-100%)" : "translateX(-50%)" }}>{String(hour).padStart(2, "0")}:00</span>;
+                  })}</div>
                 </div>
                 <div className={styles.timelineBody}>
                   {days.map((day, dayIndex) => {
@@ -446,12 +570,6 @@ export default function Planner() {
                     </div>;})}
                 </div>
               </div>
-
-              <div className={styles.mobileAgenda}>{days.map((day, dayIndex) => {
-                const dayMeetings = meetings.filter((meeting) => meeting.day === dayIndex);
-                if (!dayMeetings.length) return null;
-                return <div key={day}><h4>{day}</h4>{dayMeetings.map((meeting) => <div key={`${meeting.courseId}-${meeting.start}`}><span>{meeting.startLabel}<small>{meeting.endLabel}</small></span><strong>{meeting.courseCode}</strong><em>{meeting.room}</em></div>)}</div>;
-              })}</div>
             </>}
 
             {conflicts.length > 0 && <div className={styles.conflictList}>{conflicts.map((item) => <div key={item.id}><AlertTriangle size={18} /><span><strong>{item.kind === "class" ? t.classConflict : t.examConflict}</strong><small>{item.first} × {item.second} · {item.detail}</small></span></div>)}</div>}
@@ -473,6 +591,34 @@ export default function Planner() {
       </main>
 
       <footer className={styles.footer}><span className={styles.footerMark}>TU</span><p>{t.footer}</p></footer>
+
+      {showLimitModal && (
+        <div className={styles.modalOverlay} onClick={() => setShowLimitModal(false)}>
+          <div className={styles.modalContent} onClick={(e) => e.stopPropagation()}>
+            <div className={styles.modalHeader}>
+              <div className={styles.modalIcon}><AlertTriangle size={28} /></div>
+              <h3>{language === "th" ? "ไม่สามารถเพิ่มวิชาเรียนได้" : "Cannot Add Course"}</h3>
+            </div>
+            <div className={styles.modalBody}>
+              <p>
+                {limitType === "classes"
+                  ? (language === "th"
+                      ? "คุณลงทะเบียนเรียนได้ไม่เกิน 7 รายวิชาต่อภาคเรียน"
+                      : "You can register for a maximum of 7 classes per semester.")
+                  : (language === "th"
+                      ? "คุณลงทะเบียนเรียนได้ไม่เกิน 21 หน่วยกิตต่อภาคเรียน"
+                      : "You can register for a maximum of 21 credits per semester.")
+                }
+              </p>
+            </div>
+            <div className={styles.modalFooter}>
+              <button onClick={() => setShowLimitModal(false)} type="button">
+                {language === "th" ? "เข้าใจแล้ว" : "Got it"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
