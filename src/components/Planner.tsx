@@ -337,7 +337,7 @@ export default function Planner() {
   const allCredits = selected.reduce((sum, course) => sum + (Number.parseFloat(course.credits) || 0), 0);
   const conflictingCodes = new Set(conflicts.flatMap((item) => [item.first, item.second]));
 
-  async function runSearch(code = searchTerm) {
+  async function runSearch(code = searchTerm, section?: string) {
     const cleanCode = code.trim().toUpperCase();
     if (cleanCode.length < 2) return;
     setSearchTerm(cleanCode);
@@ -349,7 +349,8 @@ export default function Planner() {
     setResultsYear(null);
     try {
       const searchYear = async (academicYear: number) => {
-        const response = await fetch(`/api/courses?q=${encodeURIComponent(cleanCode)}&year=${academicYear}&semester=${semester}`);
+        const sectionQuery = section ? `&section=${encodeURIComponent(section)}` : "";
+        const response = await fetch(`/api/courses?q=${encodeURIComponent(cleanCode)}&year=${academicYear}&semester=${semester}${sectionQuery}`);
         const payload = await response.json();
         if (!response.ok) throw new Error(payload.error || "Search failed");
         return (payload.courses || []) as Course[];
@@ -561,7 +562,7 @@ export default function Planner() {
                   <span className={styles.searchInputWrap}><Search size={18} /><input value={searchTerm} onChange={(event) => { setSearchTerm(event.target.value.toUpperCase()); setShowSuggestions(true); }} onFocus={() => setShowSuggestions(searchTerm.trim().length >= 2)} onBlur={() => window.setTimeout(() => setShowSuggestions(false), 160)} onKeyDown={(event) => { if (event.key === "Escape") setShowSuggestions(false); }} placeholder={language === "th" ? "เช่น EL105, English หรือ 910003" : "EL105, English, or 910003"} autoComplete="off" aria-autocomplete="list" aria-controls="course-suggestions" aria-expanded={showSuggestions} role="combobox" /></span>
                   {showSuggestions && <div className={styles.suggestionBox} id="course-suggestions" role="listbox">
                     <div className={styles.suggestionHeading}><span>{t.suggestionTitle}</span>{isSuggesting && <LoaderCircle className={styles.spinner} size={14} />}</div>
-                    {!isSuggesting && courseSuggestions.length === 0 ? <p>{t.noSuggestions}</p> : courseSuggestions.map((course) => <button aria-selected="false" key={isSectionSearch ? course.id : course.code} onMouseDown={(event) => event.preventDefault()} onClick={() => runSearch(isSectionSearch ? course.section : course.code)} role="option" type="button"><span><strong>{isSectionSearch ? `${t.section} ${course.section}` : course.code}</strong><small>{isSectionSearch ? `${course.code} · ${course.studyTime || "—"}` : language === "th" ? course.nameTh || course.nameEn : course.nameEn || course.nameTh}</small></span><ChevronRight size={15} /></button>)}
+                    {!isSuggesting && courseSuggestions.length === 0 ? <p>{t.noSuggestions}</p> : courseSuggestions.map((course) => <button aria-selected="false" key={isSectionSearch ? course.id : course.code} onMouseDown={(event) => event.preventDefault()} onClick={() => runSearch(course.code, isSectionSearch ? course.section : undefined)} role="option" type="button"><span><strong>{isSectionSearch ? `${t.section} ${course.section}` : course.code}</strong><small>{isSectionSearch ? `${course.code} · ${course.studyTime || "—"}` : language === "th" ? course.nameTh || course.nameEn : course.nameEn || course.nameTh}</small></span><ChevronRight size={15} /></button>)}
                   </div>}
                 </div>
               </label>

@@ -88,6 +88,7 @@ async function findRows(
 export async function GET(request: NextRequest) {
   const rawQuery = (request.nextUrl.searchParams.get("q") || "").trim().replace(/\s+/g, " ").slice(0, 128);
   const codeOrSection = rawQuery.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 16);
+  const requestedSection = (request.nextUrl.searchParams.get("section") || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 16);
   const year = Number(request.nextUrl.searchParams.get("year")) || 2569;
   const semester = Number(request.nextUrl.searchParams.get("semester")) || 1;
 
@@ -96,6 +97,13 @@ export async function GET(request: NextRequest) {
   }
 
   try {
+    if (requestedSection) {
+      const sectionRows = await findRows(requestedSection, year, semester, [
+        { attribute: "section", method: "equal" },
+      ]);
+      return NextResponse.json({ courses: sectionRows.map(sanitize) });
+    }
+
     // Prefer exact course and section codes. This keeps all sections of a
     // course together while allowing a student to jump directly to a section.
     if (codeOrSection.length >= 2) {
