@@ -196,9 +196,15 @@
 .examList small { color: var(--muted); text-align: right; }
 .noExam { margin-top: 10px; padding: 13px; border-radius: 9px; display: flex; align-items: center; gap: 7px; color: var(--muted); background: var(--soft); font-size: 10px; }
 
-.footer { max-width: 1500px; margin: 0 auto; padding: 24px clamp(20px, 4vw, 62px) 40px; border-top: 1px solid var(--line); display: flex; align-items: center; gap: 12px; color: var(--muted); }
-.footer p { margin: 0; font-size: 10px; }
-.footerMark { width: 31px; height: 31px; border-radius: 7px 7px 7px 2px; display: grid; place-items: center; flex: 0 0 auto; color: white; background: var(--tu-red); font: 800 10px Georgia, serif; }
+.footer { max-width: 1500px; margin: 0 auto; padding: 24px clamp(20px, 4vw, 62px) 40px; border-top: 1px solid var(--line); display: flex; align-items: flex-start; gap: 12px; color: var(--muted); }
+.footer p { margin: 0; font-size: 10px; line-height: 1.5; }
+.footerMark { width: 31px; height: 31px; border-radius: 7px 7px 7px 2px; display: grid; place-items: center; flex: 0 0 auto; color: white; background: var(--tu-red); font: 800 10px Georgia, serif; margin-top: 2px; }
+.footerContent { display: flex; flex-direction: column; gap: 6px; flex: 1 1 auto; }
+.footerLinks { display: flex; align-items: center; gap: 12px; }
+.footerLink { display: inline-flex; align-items: center; gap: 5px; color: var(--tu-red); font-size: 11px; font-weight: 700; transition: color .2s ease; }
+.footerLink:hover { color: var(--tu-red-dark); text-decoration: underline; }
+.footerLinkIcon { flex: 0 0 auto; }
+
 
 @media (max-width: 1120px) {
   .workspace { grid-template-columns: 340px minmax(0, 1fr); }

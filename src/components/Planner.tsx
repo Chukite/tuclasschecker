@@ -591,7 +591,18 @@ export default function Planner() {
         </section>
       </main>
 
-      <footer className={styles.footer}><span className={styles.footerMark}>TU</span><p>{t.footer}</p></footer>
+      <footer className={styles.footer}>
+        <span className={styles.footerMark}>TU</span>
+        <div className={styles.footerContent}>
+          <p>{t.footer}</p>
+          <div className={styles.footerLinks}>
+            <Link href="/credit#bug-report" className={styles.footerLink}>
+              <AlertTriangle size={12} className={styles.footerLinkIcon} />
+              <span>{language === "th" ? "แจ้งปัญหาการใช้งาน / ข้อเสนอแนะ" : "Report Bug / Feedback"}</span>
+            </Link>
+          </div>
+        </div>
+      </footer>
 
       {showLimitModal && (
         <div className={styles.modalOverlay} onClick={() => setShowLimitModal(false)}>
