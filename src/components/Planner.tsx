@@ -73,6 +73,10 @@ function courseSectionKey(course: Pick<Course, "code" | "academicYear" | "semest
   return `${course.code}:${course.academicYear}:${course.semester}`;
 }
 
+function isSectionQuery(value: string) {
+  return /^\d+$/.test(value.trim());
+}
+
 const copy = {
   th: {
     title: "จัดตารางให้ลงตัว\nก่อนกดลงทะเบียนจริง",
@@ -223,6 +227,7 @@ export default function Planner() {
   const scheduleRef = useRef<HTMLDivElement>(null);
   const t = copy[language];
   const semester = activePlanTerm;
+  const isSectionSearch = isSectionQuery(searchTerm);
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
@@ -260,6 +265,7 @@ export default function Planner() {
 
   useEffect(() => {
     const code = searchTerm.trim().toUpperCase();
+    const searchBySection = isSectionQuery(code);
     const controller = new AbortController();
     const timer = window.setTimeout(async () => {
       if (code.length < 2) {
@@ -273,7 +279,7 @@ export default function Planner() {
         const payload = await response.json();
         if (!response.ok) throw new Error(payload.error || "Suggestion search failed");
         const courses = (payload.courses || []) as Course[];
-        const unique = Array.from(new Map(courses.map((course) => [course.code, course])).values()).slice(0, 3);
+        const unique = Array.from(new Map(courses.map((course) => [searchBySection ? course.id : course.code, course])).values()).slice(0, 3);
         setCourseSuggestions(unique);
       } catch (suggestionError) {
         if (!(suggestionError instanceof DOMException && suggestionError.name === "AbortError")) setCourseSuggestions([]);
@@ -555,7 +561,7 @@ export default function Planner() {
                   <span className={styles.searchInputWrap}><Search size={18} /><input value={searchTerm} onChange={(event) => { setSearchTerm(event.target.value.toUpperCase()); setShowSuggestions(true); }} onFocus={() => setShowSuggestions(searchTerm.trim().length >= 2)} onBlur={() => window.setTimeout(() => setShowSuggestions(false), 160)} onKeyDown={(event) => { if (event.key === "Escape") setShowSuggestions(false); }} placeholder={language === "th" ? "เช่น EL105, English หรือ 910003" : "EL105, English, or 910003"} autoComplete="off" aria-autocomplete="list" aria-controls="course-suggestions" aria-expanded={showSuggestions} role="combobox" /></span>
                   {showSuggestions && <div className={styles.suggestionBox} id="course-suggestions" role="listbox">
                     <div className={styles.suggestionHeading}><span>{t.suggestionTitle}</span>{isSuggesting && <LoaderCircle className={styles.spinner} size={14} />}</div>
-                    {!isSuggesting && courseSuggestions.length === 0 ? <p>{t.noSuggestions}</p> : courseSuggestions.map((course) => <button aria-selected="false" key={course.code} onMouseDown={(event) => event.preventDefault()} onClick={() => runSearch(course.code)} role="option" type="button"><span><strong>{course.code}</strong><small>{language === "th" ? course.nameTh || course.nameEn : course.nameEn || course.nameTh}</small></span><ChevronRight size={15} /></button>)}
+                    {!isSuggesting && courseSuggestions.length === 0 ? <p>{t.noSuggestions}</p> : courseSuggestions.map((course) => <button aria-selected="false" key={isSectionSearch ? course.id : course.code} onMouseDown={(event) => event.preventDefault()} onClick={() => runSearch(isSectionSearch ? course.section : course.code)} role="option" type="button"><span><strong>{isSectionSearch ? `${t.section} ${course.section}` : course.code}</strong><small>{isSectionSearch ? `${course.code} · ${course.studyTime || "—"}` : language === "th" ? course.nameTh || course.nameEn : course.nameEn || course.nameTh}</small></span><ChevronRight size={15} /></button>)}
                   </div>}
                 </div>
               </label>
