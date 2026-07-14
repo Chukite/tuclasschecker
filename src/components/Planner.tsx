@@ -89,7 +89,9 @@ const copy = {
     noSuggestions: "ไม่พบรหัสวิชาที่ใกล้เคียง",
     results: "ผลการค้นหา",
     noResults: "ไม่พบรายวิชาในภาคเรียนนี้",
-    noResultsHint: "ตรวจรหัสวิชา หรือเปลี่ยนปีและภาคเรียนแล้วลองอีกครั้ง",
+    noResultsHint: "ตรวจรหัสวิชาหรือเทอมใหม่อีกครั้ง หรือลองใช้ข้อมูลจากปีก่อนหน้าเพื่อวางแผนล่วงหน้า",
+    previousYearResults: "ไม่พบข้อมูลในปีที่เลือก · แสดงข้อมูลจากปีการศึกษา",
+    noClassTime: "ไม่มีข้อมูลเวลาเรียน",
     section: "กลุ่ม",
     changeSection: "เปลี่ยนกลุ่ม",
     chooseSection: "เลือกกลุ่มเรียน",
@@ -148,7 +150,9 @@ const copy = {
     noSuggestions: "No matching course codes",
     results: "Search results",
     noResults: "No courses found for this term",
-    noResultsHint: "Check the code or change the academic year and semester.",
+    noResultsHint: "Check the course code or term, or use an earlier academic year to plan ahead.",
+    previousYearResults: "No data for the selected year · Showing data from academic year",
+    noClassTime: "Class time not announced",
     section: "Section",
     changeSection: "Change section",
     chooseSection: "Choose a section",
@@ -201,6 +205,7 @@ export default function Planner() {
   const [activePlanTerm, setActivePlanTerm] = useState<1 | 2 | 3>(1);
   const [searchTerm, setSearchTerm] = useState("");
   const [results, setResults] = useState<Course[]>([]);
+  const [resultsYear, setResultsYear] = useState<number | null>(null);
   const [courseSuggestions, setCourseSuggestions] = useState<Course[]>([]);
   const [selected, setSelected] = useState<PlannedCourse[]>([]);
   const [isSearching, setIsSearching] = useState(false);
@@ -331,13 +336,39 @@ export default function Planner() {
     setHasSearched(true);
     setShowSuggestions(false);
     setIsResultsExpanded(false);
+    setResultsYear(null);
     try {
-      const response = await fetch(`/api/courses?q=${encodeURIComponent(cleanCode)}&year=${year}&semester=${semester}`);
-      const payload = await response.json();
-      if (!response.ok) throw new Error(payload.error || "Search failed");
-      setResults(payload.courses || []);
+      const searchYear = async (academicYear: number) => {
+        const response = await fetch(`/api/courses?q=${encodeURIComponent(cleanCode)}&year=${academicYear}&semester=${semester}`);
+        const payload = await response.json();
+        if (!response.ok) throw new Error(payload.error || "Search failed");
+        return (payload.courses || []) as Course[];
+      };
+
+      const currentYearResults = await searchYear(year);
+      if (currentYearResults.length > 0) {
+        setResults(currentYearResults);
+        setResultsYear(null);
+      } else {
+        const earlierYears = [2568, 2567].filter((academicYear) => academicYear < year);
+        let fallbackResults: Course[] = [];
+        let fallbackYear: number | null = null;
+
+        for (const academicYear of earlierYears) {
+          const previousYearResults = await searchYear(academicYear);
+          if (previousYearResults.length > 0) {
+            fallbackResults = previousYearResults;
+            fallbackYear = academicYear;
+            break;
+          }
+        }
+
+        setResults(fallbackResults);
+        setResultsYear(fallbackYear);
+      }
     } catch (searchError) {
       setResults([]);
+      setResultsYear(null);
       setError(searchError instanceof Error ? searchError.message : "Search failed");
     } finally {
       setIsSearching(false);
@@ -379,6 +410,7 @@ export default function Planner() {
   function selectPlanTerm(planTerm: 1 | 2 | 3) {
     setActivePlanTerm(planTerm);
     setResults([]);
+    setResultsYear(null);
     setCourseSuggestions([]);
     setSearchTerm("");
     setError("");
@@ -533,6 +565,7 @@ export default function Planner() {
             {hasSearched && <div className={styles.resultsHeader}><h3>{t.results}</h3><span>{results.length}</span></div>}
             {error && <div className={styles.inlineError}><CircleAlert size={18} /><span>{error}</span></div>}
             {hasSearched && !isSearching && !error && results.length === 0 && <div className={styles.emptyResults}><BookOpen size={27} /><strong>{t.noResults}</strong><span>{t.noResultsHint}</span></div>}
+            {hasSearched && !isSearching && !error && resultsYear && <div className={styles.previousYearNotice}><CalendarDays size={15} /><span>{t.previousYearResults} <strong>{resultsYear}</strong></span></div>}
 
             <div className={styles.resultsList}>
               {results.slice(0, isResultsExpanded ? undefined : 3).map((course) => {
@@ -652,11 +685,11 @@ export default function Planner() {
                 const isPickerOpen = sectionPickerCourse === sectionKey;
 
                 return <article key={`${course.id}-${course.planYear}-${course.planTerm}`} style={{ "--course-color": COURSE_COLORS[index % COURSE_COLORS.length] } as React.CSSProperties}>
-                  <span className={styles.colorBar} /><div><strong>{course.code}</strong><h4>{language === "th" ? course.nameTh || course.nameEn : course.nameEn || course.nameTh}</h4><p>{t.section} {course.section} · {course.credits} {t.credit}</p>
+                  <span className={styles.colorBar} /><div><strong>{course.code}</strong><h4>{language === "th" ? course.nameTh || course.nameEn : course.nameEn || course.nameTh}</h4><p>{course.studyTime ? course.studyTime.replace(/\n/g, " · ") : t.noClassTime} · {course.credits} {t.credit}</p>
                     {hasMultipleSections && <div className={styles.sectionSwitch}>
                       <button aria-expanded={isPickerOpen} aria-controls={`sections-${course.id}`} className={styles.sectionSwitchButton} onClick={() => setSectionPickerCourse(isPickerOpen ? null : sectionKey)} type="button"><Repeat2 size={13} />{t.changeSection}<ChevronDown size={13} /></button>
                       {isPickerOpen && <div className={styles.sectionPicker} id={`sections-${course.id}`} role="group" aria-label={`${t.chooseSection}: ${course.code}`}>
-                        {sections.map((section) => <button className={section.id === course.id ? styles.activeSectionOption : ""} disabled={section.id === course.id} key={section.id} onClick={() => switchSection(course, section)} type="button">{t.section} {section.section}</button>)}
+                        {sections.map((section) => <button className={section.id === course.id ? styles.activeSectionOption : ""} disabled={section.id === course.id} key={section.id} onClick={() => switchSection(course, section)} type="button">{section.studyTime ? section.studyTime.replace(/\n/g, " · ") : t.noClassTime}</button>)}
                       </div>}
                     </div>}
                   </div>
