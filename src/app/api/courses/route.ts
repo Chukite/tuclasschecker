@@ -44,7 +44,9 @@ async function fetchRows(code: string, year: number, semester: number, exact = f
   url.searchParams.append("queries[]", appwriteQuery(exact ? "equal" : "startsWith", "course_code", [code]));
   url.searchParams.append("queries[]", appwriteQuery("equal", "academic_year", [year]));
   url.searchParams.append("queries[]", appwriteQuery("equal", "semester", [semester]));
-  url.searchParams.append("queries[]", appwriteQuery("limit", undefined, [50]));
+  // A single course such as EL105 can have hundreds of sections. The search
+  // UI needs the complete set so students can choose a specific section.
+  url.searchParams.append("queries[]", appwriteQuery("limit", undefined, [500]));
   url.searchParams.set("total", "false");
   url.searchParams.set("ttl", "120");
 
@@ -69,15 +71,26 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    let response = await fetchRows(code, year, semester);
-    if (!response.ok) response = await fetchRows(code, year, semester, true);
-    const payload = await response.json();
+    // Prefer an exact course-code match. A prefix lookup is retained for
+    // partial searches and suggestions, but it must not hide later sections
+    // behind results for a similarly named course.
+    let response = await fetchRows(code, year, semester, true);
+    let payload = await response.json();
 
     if (!response.ok) {
       return NextResponse.json({ error: payload.message || "Appwrite rejected the course query." }, { status: response.status });
     }
 
-    const rows = Array.isArray(payload.rows) ? payload.rows : [];
+    let rows = Array.isArray(payload.rows) ? payload.rows : [];
+    if (rows.length === 0) {
+      response = await fetchRows(code, year, semester);
+      payload = await response.json();
+      if (!response.ok) {
+        return NextResponse.json({ error: payload.message || "Appwrite rejected the course query." }, { status: response.status });
+      }
+      rows = Array.isArray(payload.rows) ? payload.rows : [];
+    }
+
     return NextResponse.json({ courses: rows.map(sanitize) });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unable to reach Appwrite.";
