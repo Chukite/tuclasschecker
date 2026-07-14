@@ -1,0 +1,478 @@
+"use client";
+
+import { FormEvent, useEffect, useMemo, useState } from "react";
+import {
+  AlertTriangle,
+  BookOpen,
+  CalendarDays,
+  Check,
+  ChevronRight,
+  CircleAlert,
+  Clock3,
+  GraduationCap,
+  Languages,
+  LoaderCircle,
+  MapPin,
+  Plus,
+  Search,
+  Share2,
+  Sparkles,
+  Trash2,
+  X,
+} from "lucide-react";
+import { findConflicts, parseExams, parseMeetings } from "@/lib/schedule";
+import type { Course, Language, PlannedCourse } from "@/lib/types";
+import styles from "./Planner.module.css";
+
+const COURSE_COLORS = ["#A61D3F", "#165D73", "#6C4B93", "#B66416", "#297052", "#91545F", "#3F5F9A"];
+const DAYS_TH = ["จันทร์", "อังคาร", "พุธ", "พฤหัส", "ศุกร์", "เสาร์", "อาทิตย์"];
+const DAYS_EN = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const START_MINUTES = 8 * 60;
+const END_MINUTES = 20 * 60;
+const HOURS = Array.from({ length: 13 }, (_, index) => index + 8);
+
+type StoredPlannedCourse = Course & {
+  planYear?: unknown;
+  planTerm?: unknown;
+};
+
+function parsePlanYear(value: unknown): PlannedCourse["planYear"] | null {
+  const year = Number(value);
+  return [1, 2, 3, 4].includes(year) ? year as PlannedCourse["planYear"] : null;
+}
+
+function parsePlanTerm(value: unknown): PlannedCourse["planTerm"] | null {
+  const term = Number(value);
+  return [1, 2, 3].includes(term) ? term as PlannedCourse["planTerm"] : null;
+}
+
+function restoreCourses(value: string | null): PlannedCourse[] {
+  if (!value) return [];
+  const parsed: unknown = JSON.parse(value);
+  if (!Array.isArray(parsed)) return [];
+
+  return parsed
+    .filter((course): course is StoredPlannedCourse => typeof course === "object" && course !== null)
+    .map((course) => ({
+      ...course,
+      planYear: parsePlanYear(course.planYear) ?? 1,
+      planTerm: parsePlanTerm(course.planTerm) ?? 1,
+    }));
+}
+
+const copy = {
+  th: {
+    tagline: "วางแผนก่อนลงทะเบียน",
+    title: "จัดตารางให้ลงตัว\nก่อนกดลงทะเบียนจริง",
+    subtitle: "ค้นหารายวิชาของธรรมศาสตร์ เลือกเซกชัน แล้วเช็กเวลาเรียนและเวลาสอบชนกันในที่เดียว",
+    dataSource: "ข้อมูลรายวิชาจาก Appwrite",
+    searchTitle: "ค้นหารายวิชา",
+    searchHint: "ใช้รหัสวิชา เช่น TU100 หรือ CS101",
+    year: "ปีการศึกษา",
+    semester: "ภาคเรียน",
+    courseCode: "รหัสวิชา",
+    search: "ค้นหา",
+    searching: "กำลังค้นหา",
+    suggestions: "ลองค้นหา",
+    suggestionTitle: "รายวิชาที่แนะนำ",
+    noSuggestions: "ไม่พบรหัสวิชาที่ใกล้เคียง",
+    results: "ผลการค้นหา",
+    noResults: "ไม่พบรายวิชาในภาคเรียนนี้",
+    noResultsHint: "ตรวจรหัสวิชา หรือเปลี่ยนปีและภาคเรียนแล้วลองอีกครั้ง",
+    section: "กลุ่ม",
+    seats: "ที่นั่งว่าง",
+    full: "เต็ม",
+    add: "เพิ่มลงตาราง",
+    selected: "เลือกแล้ว",
+    schedule: "ตารางของฉัน",
+    fourYearPlan: "แผนการเรียน 4 ปี",
+    studyYear: "ชั้นปี",
+    yearShort: "ปี",
+    termShort: "ภาค",
+    summer: "ฤดูร้อน",
+    termCredits: "ภาคนี้",
+    yearCredits: "ปีนี้",
+    allCredits: "รวม 4 ปี",
+    saved: "บันทึกอัตโนมัติในเครื่องนี้",
+    share: "คัดลอกรายวิชา",
+    copied: "คัดลอกแล้ว",
+    clear: "ล้างรายวิชาภาคนี้",
+    ready: "ตารางลงตัว",
+    readyHint: "ยังไม่พบเวลาเรียนหรือเวลาสอบชนกัน",
+    conflict: "พบเวลาชนกัน",
+    conflictHint: "ตรวจสอบคู่รายวิชาด้านล่างก่อนลงทะเบียน",
+    emptyTitle: "ภาคเรียนนี้ยังไม่มีรายวิชา",
+    emptyHint: "ค้นหารหัสวิชาทางซ้าย แล้วเพิ่มลงในชั้นปีและภาคเรียนที่กำลังเปิดอยู่",
+    credit: "หน่วยกิต",
+    courses: "วิชา",
+    selectedCourses: "รายวิชาที่เลือก",
+    examPlan: "กำหนดการสอบ",
+    noExam: "ยังไม่ระบุวันสอบ",
+    midterm: "กลางภาค",
+    final: "ปลายภาค",
+    classConflict: "เวลาเรียนชนกัน",
+    examConflict: "เวลาสอบชนกัน",
+    remove: "นำออก",
+    privacy: "ตารางถูกเก็บไว้เฉพาะในเบราว์เซอร์ของคุณ",
+    footer: "เครื่องมือช่วยวางแผนสำหรับนักศึกษา มธ. ไม่ได้มีส่วนเกี่ยวกับส่วนกลางของมธ. แต่อย่างใด  โปรดตรวจสอบข้อมูลกับ REG TU อีกครั้งก่อนลงทะเบียน",
+  },
+  en: {
+    tagline: "Plan before registration",
+    title: "Build a schedule that fits before you register.",
+    subtitle: "Search Thammasat courses, choose sections, and check class and exam conflicts in one place.",
+    dataSource: "Course data from Appwrite",
+    searchTitle: "Find a course",
+    searchHint: "Use a course code such as TU100 or CS101",
+    year: "Academic year",
+    semester: "Semester",
+    courseCode: "Course code",
+    search: "Search",
+    searching: "Searching",
+    suggestions: "Try",
+    suggestionTitle: "Suggested courses",
+    noSuggestions: "No matching course codes",
+    results: "Search results",
+    noResults: "No courses found for this term",
+    noResultsHint: "Check the code or change the academic year and semester.",
+    section: "Section",
+    seats: "Seats left",
+    full: "Full",
+    add: "Add to schedule",
+    selected: "Selected",
+    schedule: "My schedule",
+    fourYearPlan: "Four-year study plan",
+    studyYear: "Study year",
+    yearShort: "Year",
+    termShort: "Term",
+    summer: "Summer",
+    termCredits: "This term",
+    yearCredits: "This year",
+    allCredits: "All 4 years",
+    saved: "Saved automatically on this device",
+    share: "Copy course list",
+    copied: "Copied",
+    clear: "Clear this term",
+    ready: "Schedule looks good",
+    readyHint: "No class or exam conflicts found",
+    conflict: "Conflicts found",
+    conflictHint: "Review the course pairs below before registering",
+    emptyTitle: "No courses in this term yet",
+    emptyHint: "Search on the left, then add a section to the study year and term currently open.",
+    credit: "credits",
+    courses: "courses",
+    selectedCourses: "Selected courses",
+    examPlan: "Exam plan",
+    noExam: "Exam date not announced",
+    midterm: "Midterm",
+    final: "Final",
+    classConflict: "Class time overlap",
+    examConflict: "Exam time overlap",
+    remove: "Remove",
+    privacy: "Your schedule is stored only in this browser",
+    footer: "A planning tool for TU students. Always verify course data with REG TU before registration.",
+  },
+};
+
+export default function Planner() {
+  const [language, setLanguage] = useState<Language>("th");
+  const [year, setYear] = useState(2569);
+  const [semester, setSemester] = useState(1);
+  const [activePlanYear, setActivePlanYear] = useState<1 | 2 | 3 | 4>(1);
+  const [activePlanTerm, setActivePlanTerm] = useState<1 | 2 | 3>(1);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [results, setResults] = useState<Course[]>([]);
+  const [courseSuggestions, setCourseSuggestions] = useState<Course[]>([]);
+  const [selected, setSelected] = useState<PlannedCourse[]>([]);
+  const [isSearching, setIsSearching] = useState(false);
+  const [isSuggesting, setIsSuggesting] = useState(false);
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  const [hasSearched, setHasSearched] = useState(false);
+  const [error, setError] = useState("");
+  const [copied, setCopied] = useState(false);
+  const [hasLoaded, setHasLoaded] = useState(false);
+  const t = copy[language];
+
+  useEffect(() => {
+    const frame = window.requestAnimationFrame(() => {
+      try {
+        const restoredCourses = restoreCourses(localStorage.getItem("tu-class-check:schedule"));
+        setSelected(restoredCourses);
+        const storedLanguage = localStorage.getItem("tu-class-check:language") as Language | null;
+        if (storedLanguage === "th" || storedLanguage === "en") setLanguage(storedLanguage);
+        const storedYear = parsePlanYear(localStorage.getItem("tu-class-check:plan-year"));
+        const nextYear = storedYear ?? restoredCourses[0]?.planYear ?? 1;
+        const storedTerm = parsePlanTerm(localStorage.getItem("tu-class-check:plan-term"));
+        const nextTerm = storedTerm ?? restoredCourses.find((course) => course.planYear === nextYear)?.planTerm ?? 1;
+        setActivePlanYear(nextYear);
+        setActivePlanTerm(nextTerm);
+      } catch { /* Ignore unreadable local state. */ }
+      setHasLoaded(true);
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, []);
+
+  useEffect(() => {
+    if (hasLoaded) localStorage.setItem("tu-class-check:schedule", JSON.stringify(selected));
+  }, [selected, hasLoaded]);
+
+  useEffect(() => {
+    document.documentElement.lang = language;
+    if (hasLoaded) localStorage.setItem("tu-class-check:language", language);
+  }, [language, hasLoaded]);
+
+  useEffect(() => {
+    if (!hasLoaded) return;
+    localStorage.setItem("tu-class-check:plan-year", String(activePlanYear));
+    localStorage.setItem("tu-class-check:plan-term", String(activePlanTerm));
+  }, [activePlanYear, activePlanTerm, hasLoaded]);
+
+  useEffect(() => {
+    const code = searchTerm.trim().toUpperCase();
+    const controller = new AbortController();
+    const timer = window.setTimeout(async () => {
+      if (code.length < 2) {
+        setCourseSuggestions([]);
+        setIsSuggesting(false);
+        return;
+      }
+      setIsSuggesting(true);
+      try {
+        const response = await fetch(`/api/courses?q=${encodeURIComponent(code)}&year=${year}&semester=${semester}`, { signal: controller.signal });
+        const payload = await response.json();
+        if (!response.ok) throw new Error(payload.error || "Suggestion search failed");
+        const courses = (payload.courses || []) as Course[];
+        const unique = Array.from(new Map(courses.map((course) => [course.code, course])).values()).slice(0, 3);
+        setCourseSuggestions(unique);
+      } catch (suggestionError) {
+        if (!(suggestionError instanceof DOMException && suggestionError.name === "AbortError")) setCourseSuggestions([]);
+      } finally {
+        if (!controller.signal.aborted) setIsSuggesting(false);
+      }
+    }, code.length < 2 ? 0 : 320);
+
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [searchTerm, year, semester]);
+
+  const activeCourses = useMemo(
+    () => selected.filter((course) => course.planYear === activePlanYear && course.planTerm === activePlanTerm),
+    [selected, activePlanYear, activePlanTerm],
+  );
+  const meetings = useMemo(() => activeCourses.flatMap(parseMeetings), [activeCourses]);
+  const exams = useMemo(() => activeCourses.flatMap(parseExams), [activeCourses]);
+  const conflicts = useMemo(() => findConflicts(activeCourses), [activeCourses]);
+  const termCredits = activeCourses.reduce((sum, course) => sum + (Number.parseFloat(course.credits) || 0), 0);
+  const yearCredits = selected.filter((course) => course.planYear === activePlanYear).reduce((sum, course) => sum + (Number.parseFloat(course.credits) || 0), 0);
+  const allCredits = selected.reduce((sum, course) => sum + (Number.parseFloat(course.credits) || 0), 0);
+  const conflictingCodes = new Set(conflicts.flatMap((item) => [item.first, item.second]));
+
+  async function runSearch(code = searchTerm) {
+    const cleanCode = code.trim().toUpperCase();
+    if (cleanCode.length < 2) return;
+    setSearchTerm(cleanCode);
+    setIsSearching(true);
+    setError("");
+    setHasSearched(true);
+    setShowSuggestions(false);
+    try {
+      const response = await fetch(`/api/courses?q=${encodeURIComponent(cleanCode)}&year=${year}&semester=${semester}`);
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error || "Search failed");
+      setResults(payload.courses || []);
+    } catch (searchError) {
+      setResults([]);
+      setError(searchError instanceof Error ? searchError.message : "Search failed");
+    } finally {
+      setIsSearching(false);
+    }
+  }
+
+  function submitSearch(event: FormEvent) {
+    event.preventDefault();
+    runSearch();
+  }
+
+  function addCourse(course: Course) {
+    const plannedCourse: PlannedCourse = { ...course, planYear: activePlanYear, planTerm: activePlanTerm };
+    setSelected((current) => [
+      ...current.filter((item) => !(item.code === course.code && item.planYear === activePlanYear && item.planTerm === activePlanTerm)),
+      plannedCourse,
+    ]);
+  }
+
+  async function copySchedule() {
+    const text = activeCourses.map((course) => `${course.code} ${language === "th" ? "กลุ่ม" : "section"} ${course.section}`).join("\n");
+    await navigator.clipboard.writeText(text);
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 1800);
+  }
+
+  const days = language === "th" ? DAYS_TH : DAYS_EN;
+  const planTermLabel = activePlanTerm === 3 ? t.summer : `${t.termShort} ${activePlanTerm}`;
+
+  return (
+    <div className={styles.appShell}>
+      <header className={styles.header}>
+        <a className={styles.brand} href="#top" aria-label="TU Class Check">
+          <span className={styles.brandMark}><span>TU</span></span>
+          <span><strong>TU class check</strong><small>{language === "th" ? "ตัวช่วยจัดตารางเรียน" : "Schedule planner"}</small></span>
+        </a>
+        <div className={styles.headerActions}>
+          <span className={styles.dataBadge}><span className={styles.liveDot} />{t.dataSource}</span>
+          <button className={styles.languageToggle} onClick={() => setLanguage(language === "th" ? "en" : "th")} type="button">
+            <Languages size={16} /> {language === "th" ? "EN" : "ไทย"}
+          </button>
+        </div>
+      </header>
+
+      <main id="top">
+        <section className={styles.hero}>
+          <div className={styles.heroCopy}>
+            <p className={styles.eyebrow}><Sparkles size={15} /> {t.tagline}</p>
+            <h1>{t.title}</h1>
+            <p>{t.subtitle}</p>
+          </div>
+          <div className={styles.heroNote} aria-hidden="true">
+            <span>09:30</span><span className={styles.heroLine} /><span>12:30</span>
+            <strong>{language === "th" ? "ไม่ชน ก็ลงตัว" : "No clash. Good to go."}</strong>
+          </div>
+        </section>
+
+        <section className={styles.workspace}>
+          <aside className={styles.searchPanel}>
+            <div className={styles.panelHeading}>
+              <div><span className={styles.step}>1</span><h2>{t.searchTitle}</h2></div>
+              <p>{t.searchHint}</p>
+            </div>
+
+            <form onSubmit={submitSearch} className={styles.searchForm}>
+              <div className={styles.termFields}>
+                <label>{t.year}<select value={year} onChange={(event) => setYear(Number(event.target.value))}><option>2569</option><option>2568</option><option>2567</option></select></label>
+                <label>{t.semester}<select value={semester} onChange={(event) => setSemester(Number(event.target.value))}><option value={1}>1</option><option value={2}>2</option><option value={3}>3</option></select></label>
+              </div>
+              <label className={styles.searchLabel}>{t.courseCode}
+                <div className={styles.searchControl}>
+                  <span className={styles.searchInputWrap}><Search size={18} /><input value={searchTerm} onChange={(event) => { setSearchTerm(event.target.value.toUpperCase()); setShowSuggestions(true); }} onFocus={() => setShowSuggestions(searchTerm.trim().length >= 2)} onBlur={() => window.setTimeout(() => setShowSuggestions(false), 160)} onKeyDown={(event) => { if (event.key === "Escape") setShowSuggestions(false); }} placeholder="เช่น AC201" autoComplete="off" aria-autocomplete="list" aria-controls="course-suggestions" aria-expanded={showSuggestions} role="combobox" /></span>
+                  {showSuggestions && <div className={styles.suggestionBox} id="course-suggestions" role="listbox">
+                    <div className={styles.suggestionHeading}><span>{t.suggestionTitle}</span>{isSuggesting && <LoaderCircle className={styles.spinner} size={14} />}</div>
+                    {!isSuggesting && courseSuggestions.length === 0 ? <p>{t.noSuggestions}</p> : courseSuggestions.map((course) => <button aria-selected="false" key={course.code} onMouseDown={(event) => event.preventDefault()} onClick={() => runSearch(course.code)} role="option" type="button"><span><strong>{course.code}</strong><small>{language === "th" ? course.nameTh || course.nameEn : course.nameEn || course.nameTh}</small></span><ChevronRight size={15} /></button>)}
+                  </div>}
+                </div>
+              </label>
+              <button className={styles.searchButton} disabled={isSearching || searchTerm.trim().length < 2} type="submit">
+                {isSearching ? <LoaderCircle className={styles.spinner} size={18} /> : <Search size={18} />} {isSearching ? t.searching : t.search}
+              </button>
+            </form>
+
+            {!hasSearched && <div className={styles.suggestions}><span>{t.suggestions}</span>{["AC201", "TU100", "CS101"].map((code) => <button key={code} onClick={() => runSearch(code)} type="button">{code}<ChevronRight size={14} /></button>)}</div>}
+
+            {hasSearched && <div className={styles.resultsHeader}><h3>{t.results}</h3><span>{results.length}</span></div>}
+            {error && <div className={styles.inlineError}><CircleAlert size={18} /><span>{error}</span></div>}
+            {hasSearched && !isSearching && !error && results.length === 0 && <div className={styles.emptyResults}><BookOpen size={27} /><strong>{t.noResults}</strong><span>{t.noResultsHint}</span></div>}
+
+            <div className={styles.resultsList}>
+              {results.map((course) => {
+                const isSelected = activeCourses.some((item) => item.id === course.id);
+                return <article className={`${styles.courseResult} ${isSelected ? styles.resultSelected : ""}`} key={course.id}>
+                  <div className={styles.courseTop}><div><strong>{course.code}</strong><span>{t.section} {course.section}</span></div></div>
+                  <h4>{language === "th" ? course.nameTh || course.nameEn : course.nameEn || course.nameTh}</h4>
+                  <div className={styles.courseMeta}>{course.studyTime ? <span><Clock3 size={14} />{course.studyTime.replace(/\n/g, " · ")}</span> : <span><Clock3 size={14} />—</span>}<span><GraduationCap size={14} />{course.credits} {t.credit}</span></div>
+                  <button type="button" disabled={isSelected} onClick={() => addCourse(course)}>{isSelected ? <Check size={16} /> : <Plus size={16} />}{isSelected ? t.selected : t.add}</button>
+                </article>;
+              })}
+            </div>
+          </aside>
+
+          <section className={styles.schedulePanel}>
+            <div className={styles.scheduleHeading}>
+              <div><span className={styles.step}>2</span><div><h2>{t.schedule}</h2><p>{t.fourYearPlan} · {t.yearShort} {activePlanYear} · {planTermLabel}</p></div></div>
+              <div className={styles.scheduleActions}>
+                <span className={styles.saveState}><Check size={14} />{t.saved}</span>
+                <button disabled={!activeCourses.length} onClick={copySchedule} type="button"><Share2 size={16} />{copied ? t.copied : t.share}</button>
+                <button className={styles.iconButton} disabled={!activeCourses.length} onClick={() => setSelected((current) => current.filter((course) => course.planYear !== activePlanYear || course.planTerm !== activePlanTerm))} title={t.clear} type="button"><Trash2 size={17} /></button>
+              </div>
+            </div>
+
+            <div className={styles.planControls}>
+              <div className={styles.yearTabs} aria-label={t.studyYear}>
+                {[1, 2, 3, 4].map((planYear) => <button className={activePlanYear === planYear ? styles.activePlanTab : ""} key={planYear} onClick={() => setActivePlanYear(planYear as 1 | 2 | 3 | 4)} type="button"><small>{t.studyYear}</small><strong>{planYear}</strong></button>)}
+              </div>
+              <div className={styles.termTabs}>
+                {[1, 2, 3].map((planTerm) => <button className={activePlanTerm === planTerm ? styles.activeTermTab : ""} key={planTerm} onClick={() => setActivePlanTerm(planTerm as 1 | 2 | 3)} type="button">{planTerm === 3 ? t.summer : `${t.termShort} ${planTerm}`}</button>)}
+              </div>
+            </div>
+
+            <div className={styles.creditSummary}>
+              <div><span>{t.termCredits}</span><strong>{termCredits}</strong><small>{t.credit}</small></div>
+              <div><span>{t.yearCredits}</span><strong>{yearCredits}</strong><small>{t.credit}</small></div>
+              <div><span>{t.allCredits}</span><strong>{allCredits}</strong><small>{t.credit}</small></div>
+            </div>
+
+            <div aria-live="polite" className={`${styles.statusCard} ${conflicts.length ? styles.statusConflict : ""}`} role={conflicts.length ? "alert" : undefined}>
+              <span className={styles.statusIcon}>{conflicts.length ? <AlertTriangle size={22} /> : <Check size={22} />}</span>
+              <div><strong>{conflicts.length ? `${t.conflict} · ${conflicts.length}` : t.ready}</strong><span>{conflicts.length ? t.conflictHint : t.readyHint}</span></div>
+              <span className={styles.statusCount}>{conflicts.length || activeCourses.length}</span>
+            </div>
+
+            {activeCourses.length === 0 ? <div className={styles.emptySchedule}>
+              <div className={styles.emptyCalendar}><CalendarDays size={34} /><span>+</span></div><strong>{t.emptyTitle}</strong><p>{t.emptyHint}</p>
+            </div> : <>
+              <div className={styles.weekScroll}>
+                <div className={styles.timelineHeader}>
+                  <span className={styles.timelineCorner}>{language === "th" ? "วัน / เวลา" : "Day / time"}</span>
+                  <div className={styles.timeHeader}>{HOURS.map((hour, index) => <span key={hour} style={{ left: `${((hour * 60 - START_MINUTES) / (END_MINUTES - START_MINUTES)) * 100}%`, transform: index === 0 ? "none" : index === HOURS.length - 1 ? "translateX(-100%)" : "translateX(-50%)" }}>{String(hour).padStart(2, "0")}:00</span>)}</div>
+                </div>
+                <div className={styles.timelineBody}>
+                  {days.map((day, dayIndex) => {
+                    const dayMeetings = meetings.filter((meeting) => meeting.day === dayIndex);
+                    return <div className={styles.dayRow} key={day}>
+                      <div className={styles.dayLabel}><small>{dayIndex + 1}</small><strong>{day}</strong></div>
+                      <div className={styles.dayTrack}>
+                    {dayMeetings.map((meeting) => {
+                      const courseIndex = activeCourses.findIndex((course) => course.id === meeting.courseId);
+                      const course = activeCourses[courseIndex];
+                      const left = ((meeting.start - START_MINUTES) / (END_MINUTES - START_MINUTES)) * 100;
+                      const blockWidth = ((meeting.end - meeting.start) / (END_MINUTES - START_MINUTES)) * 100;
+                      const overlapping = dayMeetings.filter((other) => meeting.start < other.end && other.start < meeting.end);
+                      const slot = overlapping.findIndex((other) => other.courseId === meeting.courseId && other.start === meeting.start);
+                      const laneHeight = 100 / overlapping.length;
+                      return <div className={`${styles.classBlock} ${conflictingCodes.has(meeting.courseCode) ? styles.blockConflict : ""}`} key={`${meeting.courseId}-${meeting.day}-${meeting.start}`} style={{ "--course-color": COURSE_COLORS[courseIndex % COURSE_COLORS.length], left: `${Math.max(0, left)}%`, width: `${Math.max(3, blockWidth)}%`, top: `calc(${slot * laneHeight}% + 3px)`, height: `calc(${laneHeight}% - 6px)` } as React.CSSProperties}>
+                        <strong>{meeting.courseCode}</strong><span>{meeting.startLabel}–{meeting.endLabel}</span><small><MapPin size={11} />{meeting.room}</small><em>{t.section} {course.section}</em>
+                      </div>;
+                    })}
+                      </div>
+                    </div>;})}
+                </div>
+              </div>
+
+              <div className={styles.mobileAgenda}>{days.map((day, dayIndex) => {
+                const dayMeetings = meetings.filter((meeting) => meeting.day === dayIndex);
+                if (!dayMeetings.length) return null;
+                return <div key={day}><h4>{day}</h4>{dayMeetings.map((meeting) => <div key={`${meeting.courseId}-${meeting.start}`}><span>{meeting.startLabel}<small>{meeting.endLabel}</small></span><strong>{meeting.courseCode}</strong><em>{meeting.room}</em></div>)}</div>;
+              })}</div>
+            </>}
+
+            {conflicts.length > 0 && <div className={styles.conflictList}>{conflicts.map((item) => <div key={item.id}><AlertTriangle size={18} /><span><strong>{item.kind === "class" ? t.classConflict : t.examConflict}</strong><small>{item.first} × {item.second} · {item.detail}</small></span></div>)}</div>}
+
+            {activeCourses.length > 0 && <div className={styles.selectedSection}>
+              <div className={styles.sectionTitle}><h3>{t.selectedCourses}</h3><span>{t.privacy}</span></div>
+              <div className={styles.selectedGrid}>{activeCourses.map((course, index) => <article key={`${course.id}-${course.planYear}-${course.planTerm}`} style={{ "--course-color": COURSE_COLORS[index % COURSE_COLORS.length] } as React.CSSProperties}>
+                <span className={styles.colorBar} /><div><strong>{course.code}</strong><h4>{language === "th" ? course.nameTh || course.nameEn : course.nameEn || course.nameTh}</h4><p>{t.section} {course.section} · {course.credits} {t.credit}</p></div>
+                <button type="button" onClick={() => setSelected((current) => current.filter((item) => !(item.id === course.id && item.planYear === course.planYear && item.planTerm === course.planTerm)))} title={t.remove}><X size={17} /></button>
+              </article>)}</div>
+            </div>}
+
+            {activeCourses.length > 0 && <div className={styles.examSection}>
+              <div className={styles.sectionTitle}><h3>{t.examPlan}</h3><span>{exams.length}</span></div>
+              {exams.length ? <div className={styles.examList}>{exams.map((exam) => <div key={`${exam.courseId}-${exam.type}`}><span className={styles.examType}>{exam.type === "MIDTERM" ? t.midterm : t.final}</span><strong>{exam.courseCode}</strong><span>{exam.date}</span><span>{exam.timeLabel}</span><small>{exam.room}</small></div>)}</div> : <div className={styles.noExam}><CalendarDays size={18} />{t.noExam}</div>}
+            </div>}
+          </section>
+        </section>
+      </main>
+
+      <footer className={styles.footer}><span className={styles.footerMark}>TU</span><p>{t.footer}</p></footer>
+    </div>
+  );
+}

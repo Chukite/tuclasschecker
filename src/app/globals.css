@@ -1,0 +1,43 @@
+@font-face {
+  font-family: "Thammasat Bold";
+  src: url("/fonts/TUFont.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+:root {
+  --tu-red: #a61d3f;
+  --tu-red-dark: #7c1732;
+  --ink: #17201d;
+  --muted: #68716d;
+  --paper: #f4f5f2;
+  --surface: #ffffff;
+  --line: #dfe3df;
+  --soft: #edf0ec;
+  --success: #1f7251;
+  --warning: #b44b32;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--paper);
+  font-family: "Noto Sans Thai", Tahoma, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+button, input, select { font: inherit; }
+strong, b, h1, h2, h3, h4, h5, h6, button, label {
+  font-family: "Thammasat Bold", "Noto Sans Thai", Tahoma, Arial, sans-serif;
+}
+button, select { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+a { color: inherit; text-decoration: none; }
+::selection { color: white; background: var(--tu-red); }
+:focus-visible { outline: 3px solid rgba(166, 29, 63, .28); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+}
