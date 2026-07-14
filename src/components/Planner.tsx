@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import {
   AlertTriangle,
   BookOpen,
@@ -13,6 +14,7 @@ import {
   Clock3,
   Download,
   GraduationCap,
+  Heart,
   Languages,
   LoaderCircle,
   MapPin,
@@ -68,7 +70,6 @@ const copy = {
   th: {
     title: "จัดตารางให้ลงตัว\nก่อนกดลงทะเบียนจริง",
     subtitle: "ค้นหารายวิชาของธรรมศาสตร์ เลือกเซกชัน แล้วเช็กเวลาเรียนและเวลาสอบชนกันในที่เดียว",
-    dataSource: "ข้อมูลรายวิชาจาก Appwrite",
     searchTitle: "ค้นหารายวิชา",
     searchHint: "ใช้รหัสวิชา เช่น TU100 หรือ CS101",
     year: "ปีการศึกษา",
@@ -117,7 +118,7 @@ const copy = {
     examConflict: "เวลาสอบชนกัน",
     remove: "นำออก",
     privacy: "ตารางถูกเก็บไว้เฉพาะในเบราว์เซอร์ของคุณ",
-    footer: "เครื่องมือช่วยวางแผนสำหรับนักศึกษา มธ. ไม่ได้มีส่วนเกี่ยวกับส่วนกลางของมธ. แต่อย่างใด  โปรดตรวจสอบข้อมูลกับ REG TU อีกครั้งก่อนลงทะเบียน",
+    footer: "เครื่องมือช่วยวางแผนสำหรับนักศึกษา มธ. ไม่ได้มีส่วนเกี่ยวกับส่วนกลางของมธ. แต่อย่างใด  โปรดตรวจสอบข้อมูลกับ REG TU อีกครั้งก่อนลงทะเบียน · Credit: ชูเกียรติ ชูพร้อม",
     showMore: "แสดงเพิ่มเติม",
     showLess: "แสดงน้อยลง",
     exportImage: "บันทึกรูปภาพ",
@@ -126,7 +127,6 @@ const copy = {
   en: {
     title: "Build a schedule that fits before you register.",
     subtitle: "Search Thammasat courses, choose sections, and check class and exam conflicts in one place.",
-    dataSource: "Course data from Appwrite",
     searchTitle: "Find a course",
     searchHint: "Use a course code such as TU100 or CS101",
     year: "Academic year",
@@ -175,7 +175,7 @@ const copy = {
     examConflict: "Exam time overlap",
     remove: "Remove",
     privacy: "Your schedule is stored only in this browser",
-    footer: "A planning tool for TU students. Always verify course data with REG TU before registration.",
+    footer: "A planning tool for TU students. Always verify course data with REG TU before registration. · Credit: ชูเกียรติ ชูพร้อม",
     showMore: "Show more",
     showLess: "Show less",
     exportImage: "Export Image",
@@ -412,7 +412,10 @@ export default function Planner() {
           <span><strong>TU class check</strong><small>{language === "th" ? "ตัวช่วยจัดตารางเรียน" : "Schedule planner"}</small></span>
         </a>
         <div className={styles.headerActions}>
-          <span className={styles.dataBadge}><span className={styles.liveDot} />{t.dataSource}</span>
+          <Link href="/credit" className={styles.creditLink}>
+            <Heart size={16} className={styles.heartIcon} />
+            <span>{language === "th" ? "ผู้จัดทำ" : "Credit"}</span>
+          </Link>
           <button className={styles.languageToggle} onClick={() => setLanguage(language === "th" ? "en" : "th")} type="button">
             <Languages size={16} /> {language === "th" ? "EN" : "ไทย"}
           </button>

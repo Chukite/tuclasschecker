@@ -1,4 +1,16 @@
-.appShell { min-height: 100vh; }
+.appShell {
+  min-height: 100vh;
+  opacity: 0;
+  transform: translateY(8px);
+  animation: fadeInApp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes fadeInApp {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
 .header {
   height: 74px; padding: 0 clamp(20px, 4vw, 62px); display: flex; align-items: center; justify-content: space-between;
   border-bottom: 1px solid var(--line); background: rgba(255,255,255,.92); position: sticky; top: 0; z-index: 50; backdrop-filter: blur(14px);
@@ -13,11 +25,14 @@
 .brand strong { font-size: 18px; letter-spacing: -.3px; }
 .brand small { color: var(--muted); font-size: 11px; margin-top: 5px; }
 .headerActions { display: flex; align-items: center; gap: 10px; }
-.dataBadge, .languageToggle { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; color: var(--muted); font-size: 12px; font-weight: 600; }
+.dataBadge, .languageToggle, .creditLink { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; color: var(--muted); font-size: 12px; font-weight: 600; }
 .dataBadge { padding: 8px 12px; display: flex; align-items: center; gap: 7px; }
 .liveDot { width: 7px; height: 7px; border-radius: 99px; background: #27a66f; box-shadow: 0 0 0 4px rgba(39,166,111,.12); }
 .languageToggle { height: 36px; padding: 0 12px; display: flex; align-items: center; gap: 7px; color: var(--ink); }
 .languageToggle:hover { border-color: #aeb5b1; background: var(--soft); }
+.creditLink { height: 36px; padding: 0 12px; display: flex; align-items: center; gap: 7px; color: var(--tu-red); text-decoration: none; }
+.creditLink:hover { border-color: var(--tu-red); background: #fdf5f6; color: var(--tu-red-dark); }
+.heartIcon { fill: currentColor; }
 
 .hero {
   max-width: 1500px; margin: 0 auto; padding: clamp(48px, 7vw, 92px) clamp(20px, 4vw, 62px) 44px;
