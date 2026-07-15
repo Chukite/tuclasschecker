@@ -42,10 +42,9 @@ type ImportErrorCode = "invalid" | "unsupported" | "too-large" | "empty" | "reso
 const copy = {
   th: {
     back: "กลับไปหน้าจัดตาราง",
-    eyebrow: "TUCC1 · โต๊ะตรวจแผน",
+    eyebrow: "TUCC1 · ตรวจสอบวิชา",
     title: "ตรวจแผนที่แชร์มา\nก่อนเพิ่มลงตารางของคุณ",
     subtitle: "ลิงก์นี้ยังไม่ได้แก้ไขข้อมูลใด ๆ ระบบกำลังเทียบกับข้อมูลรายวิชาล่าสุดและแผนที่บันทึกอยู่ในเครื่องนี้",
-    privacy: "Seed อยู่ในส่วน fragment ของลิงก์ จึงไม่ถูกส่งไปกับคำขอหน้าเว็บตามปกติ",
     loadingTitle: "กำลังเตรียมตัวอย่างแผน",
     loadingHint: "ตรวจ Seed และค้นหารายวิชาล่าสุดแบบจำกัดจำนวนคำขอพร้อมกัน",
     resolved: "ตรวจแล้ว",
@@ -119,7 +118,6 @@ const copy = {
     eyebrow: "TUCC1 · Plan transfer desk",
     title: "Review the shared plan\nbefore it touches your schedule.",
     subtitle: "Nothing has changed yet. This page compares the seed with the latest course data and the plan stored for this browser.",
-    privacy: "The seed stays in the URL fragment, so normal page requests do not send it to the server.",
     loadingTitle: "Preparing your plan preview",
     loadingHint: "Validating the seed and resolving current courses with bounded concurrency.",
     resolved: "Resolved",
@@ -360,13 +358,12 @@ export default function ScheduleImportPage() {
             <h1>{t.title}</h1>
             <p>{t.subtitle}</p>
           </div>
-          <aside className={styles.routeCard} aria-label={t.privacy}>
+          <aside className={styles.routeCard}>
             <span><Check size={15} />TUCC1</span>
             <i aria-hidden="true" />
             <span><ShieldCheck size={15} />{language === "th" ? "ตัวอย่าง" : "Preview"}</span>
             <i aria-hidden="true" />
             <span><GraduationCap size={15} />{language === "th" ? "แผนของฉัน" : "My plan"}</span>
-            <p>{t.privacy}</p>
           </aside>
         </section>
 
