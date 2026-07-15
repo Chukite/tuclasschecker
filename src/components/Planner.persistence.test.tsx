@@ -1,0 +1,328 @@
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { AuthUser, CloudSchedule } from "@/lib/appwrite";
+import type { PlannedCourse } from "@/lib/types";
+
+const fixtures = vi.hoisted(() => {
+  const course = (code: string, id: string) => ({
+    id,
+    academicYear: 2569,
+    semester: 1,
+    code,
+    nameTh: code,
+    nameEn: code,
+    section: "910001",
+    credits: "3",
+    studyTime: "MON 09:30-12:30 SC101",
+    testTime: "",
+    campus: "RANGSIT",
+    instructor: "Instructor",
+    capacity: 30,
+    enrolled: 0,
+    available: 30,
+    note: "",
+    planYear: 1,
+    planTerm: 1,
+  });
+
+  return {
+    guestCourse: course("GUEST101", "guest-course"),
+    courseA: course("ACC101", "account-a-course"),
+    courseB: course("ACC202", "account-b-course"),
+    courseC: course("ACC303", "account-c-course"),
+    userA: { $id: "account-a", email: "a@example.com" },
+    userB: { $id: "account-b", email: "b@example.com" },
+  };
+});
+
+const appwrite = vi.hoisted(() => ({
+  getCurrentUser: vi.fn(),
+  loadCloudSchedule: vi.fn(),
+  saveCloudSchedule: vi.fn(),
+}));
+
+vi.mock("@/lib/appwrite", () => ({
+  getCurrentUser: appwrite.getCurrentUser,
+  loadCloudSchedule: appwrite.loadCloudSchedule,
+  saveCloudSchedule: appwrite.saveCloudSchedule,
+}));
+
+vi.mock("@/components/AuthMenu", () => ({
+  default: ({
+    user,
+    onAuthenticated,
+    onSignedOut,
+  }: {
+    user: AuthUser | null;
+    onAuthenticated: (user: AuthUser) => Promise<void>;
+    onSignedOut: (userId: string) => void;
+  }) => (
+    <div>
+      <span data-testid="auth-user">{user?.$id ?? "guest"}</span>
+      <button onClick={() => void onAuthenticated(fixtures.userA as AuthUser)} type="button">login-a</button>
+      <button onClick={() => void onAuthenticated(fixtures.userB as AuthUser)} type="button">login-b</button>
+      <button onClick={() => onSignedOut(user?.$id ?? "")} type="button">logout</button>
+    </div>
+  ),
+}));
+
+vi.mock("@/components/ScheduleSeedModal", () => ({
+  default: ({
+    courses,
+    onImport,
+  }: {
+    courses: PlannedCourse[];
+    onImport: (courses: PlannedCourse[]) => void;
+  }) => (
+    <div>
+      <span data-testid="seed-courses">{courses.map((course) => course.code).join(",")}</span>
+      <button onClick={() => onImport([fixtures.courseA as PlannedCourse])} type="button">import-a</button>
+      <button onClick={() => onImport([fixtures.courseB as PlannedCourse])} type="button">import-b</button>
+      <button onClick={() => onImport([fixtures.courseC as PlannedCourse])} type="button">import-c</button>
+    </div>
+  ),
+}));
+
+vi.mock("next/link", () => ({
+  default: ({ children, href, ...props }: React.AnchorHTMLAttributes<HTMLAnchorElement>) => (
+    <a href={String(href)} {...props}>{children}</a>
+  ),
+}));
+
+import Planner from "@/components/Planner";
+
+function storageKey(name: string, userId?: string) {
+  return `tu-class-check:${name}:${userId ? `user:${encodeURIComponent(userId)}` : "guest"}`;
+}
+
+function seedLocal(userId: string | undefined, courses: PlannedCourse[], updatedAt = 100) {
+  localStorage.setItem(storageKey("schedule", userId), JSON.stringify(courses));
+  localStorage.setItem(storageKey("language", userId), "en");
+  localStorage.setItem(storageKey("plan-year", userId), "1");
+  localStorage.setItem(storageKey("plan-term", userId), "1");
+  localStorage.setItem(storageKey("local-updated-at", userId), String(updatedAt));
+}
+
+function readLocalCourses(userId?: string) {
+  return JSON.parse(localStorage.getItem(storageKey("schedule", userId)) ?? "[]") as PlannedCourse[];
+}
+
+function cloudSchedule(courses: PlannedCourse[], updatedAt = 1_000): CloudSchedule {
+  return {
+    courses,
+    activePlanYear: 1,
+    activePlanTerm: 1,
+    language: "en",
+    updatedAt,
+  };
+}
+
+function deferred<T>() {
+  let resolve!: (value: T) => void;
+  let reject!: (reason?: unknown) => void;
+  const promise = new Promise<T>((resolvePromise, rejectPromise) => {
+    resolve = resolvePromise;
+    reject = rejectPromise;
+  });
+  return { promise, resolve, reject };
+}
+
+async function renderPlanner(expectedUser = "guest") {
+  const view = render(<Planner />);
+  await waitFor(() => expect(screen.getByTestId("auth-user")).toHaveTextContent(expectedUser));
+  return view;
+}
+
+describe("Planner local-first persistence", () => {
+  beforeEach(() => {
+    localStorage.clear();
+    appwrite.getCurrentUser.mockReset().mockResolvedValue(null);
+    appwrite.loadCloudSchedule.mockReset().mockResolvedValue(null);
+    appwrite.saveCloudSchedule.mockReset().mockResolvedValue({ $updatedAt: "2026-07-15T00:00:00.000Z" });
+    vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => {
+      callback(0);
+      return 1;
+    });
+    vi.stubGlobal("cancelAnimationFrame", vi.fn());
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ courses: [] }),
+    }));
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  it("saves guest schedule changes in the guest namespace", async () => {
+    await renderPlanner();
+
+    fireEvent.click(screen.getByRole("button", { name: "import-a" }));
+
+    await waitFor(() => expect(readLocalCourses()).toEqual([fixtures.courseA]));
+    expect(localStorage.getItem(storageKey("schedule", fixtures.userA.$id))).toBeNull();
+  });
+
+  it("saves authenticated schedule changes locally after cloud loading succeeds", async () => {
+    appwrite.getCurrentUser.mockResolvedValue(fixtures.userA);
+    appwrite.loadCloudSchedule.mockResolvedValue(cloudSchedule([]));
+    await renderPlanner(fixtures.userA.$id);
+
+    fireEvent.click(screen.getByRole("button", { name: "import-a" }));
+
+    await waitFor(() => expect(readLocalCourses(fixtures.userA.$id)).toEqual([fixtures.courseA]));
+    expect(readLocalCourses()).toEqual([]);
+  });
+
+  it("saves authenticated schedule changes locally when cloud loading fails", async () => {
+    appwrite.getCurrentUser.mockResolvedValue(fixtures.userA);
+    appwrite.loadCloudSchedule.mockRejectedValue(new Error("Appwrite unavailable"));
+    const view = await renderPlanner(fixtures.userA.$id);
+    await screen.findByText(/Sync failed|ซิงก์ไม่สำเร็จ/);
+
+    vi.useFakeTimers();
+    fireEvent.click(screen.getByRole("button", { name: "import-a" }));
+
+    expect(readLocalCourses(fixtures.userA.$id)).toEqual([fixtures.courseA]);
+    expect(readLocalCourses()).toEqual([]);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(2_500);
+    });
+    expect(appwrite.saveCloudSchedule).toHaveBeenCalledTimes(1);
+
+    view.unmount();
+    vi.useRealTimers();
+    await renderPlanner(fixtures.userA.$id);
+    await screen.findByText(/Sync failed|ซิงก์ไม่สำเร็จ/);
+    expect(screen.getByTestId("seed-courses")).toHaveTextContent("ACC101");
+  });
+
+  it("keeps persisting later local edits after a cloud save failure", async () => {
+    appwrite.getCurrentUser.mockResolvedValue(fixtures.userA);
+    appwrite.loadCloudSchedule.mockResolvedValue(cloudSchedule([]));
+    appwrite.saveCloudSchedule.mockRejectedValue(new Error("Cloud write failed"));
+    await renderPlanner(fixtures.userA.$id);
+    await screen.findByText(/Synced to your account|ซิงก์กับบัญชีแล้ว/);
+
+    vi.useFakeTimers();
+    fireEvent.click(screen.getByRole("button", { name: "import-a" }));
+    expect(readLocalCourses(fixtures.userA.$id)).toEqual([fixtures.courseA]);
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(2_500);
+    });
+    expect(appwrite.saveCloudSchedule).toHaveBeenCalledTimes(1);
+    expect(screen.getByText(/Sync failed|ซิงก์ไม่สำเร็จ/)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "import-b" }));
+    expect(readLocalCourses(fixtures.userA.$id)).toEqual([fixtures.courseA, fixtures.courseB]);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(2_500);
+    });
+    expect(appwrite.saveCloudSchedule).toHaveBeenCalledTimes(2);
+  });
+
+  it("restores the previous guest schedule after signing out", async () => {
+    seedLocal(undefined, [fixtures.guestCourse as PlannedCourse]);
+    seedLocal(fixtures.userA.$id, [fixtures.courseA as PlannedCourse]);
+    appwrite.getCurrentUser.mockResolvedValue(fixtures.userA);
+    appwrite.loadCloudSchedule.mockResolvedValue(cloudSchedule([fixtures.courseA as PlannedCourse]));
+    await renderPlanner(fixtures.userA.$id);
+    await waitFor(() => expect(screen.getByTestId("seed-courses")).toHaveTextContent("ACC101"));
+
+    fireEvent.click(screen.getByRole("button", { name: "logout" }));
+
+    expect(screen.getByTestId("auth-user")).toHaveTextContent("guest");
+    expect(screen.getByTestId("seed-courses")).toHaveTextContent("GUEST101");
+    expect(readLocalCourses()).toEqual([fixtures.guestCourse]);
+  });
+
+  it("keeps each account in its own local namespace", async () => {
+    seedLocal(undefined, [fixtures.guestCourse as PlannedCourse]);
+    seedLocal(fixtures.userA.$id, [fixtures.courseA as PlannedCourse]);
+    seedLocal(fixtures.userB.$id, [fixtures.courseB as PlannedCourse]);
+    await renderPlanner();
+
+    fireEvent.click(screen.getByRole("button", { name: "login-a" }));
+    await waitFor(() => expect(screen.getByTestId("seed-courses")).toHaveTextContent("ACC101"));
+
+    fireEvent.click(screen.getByRole("button", { name: "login-b" }));
+    await waitFor(() => expect(screen.getByTestId("seed-courses")).toHaveTextContent("ACC202"));
+    expect(screen.getByTestId("seed-courses")).not.toHaveTextContent("ACC101");
+    expect(readLocalCourses()).toEqual([fixtures.guestCourse]);
+    expect(readLocalCourses(fixtures.userA.$id)).toEqual([fixtures.courseA]);
+    expect(readLocalCourses(fixtures.userB.$id)).toEqual([fixtures.courseB]);
+  });
+
+  it("ignores a delayed cloud response from a previously active account", async () => {
+    const accountACloud = deferred<CloudSchedule | null>();
+    seedLocal(fixtures.userA.$id, [fixtures.courseA as PlannedCourse]);
+    seedLocal(fixtures.userB.$id, [fixtures.courseB as PlannedCourse]);
+    appwrite.loadCloudSchedule.mockImplementation((userId: string) => (
+      userId === fixtures.userA.$id
+        ? accountACloud.promise
+        : Promise.resolve(cloudSchedule([fixtures.courseB as PlannedCourse]))
+    ));
+    await renderPlanner();
+
+    fireEvent.click(screen.getByRole("button", { name: "login-a" }));
+    await waitFor(() => expect(screen.getByTestId("auth-user")).toHaveTextContent(fixtures.userA.$id));
+    fireEvent.click(screen.getByRole("button", { name: "login-b" }));
+    await waitFor(() => expect(screen.getByTestId("seed-courses")).toHaveTextContent("ACC202"));
+
+    await act(async () => {
+      accountACloud.resolve(cloudSchedule([fixtures.courseC as PlannedCourse], 2_000));
+      await accountACloud.promise;
+    });
+
+    expect(screen.getByTestId("auth-user")).toHaveTextContent(fixtures.userB.$id);
+    expect(screen.getByTestId("seed-courses")).toHaveTextContent("ACC202");
+    expect(screen.getByTestId("seed-courses")).not.toHaveTextContent("ACC303");
+    expect(readLocalCourses(fixtures.userB.$id)).toEqual([fixtures.courseB]);
+  });
+
+  it("drops a queued cloud write after switching accounts", async () => {
+    const firstSave = deferred<{ $updatedAt: string }>();
+    appwrite.getCurrentUser.mockResolvedValue(fixtures.userA);
+    appwrite.loadCloudSchedule.mockResolvedValue(cloudSchedule([]));
+    appwrite.saveCloudSchedule
+      .mockImplementationOnce(() => firstSave.promise)
+      .mockResolvedValue({ $updatedAt: "2026-07-15T00:00:00.000Z" });
+    await renderPlanner(fixtures.userA.$id);
+    await screen.findByText(/Synced to your account|ซิงก์กับบัญชีแล้ว/);
+
+    vi.useFakeTimers();
+    fireEvent.click(screen.getByRole("button", { name: "import-a" }));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(2_500);
+    });
+    expect(appwrite.saveCloudSchedule).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByRole("button", { name: "import-b" }));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(2_500);
+    });
+    // The second account-A snapshot is queued behind the unresolved first one.
+    expect(appwrite.saveCloudSchedule).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByRole("button", { name: "login-b" }));
+    await act(async () => {
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+    expect(screen.getByTestId("auth-user")).toHaveTextContent(fixtures.userB.$id);
+
+    await act(async () => {
+      firstSave.resolve({ $updatedAt: "2026-07-15T00:00:00.000Z" });
+      await firstSave.promise;
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    expect(appwrite.saveCloudSchedule).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId("auth-user")).toHaveTextContent(fixtures.userB.$id);
+  });
+});

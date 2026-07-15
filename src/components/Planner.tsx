@@ -117,6 +117,65 @@ function cloudScheduleSignature(
   return JSON.stringify([courses, activePlanYear, activePlanTerm, language]);
 }
 
+type LocalScheduleSnapshot = {
+  courses: PlannedCourse[];
+  activePlanYear: PlannedCourse["planYear"];
+  activePlanTerm: PlannedCourse["planTerm"];
+  language: Language;
+  updatedAt: number;
+};
+
+function localOwnerKey(userId?: string) {
+  return userId ? `user:${userId}` : "guest";
+}
+
+function readLocalSchedule(userId?: string, allowLegacyGuestFallback = false): LocalScheduleSnapshot {
+  const scheduleValue = localStorage.getItem(scopedStorageKey("schedule", userId))
+    ?? (allowLegacyGuestFallback ? localStorage.getItem("tu-class-check:schedule") : null);
+  let courses: PlannedCourse[] = [];
+
+  try {
+    courses = restoreCourses(scheduleValue);
+  } catch {
+    // Treat an unreadable entry as an empty schedule without affecting another
+    // account or the guest namespace.
+  }
+
+  const storedLanguage = localStorage.getItem(scopedStorageKey("language", userId))
+    ?? (allowLegacyGuestFallback ? localStorage.getItem("tu-class-check:language") : null);
+  const storedPlanYear = parsePlanYear(
+    localStorage.getItem(scopedStorageKey("plan-year", userId))
+      ?? (allowLegacyGuestFallback ? localStorage.getItem("tu-class-check:plan-year") : null),
+  );
+  const activePlanYear = storedPlanYear ?? courses[0]?.planYear ?? 1;
+  const storedPlanTerm = parsePlanTerm(
+    localStorage.getItem(scopedStorageKey("plan-term", userId))
+      ?? (allowLegacyGuestFallback ? localStorage.getItem("tu-class-check:plan-term") : null),
+  );
+
+  return {
+    courses,
+    activePlanYear,
+    activePlanTerm: storedPlanTerm
+      ?? courses.find((course) => course.planYear === activePlanYear)?.planTerm
+      ?? 1,
+    language: storedLanguage === "en" ? "en" : "th",
+    updatedAt: Number(localStorage.getItem(scopedStorageKey("local-updated-at", userId))) || 0,
+  };
+}
+
+function writeLocalSchedule(
+  userId: string | undefined,
+  snapshot: Omit<LocalScheduleSnapshot, "updatedAt">,
+  updatedAt = Date.now(),
+) {
+  localStorage.setItem(scopedStorageKey("schedule", userId), JSON.stringify(snapshot.courses));
+  localStorage.setItem(scopedStorageKey("language", userId), snapshot.language);
+  localStorage.setItem(scopedStorageKey("plan-year", userId), String(snapshot.activePlanYear));
+  localStorage.setItem(scopedStorageKey("plan-term", userId), String(snapshot.activePlanTerm));
+  localStorage.setItem(scopedStorageKey("local-updated-at", userId), String(updatedAt));
+}
+
 const copy = {
   th: {
     title: "จัดตารางให้ลงตัว\nก่อนกดลงทะเบียนจริง",
@@ -307,7 +366,7 @@ export default function Planner() {
   const [sectionPickerCourse, setSectionPickerCourse] = useState<string | null>(null);
   const [user, setUser] = useState<AuthUser | null>(null);
   const [isAuthLoading, setIsAuthLoading] = useState(true);
-  const [isCloudReady, setIsCloudReady] = useState(false);
+  const [hasCloudLoadSettled, setHasCloudLoadSettled] = useState(false);
   const [syncState, setSyncState] = useState<"local" | "saving" | "saved" | "error">("local");
   const [showSeedModal, setShowSeedModal] = useState(false);
   const [searchDayFilter, setSearchDayFilter] = useState<number | "all">("all");
@@ -317,81 +376,110 @@ export default function Planner() {
   const cloudSaveQueue = useRef<Promise<unknown>>(Promise.resolve());
   const cloudOwner = useRef<string | null>(null);
   const lastCloudSnapshot = useRef<string | null>(null);
+  const localOwner = useRef(localOwnerKey());
+  const lastLocalSnapshot = useRef<string | null>(null);
+  const syncGeneration = useRef(0);
   const t = copy[language];
   const semester = activePlanTerm;
   const isSectionSearch = isSectionQuery(searchTerm);
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
-      try {
-        const guestScheduleKey = scopedStorageKey("schedule");
-        const legacySchedule = localStorage.getItem("tu-class-check:schedule");
-        const restoredCourses = restoreCourses(localStorage.getItem(guestScheduleKey) ?? legacySchedule);
-        if (!localStorage.getItem(guestScheduleKey) && legacySchedule) {
-          localStorage.setItem(guestScheduleKey, legacySchedule);
-        }
-        setSelected(restoredCourses);
-        const storedLanguage = localStorage.getItem(scopedStorageKey("language")) as Language | null
-          || localStorage.getItem("tu-class-check:language") as Language | null;
-        if (storedLanguage === "th" || storedLanguage === "en") setLanguage(storedLanguage);
-        const storedYear = parsePlanYear(localStorage.getItem(scopedStorageKey("plan-year")) ?? localStorage.getItem("tu-class-check:plan-year"));
-        const nextYear = storedYear ?? restoredCourses[0]?.planYear ?? 1;
-        const storedTerm = parsePlanTerm(localStorage.getItem(scopedStorageKey("plan-term")) ?? localStorage.getItem("tu-class-check:plan-term"));
-        const nextTerm = storedTerm ?? restoredCourses.find((course) => course.planYear === nextYear)?.planTerm ?? 1;
-        setActivePlanYear(nextYear);
-        setActivePlanTerm(nextTerm);
-      } catch { /* Ignore unreadable local state. */ }
+      const guest = readLocalSchedule(undefined, true);
+      const guestSignature = cloudScheduleSignature(
+        guest.courses,
+        guest.activePlanYear,
+        guest.activePlanTerm,
+        guest.language,
+      );
+      localOwner.current = localOwnerKey();
+      lastLocalSnapshot.current = guestSignature;
+      // Complete migration from the old unscoped keys in one place. This only
+      // ever writes into the guest namespace.
+      writeLocalSchedule(undefined, guest, guest.updatedAt || Date.now());
+      setSelected(guest.courses);
+      setLanguage(guest.language);
+      setActivePlanYear(guest.activePlanYear);
+      setActivePlanTerm(guest.activePlanTerm);
       setHasLoaded(true);
     });
     return () => window.cancelAnimationFrame(frame);
   }, []);
 
   useEffect(() => {
-    if (!hasLoaded || (user && !isCloudReady)) return;
-    localStorage.setItem(scopedStorageKey("schedule", user?.$id), JSON.stringify(selected));
-    localStorage.setItem(scopedStorageKey("local-updated-at", user?.$id), String(Date.now()));
-  }, [selected, hasLoaded, user, isCloudReady]);
-
-  useEffect(() => {
     document.documentElement.lang = language;
-    if (!hasLoaded || (user && !isCloudReady)) return;
-    localStorage.setItem(scopedStorageKey("language", user?.$id), language);
-  }, [language, hasLoaded, user, isCloudReady]);
+  }, [language]);
 
   useEffect(() => {
-    if (!hasLoaded || (user && !isCloudReady)) return;
-    localStorage.setItem(scopedStorageKey("plan-year", user?.$id), String(activePlanYear));
-    localStorage.setItem(scopedStorageKey("plan-term", user?.$id), String(activePlanTerm));
-  }, [activePlanYear, activePlanTerm, hasLoaded, user, isCloudReady]);
+    if (!hasLoaded) return;
+    const ownerId = user?.$id;
+    if (localOwner.current !== localOwnerKey(ownerId)) return;
+
+    const signature = cloudScheduleSignature(selected, activePlanYear, activePlanTerm, language);
+    if (signature === lastLocalSnapshot.current) return;
+
+    // Local storage is the durable first layer. This effect is intentionally
+    // independent of cloud readiness and runs before the cloud-save effect.
+    writeLocalSchedule(ownerId, {
+      courses: selected,
+      activePlanYear,
+      activePlanTerm,
+      language,
+    });
+    lastLocalSnapshot.current = signature;
+  }, [selected, activePlanYear, activePlanTerm, language, hasLoaded, user]);
 
   async function synchronizeUser(nextUser: AuthUser) {
-    cloudOwner.current = nextUser.$id;
+    const accountId = nextUser.$id;
+    const generation = syncGeneration.current + 1;
+    syncGeneration.current = generation;
+    cloudOwner.current = accountId;
     lastCloudSnapshot.current = null;
+    setHasCloudLoadSettled(false);
+    const accountLocal = readLocalSchedule(accountId);
+    const accountLocalSignature = cloudScheduleSignature(
+      accountLocal.courses,
+      accountLocal.activePlanYear,
+      accountLocal.activePlanTerm,
+      accountLocal.language,
+    );
+    localOwner.current = localOwnerKey(accountId);
+    lastLocalSnapshot.current = accountLocalSignature;
     setUser(nextUser);
-    setIsCloudReady(false);
+    // Switch to this account's local namespace before waiting for Appwrite.
+    // An account with no local data starts empty; guest data is never reused.
+    setSelected(accountLocal.courses);
+    setActivePlanYear(accountLocal.activePlanYear);
+    setActivePlanTerm(accountLocal.activePlanTerm);
+    setLanguage(accountLocal.language);
     setSyncState("saving");
 
     try {
       const cloud = await loadCloudSchedule(nextUser.$id);
-      const accountId = nextUser.$id;
-      const localCourses = restoreCourses(localStorage.getItem(scopedStorageKey("schedule", accountId)));
-      const localUpdatedAt = Number(localStorage.getItem(scopedStorageKey("local-updated-at", accountId))) || 0;
-      const localLanguage = localStorage.getItem(scopedStorageKey("language", accountId)) as Language | null;
-      const localPlanYear = parsePlanYear(localStorage.getItem(scopedStorageKey("plan-year", accountId)));
-      const localPlanTerm = parsePlanTerm(localStorage.getItem(scopedStorageKey("plan-term", accountId)));
-      let nextCourses = localCourses;
-      let nextPlanYear = localPlanYear ?? localCourses[0]?.planYear ?? 1;
-      let nextPlanTerm = localPlanTerm ?? localCourses.find((course) => course.planYear === nextPlanYear)?.planTerm ?? 1;
-      let nextLanguage: Language = localLanguage === "en" ? "en" : "th";
+      if (cloudOwner.current !== accountId || syncGeneration.current !== generation) return;
+
+      // Re-read after the request so edits made while Appwrite was loading win
+      // over an older cloud copy.
+      const latestLocal = readLocalSchedule(accountId);
+      let nextCourses = latestLocal.courses;
+      let nextPlanYear = latestLocal.activePlanYear;
+      let nextPlanTerm = latestLocal.activePlanTerm;
+      let nextLanguage = latestLocal.language;
       let shouldUpload = !cloud;
 
       if (cloud) {
         const cloudCourses = restoreCourses(JSON.stringify(cloud.courses));
-        if (cloud.updatedAt >= localUpdatedAt) {
+        if (cloud.updatedAt >= latestLocal.updatedAt) {
           nextCourses = cloudCourses;
           nextPlanYear = parsePlanYear(cloud.activePlanYear) ?? 1;
           nextPlanTerm = parsePlanTerm(cloud.activePlanTerm) ?? 1;
           nextLanguage = cloud.language;
+          writeLocalSchedule(accountId, {
+            courses: nextCourses,
+            activePlanYear: nextPlanYear,
+            activePlanTerm: nextPlanTerm,
+            language: nextLanguage,
+          }, cloud.updatedAt);
         } else {
           // This account has newer offline data on this device. Keep it
           // private to the account and push it after the session is ready.
@@ -399,32 +487,49 @@ export default function Planner() {
         }
       }
 
+      const nextSignature = cloudScheduleSignature(nextCourses, nextPlanYear, nextPlanTerm, nextLanguage);
+      lastLocalSnapshot.current = nextSignature;
       setSelected(nextCourses);
       setActivePlanYear(nextPlanYear);
       setActivePlanTerm(nextPlanTerm);
       setLanguage(nextLanguage);
-      const nextSignature = cloudScheduleSignature(nextCourses, nextPlanYear, nextPlanTerm, nextLanguage);
 
       if (shouldUpload) {
+        if (cloudOwner.current !== accountId || syncGeneration.current !== generation) return;
         const row = await saveCloudSchedule(nextUser, {
           courses: nextCourses,
           activePlanYear: nextPlanYear,
           activePlanTerm: nextPlanTerm,
           language: nextLanguage,
         });
+        if (cloudOwner.current !== accountId || syncGeneration.current !== generation) return;
         localStorage.setItem(scopedStorageKey("cloud-updated-at", accountId), String(Date.parse(row.$updatedAt)));
       } else if (cloud) {
         localStorage.setItem(scopedStorageKey("cloud-updated-at", accountId), String(cloud.updatedAt));
       }
-      if (cloudOwner.current === accountId) lastCloudSnapshot.current = nextSignature;
+      lastCloudSnapshot.current = nextSignature;
 
       setSyncState("saved");
-      setIsCloudReady(true);
+      setHasCloudLoadSettled(true);
     } catch (syncError) {
+      if (cloudOwner.current !== accountId || syncGeneration.current !== generation) return;
       console.error("Unable to sync the schedule with Appwrite:", syncError);
+      // Do not immediately overwrite an unknown cloud copy after a failed
+      // load. Mark the current local snapshot as the baseline; a later edit
+      // changes the signature and automatically retries the cloud save.
+      const latestLocal = readLocalSchedule(accountId);
+      lastCloudSnapshot.current = cloudScheduleSignature(
+        latestLocal.courses,
+        latestLocal.activePlanYear,
+        latestLocal.activePlanTerm,
+        latestLocal.language,
+      );
       setSyncState("error");
+      setHasCloudLoadSettled(true);
     } finally {
-      setIsAuthLoading(false);
+      if (cloudOwner.current === accountId && syncGeneration.current === generation) {
+        setIsAuthLoading(false);
+      }
     }
   }
 
@@ -449,7 +554,7 @@ export default function Planner() {
   }, [hasLoaded]);
 
   useEffect(() => {
-    if (!hasLoaded || !user || !isCloudReady) return;
+    if (!hasLoaded || !user || !hasCloudLoadSettled) return;
     const snapshot = {
       courses: selected,
       activePlanYear,
@@ -460,25 +565,32 @@ export default function Planner() {
     if (signature === lastCloudSnapshot.current) return;
 
     const timer = window.setTimeout(() => {
+      const accountId = user.$id;
+      const generation = syncGeneration.current;
+      if (cloudOwner.current !== accountId) return;
       setSyncState("saving");
       cloudSaveQueue.current = cloudSaveQueue.current
         .catch(() => undefined)
-        .then(() => saveCloudSchedule(user, snapshot))
+        .then(() => {
+          if (cloudOwner.current !== accountId || syncGeneration.current !== generation) return null;
+          return saveCloudSchedule(user, snapshot);
+        })
         .then((row) => {
-          localStorage.setItem(scopedStorageKey("cloud-updated-at", user.$id), String(Date.parse(row.$updatedAt)));
-          if (cloudOwner.current === user.$id) {
+          if (!row || cloudOwner.current !== accountId || syncGeneration.current !== generation) return;
+          localStorage.setItem(scopedStorageKey("cloud-updated-at", accountId), String(Date.parse(row.$updatedAt)));
+          if (cloudOwner.current === accountId) {
             lastCloudSnapshot.current = signature;
             setSyncState("saved");
           }
         })
         .catch((syncError) => {
           console.error("Unable to save the schedule to Appwrite:", syncError);
-          if (cloudOwner.current === user.$id) setSyncState("error");
+          if (cloudOwner.current === accountId && syncGeneration.current === generation) setSyncState("error");
         });
     }, CLOUD_SAVE_DEBOUNCE_MS);
 
     return () => window.clearTimeout(timer);
-  }, [selected, activePlanYear, activePlanTerm, language, hasLoaded, user, isCloudReady]);
+  }, [selected, activePlanYear, activePlanTerm, language, hasLoaded, user, hasCloudLoadSettled]);
 
   useEffect(() => {
     const code = searchTerm.trim().toUpperCase();
@@ -816,25 +928,32 @@ export default function Planner() {
             language={language}
             onAuthenticated={synchronizeUser}
             onSignedOut={(signedOutUserId) => {
+              syncGeneration.current += 1;
               cloudOwner.current = null;
               lastCloudSnapshot.current = null;
               if (signedOutUserId) {
-                localStorage.setItem(scopedStorageKey("schedule", signedOutUserId), JSON.stringify(selected));
-                localStorage.setItem(scopedStorageKey("local-updated-at", signedOutUserId), String(Date.now()));
+                writeLocalSchedule(signedOutUserId, {
+                  courses: selected,
+                  activePlanYear,
+                  activePlanTerm,
+                  language,
+                });
               }
-              let guestCourses: PlannedCourse[] = [];
-              try {
-                guestCourses = restoreCourses(localStorage.getItem(scopedStorageKey("schedule")) ?? localStorage.getItem("tu-class-check:schedule"));
-              } catch { /* Keep the guest plan empty if its local cache is unreadable. */ }
-              const guestLanguage = localStorage.getItem(scopedStorageKey("language")) as Language | null;
-              const guestYear = parsePlanYear(localStorage.getItem(scopedStorageKey("plan-year")));
-              const guestTerm = parsePlanTerm(localStorage.getItem(scopedStorageKey("plan-term")));
-              setSelected(guestCourses);
-              setActivePlanYear(guestYear ?? guestCourses[0]?.planYear ?? 1);
-              setActivePlanTerm(guestTerm ?? guestCourses[0]?.planTerm ?? 1);
-              if (guestLanguage === "th" || guestLanguage === "en") setLanguage(guestLanguage);
+              const guest = readLocalSchedule(undefined, true);
+              const guestSignature = cloudScheduleSignature(
+                guest.courses,
+                guest.activePlanYear,
+                guest.activePlanTerm,
+                guest.language,
+              );
+              localOwner.current = localOwnerKey();
+              lastLocalSnapshot.current = guestSignature;
+              setSelected(guest.courses);
+              setActivePlanYear(guest.activePlanYear);
+              setActivePlanTerm(guest.activePlanTerm);
+              setLanguage(guest.language);
               setUser(null);
-              setIsCloudReady(false);
+              setHasCloudLoadSettled(false);
               setSyncState("local");
             }}
             user={user}

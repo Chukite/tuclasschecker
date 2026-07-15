@@ -85,14 +85,17 @@ export default function CreditPage() {
   const [qrLoaded, setQrLoaded] = useState<boolean>(true);
 
   useEffect(() => {
-    try {
-      const storedLanguage = localStorage.getItem("tu-class-check:language");
-      if (storedLanguage === "th" || storedLanguage === "en") {
-        setLanguage(storedLanguage);
+    const frame = window.requestAnimationFrame(() => {
+      try {
+        const storedLanguage = localStorage.getItem("tu-class-check:language");
+        if (storedLanguage === "th" || storedLanguage === "en") {
+          setLanguage(storedLanguage);
+        }
+      } catch {
+        // Keep default TH
       }
-    } catch {
-      // Keep default TH
-    }
+    });
+    return () => window.cancelAnimationFrame(frame);
   }, []);
 
   const t = copyText[language];
