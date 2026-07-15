@@ -78,6 +78,62 @@ export async function signOut() {
   await account.deleteSession({ sessionId: "current" });
 }
 
+export async function requestPasswordRecovery(email: string) {
+  requireConfiguration();
+
+  return account.createRecovery({
+    email,
+    url: `${window.location.origin}/reset-password`,
+  });
+}
+
+export async function confirmPasswordRecovery(
+  userId: string,
+  secret: string,
+  password: string,
+) {
+  requireConfiguration();
+
+  return account.updateRecovery({
+    userId,
+    secret,
+    password,
+  });
+}
+
+export type PasswordRecoveryErrorKind =
+  | "configuration"
+  | "invalid-token"
+  | "network"
+  | "not-found"
+  | "server"
+  | "validation";
+
+export function getPasswordRecoveryErrorKind(error: unknown): PasswordRecoveryErrorKind {
+  if (error instanceof Error && error.message === "Appwrite client configuration is missing.") {
+    return "configuration";
+  }
+
+  if (error instanceof AppwriteException) {
+    if (error.type === "user_not_found") return "not-found";
+    if (error.type === "user_invalid_token") return "invalid-token";
+    if (
+      error.type === "general_argument_invalid"
+      || error.type === "user_password_mismatch"
+      || error.type.startsWith("password_")
+    ) {
+      return "validation";
+    }
+    if (error.code === 0 || error.code === 408 || error.code === 503 || error.code === 504) {
+      return "network";
+    }
+    return "server";
+  }
+
+  if (error instanceof TypeError) return "network";
+  return "server";
+}
+
 export async function loadCloudSchedule(userId: string): Promise<CloudSchedule | null> {
   requireConfiguration();
 

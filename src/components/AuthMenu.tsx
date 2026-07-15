@@ -1,11 +1,12 @@
 "use client";
 
 import { FormEvent, useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import { createPortal } from "react-dom";
-import { Cloud, LoaderCircle, LogIn, LogOut, UserRound, X } from "lucide-react";
+import { Cloud, LoaderCircle, LogIn, LogOut, Mail, UserRound, X } from "lucide-react";
 import {
+  getPasswordRecoveryErrorKind,
   isAppwriteConfigured,
+  requestPasswordRecovery,
   signIn,
   signOut,
   signUp,
@@ -24,20 +25,64 @@ type AuthMenuProps = {
 
 export default function AuthMenu({ language, user, isLoading, onAuthenticated, onSignedOut }: AuthMenuProps) {
   const [isOpen, setIsOpen] = useState(false);
-  const [mode, setMode] = useState<"login" | "signup">("login");
+  const [mode, setMode] = useState<"login" | "recovery" | "signup">("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [recoverySent, setRecoverySent] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const dialogRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const wasOpenRef = useRef(false);
 
   useEffect(() => {
     if (!isOpen) return;
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setIsOpen(false);
+    const handleDialogKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !isSubmitting) {
+        setIsOpen(false);
+        setError("");
+        if (mode === "recovery") {
+          setMode("login");
+          setRecoverySent(false);
+        }
+        return;
+      }
+
+      if (event.key !== "Tab" || !dialogRef.current) return;
+      const focusableElements = Array.from(dialogRef.current.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      ));
+      if (focusableElements.length === 0) return;
+
+      const firstElement = focusableElements[0];
+      const lastElement = focusableElements[focusableElements.length - 1];
+      if (event.shiftKey && document.activeElement === firstElement) {
+        event.preventDefault();
+        lastElement.focus();
+      } else if (!event.shiftKey && document.activeElement === lastElement) {
+        event.preventDefault();
+        firstElement.focus();
+      }
     };
-    document.addEventListener("keydown", closeOnEscape);
-    return () => document.removeEventListener("keydown", closeOnEscape);
+    document.addEventListener("keydown", handleDialogKeyDown);
+    return () => document.removeEventListener("keydown", handleDialogKeyDown);
+  }, [isOpen, isSubmitting, mode]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const frame = window.requestAnimationFrame(() => {
+      dialogRef.current?.querySelector<HTMLElement>("[data-auth-autofocus]")?.focus();
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [isOpen, mode, recoverySent]);
+
+  useEffect(() => {
+    if (isOpen) {
+      wasOpenRef.current = true;
+    } else if (wasOpenRef.current) {
+      wasOpenRef.current = false;
+      triggerRef.current?.focus();
+    }
   }, [isOpen]);
 
   async function submit(event: FormEvent) {
@@ -55,6 +100,54 @@ export default function AuthMenu({ language, user, isLoading, onAuthenticated, o
       setError(submitError instanceof Error ? submitError.message : "Authentication failed");
     } finally {
       setIsSubmitting(false);
+    }
+  }
+
+  async function submitRecovery(event: FormEvent) {
+    event.preventDefault();
+    if (isSubmitting || recoverySent) return;
+
+    setIsSubmitting(true);
+    setError("");
+    try {
+      await requestPasswordRecovery(email.trim());
+      setRecoverySent(true);
+    } catch (recoveryError) {
+      const errorKind = getPasswordRecoveryErrorKind(recoveryError);
+      if (errorKind === "not-found" || errorKind === "invalid-token") {
+        setRecoverySent(true);
+      } else if (errorKind === "configuration") {
+        setError(language === "th"
+          ? "ยังไม่ได้ตั้งค่า Appwrite สำหรับการกู้คืนรหัสผ่าน"
+          : "Appwrite password recovery has not been configured yet");
+      } else if (errorKind === "network") {
+        setError(language === "th"
+          ? "ไม่สามารถเชื่อมต่อบริการกู้คืนรหัสผ่านได้ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองอีกครั้ง"
+          : "Unable to reach the password recovery service. Check your connection and try again.");
+      } else {
+        console.error("Unexpected Appwrite password recovery error:", recoveryError);
+        setError(language === "th"
+          ? "ไม่สามารถส่งลิงก์ตั้งรหัสผ่านใหม่ได้ในขณะนี้ กรุณาลองอีกครั้งภายหลัง"
+          : "We could not send a password reset link right now. Please try again later.");
+      }
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
+  function showLogin() {
+    setMode("login");
+    setError("");
+    setRecoverySent(false);
+  }
+
+  function closeDialog() {
+    if (isSubmitting) return;
+    setIsOpen(false);
+    setError("");
+    if (mode === "recovery") {
+      setMode("login");
+      setRecoverySent(false);
     }
   }
 
@@ -82,10 +175,18 @@ export default function AuthMenu({ language, user, isLoading, onAuthenticated, o
     password: "รหัสผ่าน",
     switchLogin: "มีบัญชีแล้ว? เข้าสู่ระบบ",
     switchSignup: "ยังไม่มีบัญชี? สร้างบัญชี",
-    forgotPassword: "ลืมรหัสผ่าน? ติดต่อผู้พัฒนา",
+    forgotPassword: "ลืมรหัสผ่าน",
+    recoveryTitle: "ลืมรหัสผ่าน",
+    recoveryHint: "กรอกอีเมลที่ใช้สมัครบัญชีเพื่อรับลิงก์ตั้งรหัสผ่านใหม่",
+    sendResetLink: "ส่งลิงก์ตั้งรหัสผ่านใหม่",
+    sending: "กำลังส่ง...",
+    backToLogin: "กลับไปเข้าสู่ระบบ",
+    recoverySuccess: "หากมีบัญชีที่ใช้อีเมลนี้ ระบบได้ส่งลิงก์ตั้งรหัสผ่านใหม่แล้ว กรุณาตรวจสอบกล่องจดหมายและโฟลเดอร์สแปม",
+    recoveryConfig: "ยังไม่ได้ตั้งค่า Appwrite สำหรับการกู้คืนรหัสผ่าน",
     cloud: "ซิงก์ข้ามอุปกรณ์",
     logout: "ออกจากระบบ",
     config: "ยังไม่ได้ตั้งค่า Appwrite สำหรับการเข้าสู่ระบบ",
+    close: "ปิด",
   } : {
     login: "Log in",
     signup: "Create account",
@@ -96,10 +197,18 @@ export default function AuthMenu({ language, user, isLoading, onAuthenticated, o
     password: "Password",
     switchLogin: "Already have an account? Log in",
     switchSignup: "New here? Create an account",
-    forgotPassword: "Forgot your password? Contact the developer",
+    forgotPassword: "Forgot password",
+    recoveryTitle: "Forgot password",
+    recoveryHint: "Enter the email address you used to create your account.",
+    sendResetLink: "Send reset link",
+    sending: "Sending...",
+    backToLogin: "Back to login",
+    recoverySuccess: "If an account exists for this email address, a password reset link has been sent. Please check your inbox and spam folder.",
+    recoveryConfig: "Appwrite password recovery has not been configured yet",
     cloud: "Sync across devices",
     logout: "Log out",
     config: "Appwrite login has not been configured yet",
+    close: "Close",
   };
 
   return (
@@ -108,6 +217,7 @@ export default function AuthMenu({ language, user, isLoading, onAuthenticated, o
         className={styles.authTrigger}
         disabled={isLoading}
         onClick={() => setIsOpen(true)}
+        ref={triggerRef}
         type="button"
       >
         {isLoading ? <LoaderCircle className={styles.spinner} size={16} /> : user ? <Cloud size={16} /> : <UserRound size={16} />}
@@ -116,30 +226,56 @@ export default function AuthMenu({ language, user, isLoading, onAuthenticated, o
 
       {isOpen && typeof document !== "undefined" && createPortal(
         <div className={styles.authOverlay} onMouseDown={(event) => {
-          if (event.target === event.currentTarget) setIsOpen(false);
+          if (event.target === event.currentTarget) closeDialog();
         }}>
           <div aria-labelledby="auth-title" aria-modal="true" className={styles.authDialog} ref={dialogRef} role="dialog">
-            <button aria-label="Close" className={styles.authClose} onClick={() => setIsOpen(false)} type="button"><X size={18} /></button>
+            <button aria-label={labels.close} className={styles.authClose} disabled={isSubmitting} onClick={closeDialog} type="button"><X size={18} /></button>
             <span className={styles.authIcon}><Cloud size={24} /></span>
 
             {user ? (
               <div className={styles.authAccount}>
                 <h2 id="auth-title">{labels.cloud}</h2>
                 <p>{user.email}</p>
-                {error && <div className={styles.authError}>{error}</div>}
+                {error && <div aria-live="assertive" className={styles.authError} role="alert">{error}</div>}
                 <button disabled={isSubmitting} onClick={logout} type="button">
                   {isSubmitting ? <LoaderCircle className={styles.spinner} size={17} /> : <LogOut size={17} />}
                   {labels.logout}
                 </button>
               </div>
+            ) : mode === "recovery" ? (
+              <form className={styles.authForm} onSubmit={submitRecovery}>
+                <h2 id="auth-title">{labels.recoveryTitle}</h2>
+                <p>{labels.recoveryHint}</p>
+                {!isAppwriteConfigured && <div aria-live="assertive" className={styles.authError} role="alert">{labels.recoveryConfig}</div>}
+                {error && <div aria-live="assertive" className={styles.authError} role="alert">{error}</div>}
+                {recoverySent ? (
+                  <>
+                    <div aria-live="polite" className={styles.authSuccess} role="status">{labels.recoverySuccess}</div>
+                    <button className={styles.authSwitch} data-auth-autofocus onClick={showLogin} type="button">
+                      {labels.backToLogin}
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <label htmlFor="recovery-email">{labels.email}<input autoComplete="email" data-auth-autofocus id="recovery-email" onChange={(event) => setEmail(event.target.value)} required type="email" value={email} /></label>
+                    <button disabled={isSubmitting || !isAppwriteConfigured} type="submit">
+                      {isSubmitting ? <LoaderCircle className={styles.spinner} size={17} /> : <Mail size={17} />}
+                      {isSubmitting ? labels.sending : labels.sendResetLink}
+                    </button>
+                    <button className={styles.authSwitch} onClick={showLogin} type="button">
+                      {labels.backToLogin}
+                    </button>
+                  </>
+                )}
+              </form>
             ) : (
               <form className={styles.authForm} onSubmit={submit}>
                 <h2 id="auth-title">{mode === "login" ? labels.titleLogin : labels.titleSignup}</h2>
                 <p>{labels.hint}</p>
-                {!isAppwriteConfigured && <div className={styles.authError}>{labels.config}</div>}
-                {error && <div className={styles.authError}>{error}</div>}
-                <label>{labels.email}<input autoComplete="email" onChange={(event) => setEmail(event.target.value)} required type="email" value={email} /></label>
-                <label>{labels.password}<input autoComplete={mode === "login" ? "current-password" : "new-password"} minLength={8} onChange={(event) => setPassword(event.target.value)} required type="password" value={password} /></label>
+                {!isAppwriteConfigured && <div aria-live="assertive" className={styles.authError} role="alert">{labels.config}</div>}
+                {error && <div aria-live="assertive" className={styles.authError} role="alert">{error}</div>}
+                <label htmlFor="auth-email">{labels.email}<input autoComplete="email" data-auth-autofocus id="auth-email" onChange={(event) => setEmail(event.target.value)} required type="email" value={email} /></label>
+                <label htmlFor="auth-password">{labels.password}<input autoComplete={mode === "login" ? "current-password" : "new-password"} id="auth-password" minLength={8} onChange={(event) => setPassword(event.target.value)} required type="password" value={password} /></label>
                 <button disabled={isSubmitting || !isAppwriteConfigured} type="submit">
                   {isSubmitting ? <LoaderCircle className={styles.spinner} size={17} /> : <LogIn size={17} />}
                   {mode === "login" ? labels.login : labels.signup}
@@ -147,7 +283,7 @@ export default function AuthMenu({ language, user, isLoading, onAuthenticated, o
                 <button className={styles.authSwitch} onClick={() => { setMode(mode === "login" ? "signup" : "login"); setError(""); }} type="button">
                   {mode === "login" ? labels.switchSignup : labels.switchLogin}
                 </button>
-                {mode === "login" && <Link className={styles.authForgot} href="/credit#bug-report" onClick={() => setIsOpen(false)}>{labels.forgotPassword}</Link>}
+                {mode === "login" && <button className={styles.authForgot} onClick={() => { setMode("recovery"); setError(""); setRecoverySent(false); }} type="button">{labels.forgotPassword}</button>}
               </form>
             )}
           </div>
