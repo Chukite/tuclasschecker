@@ -23,7 +23,7 @@ export function parseMeetings(course: Course): Meeting[] {
 }
 
 export function parseExams(course: Course): Exam[] {
-  const pattern = /(MIDTERM|FINAL)\s+(\d{1,2}\/\d{1,2}\/\d{2,4})\s+(\d{1,2}:\d{2})-(\d{1,2}:\d{2})\s*([^\n]*)/gi;
+  const pattern = /(MIDTERM|FINAL)\s+(\d{1,2}\/\d{1,2}\/\d{2,4})\s+(\d{1,2}:\d{2})-(\d{1,2}:\d{2})\s*([^\n]*?)(?=\s+(?:MIDTERM|FINAL)\b|$)/gi;
   return Array.from(course.testTime.matchAll(pattern)).map((match) => ({
     courseId: course.id,
     courseCode: course.code,

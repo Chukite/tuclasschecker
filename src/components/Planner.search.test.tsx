@@ -298,6 +298,13 @@ describe("Planner full-search cancellation", () => {
     expect(signals[0]).toBe(signals[1]);
   });
 
+  it("offers search-time filtering through 22:00", async () => {
+    await renderSearchPlanner();
+
+    const endTimeFilter = screen.getByRole("combobox", { name: "ถึง" });
+    expect(within(endTimeFilter).getByRole("option", { name: "22:00" })).toBeInTheDocument();
+  });
+
   it("requires confirmation before changing an already selected course section", async () => {
     const firstSection = course("AA", "a", "First section");
     const secondSection = withSection(course("AA", "a", "Second section"), "910002");

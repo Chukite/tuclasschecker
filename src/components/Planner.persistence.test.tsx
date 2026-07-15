@@ -162,6 +162,27 @@ describe("Planner local-first persistence", () => {
     vi.unstubAllGlobals();
   });
 
+  it("shows the how-to guide on first visit and lets users reopen it", async () => {
+    const view = await renderPlanner();
+
+    expect(screen.getByRole("alertdialog")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "ค้นหาให้ตรงปี ภาค และกลุ่ม" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "ถัดไป" }));
+    expect(screen.getByRole("heading", { name: "เลือกชั้นปีและภาคเรียนก่อนเพิ่มวิชา" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("checkbox", { name: "ไม่ต้องแสดงหน้านี้อีก" }));
+    expect(localStorage.getItem("tu-class-check-hide-how-to")).toBe("true");
+
+    fireEvent.click(screen.getByRole("button", { name: "ปิดคำแนะนำการใช้งาน" }));
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+
+    view.unmount();
+    await renderPlanner();
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "วิธีใช้งาน" }));
+    expect(screen.getByRole("alertdialog")).toBeInTheDocument();
+  });
+
   it("opens seed import when the current plan is empty", async () => {
     await renderPlanner();
 

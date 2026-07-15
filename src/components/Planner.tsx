@@ -12,6 +12,7 @@ import {
   ChevronRight,
   ChevronUp,
   CircleAlert,
+  CircleHelp,
   Clock3,
   Download,
   Filter,
@@ -31,6 +32,7 @@ import {
   X,
 } from "lucide-react";
 import AuthMenu from "@/components/AuthMenu";
+import HowToModal from "@/components/HowToModal";
 import ScheduleSeedModal from "@/components/ScheduleSeedModal";
 import {
   getCurrentUser,
@@ -56,13 +58,15 @@ const COURSE_COLORS = ["#A61D3F", "#165D73", "#6C4B93", "#B66416", "#297052", "#
 const DAYS_TH = ["จันทร์", "อังคาร", "พุธ", "พฤหัส", "ศุกร์", "เสาร์", "อาทิตย์"];
 const DAYS_EN = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const START_MINUTES = 8 * 60;
-const END_MINUTES = 20 * 60;
+const END_MINUTES = 22 * 60;
 const SUGGESTION_MIN_LENGTH = 4;
 const CLOUD_SAVE_DEBOUNCE_MS = 2_500;
-// Each label names the hour column it sits above; the final grid edge is 20:00.
-const HOURS = Array.from({ length: 12 }, (_, index) => index + 8);
-const START_TIME_OPTIONS = Array.from({ length: 12 }, (_, index) => (index + 8) * 60);
-const END_TIME_OPTIONS = Array.from({ length: 12 }, (_, index) => (index + 9) * 60);
+const HOW_TO_STORAGE_KEY = "tu-class-check-hide-how-to";
+const TIMELINE_HOURS = (END_MINUTES - START_MINUTES) / 60;
+// Each label names the hour column it sits above; the final grid edge is 22:00.
+const HOURS = Array.from({ length: TIMELINE_HOURS }, (_, index) => index + START_MINUTES / 60);
+const START_TIME_OPTIONS = Array.from({ length: TIMELINE_HOURS }, (_, index) => START_MINUTES + index * 60);
+const END_TIME_OPTIONS = Array.from({ length: TIMELINE_HOURS }, (_, index) => START_MINUTES + (index + 1) * 60);
 
 function formatTime(minutes: number) {
   return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:00`;
@@ -353,6 +357,8 @@ export default function Planner() {
   const [hasCloudLoadSettled, setHasCloudLoadSettled] = useState(false);
   const [syncState, setSyncState] = useState<"local" | "saving" | "saved" | "error">("local");
   const [showSeedModal, setShowSeedModal] = useState(false);
+  const [showHowToModal, setShowHowToModal] = useState(false);
+  const [dontShowHowToAgain, setDontShowHowToAgain] = useState(false);
   const [seedModalMode, setSeedModalMode] = useState<"export" | "import">("export");
   const [showCalendarModal, setShowCalendarModal] = useState(false);
   const [calendarStart, setCalendarStart] = useState("");
@@ -392,6 +398,9 @@ export default function Planner() {
       setLanguage(guest.language);
       setActivePlanYear(guest.activePlanYear);
       setActivePlanTerm(guest.activePlanTerm);
+      const hasHiddenHowTo = window.localStorage.getItem(HOW_TO_STORAGE_KEY) === "true";
+      setDontShowHowToAgain(hasHiddenHowTo);
+      setShowHowToModal(!hasHiddenHowTo);
       setHasLoaded(true);
     });
     return () => window.cancelAnimationFrame(frame);
@@ -1090,6 +1099,15 @@ export default function Planner() {
             <Heart size={16} className={styles.heartIcon} />
             <span>{language === "th" ? "ผู้จัดทำ" : "Credit"}</span>
           </Link>
+          <button
+            aria-label={language === "th" ? "วิธีใช้งาน" : "How to use"}
+            className={styles.helpButton}
+            onClick={() => setShowHowToModal(true)}
+            type="button"
+          >
+            <CircleHelp size={16} />
+            <span>{language === "th" ? "วิธีใช้" : "How to use"}</span>
+          </button>
           <button className={styles.languageToggle} onClick={() => setLanguage(language === "th" ? "en" : "th")} type="button">
             <Languages size={16} /> {language === "th" ? "EN" : "ไทย"}
           </button>
@@ -1367,6 +1385,21 @@ export default function Planner() {
         language={language}
         onClose={() => setShowSeedModal(false)}
         onImport={importSeedCourses}
+      />
+
+      <HowToModal
+        dontShowAgain={dontShowHowToAgain}
+        isOpen={showHowToModal}
+        language={language}
+        onClose={() => setShowHowToModal(false)}
+        onDontShowAgainChange={(value) => {
+          setDontShowHowToAgain(value);
+          if (value) {
+            window.localStorage.setItem(HOW_TO_STORAGE_KEY, "true");
+          } else {
+            window.localStorage.removeItem(HOW_TO_STORAGE_KEY);
+          }
+        }}
       />
 
       {showCalendarModal && (
