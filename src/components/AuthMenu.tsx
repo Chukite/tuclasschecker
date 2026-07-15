@@ -19,7 +19,7 @@ type AuthMenuProps = {
   user: AuthUser | null;
   isLoading: boolean;
   onAuthenticated: (user: AuthUser) => Promise<void>;
-  onSignedOut: () => void;
+  onSignedOut: (userId: string) => void;
 };
 
 export default function AuthMenu({ language, user, isLoading, onAuthenticated, onSignedOut }: AuthMenuProps) {
@@ -63,7 +63,7 @@ export default function AuthMenu({ language, user, isLoading, onAuthenticated, o
     setError("");
     try {
       await signOut();
-      onSignedOut();
+      onSignedOut(user?.$id || "");
       setIsOpen(false);
     } catch (logoutError) {
       setError(logoutError instanceof Error ? logoutError.message : "Sign out failed");

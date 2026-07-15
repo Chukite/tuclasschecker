@@ -83,18 +83,16 @@ function courseSectionKey(course: Pick<Course, "code" | "academicYear" | "semest
   return `${course.code}:${course.academicYear}:${course.semester}`;
 }
 
+function scopedStorageKey(name: "schedule" | "language" | "plan-year" | "plan-term" | "local-updated-at" | "cloud-updated-at", userId?: string) {
+  return `tu-class-check:${name}:${userId ? `user:${encodeURIComponent(userId)}` : "guest"}`;
+}
+
 function isSectionQuery(value: string) {
   return /^\d+$/.test(value.trim());
 }
 
 function plannedCourseKey(course: PlannedCourse) {
   return `${course.planYear}:${course.planTerm}:${course.code}`;
-}
-
-function mergeCourses(cloudCourses: PlannedCourse[], localCourses: PlannedCourse[]) {
-  return Array.from(new Map(
-    [...cloudCourses, ...localCourses].map((course) => [plannedCourseKey(course), course]),
-  ).values());
 }
 
 function courseNeedsQuotaCheck(course: Course) {
@@ -281,13 +279,19 @@ export default function Planner() {
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
       try {
-        const restoredCourses = restoreCourses(localStorage.getItem("tu-class-check:schedule"));
+        const guestScheduleKey = scopedStorageKey("schedule");
+        const legacySchedule = localStorage.getItem("tu-class-check:schedule");
+        const restoredCourses = restoreCourses(localStorage.getItem(guestScheduleKey) ?? legacySchedule);
+        if (!localStorage.getItem(guestScheduleKey) && legacySchedule) {
+          localStorage.setItem(guestScheduleKey, legacySchedule);
+        }
         setSelected(restoredCourses);
-        const storedLanguage = localStorage.getItem("tu-class-check:language") as Language | null;
+        const storedLanguage = localStorage.getItem(scopedStorageKey("language")) as Language | null
+          || localStorage.getItem("tu-class-check:language") as Language | null;
         if (storedLanguage === "th" || storedLanguage === "en") setLanguage(storedLanguage);
-        const storedYear = parsePlanYear(localStorage.getItem("tu-class-check:plan-year"));
+        const storedYear = parsePlanYear(localStorage.getItem(scopedStorageKey("plan-year")) ?? localStorage.getItem("tu-class-check:plan-year"));
         const nextYear = storedYear ?? restoredCourses[0]?.planYear ?? 1;
-        const storedTerm = parsePlanTerm(localStorage.getItem("tu-class-check:plan-term"));
+        const storedTerm = parsePlanTerm(localStorage.getItem(scopedStorageKey("plan-term")) ?? localStorage.getItem("tu-class-check:plan-term"));
         const nextTerm = storedTerm ?? restoredCourses.find((course) => course.planYear === nextYear)?.planTerm ?? 1;
         setActivePlanYear(nextYear);
         setActivePlanTerm(nextTerm);
@@ -298,19 +302,22 @@ export default function Planner() {
   }, []);
 
   useEffect(() => {
-    if (hasLoaded) localStorage.setItem("tu-class-check:schedule", JSON.stringify(selected));
-  }, [selected, hasLoaded]);
+    if (!hasLoaded || (user && !isCloudReady)) return;
+    localStorage.setItem(scopedStorageKey("schedule", user?.$id), JSON.stringify(selected));
+    localStorage.setItem(scopedStorageKey("local-updated-at", user?.$id), String(Date.now()));
+  }, [selected, hasLoaded, user, isCloudReady]);
 
   useEffect(() => {
     document.documentElement.lang = language;
-    if (hasLoaded) localStorage.setItem("tu-class-check:language", language);
-  }, [language, hasLoaded]);
+    if (!hasLoaded || (user && !isCloudReady)) return;
+    localStorage.setItem(scopedStorageKey("language", user?.$id), language);
+  }, [language, hasLoaded, user, isCloudReady]);
 
   useEffect(() => {
-    if (!hasLoaded) return;
-    localStorage.setItem("tu-class-check:plan-year", String(activePlanYear));
-    localStorage.setItem("tu-class-check:plan-term", String(activePlanTerm));
-  }, [activePlanYear, activePlanTerm, hasLoaded]);
+    if (!hasLoaded || (user && !isCloudReady)) return;
+    localStorage.setItem(scopedStorageKey("plan-year", user?.$id), String(activePlanYear));
+    localStorage.setItem(scopedStorageKey("plan-term", user?.$id), String(activePlanTerm));
+  }, [activePlanYear, activePlanTerm, hasLoaded, user, isCloudReady]);
 
   async function synchronizeUser(nextUser: AuthUser) {
     setUser(nextUser);
@@ -319,24 +326,29 @@ export default function Planner() {
 
     try {
       const cloud = await loadCloudSchedule(nextUser.$id);
-      const syncOwner = localStorage.getItem("tu-class-check:sync-owner");
-      const lastObservedCloudUpdate = Number(localStorage.getItem("tu-class-check:cloud-updated-at")) || 0;
-      let nextCourses = selected;
-      let nextPlanYear = activePlanYear;
-      let nextPlanTerm = activePlanTerm;
-      let nextLanguage = language;
+      const accountId = nextUser.$id;
+      const localCourses = restoreCourses(localStorage.getItem(scopedStorageKey("schedule", accountId)));
+      const localUpdatedAt = Number(localStorage.getItem(scopedStorageKey("local-updated-at", accountId))) || 0;
+      const localLanguage = localStorage.getItem(scopedStorageKey("language", accountId)) as Language | null;
+      const localPlanYear = parsePlanYear(localStorage.getItem(scopedStorageKey("plan-year", accountId)));
+      const localPlanTerm = parsePlanTerm(localStorage.getItem(scopedStorageKey("plan-term", accountId)));
+      let nextCourses = localCourses;
+      let nextPlanYear = localPlanYear ?? localCourses[0]?.planYear ?? 1;
+      let nextPlanTerm = localPlanTerm ?? localCourses.find((course) => course.planYear === nextPlanYear)?.planTerm ?? 1;
+      let nextLanguage: Language = localLanguage === "en" ? "en" : "th";
       let shouldUpload = !cloud;
 
       if (cloud) {
         const cloudCourses = restoreCourses(JSON.stringify(cloud.courses));
-        if (syncOwner === nextUser.$id && cloud.updatedAt > lastObservedCloudUpdate) {
+        if (cloud.updatedAt >= localUpdatedAt) {
           nextCourses = cloudCourses;
           nextPlanYear = parsePlanYear(cloud.activePlanYear) ?? 1;
           nextPlanTerm = parsePlanTerm(cloud.activePlanTerm) ?? 1;
           nextLanguage = cloud.language;
-        } else if (syncOwner !== nextUser.$id) {
-          nextCourses = mergeCourses(cloudCourses, selected);
-          shouldUpload = JSON.stringify(nextCourses) !== JSON.stringify(cloudCourses);
+        } else {
+          // This account has newer offline data on this device. Keep it
+          // private to the account and push it after the session is ready.
+          shouldUpload = true;
         }
       }
 
@@ -352,12 +364,11 @@ export default function Planner() {
           activePlanTerm: nextPlanTerm,
           language: nextLanguage,
         });
-        localStorage.setItem("tu-class-check:cloud-updated-at", String(Date.parse(row.$updatedAt)));
+        localStorage.setItem(scopedStorageKey("cloud-updated-at", accountId), String(Date.parse(row.$updatedAt)));
       } else if (cloud) {
-        localStorage.setItem("tu-class-check:cloud-updated-at", String(cloud.updatedAt));
+        localStorage.setItem(scopedStorageKey("cloud-updated-at", accountId), String(cloud.updatedAt));
       }
 
-      localStorage.setItem("tu-class-check:sync-owner", nextUser.$id);
       setSyncState("saved");
       setIsCloudReady(true);
     } catch (syncError) {
@@ -386,7 +397,6 @@ export default function Planner() {
 
     return () => { cancelled = true; };
     // Authentication is checked once, after local state has been restored.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hasLoaded]);
 
   useEffect(() => {
@@ -404,8 +414,7 @@ export default function Planner() {
         .catch(() => undefined)
         .then(() => saveCloudSchedule(user, snapshot))
         .then((row) => {
-          localStorage.setItem("tu-class-check:sync-owner", user.$id);
-          localStorage.setItem("tu-class-check:cloud-updated-at", String(Date.parse(row.$updatedAt)));
+          localStorage.setItem(scopedStorageKey("cloud-updated-at", user.$id), String(Date.parse(row.$updatedAt)));
           setSyncState("saved");
         })
         .catch((syncError) => {
@@ -719,7 +728,22 @@ export default function Planner() {
             isLoading={isAuthLoading}
             language={language}
             onAuthenticated={synchronizeUser}
-            onSignedOut={() => {
+            onSignedOut={(signedOutUserId) => {
+              if (signedOutUserId) {
+                localStorage.setItem(scopedStorageKey("schedule", signedOutUserId), JSON.stringify(selected));
+                localStorage.setItem(scopedStorageKey("local-updated-at", signedOutUserId), String(Date.now()));
+              }
+              let guestCourses: PlannedCourse[] = [];
+              try {
+                guestCourses = restoreCourses(localStorage.getItem(scopedStorageKey("schedule")) ?? localStorage.getItem("tu-class-check:schedule"));
+              } catch { /* Keep the guest plan empty if its local cache is unreadable. */ }
+              const guestLanguage = localStorage.getItem(scopedStorageKey("language")) as Language | null;
+              const guestYear = parsePlanYear(localStorage.getItem(scopedStorageKey("plan-year")));
+              const guestTerm = parsePlanTerm(localStorage.getItem(scopedStorageKey("plan-term")));
+              setSelected(guestCourses);
+              setActivePlanYear(guestYear ?? guestCourses[0]?.planYear ?? 1);
+              setActivePlanTerm(guestTerm ?? guestCourses[0]?.planTerm ?? 1);
+              if (guestLanguage === "th" || guestLanguage === "en") setLanguage(guestLanguage);
               setUser(null);
               setIsCloudReady(false);
               setSyncState("local");
