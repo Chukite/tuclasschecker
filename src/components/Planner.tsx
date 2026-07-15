@@ -46,6 +46,8 @@ const DAYS_TH = ["จันทร์", "อังคาร", "พุธ", "พ�
 const DAYS_EN = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const START_MINUTES = 8 * 60;
 const END_MINUTES = 20 * 60;
+const SUGGESTION_MIN_LENGTH = 4;
+const CLOUD_SAVE_DEBOUNCE_MS = 2_500;
 // Each label names the hour column it sits above; the final grid edge is 20:00.
 const HOURS = Array.from({ length: 12 }, (_, index) => index + 8);
 const START_TIME_OPTIONS = Array.from({ length: 12 }, (_, index) => (index + 8) * 60);
@@ -104,6 +106,15 @@ function plannedCourseKey(course: PlannedCourse) {
 
 function courseNeedsQuotaCheck(course: Course) {
   return /โควตา|ขออนุญาต|ยื่นคำร้อง|คำร้อง|รับเฉพาะ|สงวนสิทธิ์|quota|permission|consent|approval|request/i.test(course.note);
+}
+
+function cloudScheduleSignature(
+  courses: PlannedCourse[],
+  activePlanYear: PlannedCourse["planYear"],
+  activePlanTerm: PlannedCourse["planTerm"],
+  language: Language,
+) {
+  return JSON.stringify([courses, activePlanYear, activePlanTerm, language]);
 }
 
 const copy = {
@@ -304,6 +315,8 @@ export default function Planner() {
   const [searchEndFilter, setSearchEndFilter] = useState(END_MINUTES);
   const scheduleRef = useRef<HTMLDivElement>(null);
   const cloudSaveQueue = useRef<Promise<unknown>>(Promise.resolve());
+  const cloudOwner = useRef<string | null>(null);
+  const lastCloudSnapshot = useRef<string | null>(null);
   const t = copy[language];
   const semester = activePlanTerm;
   const isSectionSearch = isSectionQuery(searchTerm);
@@ -352,6 +365,8 @@ export default function Planner() {
   }, [activePlanYear, activePlanTerm, hasLoaded, user, isCloudReady]);
 
   async function synchronizeUser(nextUser: AuthUser) {
+    cloudOwner.current = nextUser.$id;
+    lastCloudSnapshot.current = null;
     setUser(nextUser);
     setIsCloudReady(false);
     setSyncState("saving");
@@ -388,6 +403,7 @@ export default function Planner() {
       setActivePlanYear(nextPlanYear);
       setActivePlanTerm(nextPlanTerm);
       setLanguage(nextLanguage);
+      const nextSignature = cloudScheduleSignature(nextCourses, nextPlanYear, nextPlanTerm, nextLanguage);
 
       if (shouldUpload) {
         const row = await saveCloudSchedule(nextUser, {
@@ -400,6 +416,7 @@ export default function Planner() {
       } else if (cloud) {
         localStorage.setItem(scopedStorageKey("cloud-updated-at", accountId), String(cloud.updatedAt));
       }
+      if (cloudOwner.current === accountId) lastCloudSnapshot.current = nextSignature;
 
       setSyncState("saved");
       setIsCloudReady(true);
@@ -433,27 +450,32 @@ export default function Planner() {
 
   useEffect(() => {
     if (!hasLoaded || !user || !isCloudReady) return;
+    const snapshot = {
+      courses: selected,
+      activePlanYear,
+      activePlanTerm,
+      language,
+    };
+    const signature = cloudScheduleSignature(selected, activePlanYear, activePlanTerm, language);
+    if (signature === lastCloudSnapshot.current) return;
 
     const timer = window.setTimeout(() => {
       setSyncState("saving");
-      const snapshot = {
-        courses: selected,
-        activePlanYear,
-        activePlanTerm,
-        language,
-      };
       cloudSaveQueue.current = cloudSaveQueue.current
         .catch(() => undefined)
         .then(() => saveCloudSchedule(user, snapshot))
         .then((row) => {
           localStorage.setItem(scopedStorageKey("cloud-updated-at", user.$id), String(Date.parse(row.$updatedAt)));
-          setSyncState("saved");
+          if (cloudOwner.current === user.$id) {
+            lastCloudSnapshot.current = signature;
+            setSyncState("saved");
+          }
         })
         .catch((syncError) => {
           console.error("Unable to save the schedule to Appwrite:", syncError);
-          setSyncState("error");
+          if (cloudOwner.current === user.$id) setSyncState("error");
         });
-    }, 700);
+    }, CLOUD_SAVE_DEBOUNCE_MS);
 
     return () => window.clearTimeout(timer);
   }, [selected, activePlanYear, activePlanTerm, language, hasLoaded, user, isCloudReady]);
@@ -463,14 +485,14 @@ export default function Planner() {
     const searchBySection = isSectionQuery(code);
     const controller = new AbortController();
     const timer = window.setTimeout(async () => {
-      if (code.length < 2) {
+      if (!showSuggestions || code.length < SUGGESTION_MIN_LENGTH) {
         setCourseSuggestions([]);
         setIsSuggesting(false);
         return;
       }
       setIsSuggesting(true);
       try {
-        const response = await fetch(`/api/courses?q=${encodeURIComponent(code)}&year=${year}&semester=${semester}`, { signal: controller.signal });
+        const response = await fetch(`/api/courses?q=${encodeURIComponent(code)}&year=${year}&semester=${semester}&suggest=1`, { signal: controller.signal });
         const payload = await response.json();
         if (!response.ok) throw new Error(payload.error || "Suggestion search failed");
         const courses = (payload.courses || []) as Course[];
@@ -481,13 +503,13 @@ export default function Planner() {
       } finally {
         if (!controller.signal.aborted) setIsSuggesting(false);
       }
-    }, code.length < 2 ? 0 : 320);
+    }, !showSuggestions || code.length < SUGGESTION_MIN_LENGTH ? 0 : 520);
 
     return () => {
       window.clearTimeout(timer);
       controller.abort();
     };
-  }, [searchTerm, year, semester]);
+  }, [searchTerm, year, semester, showSuggestions]);
 
   const activeCourses = useMemo(
     () => selected.filter((course) => course.planYear === activePlanYear && course.planTerm === activePlanTerm),
@@ -608,7 +630,15 @@ export default function Planner() {
         const response = await fetch(`/api/courses?q=${encodeURIComponent(cleanCode)}&year=${academicYear}&semester=${semester}${sectionQuery}`);
         const payload = await response.json();
         if (!response.ok) throw new Error(payload.error || "Search failed");
-        return (payload.courses || []) as Course[];
+        const courses = (payload.courses || []) as Course[];
+        if (!section && courses.length > 0 && courses.every((course) => course.code === cleanCode)) {
+          const sample = courses[0];
+          setSectionsByCourse((current) => ({
+            ...current,
+            [courseSectionKey(sample)]: courses,
+          }));
+        }
+        return courses;
       };
 
       const currentYearResults = await searchYear(year);
@@ -786,6 +816,8 @@ export default function Planner() {
             language={language}
             onAuthenticated={synchronizeUser}
             onSignedOut={(signedOutUserId) => {
+              cloudOwner.current = null;
+              lastCloudSnapshot.current = null;
               if (signedOutUserId) {
                 localStorage.setItem(scopedStorageKey("schedule", signedOutUserId), JSON.stringify(selected));
                 localStorage.setItem(scopedStorageKey("local-updated-at", signedOutUserId), String(Date.now()));
@@ -843,7 +875,7 @@ export default function Planner() {
               </div>
               <label className={styles.searchLabel}>{t.courseCode}
                 <div className={styles.searchControl}>
-                  <span className={styles.searchInputWrap}><Search size={18} /><input value={searchTerm} onChange={(event) => { setSearchTerm(event.target.value.toUpperCase()); setShowSuggestions(true); }} onFocus={() => setShowSuggestions(searchTerm.trim().length >= 2)} onBlur={() => window.setTimeout(() => setShowSuggestions(false), 160)} onKeyDown={(event) => { if (event.key === "Escape") setShowSuggestions(false); }} placeholder={language === "th" ? "เช่น EL105, English หรือ 910003" : "EL105, English, or 910003"} autoComplete="off" aria-autocomplete="list" aria-controls="course-suggestions" aria-expanded={showSuggestions} role="combobox" /></span>
+                  <span className={styles.searchInputWrap}><Search size={18} /><input value={searchTerm} onChange={(event) => { const value = event.target.value.toUpperCase(); setSearchTerm(value); setShowSuggestions(value.trim().length >= SUGGESTION_MIN_LENGTH); }} onFocus={() => setShowSuggestions(searchTerm.trim().length >= SUGGESTION_MIN_LENGTH)} onBlur={() => window.setTimeout(() => setShowSuggestions(false), 160)} onKeyDown={(event) => { if (event.key === "Escape") setShowSuggestions(false); }} placeholder={language === "th" ? "เช่น EL105, English หรือ 910003" : "EL105, English, or 910003"} autoComplete="off" aria-autocomplete="list" aria-controls="course-suggestions" aria-expanded={showSuggestions} role="combobox" /></span>
                   {showSuggestions && <div className={styles.suggestionBox} id="course-suggestions" role="listbox">
                     <div className={styles.suggestionHeading}><span>{t.suggestionTitle}</span>{isSuggesting && <LoaderCircle className={styles.spinner} size={14} />}</div>
                     {!isSuggesting && courseSuggestions.length === 0 ? <p>{t.noSuggestions}</p> : courseSuggestions.map((course) => <button aria-selected="false" key={isSectionSearch ? course.id : course.code} onMouseDown={(event) => event.preventDefault()} onClick={() => runSearch(course.code, isSectionSearch ? course.section : undefined)} role="option" type="button"><span><strong>{isSectionSearch ? `${t.section} ${course.section}` : course.code}</strong><small>{isSectionSearch ? `${course.code} · ${course.studyTime || "—"}` : language === "th" ? course.nameTh || course.nameEn : course.nameEn || course.nameTh}</small></span><ChevronRight size={15} /></button>)}

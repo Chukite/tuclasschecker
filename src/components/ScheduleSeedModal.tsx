@@ -89,23 +89,24 @@ export default function ScheduleSeedModal({ courses, isOpen, language, onClose, 
       if (references.length === 0) throw new Error(labels.empty);
 
       const groups = Array.from(new Map(references.map((reference) => [
-        `${reference.code}:${reference.academicYear}:${reference.semester}`,
+        `${reference.code}:${reference.academicYear}:${reference.semester}:${reference.section}`,
         reference,
       ])).values());
       const loadedEntries: Array<readonly [string, Course[]]> = [];
       for (let index = 0; index < groups.length; index += 8) {
         const batch = groups.slice(index, index + 8);
         const entries = await Promise.all(batch.map(async (reference) => {
-          const response = await fetch(`/api/courses?q=${encodeURIComponent(reference.code)}&year=${reference.academicYear}&semester=${reference.semester}`);
-          if (!response.ok) return [`${reference.code}:${reference.academicYear}:${reference.semester}`, [] as Course[]] as const;
+          const key = `${reference.code}:${reference.academicYear}:${reference.semester}:${reference.section}`;
+          const response = await fetch(`/api/courses?q=${encodeURIComponent(reference.code)}&year=${reference.academicYear}&semester=${reference.semester}&section=${encodeURIComponent(reference.section)}`);
+          if (!response.ok) return [key, [] as Course[]] as const;
           const payload = await response.json();
-          return [`${reference.code}:${reference.academicYear}:${reference.semester}`, (payload.courses || []) as Course[]] as const;
+          return [key, (payload.courses || []) as Course[]] as const;
         }));
         loadedEntries.push(...entries);
       }
       const loadedCourses = new Map<string, Course[]>(loadedEntries);
       const imported = references.flatMap((reference) => {
-        const matches = loadedCourses.get(`${reference.code}:${reference.academicYear}:${reference.semester}`) || [];
+        const matches = loadedCourses.get(`${reference.code}:${reference.academicYear}:${reference.semester}:${reference.section}`) || [];
         const course = matches.find((item) => item.id === reference.id)
           || matches.find((item) => item.section === reference.section);
         return course ? [{ ...course, planYear: reference.planYear, planTerm: reference.planTerm } as PlannedCourse] : [];

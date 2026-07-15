@@ -41,6 +41,7 @@ APPWRITE_PROJECT_ID=...
 APPWRITE_API_KEY=...
 APPWRITE_DATABASE_ID=tu_classes
 APPWRITE_TABLE_ID=class_sections
+APPWRITE_COURSE_CACHE_TTL_SECONDS=21600
 NEXT_PUBLIC_APPWRITE_ENDPOINT=https://sgp.cloud.appwrite.io/v1
 NEXT_PUBLIC_APPWRITE_PROJECT_ID=...
 NEXT_PUBLIC_APPWRITE_DATABASE_ID=tu_classes
@@ -48,6 +49,16 @@ NEXT_PUBLIC_APPWRITE_SCHEDULE_TABLE_ID=user_schedules
 ```
 
 API key ต้องมีสิทธิ์อ่าน TablesDB ตาราง `class_sections` โดยข้อมูลที่เว็บไซต์ใช้คือ `course_code`, `class_name_th`, `class_name_en`, `section`, `credits`, `study_time`, `test_time`, `campus_name`, `instructor`, `capacity`, `enrolled`, `available` และ `class_note`
+
+`APPWRITE_COURSE_CACHE_TTL_SECONDS` กำหนดอายุ cache ของข้อมูลรายวิชาทั้งใน Next.js และ Appwrite (60–86400 วินาที, ค่าเริ่มต้น 21600 หรือ 6 ชั่วโมง) เพื่อลด database reads; หาก import ข้อมูลใหม่บ่อยให้ลดค่านี้ โดยข้อมูล query ที่ cache ไว้อาจเก่าจนกว่าจะครบ TTL
+
+### Database usage controls
+
+- คำค้นหาที่เหมือนกันถูก cache ฝั่ง Next.js และ Appwrite เพื่อลดการอ่านซ้ำข้ามผู้ใช้
+- autocomplete เริ่มเมื่อพิมพ์อย่างน้อย 4 ตัวอักษร, debounce 520ms และอ่านสูงสุด 20 rows
+- การค้นหาแบบกว้างอ่านสูงสุด 80 rows; การค้นหารหัสวิชาแบบตรงยังคืนทุกกลุ่มที่จำเป็น (สูงสุด 500)
+- Seed import ค้นหาด้วย `course_code + section + year + semester` จึงอ่านเฉพาะ row ที่ต้องใช้
+- การซิงก์ตารางรอให้ผู้ใช้หยุดแก้ไข 2.5 วินาที และไม่เขียนซ้ำเมื่อข้อมูลเหมือน cloud snapshot ล่าสุด
 
 ### Optional account and schedule sync
 
