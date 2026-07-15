@@ -100,9 +100,10 @@ production environment ต้องมี client configuration เดิมท�
 ```env
 NEXT_PUBLIC_APPWRITE_ENDPOINT=https://sgp.cloud.appwrite.io/v1
 NEXT_PUBLIC_APPWRITE_PROJECT_ID=...
+NEXT_PUBLIC_SITE_URL=https://your-production-host.example
 ```
 
-ค่าทั้งสองไม่ใช่ API key และจำเป็นสำหรับ Appwrite Account client ใน browser ห้ามนำ `APPWRITE_API_KEY` ไปใส่ในตัวแปร `NEXT_PUBLIC_*`
+`NEXT_PUBLIC_SITE_URL` ใช้เป็นฐาน URL สำหรับ Open Graph image และควรเป็น hostname production ที่ลงทะเบียนไว้ ส่วนค่า Appwrite สองค่าไม่ใช่ API key และจำเป็นสำหรับ Appwrite Account client ใน browser ห้ามนำ `APPWRITE_API_KEY` ไปใส่ในตัวแปร `NEXT_PUBLIC_*`
 
 ## Commands
 

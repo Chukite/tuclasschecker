@@ -26,7 +26,7 @@ export default function NotFound() {
           <span>08:00</span><i /><span>20:00</span>
         </div>
 
-        <h1 id="not-found-title">หาเส้นทางนี้ไม่พบ</h1>
+        <h1 id="not-found-title">หน้านี้ไม่มีอยู่จริงนะ</h1>
         <p>หน้านี้ไม่ได้อยู่ในตารางที่เปิดอยู่</p>
         <p className={styles.englishCopy}>We couldn&apos;t find this page on the current schedule.</p>
 
