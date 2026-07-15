@@ -1,0 +1,216 @@
+.page {
+  min-height: 100dvh;
+  padding: 34px clamp(20px, 6vw, 88px) 28px;
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  color: var(--ink);
+  background:
+    radial-gradient(circle at 50% 22%, rgba(255, 255, 255, .95), transparent 34%),
+    var(--paper);
+}
+
+.page::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: .35;
+  background-image:
+    linear-gradient(rgba(104, 113, 109, .08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(104, 113, 109, .08) 1px, transparent 1px);
+  background-size: 38px 38px;
+  mask-image: linear-gradient(to bottom, black, transparent 78%);
+}
+
+.brand {
+  position: absolute;
+  top: 28px;
+  left: clamp(20px, 6vw, 88px);
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brandMark {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  color: white;
+  background: var(--tu-red);
+  border-radius: 9px 9px 9px 2px;
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .15);
+  transform: rotate(-2deg);
+  font: 800 15px Georgia, serif;
+}
+
+.brand > span:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  line-height: 1.1;
+}
+
+.brand strong { font-size: 16px; }
+.brand small { color: var(--muted); font-size: 10px; }
+
+.card {
+  width: min(100%, 680px);
+  margin-top: 30px;
+  padding: clamp(25px, 5vw, 48px);
+  position: relative;
+  z-index: 1;
+  border: 1px solid rgba(203, 209, 205, .9);
+  background: rgba(255, 255, 255, .88);
+  box-shadow: 12px 14px 0 rgba(220, 225, 221, .9), 0 24px 70px rgba(25, 35, 31, .08);
+  transform: rotate(-.45deg);
+}
+
+.cardHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid var(--line);
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--tu-red);
+  font: 750 10px/1 "Thammasat Bold", "Noto Sans Thai", Tahoma, sans-serif;
+  letter-spacing: .12em;
+}
+
+.routeCode {
+  padding: 5px 7px;
+  color: #69736e;
+  border: 1px solid #cbd1cd;
+  font: 700 10px ui-monospace, monospace;
+  letter-spacing: .08em;
+}
+
+.errorCode {
+  margin: clamp(30px, 6vw, 58px) 0 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(13px, 3vw, 30px);
+  color: var(--ink);
+  font: 800 clamp(112px, 22vw, 220px)/.72 Georgia, serif;
+  letter-spacing: -.1em;
+}
+
+.errorCode > span:first-child { transform: rotate(-7deg); }
+.errorCode > span:last-child { transform: rotate(6deg); }
+
+.zero {
+  width: clamp(78px, 14vw, 142px);
+  height: clamp(106px, 19vw, 190px);
+  border: clamp(10px, 1.7vw, 17px) solid var(--tu-red);
+  border-radius: 50%;
+  position: relative;
+  transform: rotate(5deg);
+}
+
+.zero::after {
+  content: "";
+  width: 10px;
+  height: 10px;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  border-radius: 50%;
+  background: var(--tu-red);
+  transform: translate(-50%, -50%);
+}
+
+.zero i {
+  width: 38%;
+  height: 1px;
+  position: absolute;
+  top: 50%;
+  left: 31%;
+  background: rgba(166, 29, 63, .35);
+}
+
+.timeline {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+  font: 700 10px ui-monospace, monospace;
+}
+
+.timeline i {
+  height: 1px;
+  background: repeating-linear-gradient(90deg, #8b9691 0 5px, transparent 5px 9px);
+}
+
+.card h1 {
+  margin: 35px 0 9px;
+  font-size: clamp(24px, 4vw, 35px);
+  letter-spacing: -.5px;
+  text-align: center;
+}
+
+.card p {
+  margin: 0;
+  color: #52605a;
+  font-size: 13px;
+  line-height: 1.7;
+  text-align: center;
+}
+
+.englishCopy { margin-top: 2px !important; color: var(--muted) !important; font-size: 11px !important; }
+
+.homeLink {
+  min-height: 46px;
+  margin: 27px auto 0;
+  padding: 0 17px;
+  width: fit-content;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: white;
+  background: var(--tu-red);
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .12);
+  font-size: 12px;
+  font-weight: 750;
+  transform: translateX(-50%);
+  position: relative;
+  left: 50%;
+}
+
+.homeLink:hover { background: var(--tu-red-dark); }
+.homeLink span { opacity: .78; font-size: 10px; }
+.homeLink:focus-visible { outline-color: rgba(166, 29, 63, .4); }
+
+.footerCopy {
+  position: absolute;
+  bottom: 28px;
+  color: #8a9590 !important;
+  font: 700 9px ui-monospace, monospace !important;
+  letter-spacing: .16em;
+}
+
+@media (max-width: 520px) {
+  .page { padding: 78px 16px 58px; }
+  .brand { top: 22px; left: 16px; }
+  .card { margin-top: 0; box-shadow: 7px 9px 0 rgba(220, 225, 221, .9), 0 18px 45px rgba(25, 35, 31, .08); }
+  .cardHeader { align-items: flex-start; flex-direction: column; gap: 9px; }
+  .routeCode { position: absolute; top: 25px; right: 25px; }
+  .errorCode { gap: 9px; }
+  .homeLink { width: 100%; justify-content: center; }
+  .footerCopy { bottom: 20px; font-size: 7px !important; letter-spacing: .1em; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card { transform: none; }
+}
