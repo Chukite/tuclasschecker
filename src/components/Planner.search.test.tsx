@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Course } from "@/lib/types";
 
@@ -65,6 +65,10 @@ function course(code: string, id: string, name: string, academicYear = 2569): Co
     available: 30,
     note: "",
   };
+}
+
+function withSection(base: Course, section: string): Course {
+  return { ...base, id: `${base.id}-${section}`, section };
 }
 
 function response(courses: Course[]): Response {
@@ -292,5 +296,43 @@ describe("Planner full-search cancellation", () => {
     expect(screen.getByText("2568", { selector: "strong" })).toBeInTheDocument();
     expect(signals).toHaveLength(2);
     expect(signals[0]).toBe(signals[1]);
+  });
+
+  it("requires confirmation before changing an already selected course section", async () => {
+    const firstSection = course("AA", "a", "First section");
+    const secondSection = withSection(course("AA", "a", "Second section"), "910002");
+    fetchMock.mockResolvedValue(response([firstSection, secondSection]));
+    await renderSearchPlanner();
+
+    startSearch("AA");
+    await screen.findByText("First section");
+    fireEvent.click(screen.getAllByRole("button", { name: "เพิ่มลงตาราง" })[0]);
+
+    const duplicateResultButton = screen.getAllByRole("button", { name: "เปลี่ยนกลุ่ม" })[0];
+    expect(duplicateResultButton).toBeInTheDocument();
+    fireEvent.click(duplicateResultButton);
+    expect(screen.getByRole("heading", { name: "วิชานี้เลือกแล้ว" })).toBeInTheDocument();
+
+    const confirmation = screen.getByRole("dialog");
+    expect(within(confirmation).getByText(/910001.*910002/)).toBeInTheDocument();
+    fireEvent.click(within(confirmation).getByRole("button", { name: "เปลี่ยนกลุ่ม" }));
+    expect(screen.getAllByText(/กลุ่ม 910002/).length).toBeGreaterThan(0);
+  });
+
+  it("requires confirmation when adding a selected course to another plan year", async () => {
+    const selectedCourse = course("AA", "a", "Selected course");
+    fetchMock.mockResolvedValue(response([selectedCourse]));
+    await renderSearchPlanner();
+
+    startSearch("AA");
+    await screen.findByText("Selected course");
+    fireEvent.click(screen.getByRole("button", { name: "เพิ่มลงตาราง" }));
+    fireEvent.click(screen.getByRole("button", { name: /ชั้นปี\s*2/ }));
+    fireEvent.click(screen.getByRole("button", { name: "เพิ่มลงตาราง" }));
+
+    const confirmation = screen.getByRole("dialog");
+    expect(within(confirmation).getByText(/แผนอื่น.*ชั้นปี 1/)).toBeInTheDocument();
+    fireEvent.click(within(confirmation).getByRole("button", { name: "เพิ่มในแผนนี้" }));
+    expect(screen.getAllByText("Selected course").length).toBeGreaterThan(1);
   });
 });

@@ -97,6 +97,12 @@ function localOwnerKey(userId?: string) {
   return userId ? `user:${userId}` : "guest";
 }
 
+type PlannerConfirmAction =
+  | { kind: "replace"; incoming: Course; existing: PlannedCourse }
+  | { kind: "duplicate"; incoming: Course; existing: PlannedCourse }
+  | { kind: "remove"; course: PlannedCourse }
+  | { kind: "clear" };
+
 const copy = {
   th: {
     title: "จัดตารางให้ลงตัว\nก่อนกดลงทะเบียนจริง",
@@ -166,6 +172,19 @@ const copy = {
     classConflict: "เวลาเรียนชนกัน",
     examConflict: "เวลาสอบชนกัน",
     remove: "นำออก",
+    alreadySelectedTitle: "วิชานี้เลือกแล้ว",
+    alreadySelectedHint: "คุณเลือกวิชานี้อยู่แล้ว ต้องการเลือกกลุ่มนี้อีกครั้งหรือไม่",
+    alreadySelectedElsewhereHint: "วิชานี้ถูกเลือกไว้แล้วในแผนอื่น ต้องการเพิ่มวิชานี้ในแผนที่เปิดอยู่หรือไม่",
+    replaceSectionHint: "ต้องการเปลี่ยนกลุ่มจาก",
+    removeTitle: "ยืนยันการลบวิชา",
+    removeHint: "ต้องการลบวิชานี้ออกจากตารางหรือไม่",
+    clearTitle: "ยืนยันการล้างภาคเรียน",
+    clearHint: "ต้องการลบวิชาทั้งหมดในภาคเรียนนี้ออกจากตารางหรือไม่",
+    cancel: "ยกเลิก",
+    confirmReplace: "เปลี่ยนกลุ่ม",
+    confirmDuplicate: "เพิ่มในแผนนี้",
+    confirmRemove: "ลบวิชา",
+    confirmClear: "ล้างภาคเรียน",
     privacy: "ตารางถูกเก็บไว้เฉพาะในเบราว์เซอร์ของคุณ",
     cloudPrivacy: "ตารางส่วนตัวซิงก์กับบัญชีของคุณ",
     footer: "เครื่องมือช่วยวางแผนสำหรับนักศึกษา มธ. ไม่ได้มีส่วนเกี่ยวกับส่วนกลางของมธ. แต่อย่างใด  โปรดตรวจสอบข้อมูลกับ REG TU อีกครั้งก่อนลงทะเบียน · Credit: ชูเกียรติ ชูพร้อม",
@@ -252,6 +271,19 @@ const copy = {
     classConflict: "Class time overlap",
     examConflict: "Exam time overlap",
     remove: "Remove",
+    alreadySelectedTitle: "Course already selected",
+    alreadySelectedHint: "This course is already selected. Do you want to choose this section again?",
+    alreadySelectedElsewhereHint: "This course is already selected in another plan. Add it to the plan currently open?",
+    replaceSectionHint: "Change section from",
+    removeTitle: "Confirm course removal",
+    removeHint: "Remove this course from your schedule?",
+    clearTitle: "Confirm term clear",
+    clearHint: "Remove all courses from this term?",
+    cancel: "Cancel",
+    confirmReplace: "Change section",
+    confirmDuplicate: "Add to this plan",
+    confirmRemove: "Remove course",
+    confirmClear: "Clear term",
     privacy: "Your schedule is stored only in this browser",
     cloudPrivacy: "Private schedule synced to your account",
     footer: "A planning tool for TU students. Always verify course data with REG TU before registration. · Credit: ชูเกียรติ ชูพร้อม",
@@ -312,6 +344,7 @@ export default function Planner() {
   const [hasLoaded, setHasLoaded] = useState(false);
   const [showLimitModal, setShowLimitModal] = useState(false);
   const [limitType, setLimitType] = useState<"classes" | "credits" | null>(null);
+  const [pendingConfirmAction, setPendingConfirmAction] = useState<PlannerConfirmAction | null>(null);
   const [isResultsExpanded, setIsResultsExpanded] = useState(false);
   const [sectionsByCourse, setSectionsByCourse] = useState<Record<string, Course[]>>({});
   const [sectionPickerCourse, setSectionPickerCourse] = useState<string | null>(null);
@@ -823,6 +856,35 @@ export default function Planner() {
     ]);
   }
 
+  function requestAddCourse(course: Course) {
+    const existing = selected.find((item) => item.code === course.code);
+    if (existing) {
+      const isSamePlan = existing.planYear === activePlanYear && existing.planTerm === activePlanTerm;
+      setPendingConfirmAction({ kind: isSamePlan ? "replace" : "duplicate", incoming: course, existing });
+      return;
+    }
+    addCourse(course);
+  }
+
+  function confirmPendingAction() {
+    if (!pendingConfirmAction) return;
+
+    if (pendingConfirmAction.kind === "replace" || pendingConfirmAction.kind === "duplicate") {
+      addCourse(pendingConfirmAction.incoming);
+    } else if (pendingConfirmAction.kind === "remove") {
+      const { course } = pendingConfirmAction;
+      setSelected((current) => current.filter((item) => !(
+        item.id === course.id
+        && item.planYear === course.planYear
+        && item.planTerm === course.planTerm
+      )));
+    } else {
+      setSelected((current) => current.filter((course) => course.planYear !== activePlanYear || course.planTerm !== activePlanTerm));
+    }
+
+    setPendingConfirmAction(null);
+  }
+
   function selectPlanTerm(planTerm: 1 | 2 | 3) {
     activeSearchId.current += 1;
     activeSearchController.current?.abort();
@@ -1107,11 +1169,12 @@ export default function Planner() {
             <div className={styles.resultsList}>
               {filteredResults.slice(0, isResultsExpanded ? undefined : 3).map((course) => {
                 const isSelected = activeCourses.some((item) => item.id === course.id);
+                const hasSelectedCode = activeCourses.some((item) => item.code === course.code);
                 return <article className={`${styles.courseResult} ${isSelected ? styles.resultSelected : ""}`} key={course.id}>
                   <div className={styles.courseTop}><div><strong>{course.code}</strong><span>{t.section} {course.section}</span></div></div>
                   <h4>{language === "th" ? course.nameTh || course.nameEn : course.nameEn || course.nameTh}</h4>
                   <div className={styles.courseMeta}>{course.studyTime ? <span><Clock3 size={14} />{course.studyTime.replace(/\n/g, " · ")}</span> : <span><Clock3 size={14} />—</span>}<span><GraduationCap size={14} />{course.credits} {t.credit}</span></div>
-                  <button type="button" disabled={isSelected} onClick={() => addCourse(course)}>{isSelected ? <Check size={16} /> : <Plus size={16} />}{isSelected ? t.selected : t.add}</button>
+                  <button type="button" onClick={() => requestAddCourse(course)}>{isSelected ? <Check size={16} /> : <Plus size={16} />}{isSelected ? t.selected : hasSelectedCode ? t.changeSection : t.add}</button>
                 </article>;
               })}
             </div>
@@ -1178,7 +1241,7 @@ export default function Planner() {
                   <FileInput size={16} />
                   {t.importSeed}
                 </button>
-                <button className={styles.iconButton} disabled={!activeCourses.length} onClick={() => setSelected((current) => current.filter((course) => course.planYear !== activePlanYear || course.planTerm !== activePlanTerm))} title={t.clear} type="button"><Trash2 size={17} /></button>
+                <button className={styles.iconButton} disabled={!activeCourses.length} onClick={() => setPendingConfirmAction({ kind: "clear" })} title={t.clear} type="button"><Trash2 size={17} /></button>
               </div>
             </div>
 
@@ -1270,7 +1333,7 @@ export default function Planner() {
                       </div>}
                     </div>}
                   </div>
-                  <button className={styles.removeCourseButton} type="button" onClick={() => setSelected((current) => current.filter((item) => !(item.id === course.id && item.planYear === course.planYear && item.planTerm === course.planTerm)))} title={t.remove}><X size={17} /></button>
+                  <button className={styles.removeCourseButton} type="button" onClick={() => setPendingConfirmAction({ kind: "remove", course })} title={t.remove}><X size={17} /></button>
                 </article>;
               })}</div>
             </div>}
@@ -1375,6 +1438,55 @@ export default function Planner() {
             <div className={styles.modalFooter}>
               <button onClick={() => setShowLimitModal(false)} type="button">
                 {language === "th" ? "เข้าใจแล้ว" : "Got it"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {pendingConfirmAction && (
+        <div className={styles.modalOverlay} onClick={() => setPendingConfirmAction(null)}>
+          <div
+            aria-describedby="planner-confirm-hint"
+            aria-labelledby="planner-confirm-title"
+            aria-modal="true"
+            className={styles.modalContent}
+            onClick={(event) => event.stopPropagation()}
+            role="dialog"
+          >
+            <div className={styles.modalHeader}>
+              <div className={styles.modalIcon}><AlertTriangle size={28} /></div>
+              <h3 id="planner-confirm-title">
+                {pendingConfirmAction.kind === "replace" || pendingConfirmAction.kind === "duplicate"
+                  ? t.alreadySelectedTitle
+                  : pendingConfirmAction.kind === "remove"
+                    ? t.removeTitle
+                    : t.clearTitle}
+              </h3>
+            </div>
+            <div className={styles.modalBody}>
+              <p id="planner-confirm-hint">
+                {pendingConfirmAction.kind === "replace"
+                  ? pendingConfirmAction.existing.id === pendingConfirmAction.incoming.id
+                    ? `${pendingConfirmAction.incoming.code} · ${t.alreadySelectedHint}`
+                    : `${pendingConfirmAction.incoming.code} · ${t.replaceSectionHint} ${pendingConfirmAction.existing.section} → ${pendingConfirmAction.incoming.section}`
+                  : pendingConfirmAction.kind === "duplicate"
+                    ? `${pendingConfirmAction.incoming.code} · ${t.alreadySelectedElsewhereHint} (${t.studyYear} ${pendingConfirmAction.existing.planYear} · ${t.termShort} ${pendingConfirmAction.existing.planTerm})`
+                  : pendingConfirmAction.kind === "remove"
+                    ? `${pendingConfirmAction.course.code} · ${t.section} ${pendingConfirmAction.course.section} · ${t.removeHint}`
+                    : t.clearHint}
+              </p>
+            </div>
+            <div className={`${styles.modalFooter} ${styles.confirmModalFooter}`}>
+              <button className={styles.modalCancelButton} onClick={() => setPendingConfirmAction(null)} type="button">{t.cancel}</button>
+              <button onClick={confirmPendingAction} type="button">
+                {pendingConfirmAction.kind === "replace"
+                  ? t.confirmReplace
+                  : pendingConfirmAction.kind === "duplicate"
+                    ? t.confirmDuplicate
+                  : pendingConfirmAction.kind === "remove"
+                    ? t.confirmRemove
+                    : t.confirmClear}
               </button>
             </div>
           </div>
