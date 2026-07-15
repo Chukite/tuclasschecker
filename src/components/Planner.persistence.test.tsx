@@ -183,6 +183,20 @@ describe("Planner local-first persistence", () => {
     expect(localStorage.getItem(storageKey("schedule", fixtures.userA.$id))).toBeNull();
   });
 
+  it("asks for confirmation before deleting a selected course", async () => {
+    await renderPlanner();
+
+    fireEvent.click(screen.getByRole("button", { name: "import-a" }));
+    await waitFor(() => expect(readLocalCourses()).toEqual([fixtures.courseA]));
+
+    fireEvent.click(screen.getByTitle("นำออก"));
+    expect(screen.getByRole("heading", { name: "ยืนยันการลบวิชา" })).toBeInTheDocument();
+    expect(readLocalCourses()).toEqual([fixtures.courseA]);
+
+    fireEvent.click(screen.getByRole("button", { name: "ลบวิชา" }));
+    await waitFor(() => expect(readLocalCourses()).toEqual([]));
+  });
+
   it("saves authenticated schedule changes locally after cloud loading succeeds", async () => {
     appwrite.getCurrentUser.mockResolvedValue(fixtures.userA);
     appwrite.loadCloudSchedule.mockResolvedValue(cloudSchedule([]));

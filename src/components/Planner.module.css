@@ -784,6 +784,21 @@
     inset 0 -1px 0 rgba(0, 0, 0, 0.15);
 }
 
+.confirmModalFooter { gap: 10px; }
+.confirmModalFooter button { flex: 1; }
+.confirmModalFooter .modalCancelButton {
+  border: 1px solid var(--line);
+  color: var(--ink);
+  background: white;
+  box-shadow: none;
+}
+.confirmModalFooter .modalCancelButton:hover {
+  border-color: #b8c0bb;
+  color: var(--ink);
+  background: var(--soft);
+  box-shadow: none;
+}
+
 @keyframes fadeIn {
   from { opacity: 0; }
   to { opacity: 1; }
