@@ -148,15 +148,17 @@ const copy = {
     share: "คัดลอกรายวิชา",
     copied: "คัดลอกแล้ว",
     clear: "ล้างรายวิชาภาคนี้",
-    filterTitle: "กรองตารางเรียน",
+    filterTitle: "กรองผลการค้นหา",
     filterDay: "วันเรียน",
     filterTime: "ช่วงเวลา",
+    filterHint: "ตัวกรองจะใช้กับผลการค้นหา",
     allDays: "ทุกวัน",
     from: "ตั้งแต่",
     to: "ถึง",
-    visibleClasses: "ช่วงเรียนที่แสดง",
+    visibleClasses: "ผลลัพธ์ที่แสดง",
     resetFilter: "ล้างตัวกรอง",
     filterEmpty: "ไม่พบวิชาในวันหรือช่วงเวลาที่เลือก",
+    filterEmptyHint: "ลองล้างตัวกรองแล้วค้นหาอีกครั้ง",
     ready: "ตารางลงตัว",
     readyHint: "ยังไม่พบเวลาเรียนหรือเวลาสอบชนกัน",
     conflict: "พบเวลาชนกัน",
@@ -257,15 +259,17 @@ const copy = {
     alternativeTitle: "Another section may resolve the clash",
     alternativeHint: "Other section times were compared and these options reduce the number of class conflicts.",
     switchToSection: "Switch to section",
-    filterTitle: "Filter timetable",
+    filterTitle: "Filter search results",
     filterDay: "Class day",
     filterTime: "Time window",
+    filterHint: "Filters apply to search results",
     allDays: "All days",
     from: "From",
     to: "To",
-    visibleClasses: "class meetings shown",
+    visibleClasses: "results shown",
     resetFilter: "Reset filters",
     filterEmpty: "No classes match this day and time window.",
+    filterEmptyHint: "Reset the filters to see all search results again.",
   },
 };
 
@@ -295,9 +299,9 @@ export default function Planner() {
   const [isCloudReady, setIsCloudReady] = useState(false);
   const [syncState, setSyncState] = useState<"local" | "saving" | "saved" | "error">("local");
   const [showSeedModal, setShowSeedModal] = useState(false);
-  const [scheduleDayFilter, setScheduleDayFilter] = useState<number | "all">("all");
-  const [scheduleStartFilter, setScheduleStartFilter] = useState(START_MINUTES);
-  const [scheduleEndFilter, setScheduleEndFilter] = useState(END_MINUTES);
+  const [searchDayFilter, setSearchDayFilter] = useState<number | "all">("all");
+  const [searchStartFilter, setSearchStartFilter] = useState(START_MINUTES);
+  const [searchEndFilter, setSearchEndFilter] = useState(END_MINUTES);
   const scheduleRef = useRef<HTMLDivElement>(null);
   const cloudSaveQueue = useRef<Promise<unknown>>(Promise.resolve());
   const t = copy[language];
@@ -521,11 +525,15 @@ export default function Planner() {
   }, [activeCourses, sectionsByCourse]);
 
   const meetings = useMemo(() => activeCourses.flatMap(parseMeetings), [activeCourses]);
-  const visibleMeetings = useMemo(() => meetings.filter((meeting) => (
-    (scheduleDayFilter === "all" || meeting.day === scheduleDayFilter)
-    && meeting.start < scheduleEndFilter
-    && meeting.end > scheduleStartFilter
-  )), [meetings, scheduleDayFilter, scheduleStartFilter, scheduleEndFilter]);
+  const hasSearchFilter = searchDayFilter !== "all" || searchStartFilter !== START_MINUTES || searchEndFilter !== END_MINUTES;
+  const filteredResults = useMemo(() => {
+    if (!hasSearchFilter) return results;
+    return results.filter((course) => parseMeetings(course).some((meeting) => (
+      (searchDayFilter === "all" || meeting.day === searchDayFilter)
+      && meeting.start < searchEndFilter
+      && meeting.end > searchStartFilter
+    )));
+  }, [results, hasSearchFilter, searchDayFilter, searchStartFilter, searchEndFilter]);
   const exams = useMemo(() => activeCourses.flatMap(parseExams), [activeCourses]);
   const conflicts = useMemo(() => findConflicts(activeCourses), [activeCourses]);
   const quotaCourses = useMemo(() => activeCourses.filter(courseNeedsQuotaCheck), [activeCourses]);
@@ -567,23 +575,21 @@ export default function Planner() {
   const yearCredits = selected.filter((course) => course.planYear === activePlanYear).reduce((sum, course) => sum + (Number.parseFloat(course.credits) || 0), 0);
   const allCredits = selected.reduce((sum, course) => sum + (Number.parseFloat(course.credits) || 0), 0);
   const conflictingCodes = new Set(conflicts.flatMap((item) => [item.first, item.second]));
-  const visibleDayIndices = scheduleDayFilter === "all" ? DAYS_TH.map((_, index) => index) : [scheduleDayFilter];
-  const hasScheduleFilter = scheduleDayFilter !== "all" || scheduleStartFilter !== START_MINUTES || scheduleEndFilter !== END_MINUTES;
 
-  function resetScheduleFilter() {
-    setScheduleDayFilter("all");
-    setScheduleStartFilter(START_MINUTES);
-    setScheduleEndFilter(END_MINUTES);
+  function resetSearchFilter() {
+    setSearchDayFilter("all");
+    setSearchStartFilter(START_MINUTES);
+    setSearchEndFilter(END_MINUTES);
   }
 
-  function updateScheduleStart(nextStart: number) {
-    setScheduleStartFilter(nextStart);
-    if (nextStart >= scheduleEndFilter) setScheduleEndFilter(Math.min(END_MINUTES, nextStart + 60));
+  function updateSearchStart(nextStart: number) {
+    setSearchStartFilter(nextStart);
+    if (nextStart >= searchEndFilter) setSearchEndFilter(Math.min(END_MINUTES, nextStart + 60));
   }
 
-  function updateScheduleEnd(nextEnd: number) {
-    setScheduleEndFilter(nextEnd);
-    if (nextEnd <= scheduleStartFilter) setScheduleStartFilter(Math.max(START_MINUTES, nextEnd - 60));
+  function updateSearchEnd(nextEnd: number) {
+    setSearchEndFilter(nextEnd);
+    if (nextEnd <= searchStartFilter) setSearchStartFilter(Math.max(START_MINUTES, nextEnd - 60));
   }
 
   async function runSearch(code = searchTerm, section?: string) {
@@ -844,6 +850,30 @@ export default function Planner() {
                   </div>}
                 </div>
               </label>
+              <div aria-label={t.filterTitle} className={styles.searchFilters}>
+                <div className={styles.searchFilterHeading}><span><Filter size={15} /></span><div><strong>{t.filterTitle}</strong><small>{hasSearched ? `${filteredResults.length} ${t.visibleClasses}` : t.filterHint}</small></div><button className={styles.filterReset} disabled={!hasSearchFilter} onClick={resetSearchFilter} type="button">{t.resetFilter}</button></div>
+                <div className={styles.searchFilterControls}>
+                  <div className={styles.searchDayGroup}>
+                    <span className={styles.filterLabel}>{t.filterDay}</span>
+                    <div className={styles.dayFilterList} role="group" aria-label={t.filterDay}>
+                      <button aria-pressed={searchDayFilter === "all"} className={searchDayFilter === "all" ? styles.activeFilterDay : ""} onClick={() => setSearchDayFilter("all")} type="button">{t.allDays}</button>
+                      {days.map((day, dayIndex) => <button aria-pressed={searchDayFilter === dayIndex} className={searchDayFilter === dayIndex ? styles.activeFilterDay : ""} key={day} onClick={() => setSearchDayFilter(dayIndex)} type="button">{day}</button>)}
+                    </div>
+                  </div>
+                  <div className={styles.searchTimeGroup}>
+                    <span className={styles.filterLabel}>{t.filterTime}</span>
+                    <div className={styles.timeFilterInputs}>
+                      <label>{t.from}<select aria-label={t.from} value={searchStartFilter} onChange={(event) => updateSearchStart(Number(event.target.value))}>
+                        {START_TIME_OPTIONS.map((minutes) => <option key={minutes} value={minutes}>{formatTime(minutes)}</option>)}
+                      </select></label>
+                      <span aria-hidden="true">—</span>
+                      <label>{t.to}<select aria-label={t.to} value={searchEndFilter} onChange={(event) => updateSearchEnd(Number(event.target.value))}>
+                        {END_TIME_OPTIONS.map((minutes) => <option key={minutes} value={minutes}>{formatTime(minutes)}</option>)}
+                      </select></label>
+                    </div>
+                  </div>
+                </div>
+              </div>
               <button className={styles.searchButton} disabled={isSearching || searchTerm.trim().length < 2} type="submit">
                 {isSearching ? <LoaderCircle className={styles.spinner} size={18} /> : <Search size={18} />} {isSearching ? t.searching : t.search}
               </button>
@@ -851,13 +881,14 @@ export default function Planner() {
 
             {!hasSearched && <div className={styles.suggestions}><span>{t.suggestions}</span>{["AC201", "TU100", "CS101"].map((code) => <button key={code} onClick={() => runSearch(code)} type="button">{code}<ChevronRight size={14} /></button>)}</div>}
 
-            {hasSearched && <div className={styles.resultsHeader}><h3>{t.results}</h3><span>{results.length}</span></div>}
+            {hasSearched && <div className={styles.resultsHeader}><h3>{t.results}</h3><span>{filteredResults.length}</span></div>}
             {error && <div className={styles.inlineError}><CircleAlert size={18} /><span>{error}</span></div>}
             {hasSearched && !isSearching && !error && results.length === 0 && <div className={styles.emptyResults}><BookOpen size={27} /><strong>{t.noResults}</strong><span>{t.noResultsHint}</span></div>}
+            {hasSearched && !isSearching && !error && results.length > 0 && filteredResults.length === 0 && <div className={styles.emptyResults}><Filter size={27} /><strong>{t.filterEmpty}</strong><span>{t.filterEmptyHint}</span></div>}
             {hasSearched && !isSearching && !error && resultsYear && <div className={styles.previousYearNotice}><CalendarDays size={15} /><span>{t.previousYearResults} <strong>{resultsYear}</strong></span></div>}
 
             <div className={styles.resultsList}>
-              {results.slice(0, isResultsExpanded ? undefined : 3).map((course) => {
+              {filteredResults.slice(0, isResultsExpanded ? undefined : 3).map((course) => {
                 const isSelected = activeCourses.some((item) => item.id === course.id);
                 return <article className={`${styles.courseResult} ${isSelected ? styles.resultSelected : ""}`} key={course.id}>
                   <div className={styles.courseTop}><div><strong>{course.code}</strong><span>{t.section} {course.section}</span></div></div>
@@ -868,7 +899,7 @@ export default function Planner() {
               })}
             </div>
 
-            {hasSearched && results.length > 3 && (
+            {hasSearched && filteredResults.length > 3 && (
               <button
                 type="button"
                 className={styles.expandButton}
@@ -882,7 +913,7 @@ export default function Planner() {
                 ) : (
                   <>
                     <ChevronDown size={14} />
-                    {t.showMore} (+{results.length - 3})
+                    {t.showMore} (+{filteredResults.length - 3})
                   </>
                 )}
               </button>
@@ -925,35 +956,6 @@ export default function Planner() {
               <div><span>{t.allCredits}</span><strong>{allCredits}</strong><small>{t.credit}</small></div>
             </div>
 
-            {activeCourses.length > 0 && <section aria-label={t.filterTitle} className={styles.scheduleFilter}>
-              <div className={styles.scheduleFilterHeading}>
-                <div className={styles.scheduleFilterTitle}><span><Filter size={16} /></span><div><strong>{t.filterTitle}</strong><small>{visibleMeetings.length} {t.visibleClasses}</small></div></div>
-                <button className={styles.filterReset} disabled={!hasScheduleFilter} onClick={resetScheduleFilter} type="button">{t.resetFilter}</button>
-              </div>
-              <div className={styles.scheduleFilterControls}>
-                <div className={styles.dayFilterGroup}>
-                  <span className={styles.filterLabel}>{t.filterDay}</span>
-                  <div className={styles.dayFilterList} role="group" aria-label={t.filterDay}>
-                    <button aria-pressed={scheduleDayFilter === "all"} className={scheduleDayFilter === "all" ? styles.activeFilterDay : ""} onClick={() => setScheduleDayFilter("all")} type="button">{t.allDays}</button>
-                    {days.map((day, dayIndex) => <button aria-pressed={scheduleDayFilter === dayIndex} className={scheduleDayFilter === dayIndex ? styles.activeFilterDay : ""} key={day} onClick={() => setScheduleDayFilter(dayIndex)} type="button">{day}</button>)}
-                  </div>
-                </div>
-                <div className={styles.timeFilterGroup}>
-                  <span className={styles.filterLabel}>{t.filterTime}</span>
-                  <div className={styles.timeFilterInputs}>
-                    <label>{t.from}<select aria-label={t.from} value={scheduleStartFilter} onChange={(event) => updateScheduleStart(Number(event.target.value))}>
-                      {START_TIME_OPTIONS.map((minutes) => <option key={minutes} value={minutes}>{formatTime(minutes)}</option>)}
-                    </select></label>
-                    <span aria-hidden="true">—</span>
-                    <label>{t.to}<select aria-label={t.to} value={scheduleEndFilter} onChange={(event) => updateScheduleEnd(Number(event.target.value))}>
-                      {END_TIME_OPTIONS.map((minutes) => <option key={minutes} value={minutes}>{formatTime(minutes)}</option>)}
-                    </select></label>
-                  </div>
-                </div>
-              </div>
-              {visibleMeetings.length === 0 && <p className={styles.filterEmpty}>{t.filterEmpty}</p>}
-            </section>}
-
             {quotaCourses.length > 0 && <aside aria-label={t.quotaTitle} className={styles.quotaNotice}>
               <span className={styles.quotaIcon}><BellRing size={19} /></span>
               <div><strong>{t.quotaTitle}</strong><p>{t.quotaHint}</p><div className={styles.quotaCourses}>{quotaCourses.map((course) => <span key={course.id}><b>{course.code}</b>{course.note}</span>)}</div></div>
@@ -977,9 +979,8 @@ export default function Planner() {
                   })}</div>
                 </div>
                 <div className={styles.timelineBody}>
-                  {visibleDayIndices.map((dayIndex) => {
-                    const day = days[dayIndex];
-                    const dayMeetings = visibleMeetings.filter((meeting) => meeting.day === dayIndex);
+                  {days.map((day, dayIndex) => {
+                    const dayMeetings = meetings.filter((meeting) => meeting.day === dayIndex);
                     return <div className={styles.dayRow} key={day}>
                       <div className={styles.dayLabel}><small>{dayIndex + 1}</small><strong>{day}</strong></div>
                       <div className={styles.dayTrack}>
