@@ -1153,7 +1153,7 @@ export default function Planner() {
                   <CalendarDays size={16} />
                   {t.exportCalendar}
                 </button>
-                <button disabled={!selected.length} onClick={() => setShowSeedModal(true)} type="button"><KeyRound size={16} />{t.shareSeed}</button>
+                <button onClick={() => setShowSeedModal(true)} type="button"><KeyRound size={16} />{t.shareSeed}</button>
                 <button className={styles.iconButton} disabled={!activeCourses.length} onClick={() => setSelected((current) => current.filter((course) => course.planYear !== activePlanYear || course.planTerm !== activePlanTerm))} title={t.clear} type="button"><Trash2 size={17} /></button>
               </div>
             </div>

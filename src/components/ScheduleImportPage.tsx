@@ -85,12 +85,7 @@ const copy = {
     testTime: "เวลาสอบ / ห้อง",
     campus: "ศูนย์",
     instructor: "ผู้สอน",
-    capacity: "ความจุ",
-    enrolled: "ลงทะเบียนแล้ว",
-    available: "ที่นั่งว่าง",
     note: "หมายเหตุ",
-    quota: "ต้องตรวจเงื่อนไขหรือโควตา",
-    quotaHint: "ตรวจหมายเหตุและยื่นคำร้องผ่าน REG TU หากรายวิชากำหนด",
     conflicts: "ตรวจวิชาชนกัน",
     conflictsHint: "แยกความขัดแย้งในแผนที่แชร์ ออกจากความขัดแย้งใหม่ที่จะเกิดเมื่อรวมกับแผนปัจจุบัน",
     sharedConflicts: "วิชาชนกันภายในแผนที่แชร์",
@@ -164,12 +159,7 @@ const copy = {
     testTime: "Exam time / room",
     campus: "Campus",
     instructor: "Instructor",
-    capacity: "Capacity",
-    enrolled: "Enrolled",
-    available: "Availability",
     note: "Registration note",
-    quota: "Quota or registration conditions",
-    quotaHint: "Review the note and submit any required request through REG TU.",
     conflicts: "Conflict review",
     conflictsHint: "Conflicts inside the shared plan are separated from new conflicts introduced by merging it with your current plan.",
     sharedConflicts: "Conflicts inside the shared plan",
@@ -432,13 +422,8 @@ export default function ScheduleImportPage() {
             {preview.metadataChanges.length ? <div className={styles.metadataList}>{preview.metadataChanges.map((change: ImportMetadataChange) => <article key={`metadata-${change.incoming.planYear}-${change.incoming.planTerm}-${change.incoming.code}`}><CourseIdentity course={change.incoming} language={language} /><div>{change.differences.map((difference) => <span key={difference.field}><b>{metadataLabels[difference.field]}</b><small>{String(difference.before || "—")} → {String(difference.after || "—")}</small></span>)}</div></article>)}</div> : <EmptyCategory text={t.noItems} />}
           </section>
 
-          <section className={`${styles.manifestCard} ${styles.quotaCard}`} aria-labelledby="quota-title">
-            <header className={styles.sectionHeader}><div><span>03</span><div><h2 id="quota-title">{t.quota}</h2><p>{t.quotaHint}</p></div></div><b>{preview.quotaCourses.length}</b></header>
-            {preview.quotaCourses.length ? <div className={styles.quotaList}>{preview.quotaCourses.map((course) => <article key={`quota-${course.planYear}-${course.planTerm}-${course.code}`}><CourseIdentity course={course} language={language} /><p>{course.note}</p></article>)}</div> : <EmptyCategory text={t.noItems} />}
-          </section>
-
           <section className={styles.manifestCard} aria-labelledby="conflicts-title">
-            <header className={styles.sectionHeader}><div><span>04</span><div><h2 id="conflicts-title">{t.conflicts}</h2><p>{t.conflictsHint}</p></div></div></header>
+            <header className={styles.sectionHeader}><div><span>03</span><div><h2 id="conflicts-title">{t.conflicts}</h2><p>{t.conflictsHint}</p></div></div></header>
             {preview.existingConflicts.length > 0 && <p className={styles.existingConflictNote}><AlertTriangle size={15} />{preview.existingConflicts.length} {t.currentConflicts}</p>}
             <div className={styles.conflictColumns}>
               <section><h3>{t.sharedConflicts}<b>{preview.sharedPlanConflicts.length}</b></h3><ConflictList conflicts={preview.sharedPlanConflicts} emptyText={t.noItems} language={language} status={(conflict) => "status" in conflict && conflict.status === "existing" ? t.existingConflict : t.sharedConflict} /></section>
@@ -448,7 +433,7 @@ export default function ScheduleImportPage() {
           </section>
 
           <section className={`${styles.manifestCard} ${styles.modeCard}`} aria-labelledby="mode-title">
-            <header className={styles.sectionHeader}><div><span>05</span><div><h2 id="mode-title">{t.importMode}</h2></div></div></header>
+            <header className={styles.sectionHeader}><div><span>04</span><div><h2 id="mode-title">{t.importMode}</h2></div></div></header>
             <fieldset className={styles.modeOptions}>
               <legend className={styles.srOnly}>{t.importMode}</legend>
               <label className={mode === "merge" ? styles.modeSelected : ""}><input checked={mode === "merge"} name="import-mode" onChange={() => { setMode("merge"); setShowDestructiveConfirmation(false); }} type="radio" value="merge" /><span><Merge size={20} /><strong>{t.merge}</strong><small>{t.mergeHint}</small><b>{preview.mergeResult.length} {t.resultCourses}</b></span></label>

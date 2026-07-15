@@ -70,16 +70,12 @@
 .sectionSwap b { color: #34423b; font: 800 9px ui-monospace, monospace; }
 .sectionSwap svg { color: #b07727; }
 .emptyCategory { margin: 0; padding: 13px; border-radius: 8px; color: #7b8580; background: #f5f7f5; font-size: 9px; text-align: center; }
-.metadataList, .quotaList { display: grid; gap: 8px; }
+.metadataList { display: grid; gap: 8px; }
 .metadataList article { padding: 12px; border: 1px solid var(--line); border-radius: 10px; display: grid; grid-template-columns: minmax(180px, .8fr) minmax(0, 2fr); gap: 14px; align-items: center; }
 .metadataList article > div:last-child { display: flex; flex-wrap: wrap; gap: 6px; }
 .metadataList article > div:last-child span { max-width: 100%; padding: 5px 7px; border: 1px solid #e0d4b5; border-radius: 7px; display: grid; gap: 2px; color: #695a2f; background: #fffaf0; }
 .metadataList article > div:last-child b { font-size: 8px; }
 .metadataList article > div:last-child small { max-width: 340px; overflow: hidden; font: 650 7px ui-monospace, monospace; text-overflow: ellipsis; white-space: nowrap; }
-.quotaCard { border-color: #e1ce91; background: #fffdf7; }
-.quotaCard .sectionHeader > div > span { background: #a77c1d; }
-.quotaList article { padding: 12px; border: 1px solid #e4d8ac; border-radius: 10px; display: grid; grid-template-columns: minmax(180px, .8fr) minmax(0, 2fr); gap: 14px; background: rgba(255,255,255,.7); }
-.quotaList p { margin: 0; color: #6d5d2c; font-size: 9px; line-height: 1.55; }
 .existingConflictNote { width: fit-content; margin: 0 0 12px; padding: 7px 9px; border-radius: 8px; display: flex; align-items: center; gap: 6px; color: #80552e; background: #fff4e8; font-size: 9px; }
 .conflictColumns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
 .conflictColumns > section { min-width: 0; padding: 14px; border: 1px solid var(--line); border-radius: 11px; }
@@ -146,7 +142,7 @@
   .progressBlock, .errorActions, .openPlannerButton { grid-column: 1 / -1; }
   .manifestCard { padding: 18px; }
   .categoryGrid, .modeOptions { grid-template-columns: 1fr; }
-  .metadataList article, .quotaList article { grid-template-columns: 1fr; }
+  .metadataList article { grid-template-columns: 1fr; }
   .courseList article { align-items: flex-start; }
   .sectionSwap { flex-direction: column; align-items: flex-end; }
   .sectionSwap svg { transform: rotate(90deg); }
@@ -178,7 +174,6 @@
 .pageShell .emptyCategory { font-size: 12px; }
 .pageShell .metadataList article > div:last-child b { font-size: 10px; }
 .pageShell .metadataList article > div:last-child small { font-size: 10px; }
-.pageShell .quotaList p { font-size: 12px; }
 .pageShell .existingConflictNote { font-size: 12px; }
 .pageShell .conflictList p { font-size: 11px; }
 .pageShell .conflictList article > div strong { font-size: 12px; }

@@ -99,7 +99,7 @@ describe("schedule import planning", () => {
     expect(preview.missing[0].reference.code).toBe("MISS101");
   });
 
-  it("detects changed time, room, instructor, and availability metadata", () => {
+  it("detects changed time, room, and instructor metadata", () => {
     const current = course("META101", {
       studyTime: "MON 09:00-10:00 OLD101",
       instructor: "Old Instructor",
@@ -115,8 +115,8 @@ describe("schedule import planning", () => {
     expect(preview.metadataChanges[0].differences.map((change) => change.field)).toEqual(expect.arrayContaining([
       "studyTime",
       "instructor",
-      "available",
     ]));
+    expect(preview.metadataChanges[0].differences.map((change) => change.field)).not.toContain("available");
   });
 
   it("separates shared-plan conflicts from new class and exam merge conflicts", () => {
@@ -141,10 +141,6 @@ describe("schedule import planning", () => {
     expect(findPlanConflicts([first, second])).toEqual([]);
   });
 
-  it("flags quota and registration-condition notes", () => {
-    const quota = course("QUO101", { note: "Permission and quota request required" });
-    expect(createScheduleImportPreview([], resolution([quota])).quotaCourses).toEqual([quota]);
-  });
 });
 
 describe("seed course resolution", () => {

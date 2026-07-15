@@ -157,6 +157,12 @@ describe("Planner local-first persistence", () => {
     vi.unstubAllGlobals();
   });
 
+  it("keeps seed import available when the current plan is empty", async () => {
+    await renderPlanner();
+
+    expect(screen.getByRole("button", { name: /ส่งต่อ.*Seed|Share.*seed/i })).toBeEnabled();
+  });
+
   it("saves guest schedule changes in the guest namespace", async () => {
     await renderPlanner();
 

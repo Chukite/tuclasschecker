@@ -1,4 +1,4 @@
-import { courseNeedsQuotaCheck, findConflicts } from "./schedule";
+import { findConflicts } from "./schedule";
 import type { SeedCourseReference } from "./schedule-seed";
 import type { Course, PlannedCourse, ScheduleConflict } from "./types";
 
@@ -46,9 +46,6 @@ export type MetadataField =
   | "testTime"
   | "campus"
   | "instructor"
-  | "capacity"
-  | "enrolled"
-  | "available"
   | "note";
 
 export type MetadataDifference = {
@@ -79,7 +76,6 @@ export type ScheduleImportPreview = {
   duplicates: PlannedCourse[];
   missing: MissingSeedCourse[];
   metadataChanges: ImportMetadataChange[];
-  quotaCourses: PlannedCourse[];
   existingConflicts: PlanConflict[];
   sharedPlanConflicts: SharedPlanConflict[];
   introducedMergeConflicts: PlanConflict[];
@@ -95,9 +91,6 @@ const METADATA_FIELDS: Array<Exclude<MetadataField, "reference">> = [
   "testTime",
   "campus",
   "instructor",
-  "capacity",
-  "enrolled",
-  "available",
   "note",
 ];
 
@@ -329,7 +322,6 @@ export function createScheduleImportPreview(
     duplicates,
     missing: resolution.missing,
     metadataChanges,
-    quotaCourses: importedCourses.filter(courseNeedsQuotaCheck),
     existingConflicts,
     sharedPlanConflicts,
     introducedMergeConflicts,
