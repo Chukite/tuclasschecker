@@ -4,6 +4,7 @@ import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   AlertTriangle,
+  BellRing,
   BookOpen,
   CalendarDays,
   Check,
@@ -15,17 +16,26 @@ import {
   Download,
   GraduationCap,
   Heart,
+  KeyRound,
   Languages,
+  Lightbulb,
   LoaderCircle,
   MapPin,
   Plus,
   Printer,
   Repeat2,
   Search,
-  Share2,
   Trash2,
   X,
 } from "lucide-react";
+import AuthMenu from "@/components/AuthMenu";
+import ScheduleSeedModal from "@/components/ScheduleSeedModal";
+import {
+  getCurrentUser,
+  loadCloudSchedule,
+  saveCloudSchedule,
+  type AuthUser,
+} from "@/lib/appwrite";
 import { findConflicts, parseExams, parseMeetings } from "@/lib/schedule";
 import type { Course, Language, PlannedCourse } from "@/lib/types";
 import styles from "./Planner.module.css";
@@ -77,6 +87,20 @@ function isSectionQuery(value: string) {
   return /^\d+$/.test(value.trim());
 }
 
+function plannedCourseKey(course: PlannedCourse) {
+  return `${course.planYear}:${course.planTerm}:${course.code}`;
+}
+
+function mergeCourses(cloudCourses: PlannedCourse[], localCourses: PlannedCourse[]) {
+  return Array.from(new Map(
+    [...cloudCourses, ...localCourses].map((course) => [plannedCourseKey(course), course]),
+  ).values());
+}
+
+function courseNeedsQuotaCheck(course: Course) {
+  return /โควตา|ขออนุญาต|ยื่นคำร้อง|คำร้อง|รับเฉพาะ|สงวนสิทธิ์|quota|permission|consent|approval|request/i.test(course.note);
+}
+
 const copy = {
   th: {
     title: "จัดตารางให้ลงตัว\nก่อนกดลงทะเบียนจริง",
@@ -113,6 +137,9 @@ const copy = {
     yearCredits: "ปีนี้",
     allCredits: "รวม 4 ปี",
     saved: "บันทึกอัตโนมัติในเครื่องนี้",
+    cloudSaved: "ซิงก์กับบัญชีแล้ว",
+    cloudSaving: "กำลังซิงก์ตาราง",
+    cloudError: "ซิงก์ไม่สำเร็จ · ตารางยังอยู่ในเครื่องนี้",
     share: "คัดลอกรายวิชา",
     copied: "คัดลอกแล้ว",
     clear: "ล้างรายวิชาภาคนี้",
@@ -133,11 +160,18 @@ const copy = {
     examConflict: "เวลาสอบชนกัน",
     remove: "นำออก",
     privacy: "ตารางถูกเก็บไว้เฉพาะในเบราว์เซอร์ของคุณ",
+    cloudPrivacy: "ตารางส่วนตัวซิงก์กับบัญชีของคุณ",
     footer: "เครื่องมือช่วยวางแผนสำหรับนักศึกษา มธ. ไม่ได้มีส่วนเกี่ยวกับส่วนกลางของมธ. แต่อย่างใด  โปรดตรวจสอบข้อมูลกับ REG TU อีกครั้งก่อนลงทะเบียน · Credit: ชูเกียรติ ชูพร้อม",
     showMore: "แสดงเพิ่มเติม",
     showLess: "แสดงน้อยลง",
     exportImage: "บันทึกรูปภาพ",
     exportPdf: "บันทึก PDF",
+    shareSeed: "ส่งต่อ / นำเข้า Seed",
+    quotaTitle: "ตรวจสอบโควตาก่อนลงทะเบียน",
+    quotaHint: "หมายเหตุของรายวิชาเหล่านี้อาจมีเงื่อนไขหรือกำหนดให้ขอโควตา กรุณาตรวจสอบและยื่นคำร้องผ่าน REG TU",
+    alternativeTitle: "มีกลุ่มเรียนอื่นที่อาจแก้เวลาชน",
+    alternativeHint: "ระบบเปรียบเทียบเวลาเรียนของกลุ่มอื่นแล้วพบตัวเลือกที่ลดจำนวนวิชาชนกัน",
+    switchToSection: "เปลี่ยนเป็นกลุ่ม",
   },
   en: {
     title: "Build a schedule that fits before you register.",
@@ -174,6 +208,9 @@ const copy = {
     yearCredits: "This year",
     allCredits: "All 4 years",
     saved: "Saved automatically on this device",
+    cloudSaved: "Synced to your account",
+    cloudSaving: "Syncing schedule",
+    cloudError: "Sync failed · still saved on this device",
     share: "Copy course list",
     copied: "Copied",
     clear: "Clear this term",
@@ -194,11 +231,18 @@ const copy = {
     examConflict: "Exam time overlap",
     remove: "Remove",
     privacy: "Your schedule is stored only in this browser",
+    cloudPrivacy: "Private schedule synced to your account",
     footer: "A planning tool for TU students. Always verify course data with REG TU before registration. · Credit: ชูเกียรติ ชูพร้อม",
     showMore: "Show more",
     showLess: "Show less",
     exportImage: "Export Image",
     exportPdf: "Export PDF",
+    shareSeed: "Share / import seed",
+    quotaTitle: "Check quota requirements before registration",
+    quotaHint: "These course notes may contain restrictions or quota requirements. Verify them and submit any required request through REG TU.",
+    alternativeTitle: "Another section may resolve the clash",
+    alternativeHint: "Other section times were compared and these options reduce the number of class conflicts.",
+    switchToSection: "Switch to section",
   },
 };
 
@@ -217,14 +261,19 @@ export default function Planner() {
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [hasSearched, setHasSearched] = useState(false);
   const [error, setError] = useState("");
-  const [copied, setCopied] = useState(false);
   const [hasLoaded, setHasLoaded] = useState(false);
   const [showLimitModal, setShowLimitModal] = useState(false);
   const [limitType, setLimitType] = useState<"classes" | "credits" | null>(null);
   const [isResultsExpanded, setIsResultsExpanded] = useState(false);
   const [sectionsByCourse, setSectionsByCourse] = useState<Record<string, Course[]>>({});
   const [sectionPickerCourse, setSectionPickerCourse] = useState<string | null>(null);
+  const [user, setUser] = useState<AuthUser | null>(null);
+  const [isAuthLoading, setIsAuthLoading] = useState(true);
+  const [isCloudReady, setIsCloudReady] = useState(false);
+  const [syncState, setSyncState] = useState<"local" | "saving" | "saved" | "error">("local");
+  const [showSeedModal, setShowSeedModal] = useState(false);
   const scheduleRef = useRef<HTMLDivElement>(null);
+  const cloudSaveQueue = useRef<Promise<unknown>>(Promise.resolve());
   const t = copy[language];
   const semester = activePlanTerm;
   const isSectionSearch = isSectionQuery(searchTerm);
@@ -262,6 +311,111 @@ export default function Planner() {
     localStorage.setItem("tu-class-check:plan-year", String(activePlanYear));
     localStorage.setItem("tu-class-check:plan-term", String(activePlanTerm));
   }, [activePlanYear, activePlanTerm, hasLoaded]);
+
+  async function synchronizeUser(nextUser: AuthUser) {
+    setUser(nextUser);
+    setIsCloudReady(false);
+    setSyncState("saving");
+
+    try {
+      const cloud = await loadCloudSchedule(nextUser.$id);
+      const syncOwner = localStorage.getItem("tu-class-check:sync-owner");
+      const lastObservedCloudUpdate = Number(localStorage.getItem("tu-class-check:cloud-updated-at")) || 0;
+      let nextCourses = selected;
+      let nextPlanYear = activePlanYear;
+      let nextPlanTerm = activePlanTerm;
+      let nextLanguage = language;
+      let shouldUpload = !cloud;
+
+      if (cloud) {
+        const cloudCourses = restoreCourses(JSON.stringify(cloud.courses));
+        if (syncOwner === nextUser.$id && cloud.updatedAt > lastObservedCloudUpdate) {
+          nextCourses = cloudCourses;
+          nextPlanYear = parsePlanYear(cloud.activePlanYear) ?? 1;
+          nextPlanTerm = parsePlanTerm(cloud.activePlanTerm) ?? 1;
+          nextLanguage = cloud.language;
+        } else if (syncOwner !== nextUser.$id) {
+          nextCourses = mergeCourses(cloudCourses, selected);
+          shouldUpload = JSON.stringify(nextCourses) !== JSON.stringify(cloudCourses);
+        }
+      }
+
+      setSelected(nextCourses);
+      setActivePlanYear(nextPlanYear);
+      setActivePlanTerm(nextPlanTerm);
+      setLanguage(nextLanguage);
+
+      if (shouldUpload) {
+        const row = await saveCloudSchedule(nextUser, {
+          courses: nextCourses,
+          activePlanYear: nextPlanYear,
+          activePlanTerm: nextPlanTerm,
+          language: nextLanguage,
+        });
+        localStorage.setItem("tu-class-check:cloud-updated-at", String(Date.parse(row.$updatedAt)));
+      } else if (cloud) {
+        localStorage.setItem("tu-class-check:cloud-updated-at", String(cloud.updatedAt));
+      }
+
+      localStorage.setItem("tu-class-check:sync-owner", nextUser.$id);
+      setSyncState("saved");
+      setIsCloudReady(true);
+    } catch (syncError) {
+      console.error("Unable to sync the schedule with Appwrite:", syncError);
+      setSyncState("error");
+    } finally {
+      setIsAuthLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    if (!hasLoaded) return;
+    let cancelled = false;
+
+    getCurrentUser().then((currentUser) => {
+      if (cancelled) return;
+      if (currentUser) return synchronizeUser(currentUser);
+      setIsAuthLoading(false);
+    }).catch((authError) => {
+      console.error("Unable to check the Appwrite session:", authError);
+      if (!cancelled) {
+        setSyncState("error");
+        setIsAuthLoading(false);
+      }
+    });
+
+    return () => { cancelled = true; };
+    // Authentication is checked once, after local state has been restored.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hasLoaded]);
+
+  useEffect(() => {
+    if (!hasLoaded || !user || !isCloudReady) return;
+
+    const timer = window.setTimeout(() => {
+      setSyncState("saving");
+      const snapshot = {
+        courses: selected,
+        activePlanYear,
+        activePlanTerm,
+        language,
+      };
+      cloudSaveQueue.current = cloudSaveQueue.current
+        .catch(() => undefined)
+        .then(() => saveCloudSchedule(user, snapshot))
+        .then((row) => {
+          localStorage.setItem("tu-class-check:sync-owner", user.$id);
+          localStorage.setItem("tu-class-check:cloud-updated-at", String(Date.parse(row.$updatedAt)));
+          setSyncState("saved");
+        })
+        .catch((syncError) => {
+          console.error("Unable to save the schedule to Appwrite:", syncError);
+          setSyncState("error");
+        });
+    }, 700);
+
+    return () => window.clearTimeout(timer);
+  }, [selected, activePlanYear, activePlanTerm, language, hasLoaded, user, isCloudReady]);
 
   useEffect(() => {
     const code = searchTerm.trim().toUpperCase();
@@ -332,6 +486,41 @@ export default function Planner() {
   const meetings = useMemo(() => activeCourses.flatMap(parseMeetings), [activeCourses]);
   const exams = useMemo(() => activeCourses.flatMap(parseExams), [activeCourses]);
   const conflicts = useMemo(() => findConflicts(activeCourses), [activeCourses]);
+  const quotaCourses = useMemo(() => activeCourses.filter(courseNeedsQuotaCheck), [activeCourses]);
+  const sectionRecommendations = useMemo(() => {
+    const classConflicts = conflicts.filter((conflict) => conflict.kind === "class");
+    if (classConflicts.length === 0) return [];
+    const conflictingCourseCodes = new Set(classConflicts.flatMap((conflict) => [conflict.first, conflict.second]));
+
+    return activeCourses.flatMap((course) => {
+      if (!conflictingCourseCodes.has(course.code)) return [];
+      const sections = sectionsByCourse[courseSectionKey(course)] || [];
+      const alternatives = sections
+        .filter((section) => (
+          section.id !== course.id
+          && section.studyTime !== course.studyTime
+          && parseMeetings(section).length > 0
+          && (section.capacity === 0 || section.available > 0)
+        ))
+        .map((section) => {
+          const candidateCourses = activeCourses.map((activeCourse) => (
+            activeCourse.id === course.id
+              ? { ...section, planYear: course.planYear, planTerm: course.planTerm }
+              : activeCourse
+          ));
+          const remainingConflicts = findConflicts(candidateCourses).filter((conflict) => conflict.kind === "class").length;
+          return { section, remainingConflicts };
+        })
+        .filter((candidate) => candidate.remainingConflicts < classConflicts.length)
+        .sort((first, second) => first.remainingConflicts - second.remainingConflicts || second.section.available - first.section.available);
+
+      return alternatives[0] ? [{
+        course,
+        section: alternatives[0].section,
+        removedConflicts: classConflicts.length - alternatives[0].remainingConflicts,
+      }] : [];
+    });
+  }, [activeCourses, conflicts, sectionsByCourse]);
   const termCredits = activeCourses.reduce((sum, course) => sum + (Number.parseFloat(course.credits) || 0), 0);
   const yearCredits = selected.filter((course) => course.planYear === activePlanYear).reduce((sum, course) => sum + (Number.parseFloat(course.credits) || 0), 0);
   const allCredits = selected.reduce((sum, course) => sum + (Number.parseFloat(course.credits) || 0), 0);
@@ -444,6 +633,16 @@ export default function Planner() {
     setSectionPickerCourse(null);
   }
 
+  function importSeedCourses(courses: PlannedCourse[]) {
+    setSelected((current) => Array.from(new Map(
+      [...current, ...courses].map((course) => [plannedCourseKey(course), course]),
+    ).values()));
+    if (courses[0]) {
+      setActivePlanYear(courses[0].planYear);
+      setActivePlanTerm(courses[0].planTerm);
+    }
+  }
+
   const handleExportImage = async () => {
     if (!scheduleRef.current) return;
     try {
@@ -505,13 +704,6 @@ export default function Planner() {
     }
   };
 
-  async function copySchedule() {
-    const text = activeCourses.map((course) => `${course.code} ${language === "th" ? "กลุ่ม" : "section"} ${course.section}`).join("\n");
-    await navigator.clipboard.writeText(text);
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 1800);
-  }
-
   const days = language === "th" ? DAYS_TH : DAYS_EN;
   const planTermLabel = activePlanTerm === 3 ? t.summer : `${t.termShort} ${activePlanTerm}`;
 
@@ -523,6 +715,17 @@ export default function Planner() {
           <span><strong>TU class check</strong><small>{language === "th" ? "ตัวช่วยจัดตารางเรียน" : "Schedule planner"}</small></span>
         </a>
         <div className={styles.headerActions}>
+          <AuthMenu
+            isLoading={isAuthLoading}
+            language={language}
+            onAuthenticated={synchronizeUser}
+            onSignedOut={() => {
+              setUser(null);
+              setIsCloudReady(false);
+              setSyncState("local");
+            }}
+            user={user}
+          />
           <Link href="/credit" className={styles.creditLink}>
             <Heart size={16} className={styles.heartIcon} />
             <span>{language === "th" ? "ผู้จัดทำ" : "Credit"}</span>
@@ -615,7 +818,10 @@ export default function Planner() {
             <div className={styles.scheduleHeading}>
               <div><span className={styles.step}>2</span><div><h2>{t.schedule}</h2><p>{t.fourYearPlan} · {t.yearShort} {activePlanYear} · {planTermLabel}</p></div></div>
               <div className={styles.scheduleActions}>
-                <span className={styles.saveState}><Check size={14} />{t.saved}</span>
+                <span className={`${styles.saveState} ${syncState === "error" ? styles.saveError : ""}`}>
+                  {syncState === "saving" ? <LoaderCircle className={styles.spinner} size={14} /> : syncState === "error" ? <CircleAlert size={14} /> : <Check size={14} />}
+                  {syncState === "saving" ? t.cloudSaving : syncState === "error" ? t.cloudError : user ? t.cloudSaved : t.saved}
+                </span>
                 <button disabled={!activeCourses.length} onClick={handleExportImage} type="button">
                   <Download size={16} />
                   {t.exportImage}
@@ -624,7 +830,7 @@ export default function Planner() {
                   <Printer size={16} />
                   {t.exportPdf}
                 </button>
-                <button disabled={!activeCourses.length} onClick={copySchedule} type="button"><Share2 size={16} />{copied ? t.copied : t.share}</button>
+                <button disabled={!selected.length} onClick={() => setShowSeedModal(true)} type="button"><KeyRound size={16} />{t.shareSeed}</button>
                 <button className={styles.iconButton} disabled={!activeCourses.length} onClick={() => setSelected((current) => current.filter((course) => course.planYear !== activePlanYear || course.planTerm !== activePlanTerm))} title={t.clear} type="button"><Trash2 size={17} /></button>
               </div>
             </div>
@@ -643,6 +849,11 @@ export default function Planner() {
               <div><span>{t.yearCredits}</span><strong>{yearCredits}</strong><small>{t.credit}</small></div>
               <div><span>{t.allCredits}</span><strong>{allCredits}</strong><small>{t.credit}</small></div>
             </div>
+
+            {quotaCourses.length > 0 && <aside aria-label={t.quotaTitle} className={styles.quotaNotice}>
+              <span className={styles.quotaIcon}><BellRing size={19} /></span>
+              <div><strong>{t.quotaTitle}</strong><p>{t.quotaHint}</p><div className={styles.quotaCourses}>{quotaCourses.map((course) => <span key={course.id}><b>{course.code}</b>{course.note}</span>)}</div></div>
+            </aside>}
 
             <div aria-live="polite" className={`${styles.statusCard} ${conflicts.length ? styles.statusConflict : ""}`} role={conflicts.length ? "alert" : undefined}>
               <span className={styles.statusIcon}>{conflicts.length ? <AlertTriangle size={22} /> : <Check size={22} />}</span>
@@ -687,8 +898,16 @@ export default function Planner() {
 
             {conflicts.length > 0 && <div className={styles.conflictList}>{conflicts.map((item) => <div key={item.id}><AlertTriangle size={18} /><span><strong>{item.kind === "class" ? t.classConflict : t.examConflict}</strong><small>{item.first} × {item.second} · {item.detail}</small></span></div>)}</div>}
 
+            {sectionRecommendations.length > 0 && <section className={styles.recommendationBox}>
+              <div className={styles.recommendationHeading}><Lightbulb size={19} /><div><strong>{t.alternativeTitle}</strong><span>{t.alternativeHint}</span></div></div>
+              <div className={styles.recommendationList}>{sectionRecommendations.map((recommendation) => <article key={`${recommendation.course.id}-${recommendation.section.id}`}>
+                <div><strong>{recommendation.course.code}</strong><span>{t.section} {recommendation.course.section} → {t.section} {recommendation.section.section}</span><small>{recommendation.section.studyTime.replace(/\n/g, " · ")}</small></div>
+                <button onClick={() => switchSection(recommendation.course, recommendation.section)} type="button">{t.switchToSection} {recommendation.section.section}</button>
+              </article>)}</div>
+            </section>}
+
             {activeCourses.length > 0 && <div className={styles.selectedSection}>
-              <div className={styles.sectionTitle}><h3>{t.selectedCourses}</h3><span>{t.privacy}</span></div>
+              <div className={styles.sectionTitle}><h3>{t.selectedCourses}</h3><span>{user ? t.cloudPrivacy : t.privacy}</span></div>
               <div className={styles.selectedGrid}>{activeCourses.map((course, index) => {
                 const sectionKey = courseSectionKey(course);
                 const sections = sectionsByCourse[sectionKey] || [];
@@ -729,6 +948,14 @@ export default function Planner() {
           </div>
         </div>
       </footer>
+
+      <ScheduleSeedModal
+        courses={selected}
+        isOpen={showSeedModal}
+        language={language}
+        onClose={() => setShowSeedModal(false)}
+        onImport={importSeedCourses}
+      />
 
       {showLimitModal && (
         <div className={styles.modalOverlay} onClick={() => setShowLimitModal(false)}>
