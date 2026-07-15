@@ -15,6 +15,7 @@ import {
   Clock3,
   Download,
   Filter,
+  FileInput,
   GraduationCap,
   Heart,
   KeyRound,
@@ -186,7 +187,8 @@ const copy = {
     calendarInvalidRange: "วันสิ้นสุดต้องไม่ก่อนวันเริ่มสอน",
     calendarNoMeetings: "ไม่พบเวลาเรียนที่ส่งออกได้ กรุณาตรวจสอบข้อมูลเวลาเรียนของรายวิชาในเทอมนี้",
     calendarError: "สร้างไฟล์ปฏิทินไม่สำเร็จ กรุณาตรวจสอบวันที่แล้วลองอีกครั้ง",
-    shareSeed: "ส่งต่อ / นำเข้า Seed",
+    shareSeed: "ส่งต่อ Seed",
+    importSeed: "นำเข้า Seed",
     quotaTitle: "ตรวจสอบโควตาก่อนลงทะเบียน",
     quotaHint: "หมายเหตุของรายวิชาเหล่านี้อาจมีเงื่อนไขหรือกำหนดให้ขอโควตา กรุณาตรวจสอบและยื่นคำร้องผ่าน REG TU",
     alternativeTitle: "มีกลุ่มเรียนอื่นที่อาจแก้เวลาชน",
@@ -271,7 +273,8 @@ const copy = {
     calendarInvalidRange: "The teaching end date cannot be before the start date.",
     calendarNoMeetings: "No valid class meetings can be exported. Check the meeting times for this term.",
     calendarError: "The calendar file could not be created. Check the dates and try again.",
-    shareSeed: "Share / import seed",
+    shareSeed: "Share Seed",
+    importSeed: "Import Seed",
     quotaTitle: "Check quota requirements before registration",
     quotaHint: "These course notes may contain restrictions or quota requirements. Verify them and submit any required request through REG TU.",
     alternativeTitle: "Another section may resolve the clash",
@@ -317,6 +320,7 @@ export default function Planner() {
   const [hasCloudLoadSettled, setHasCloudLoadSettled] = useState(false);
   const [syncState, setSyncState] = useState<"local" | "saving" | "saved" | "error">("local");
   const [showSeedModal, setShowSeedModal] = useState(false);
+  const [seedModalMode, setSeedModalMode] = useState<"export" | "import">("export");
   const [showCalendarModal, setShowCalendarModal] = useState(false);
   const [calendarStart, setCalendarStart] = useState("");
   const [calendarEnd, setCalendarEnd] = useState("");
@@ -1153,7 +1157,27 @@ export default function Planner() {
                   <CalendarDays size={16} />
                   {t.exportCalendar}
                 </button>
-                <button onClick={() => setShowSeedModal(true)} type="button"><KeyRound size={16} />{t.shareSeed}</button>
+                <button
+                  disabled={!selected.length}
+                  onClick={() => {
+                    setSeedModalMode("export");
+                    setShowSeedModal(true);
+                  }}
+                  type="button"
+                >
+                  <KeyRound size={16} />
+                  {t.shareSeed}
+                </button>
+                <button
+                  onClick={() => {
+                    setSeedModalMode("import");
+                    setShowSeedModal(true);
+                  }}
+                  type="button"
+                >
+                  <FileInput size={16} />
+                  {t.importSeed}
+                </button>
                 <button className={styles.iconButton} disabled={!activeCourses.length} onClick={() => setSelected((current) => current.filter((course) => course.planYear !== activePlanYear || course.planTerm !== activePlanTerm))} title={t.clear} type="button"><Trash2 size={17} /></button>
               </div>
             </div>
@@ -1274,7 +1298,9 @@ export default function Planner() {
 
       <ScheduleSeedModal
         courses={selected}
+        initialMode={seedModalMode}
         isOpen={showSeedModal}
+        key={seedModalMode}
         language={language}
         onClose={() => setShowSeedModal(false)}
         onImport={importSeedCourses}

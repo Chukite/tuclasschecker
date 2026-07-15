@@ -69,13 +69,18 @@ vi.mock("@/components/AuthMenu", () => ({
 vi.mock("@/components/ScheduleSeedModal", () => ({
   default: ({
     courses,
+    initialMode,
+    isOpen,
     onImport,
   }: {
     courses: PlannedCourse[];
+    initialMode?: "export" | "import";
+    isOpen: boolean;
     onImport: (courses: PlannedCourse[]) => void;
   }) => (
     <div>
       <span data-testid="seed-courses">{courses.map((course) => course.code).join(",")}</span>
+      <span data-testid="seed-modal-mode">{isOpen ? initialMode : "closed"}</span>
       <button onClick={() => onImport([fixtures.courseA as PlannedCourse])} type="button">import-a</button>
       <button onClick={() => onImport([fixtures.courseB as PlannedCourse])} type="button">import-b</button>
       <button onClick={() => onImport([fixtures.courseC as PlannedCourse])} type="button">import-c</button>
@@ -157,10 +162,16 @@ describe("Planner local-first persistence", () => {
     vi.unstubAllGlobals();
   });
 
-  it("keeps seed import available when the current plan is empty", async () => {
+  it("opens seed import when the current plan is empty", async () => {
     await renderPlanner();
 
-    expect(screen.getByRole("button", { name: /ส่งต่อ.*Seed|Share.*seed/i })).toBeEnabled();
+    expect(screen.getByRole("button", { name: /ส่งต่อ Seed|Share Seed/i })).toBeDisabled();
+    const importButton = screen.getByRole("button", { name: /นำเข้า Seed|Import Seed/i });
+    expect(importButton).toBeEnabled();
+
+    fireEvent.click(importButton);
+
+    expect(screen.getByTestId("seed-modal-mode")).toHaveTextContent("import");
   });
 
   it("saves guest schedule changes in the guest namespace", async () => {

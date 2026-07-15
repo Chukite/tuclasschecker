@@ -9,14 +9,15 @@ import styles from "./Planner.module.css";
 
 type ScheduleSeedModalProps = {
   courses: PlannedCourse[];
+  initialMode?: "export" | "import";
   isOpen: boolean;
   language: Language;
   onClose: () => void;
   onImport: (courses: PlannedCourse[]) => void;
 };
 
-export default function ScheduleSeedModal({ courses, isOpen, language, onClose }: ScheduleSeedModalProps) {
-  const [mode, setMode] = useState<"export" | "import">("export");
+export default function ScheduleSeedModal({ courses, initialMode = "export", isOpen, language, onClose }: ScheduleSeedModalProps) {
+  const [mode, setMode] = useState<"export" | "import">(initialMode);
   const [seedInput, setSeedInput] = useState("");
   const [activeAction, setActiveAction] = useState<"seed" | "link" | "share" | null>(null);
   const [message, setMessage] = useState("");
