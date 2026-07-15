@@ -1,0 +1,128 @@
+import {
+  Account,
+  AppwriteException,
+  Client,
+  ID,
+  Models,
+  Permission,
+  Role,
+  TablesDB,
+} from "appwrite";
+import type { Language, PlannedCourse } from "./types";
+
+const endpoint = process.env.NEXT_PUBLIC_APPWRITE_ENDPOINT;
+const projectId = process.env.NEXT_PUBLIC_APPWRITE_PROJECT_ID;
+const databaseId = process.env.NEXT_PUBLIC_APPWRITE_DATABASE_ID || "tu_classes";
+const scheduleTableId = process.env.NEXT_PUBLIC_APPWRITE_SCHEDULE_TABLE_ID || "user_schedules";
+
+const client = new Client();
+
+export const isAppwriteConfigured = Boolean(endpoint && projectId);
+
+if (endpoint && projectId) {
+  client.setEndpoint(endpoint).setProject(projectId);
+}
+
+export const account = new Account(client);
+const tables = new TablesDB(client);
+
+export type AuthUser = Models.User<Models.Preferences>;
+
+export type CloudSchedule = {
+  courses: PlannedCourse[];
+  activePlanYear: PlannedCourse["planYear"];
+  activePlanTerm: PlannedCourse["planTerm"];
+  language: Language;
+  updatedAt: number;
+};
+
+type ScheduleRow = Models.Row & {
+  schedule: string;
+  active_plan_year: number;
+  active_plan_term: number;
+  language: string;
+};
+
+function requireConfiguration() {
+  if (!isAppwriteConfigured) {
+    throw new Error("Appwrite client configuration is missing.");
+  }
+}
+
+export async function getCurrentUser(): Promise<AuthUser | null> {
+  if (!isAppwriteConfigured) return null;
+
+  try {
+    return await account.get();
+  } catch (error) {
+    if (error instanceof AppwriteException && error.code === 401) return null;
+    throw error;
+  }
+}
+
+export async function signUp(email: string, password: string) {
+  requireConfiguration();
+  await account.create({ userId: ID.unique(), email, password });
+  await account.createEmailPasswordSession({ email, password });
+  return account.get();
+}
+
+export async function signIn(email: string, password: string) {
+  requireConfiguration();
+  await account.createEmailPasswordSession({ email, password });
+  return account.get();
+}
+
+export async function signOut() {
+  requireConfiguration();
+  await account.deleteSession({ sessionId: "current" });
+}
+
+export async function loadCloudSchedule(userId: string): Promise<CloudSchedule | null> {
+  requireConfiguration();
+
+  try {
+    const row = await tables.getRow<ScheduleRow>({
+      databaseId,
+      tableId: scheduleTableId,
+      rowId: userId,
+    });
+
+    const parsed: unknown = JSON.parse(row.schedule);
+    return {
+      courses: Array.isArray(parsed) ? parsed as PlannedCourse[] : [],
+      activePlanYear: row.active_plan_year as PlannedCourse["planYear"],
+      activePlanTerm: row.active_plan_term as PlannedCourse["planTerm"],
+      language: row.language === "en" ? "en" : "th",
+      updatedAt: Date.parse(row.$updatedAt),
+    };
+  } catch (error) {
+    if (error instanceof AppwriteException && error.code === 404) return null;
+    throw error;
+  }
+}
+
+export async function saveCloudSchedule(
+  user: AuthUser,
+  schedule: Omit<CloudSchedule, "updatedAt">,
+) {
+  requireConfiguration();
+  const owner = Role.user(user.$id);
+
+  return tables.upsertRow<ScheduleRow>({
+    databaseId,
+    tableId: scheduleTableId,
+    rowId: user.$id,
+    data: {
+      schedule: JSON.stringify(schedule.courses),
+      active_plan_year: schedule.activePlanYear,
+      active_plan_term: schedule.activePlanTerm,
+      language: schedule.language,
+    },
+    permissions: [
+      Permission.read(owner),
+      Permission.update(owner),
+      Permission.delete(owner),
+    ],
+  });
+}

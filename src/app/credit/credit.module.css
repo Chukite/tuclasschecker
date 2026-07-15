@@ -284,6 +284,17 @@
   .copyContainer { padding: 14px; gap: 10px; }.numberLabel strong { font-size: 18px; }.copyButton { padding: 0 11px; }.copyButton span { display: none; }.rightColumn { padding: 30px 18px; }.qrCard { padding: 19px 16px 15px; }
 }
 
+@media (min-width: 1440px) {
+  .container { padding-left: 42px; padding-right: 42px; }
+  .header, .main { max-width: 1320px; }
+  .subtitle { font-size: 17px; }
+  .devCard p, .donateDesc, .bugDesc { font-size: 15px; }
+  .devCard h2 { font-size: 23px; }
+  .donationDetails h3 { font-size: 25px; }
+  .freeNotice { font-size: 14px; }
+  .bugLinkValue { font-size: 14px; }
+}
+
 .bugCard {
   position: relative;
   margin: 0 0 24px;
@@ -338,4 +349,3 @@
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-weight: 600;
 }
-
