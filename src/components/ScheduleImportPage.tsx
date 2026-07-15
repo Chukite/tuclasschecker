@@ -1,0 +1,472 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  AlertTriangle,
+  ArrowLeft,
+  ArrowRight,
+  BookOpenCheck,
+  Check,
+  CircleAlert,
+  CloudOff,
+  FileCheck2,
+  GraduationCap,
+  Languages,
+  LoaderCircle,
+  Merge,
+  RefreshCw,
+  ShieldCheck,
+} from "lucide-react";
+import {
+  loadImportScheduleContext,
+  persistConfirmedScheduleImport,
+  type ImportScheduleContext,
+} from "@/lib/schedule-import-persistence";
+import {
+  createScheduleImportPreview,
+  resolveSeedCourseReferences,
+  type ImportMetadataChange,
+  type ImportMode,
+  type PlanConflict,
+  type ScheduleImportPreview,
+  type SharedPlanConflict,
+} from "@/lib/schedule-import";
+import { readScheduleSeedFromFragment, ScheduleSeedError } from "@/lib/schedule-seed";
+import type { Language, PlannedCourse } from "@/lib/types";
+import styles from "./ScheduleImportPage.module.css";
+
+type PagePhase = "loading" | "preview" | "saving" | "success" | "error";
+type ImportErrorCode = "invalid" | "unsupported" | "too-large" | "empty" | "resolution" | "storage";
+
+const copy = {
+  th: {
+    back: "กลับไปหน้าจัดตาราง",
+    eyebrow: "TUCC1 · โต๊ะตรวจแผน",
+    title: "ตรวจแผนที่แชร์มา\nก่อนเพิ่มลงตารางของคุณ",
+    subtitle: "ลิงก์นี้ยังไม่ได้แก้ไขข้อมูลใด ๆ ระบบกำลังเทียบกับข้อมูลรายวิชาล่าสุดและแผนที่บันทึกอยู่ในเครื่องนี้",
+    privacy: "Seed อยู่ในส่วน fragment ของลิงก์ จึงไม่ถูกส่งไปกับคำขอหน้าเว็บตามปกติ",
+    loadingTitle: "กำลังเตรียมตัวอย่างแผน",
+    loadingHint: "ตรวจ Seed และค้นหารายวิชาล่าสุดแบบจำกัดจำนวนคำขอพร้อมกัน",
+    resolved: "ตรวจแล้ว",
+    of: "จาก",
+    cloudWarning: "เชื่อมต่อคลาวด์ไม่ได้ กำลังใช้แผนล่าสุดที่บันทึกในเครื่อง และการนำเข้ายังบันทึกในเครื่องได้",
+    invalidTitle: "เปิดตัวอย่างแผนนี้ไม่ได้",
+    invalid: "Seed ในลิงก์ไม่ถูกต้องหรือเสียหาย",
+    unsupported: "Seed เวอร์ชันนี้ยังไม่รองรับ",
+    tooLarge: "Seed มีขนาดใหญ่เกินขีดจำกัดที่อนุญาต",
+    empty: "Seed นี้ไม่มีรายวิชาให้ตรวจสอบ",
+    resolution: "ไม่สามารถเตรียมตัวอย่างแผนได้ กรุณาลองใหม่เมื่อเชื่อมต่อข้อมูลรายวิชาได้",
+    storage: "ไม่สามารถบันทึกแผนในเบราว์เซอร์นี้ได้ พื้นที่จัดเก็บอาจไม่พร้อมใช้งาน",
+    safeExit: "คุณสามารถกลับหน้าจัดตารางได้โดยไม่มีข้อมูลเปลี่ยนแปลง",
+    retry: "ลองเปิดลิงก์อีกครั้ง",
+    summaryTitle: "สรุปก่อนนำเข้า",
+    summaryHint: "ทุกตัวเลขด้านล่างเป็นเพียงตัวอย่าง จนกว่าคุณจะกดยืนยัน",
+    additions: "วิชาที่จะเพิ่ม",
+    replacements: "วิชาที่จะเปลี่ยนกลุ่ม",
+    duplicates: "วิชาซ้ำที่จะข้าม",
+    missing: "วิชาที่ไม่พบ",
+    destination: "ปลายทาง",
+    studyYear: "ชั้นปี",
+    term: "ภาค",
+    section: "กลุ่ม",
+    noItems: "ไม่มีรายการในหมวดนี้",
+    existingSection: "กลุ่มเดิม",
+    sharedSection: "กลุ่มที่แชร์",
+    latestUnavailable: "ไม่พบจากข้อมูลล่าสุด",
+    lookupFailed: "ค้นหาข้อมูลล่าสุดไม่สำเร็จ",
+    metadata: "ข้อมูลรายวิชาที่เปลี่ยน",
+    metadataHint: "รายการเหล่านี้จะอัปเดตเป็นข้อมูลล่าสุดเมื่อยืนยัน",
+    reference: "รหัสอ้างอิง",
+    nameTh: "ชื่อไทย",
+    nameEn: "ชื่ออังกฤษ",
+    credits: "หน่วยกิต",
+    studyTime: "เวลาเรียน / ห้อง",
+    testTime: "เวลาสอบ / ห้อง",
+    campus: "ศูนย์",
+    instructor: "ผู้สอน",
+    capacity: "ความจุ",
+    enrolled: "ลงทะเบียนแล้ว",
+    available: "ที่นั่งว่าง",
+    note: "หมายเหตุ",
+    quota: "ต้องตรวจเงื่อนไขหรือโควตา",
+    quotaHint: "ตรวจหมายเหตุและยื่นคำร้องผ่าน REG TU หากรายวิชากำหนด",
+    conflicts: "ตรวจวิชาชนกัน",
+    conflictsHint: "แยกความขัดแย้งในแผนที่แชร์ ออกจากความขัดแย้งใหม่ที่จะเกิดเมื่อรวมกับแผนปัจจุบัน",
+    sharedConflicts: "วิชาชนกันภายในแผนที่แชร์",
+    newClassConflicts: "เวลาเรียนชนใหม่หลังรวมแผน",
+    newExamConflicts: "เวลาสอบชนใหม่หลังรวมแผน",
+    existingConflict: "มีอยู่ในแผนเดิม",
+    sharedConflict: "อยู่ในแผนที่แชร์",
+    newConflict: "เกิดใหม่หลังรวม",
+    currentConflicts: "แผนปัจจุบันมีรายการชนอยู่แล้ว",
+    importMode: "เลือกวิธีนำเข้า",
+    merge: "รวมกับแผนของฉัน",
+    mergeHint: "เก็บวิชาอื่นไว้ และเพิ่มหรือเปลี่ยนเฉพาะรหัสวิชาที่ตรงกันในชั้นปีและภาคเดียวกัน",
+    replace: "แทนที่ทั้งแผนของฉัน",
+    replaceHint: "ลบแผนปัจจุบันทั้งหมด แล้วใช้เฉพาะวิชาที่ค้นพบจากลิงก์นี้",
+    resultCourses: "วิชาหลังนำเข้า",
+    confirmMerge: "ยืนยันและรวมแผน",
+    continueReplace: "ดำเนินการแทนที่ทั้งแผน",
+    destructiveTitle: "ยืนยันอีกครั้ง: ลบแผนปัจจุบันทั้งหมด?",
+    destructiveHint: "การดำเนินการนี้จะลบวิชาที่ไม่อยู่ในลิงก์ออกจากแผนในเครื่องและบัญชีของคุณ",
+    cancel: "ยกเลิก",
+    confirmReplace: "ใช่ แทนที่ทั้งแผน",
+    saving: "กำลังบันทึกในเครื่อง",
+    successTitle: "นำเข้าแผนแล้ว",
+    successLocal: "แผนใหม่ถูกบันทึกในเครื่องนี้แล้ว",
+    successCloud: "และซิงก์กับบัญชีของคุณแล้ว",
+    successCloudError: "คลาวด์ยังซิงก์ไม่ได้ แต่แผนล่าสุดปลอดภัยอยู่ในเครื่องและจะลองใหม่ภายหลัง",
+    openPlanner: "เปิดแผนของฉัน",
+  },
+  en: {
+    back: "Back to planner",
+    eyebrow: "TUCC1 · Plan transfer desk",
+    title: "Review the shared plan\nbefore it touches your schedule.",
+    subtitle: "Nothing has changed yet. This page compares the seed with the latest course data and the plan stored for this browser.",
+    privacy: "The seed stays in the URL fragment, so normal page requests do not send it to the server.",
+    loadingTitle: "Preparing your plan preview",
+    loadingHint: "Validating the seed and resolving current courses with bounded concurrency.",
+    resolved: "Resolved",
+    of: "of",
+    cloudWarning: "Cloud data is unavailable. This preview uses the latest plan saved on this device, and confirmation can still save locally.",
+    invalidTitle: "This shared plan cannot be previewed",
+    invalid: "The seed in this link is malformed or damaged.",
+    unsupported: "This seed version is not supported.",
+    tooLarge: "This seed exceeds the allowed size limit.",
+    empty: "This seed contains no courses to review.",
+    resolution: "The preview could not be prepared. Try again when current course data is available.",
+    storage: "The plan could not be saved in this browser. Local storage may be unavailable.",
+    safeExit: "You can return to the planner without changing any data.",
+    retry: "Open the link again",
+    summaryTitle: "Import manifest",
+    summaryHint: "Everything below is only a preview until you explicitly confirm.",
+    additions: "Courses to add",
+    replacements: "Sections to replace",
+    duplicates: "Exact duplicates skipped",
+    missing: "Courses not found",
+    destination: "Destination",
+    studyYear: "Year",
+    term: "Term",
+    section: "Section",
+    noItems: "No courses in this category.",
+    existingSection: "Existing section",
+    sharedSection: "Shared section",
+    latestUnavailable: "Not found in latest data",
+    lookupFailed: "Latest lookup unavailable",
+    metadata: "Changed course metadata",
+    metadataHint: "These stored details will be refreshed to the latest values if you confirm.",
+    reference: "Course reference",
+    nameTh: "Thai name",
+    nameEn: "English name",
+    credits: "Credits",
+    studyTime: "Class time / room",
+    testTime: "Exam time / room",
+    campus: "Campus",
+    instructor: "Instructor",
+    capacity: "Capacity",
+    enrolled: "Enrolled",
+    available: "Availability",
+    note: "Registration note",
+    quota: "Quota or registration conditions",
+    quotaHint: "Review the note and submit any required request through REG TU.",
+    conflicts: "Conflict review",
+    conflictsHint: "Conflicts inside the shared plan are separated from new conflicts introduced by merging it with your current plan.",
+    sharedConflicts: "Conflicts inside the shared plan",
+    newClassConflicts: "New class conflicts after merge",
+    newExamConflicts: "New exam conflicts after merge",
+    existingConflict: "Already in current plan",
+    sharedConflict: "Inside shared plan",
+    newConflict: "New after merge",
+    currentConflicts: "conflicts already exist in the current plan",
+    importMode: "Choose how to import",
+    merge: "Merge with my current plan",
+    mergeHint: "Keep unrelated courses. Add or replace only matching course codes in the same study year and term.",
+    replace: "Replace my entire plan",
+    replaceHint: "Remove the current plan and keep only courses resolved from this shared link.",
+    resultCourses: "courses after import",
+    confirmMerge: "Confirm and merge plan",
+    continueReplace: "Continue to full replacement",
+    destructiveTitle: "Confirm again: remove your entire current plan?",
+    destructiveHint: "Courses not present in this link will be removed from the plan saved on this device and in your account.",
+    cancel: "Cancel",
+    confirmReplace: "Yes, replace my entire plan",
+    saving: "Saving locally",
+    successTitle: "Plan imported",
+    successLocal: "The updated plan is saved on this device",
+    successCloud: "and synced to your account.",
+    successCloudError: "Cloud sync is still unavailable, but the latest plan is safe on this device and can retry later.",
+    openPlanner: "Open my plan",
+  },
+};
+
+function destination(course: Pick<PlannedCourse, "planYear" | "planTerm">, language: Language) {
+  return language === "th"
+    ? `ชั้นปี ${course.planYear} · ภาค ${course.planTerm}`
+    : `Year ${course.planYear} · Term ${course.planTerm}`;
+}
+
+function CourseIdentity({ course, language }: { course: PlannedCourse; language: Language }) {
+  const name = language === "th" ? course.nameTh || course.nameEn : course.nameEn || course.nameTh;
+  return <div className={styles.courseIdentity}><strong>{course.code}</strong><span>{name}</span><small>{destination(course, language)}</small></div>;
+}
+
+function EmptyCategory({ text }: { text: string }) {
+  return <p className={styles.emptyCategory}>{text}</p>;
+}
+
+function ConflictList({
+  conflicts,
+  emptyText,
+  language,
+  status,
+}: {
+  conflicts: Array<PlanConflict | SharedPlanConflict>;
+  emptyText: string;
+  language: Language;
+  status: (conflict: PlanConflict | SharedPlanConflict) => string;
+}) {
+  if (conflicts.length === 0) return <EmptyCategory text={emptyText} />;
+  return <div className={styles.conflictList}>{conflicts.map((conflict) => (
+    <article key={conflict.id}>
+      <div><strong>{conflict.first}</strong><span>×</span><strong>{conflict.second}</strong></div>
+      <p>{conflict.detail}</p>
+      <footer><span>{destination(conflict, language)}</span><b>{status(conflict)}</b></footer>
+    </article>
+  ))}</div>;
+}
+
+export default function ScheduleImportPage() {
+  const [language, setLanguage] = useState<Language>("th");
+  const [phase, setPhase] = useState<PagePhase>("loading");
+  const [progress, setProgress] = useState({ completed: 0, total: 0 });
+  const [preview, setPreview] = useState<ScheduleImportPreview | null>(null);
+  const [context, setContext] = useState<ImportScheduleContext | null>(null);
+  const [errorCode, setErrorCode] = useState<ImportErrorCode>("invalid");
+  const [mode, setMode] = useState<ImportMode>("merge");
+  const [showDestructiveConfirmation, setShowDestructiveConfirmation] = useState(false);
+  const [cloudResult, setCloudResult] = useState<"not-requested" | "saved" | "error">("not-requested");
+  const destructiveConfirmRef = useRef<HTMLButtonElement>(null);
+  const successRef = useRef<HTMLHeadingElement>(null);
+  const t = copy[language];
+
+  useEffect(() => {
+    const controller = new AbortController();
+    let mounted = true;
+
+    async function preparePreview() {
+      try {
+        const { references } = readScheduleSeedFromFragment(window.location.hash);
+        if (references.length === 0) {
+          setErrorCode("empty");
+          setPhase("error");
+          return;
+        }
+        const [nextContext, resolution] = await Promise.all([
+          loadImportScheduleContext(),
+          resolveSeedCourseReferences(references, {
+            concurrency: 4,
+            signal: controller.signal,
+            onProgress: (completed, total) => {
+              if (mounted) setProgress({ completed, total });
+            },
+          }),
+        ]);
+        if (!mounted) return;
+        setContext(nextContext);
+        setLanguage(nextContext.schedule.language);
+        setPreview(createScheduleImportPreview(nextContext.schedule.courses, resolution));
+        setPhase("preview");
+      } catch (error) {
+        if (!mounted || (error instanceof Error && error.name === "AbortError")) return;
+        if (error instanceof ScheduleSeedError) {
+          setErrorCode(error.code === "unsupported" ? "unsupported" : error.code === "too-large" || error.code === "too-many-courses" ? "too-large" : "invalid");
+        } else {
+          setErrorCode("resolution");
+        }
+        setPhase("error");
+      }
+    }
+
+    void preparePreview();
+    return () => {
+      mounted = false;
+      controller.abort();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (showDestructiveConfirmation) destructiveConfirmRef.current?.focus();
+  }, [showDestructiveConfirmation]);
+
+  useEffect(() => {
+    if (phase === "success") successRef.current?.focus();
+  }, [phase]);
+
+  const resultCourses = useMemo(() => {
+    if (!preview) return [];
+    return mode === "merge" ? preview.mergeResult : preview.replaceResult;
+  }, [mode, preview]);
+
+  const metadataLabels = t as Record<string, string>;
+  const classMergeConflicts = preview?.introducedMergeConflicts.filter((conflict) => conflict.kind === "class") ?? [];
+  const examMergeConflicts = preview?.introducedMergeConflicts.filter((conflict) => conflict.kind === "exam") ?? [];
+
+  async function confirmImport() {
+    if (!preview || !context || preview.importedCourses.length === 0) return;
+    if (mode === "replace" && !showDestructiveConfirmation) {
+      setShowDestructiveConfirmation(true);
+      return;
+    }
+
+    setPhase("saving");
+    const firstImported = preview.importedCourses[0];
+    try {
+      const result = await persistConfirmedScheduleImport({
+        user: context.user,
+        localUserId: context.localUserId,
+        schedule: {
+          courses: resultCourses,
+          activePlanYear: firstImported?.planYear ?? context.schedule.activePlanYear,
+          activePlanTerm: firstImported?.planTerm ?? context.schedule.activePlanTerm,
+          language: context.schedule.language,
+        },
+      });
+      setCloudResult(result.cloudStatus);
+      window.history.replaceState(null, "", "/import");
+      setPhase("success");
+    } catch {
+      setErrorCode("storage");
+      setPhase("error");
+    }
+  }
+
+  const errorMessage = errorCode === "unsupported"
+    ? t.unsupported
+    : errorCode === "too-large"
+      ? t.tooLarge
+      : errorCode === "empty"
+        ? t.empty
+        : errorCode === "resolution"
+          ? t.resolution
+          : errorCode === "storage"
+            ? t.storage
+            : t.invalid;
+
+  return (
+    <div className={styles.pageShell}>
+      <header className={styles.topBar}>
+        <Link className={styles.brand} href="/"><span>TU</span><div><strong>TU class check</strong><small>{language === "th" ? "ตรวจแผนที่แชร์" : "Shared plan review"}</small></div></Link>
+        <nav aria-label={language === "th" ? "การนำทาง" : "Navigation"}>
+          <Link href="/"><ArrowLeft size={16} />{t.back}</Link>
+          <button onClick={() => setLanguage(language === "th" ? "en" : "th")} type="button"><Languages size={16} />{language === "th" ? "EN" : "ไทย"}</button>
+        </nav>
+      </header>
+
+      <main>
+        <section className={styles.hero}>
+          <div>
+            <p className={styles.eyebrow}><FileCheck2 size={16} />{t.eyebrow}</p>
+            <h1>{t.title}</h1>
+            <p>{t.subtitle}</p>
+          </div>
+          <aside className={styles.routeCard} aria-label={t.privacy}>
+            <span><Check size={15} />TUCC1</span>
+            <i aria-hidden="true" />
+            <span><ShieldCheck size={15} />{language === "th" ? "ตัวอย่าง" : "Preview"}</span>
+            <i aria-hidden="true" />
+            <span><GraduationCap size={15} />{language === "th" ? "แผนของฉัน" : "My plan"}</span>
+            <p>{t.privacy}</p>
+          </aside>
+        </section>
+
+        {phase === "loading" && <section aria-live="polite" aria-busy="true" className={styles.stateCard} role="status">
+          <span className={styles.stateIcon}><LoaderCircle className={styles.spinner} size={27} /></span>
+          <div><h2>{t.loadingTitle}</h2><p>{t.loadingHint}</p></div>
+          <div className={styles.progressBlock}>
+            <span>{t.resolved} {progress.completed} {t.of} {progress.total || "—"}</span>
+            <progress max={Math.max(progress.total, 1)} value={progress.completed} />
+          </div>
+        </section>}
+
+        {phase === "error" && <section className={`${styles.stateCard} ${styles.errorCard}`} role="alert">
+          <span className={styles.stateIcon}><CircleAlert size={27} /></span>
+          <div><h2>{t.invalidTitle}</h2><p>{errorMessage}</p><small>{t.safeExit}</small></div>
+          <div className={styles.errorActions}><Link href="/"><ArrowLeft size={16} />{t.back}</Link><button onClick={() => window.location.reload()} type="button"><RefreshCw size={16} />{t.retry}</button></div>
+        </section>}
+
+        {(phase === "preview" || phase === "saving") && preview && context && <div className={styles.previewLayout}>
+          {context.cloudStatus === "unavailable" && <aside className={styles.cloudWarning} role="status"><CloudOff size={19} /><span>{t.cloudWarning}</span></aside>}
+
+          <section className={styles.manifestCard} aria-labelledby="manifest-title">
+            <header className={styles.sectionHeader}><div><span>01</span><div><h2 id="manifest-title">{t.summaryTitle}</h2><p>{t.summaryHint}</p></div></div></header>
+            <div className={styles.summaryGrid}>
+              <div><strong>{preview.additions.length}</strong><span>{t.additions}</span></div>
+              <div><strong>{preview.replacements.length}</strong><span>{t.replacements}</span></div>
+              <div><strong>{preview.duplicates.length}</strong><span>{t.duplicates}</span></div>
+              <div><strong>{preview.missing.length}</strong><span>{t.missing}</span></div>
+            </div>
+
+            <div className={styles.categoryGrid}>
+              <section className={styles.category}>
+                <h3><span className={styles.addDot} />{t.additions}<b>{preview.additions.length}</b></h3>
+                {preview.additions.length ? <div className={styles.courseList}>{preview.additions.map((course) => <article key={`add-${course.planYear}-${course.planTerm}-${course.code}`}><CourseIdentity course={course} language={language} /><span>{t.section} {course.section}</span></article>)}</div> : <EmptyCategory text={t.noItems} />}
+              </section>
+              <section className={styles.category}>
+                <h3><span className={styles.replaceDot} />{t.replacements}<b>{preview.replacements.length}</b></h3>
+                {preview.replacements.length ? <div className={styles.courseList}>{preview.replacements.map(({ current, incoming }) => <article key={`replace-${incoming.planYear}-${incoming.planTerm}-${incoming.code}`}><CourseIdentity course={incoming} language={language} /><div className={styles.sectionSwap}><span>{t.existingSection} <b>{current.section}</b></span><ArrowRight size={15} /><span>{t.sharedSection} <b>{incoming.section}</b></span></div></article>)}</div> : <EmptyCategory text={t.noItems} />}
+              </section>
+              <section className={styles.category}>
+                <h3><span className={styles.duplicateDot} />{t.duplicates}<b>{preview.duplicates.length}</b></h3>
+                {preview.duplicates.length ? <div className={styles.courseList}>{preview.duplicates.map((course) => <article key={`duplicate-${course.planYear}-${course.planTerm}-${course.code}`}><CourseIdentity course={course} language={language} /><span>{t.section} {course.section}</span></article>)}</div> : <EmptyCategory text={t.noItems} />}
+              </section>
+              <section className={styles.category}>
+                <h3><span className={styles.missingDot} />{t.missing}<b>{preview.missing.length}</b></h3>
+                {preview.missing.length ? <div className={styles.courseList}>{preview.missing.map(({ reference, reason }) => <article key={`missing-${reference.planYear}-${reference.planTerm}-${reference.code}-${reference.section}`}><div className={styles.courseIdentity}><strong>{reference.code}</strong><span>{t.section} {reference.section}</span><small>{destination(reference, language)}</small></div><span>{reason === "lookup-failed" ? t.lookupFailed : t.latestUnavailable}</span></article>)}</div> : <EmptyCategory text={t.noItems} />}
+              </section>
+            </div>
+          </section>
+
+          <section className={styles.manifestCard} aria-labelledby="metadata-title">
+            <header className={styles.sectionHeader}><div><span>02</span><div><h2 id="metadata-title">{t.metadata}</h2><p>{t.metadataHint}</p></div></div><b>{preview.metadataChanges.length}</b></header>
+            {preview.metadataChanges.length ? <div className={styles.metadataList}>{preview.metadataChanges.map((change: ImportMetadataChange) => <article key={`metadata-${change.incoming.planYear}-${change.incoming.planTerm}-${change.incoming.code}`}><CourseIdentity course={change.incoming} language={language} /><div>{change.differences.map((difference) => <span key={difference.field}><b>{metadataLabels[difference.field]}</b><small>{String(difference.before || "—")} → {String(difference.after || "—")}</small></span>)}</div></article>)}</div> : <EmptyCategory text={t.noItems} />}
+          </section>
+
+          <section className={`${styles.manifestCard} ${styles.quotaCard}`} aria-labelledby="quota-title">
+            <header className={styles.sectionHeader}><div><span>03</span><div><h2 id="quota-title">{t.quota}</h2><p>{t.quotaHint}</p></div></div><b>{preview.quotaCourses.length}</b></header>
+            {preview.quotaCourses.length ? <div className={styles.quotaList}>{preview.quotaCourses.map((course) => <article key={`quota-${course.planYear}-${course.planTerm}-${course.code}`}><CourseIdentity course={course} language={language} /><p>{course.note}</p></article>)}</div> : <EmptyCategory text={t.noItems} />}
+          </section>
+
+          <section className={styles.manifestCard} aria-labelledby="conflicts-title">
+            <header className={styles.sectionHeader}><div><span>04</span><div><h2 id="conflicts-title">{t.conflicts}</h2><p>{t.conflictsHint}</p></div></div></header>
+            {preview.existingConflicts.length > 0 && <p className={styles.existingConflictNote}><AlertTriangle size={15} />{preview.existingConflicts.length} {t.currentConflicts}</p>}
+            <div className={styles.conflictColumns}>
+              <section><h3>{t.sharedConflicts}<b>{preview.sharedPlanConflicts.length}</b></h3><ConflictList conflicts={preview.sharedPlanConflicts} emptyText={t.noItems} language={language} status={(conflict) => "status" in conflict && conflict.status === "existing" ? t.existingConflict : t.sharedConflict} /></section>
+              <section><h3>{t.newClassConflicts}<b>{classMergeConflicts.length}</b></h3><ConflictList conflicts={classMergeConflicts} emptyText={t.noItems} language={language} status={() => t.newConflict} /></section>
+              <section><h3>{t.newExamConflicts}<b>{examMergeConflicts.length}</b></h3><ConflictList conflicts={examMergeConflicts} emptyText={t.noItems} language={language} status={() => t.newConflict} /></section>
+            </div>
+          </section>
+
+          <section className={`${styles.manifestCard} ${styles.modeCard}`} aria-labelledby="mode-title">
+            <header className={styles.sectionHeader}><div><span>05</span><div><h2 id="mode-title">{t.importMode}</h2></div></div></header>
+            <fieldset className={styles.modeOptions}>
+              <legend className={styles.srOnly}>{t.importMode}</legend>
+              <label className={mode === "merge" ? styles.modeSelected : ""}><input checked={mode === "merge"} name="import-mode" onChange={() => { setMode("merge"); setShowDestructiveConfirmation(false); }} type="radio" value="merge" /><span><Merge size={20} /><strong>{t.merge}</strong><small>{t.mergeHint}</small><b>{preview.mergeResult.length} {t.resultCourses}</b></span></label>
+              <label className={mode === "replace" ? styles.modeSelected : ""}><input checked={mode === "replace"} name="import-mode" onChange={() => setMode("replace")} type="radio" value="replace" /><span><AlertTriangle size={20} /><strong>{t.replace}</strong><small>{t.replaceHint}</small><b>{preview.replaceResult.length} {t.resultCourses}</b></span></label>
+            </fieldset>
+
+            {showDestructiveConfirmation && mode === "replace" && <section aria-labelledby="destructive-title" className={styles.destructiveConfirm} role="alertdialog"><AlertTriangle size={23} /><div><h3 id="destructive-title">{t.destructiveTitle}</h3><p>{t.destructiveHint}</p><div><button onClick={() => setShowDestructiveConfirmation(false)} type="button">{t.cancel}</button><button onClick={() => void confirmImport()} ref={destructiveConfirmRef} type="button">{t.confirmReplace}</button></div></div></section>}
+
+            {!showDestructiveConfirmation && <button className={styles.confirmButton} disabled={phase === "saving" || preview.importedCourses.length === 0} onClick={() => void confirmImport()} type="button">{phase === "saving" ? <LoaderCircle className={styles.spinner} size={18} /> : <BookOpenCheck size={18} />}{phase === "saving" ? t.saving : mode === "merge" ? t.confirmMerge : t.continueReplace}</button>}
+          </section>
+        </div>}
+
+        {phase === "success" && <section aria-live="polite" className={`${styles.stateCard} ${styles.successCard}`} role="status">
+          <span className={styles.stateIcon}><Check size={28} /></span>
+          <div><h2 ref={successRef} tabIndex={-1}>{t.successTitle}</h2><p>{t.successLocal} {cloudResult === "saved" ? t.successCloud : cloudResult === "error" ? t.successCloudError : "."}</p></div>
+          <Link className={styles.openPlannerButton} href="/"><GraduationCap size={17} />{t.openPlanner}</Link>
+        </section>}
+      </main>
+    </div>
+  );
+}

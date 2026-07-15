@@ -2,9 +2,9 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
-import { Check, ClipboardCopy, FileInput, KeyRound, LoaderCircle, X } from "lucide-react";
-import { createScheduleSeed, readScheduleSeed } from "@/lib/schedule-seed";
-import type { Course, Language, PlannedCourse } from "@/lib/types";
+import { ClipboardCopy, Eye, FileInput, KeyRound, Link2, Share2, X } from "lucide-react";
+import { createScheduleSeed, createScheduleShareUrl, readScheduleSeed } from "@/lib/schedule-seed";
+import type { Language, PlannedCourse } from "@/lib/types";
 import styles from "./Planner.module.css";
 
 type ScheduleSeedModalProps = {
@@ -15,14 +15,14 @@ type ScheduleSeedModalProps = {
   onImport: (courses: PlannedCourse[]) => void;
 };
 
-export default function ScheduleSeedModal({ courses, isOpen, language, onClose, onImport }: ScheduleSeedModalProps) {
+export default function ScheduleSeedModal({ courses, isOpen, language, onClose }: ScheduleSeedModalProps) {
   const [mode, setMode] = useState<"export" | "import">("export");
   const [seedInput, setSeedInput] = useState("");
-  const [isCopying, setIsCopying] = useState(false);
-  const [isImporting, setIsImporting] = useState(false);
+  const [activeAction, setActiveAction] = useState<"seed" | "link" | "share" | null>(null);
   const [message, setMessage] = useState("");
   const [isError, setIsError] = useState(false);
   const seed = useMemo(() => createScheduleSeed(courses), [courses]);
+  const canNativeShare = typeof navigator !== "undefined" && typeof navigator.share === "function";
 
   useEffect(() => {
     if (!isOpen) return;
@@ -39,13 +39,16 @@ export default function ScheduleSeedModal({ courses, isOpen, language, onClose, 
     export: "ส่งออก Seed",
     import: "นำเข้า Seed",
     exportHint: `Seed นี้รวมรายวิชาทั้งแผน ${courses.length} วิชา`,
-    copy: "คัดลอก Seed",
-    copied: "คัดลอก Seed แล้ว",
+    copySeed: "คัดลอก Seed",
+    copyLink: "คัดลอกลิงก์แชร์",
+    nativeShare: "แชร์ผ่านแอป",
+    copiedSeed: "คัดลอก Seed แล้ว",
+    copiedLink: "คัดลอกลิงก์แชร์แล้ว",
+    shared: "เปิดเมนูแชร์แล้ว",
     paste: "วาง Seed ที่ได้รับ",
     placeholder: "TUCC1.…",
-    importAction: "นำเข้ารายวิชา",
-    imported: "นำเข้าแล้ว",
-    missing: "วิชา · ไม่พบข้อมูลล่าสุด",
+    importAction: "ตรวจสอบก่อนนำเข้า",
+    previewHint: "ระบบจะเปิดหน้าตรวจสอบข้อมูลล่าสุด เวลาเรียน และวิชาชนกันก่อนแก้ไขแผนของคุณ",
     empty: "Seed นี้ไม่มีรายวิชาที่นำเข้าได้",
     invalid: "Seed ไม่ถูกต้องหรือไม่รองรับ",
   } : {
@@ -54,75 +57,66 @@ export default function ScheduleSeedModal({ courses, isOpen, language, onClose, 
     export: "Export seed",
     import: "Import seed",
     exportHint: `This seed contains all ${courses.length} courses in the plan.`,
-    copy: "Copy seed",
-    copied: "Seed copied",
+    copySeed: "Copy Seed",
+    copyLink: "Copy Share Link",
+    nativeShare: "Share",
+    copiedSeed: "Seed copied",
+    copiedLink: "Share link copied",
+    shared: "Share menu opened",
     paste: "Paste a shared seed",
     placeholder: "TUCC1.…",
-    importAction: "Import courses",
-    imported: "Imported",
-    missing: "courses · latest data unavailable",
+    importAction: "Review before importing",
+    previewHint: "You will review current course data, schedule changes, and conflicts before anything modifies your plan.",
     empty: "This seed has no courses that can be imported.",
     invalid: "This seed is invalid or unsupported.",
   };
 
-  async function copySeed() {
-    setIsCopying(true);
+  async function copyValue(value: string, action: "seed" | "link", successMessage: string) {
+    setActiveAction(action);
     setIsError(false);
     try {
-      await navigator.clipboard.writeText(seed);
-      setMessage(labels.copied);
+      await navigator.clipboard.writeText(value);
+      setMessage(successMessage);
       window.setTimeout(() => setMessage(""), 1800);
     } catch {
       setIsError(true);
       setMessage(language === "th" ? "คัดลอกไม่สำเร็จ กรุณาเลือกข้อความแล้วคัดลอกเอง" : "Copy failed. Select the text and copy it manually.");
     } finally {
-      setIsCopying(false);
+      setActiveAction(null);
     }
   }
 
-  async function importSeed() {
-    setIsImporting(true);
+  async function shareSchedule() {
+    setActiveAction("share");
+    setIsError(false);
+    try {
+      const url = createScheduleShareUrl(window.location.origin, seed);
+      await navigator.share({
+        title: "TU Class Check",
+        text: language === "th" ? "แผนการเรียนจาก TU Class Check" : "A study plan from TU Class Check",
+        url,
+      });
+      setMessage(labels.shared);
+    } catch (error) {
+      if (!(error instanceof Error && error.name === "AbortError")) {
+        setIsError(true);
+        setMessage(language === "th" ? "แชร์ไม่สำเร็จ กรุณาคัดลอกลิงก์แทน" : "Sharing failed. Copy the share link instead.");
+      }
+    } finally {
+      setActiveAction(null);
+    }
+  }
+
+  function reviewSeed() {
     setMessage("");
     setIsError(false);
     try {
       const references = readScheduleSeed(seedInput);
       if (references.length === 0) throw new Error(labels.empty);
-
-      const groups = Array.from(new Map(references.map((reference) => [
-        `${reference.code}:${reference.academicYear}:${reference.semester}:${reference.section}`,
-        reference,
-      ])).values());
-      const loadedEntries: Array<readonly [string, Course[]]> = [];
-      for (let index = 0; index < groups.length; index += 8) {
-        const batch = groups.slice(index, index + 8);
-        const entries = await Promise.all(batch.map(async (reference) => {
-          const key = `${reference.code}:${reference.academicYear}:${reference.semester}:${reference.section}`;
-          const response = await fetch(`/api/courses?q=${encodeURIComponent(reference.code)}&year=${reference.academicYear}&semester=${reference.semester}&section=${encodeURIComponent(reference.section)}`);
-          if (!response.ok) return [key, [] as Course[]] as const;
-          const payload = await response.json();
-          return [key, (payload.courses || []) as Course[]] as const;
-        }));
-        loadedEntries.push(...entries);
-      }
-      const loadedCourses = new Map<string, Course[]>(loadedEntries);
-      const imported = references.flatMap((reference) => {
-        const matches = loadedCourses.get(`${reference.code}:${reference.academicYear}:${reference.semester}:${reference.section}`) || [];
-        const course = matches.find((item) => item.id === reference.id)
-          || matches.find((item) => item.section === reference.section);
-        return course ? [{ ...course, planYear: reference.planYear, planTerm: reference.planTerm } as PlannedCourse] : [];
-      });
-
-      if (imported.length === 0) throw new Error(labels.empty);
-      onImport(imported);
-      const missing = references.length - imported.length;
-      setMessage(`${labels.imported} ${imported.length} ${language === "th" ? "วิชา" : "courses"}${missing ? ` · ${missing} ${labels.missing}` : ""}`);
+      window.location.assign(createScheduleShareUrl(window.location.origin, seedInput));
     } catch (error) {
       setIsError(true);
-      setMessage(error instanceof Error && error.message !== "Invalid TU Class Check seed." && error.message !== "Unsupported TU Class Check seed." && error.message !== "This seed contains invalid course data."
-        ? error.message
-        : labels.invalid);
-    } finally {
-      setIsImporting(false);
+      setMessage(error instanceof Error && error.message === labels.empty ? error.message : labels.invalid);
     }
   }
 
@@ -141,10 +135,15 @@ export default function ScheduleSeedModal({ courses, isOpen, language, onClose, 
         {mode === "export" ? <div className={styles.seedPanel}>
           <p>{labels.exportHint}</p>
           <textarea aria-label={labels.export} readOnly rows={5} value={seed} />
-          <button className={styles.seedPrimary} disabled={!courses.length || isCopying} onClick={copySeed} type="button">{message && !isError ? <Check size={17} /> : <ClipboardCopy size={17} />}{message && !isError ? labels.copied : labels.copy}</button>
+          <div className={styles.seedActionGrid}>
+            <button className={styles.seedPrimary} disabled={!courses.length || activeAction !== null} onClick={() => copyValue(seed, "seed", labels.copiedSeed)} type="button"><ClipboardCopy size={17} />{labels.copySeed}</button>
+            <button className={styles.seedSecondary} disabled={!courses.length || activeAction !== null} onClick={() => copyValue(createScheduleShareUrl(window.location.origin, seed), "link", labels.copiedLink)} type="button"><Link2 size={17} />{labels.copyLink}</button>
+            {canNativeShare && <button className={styles.seedSecondary} disabled={!courses.length || activeAction !== null} onClick={shareSchedule} type="button"><Share2 size={17} />{labels.nativeShare}</button>}
+          </div>
         </div> : <div className={styles.seedPanel}>
           <label>{labels.paste}<textarea onChange={(event) => setSeedInput(event.target.value)} placeholder={labels.placeholder} rows={5} spellCheck={false} value={seedInput} /></label>
-          <button className={styles.seedPrimary} disabled={!seedInput.trim() || isImporting} onClick={importSeed} type="button">{isImporting ? <LoaderCircle className={styles.spinner} size={17} /> : <FileInput size={17} />}{labels.importAction}</button>
+          <p className={styles.seedPreviewHint}><Eye size={15} />{labels.previewHint}</p>
+          <button className={styles.seedPrimary} disabled={!seedInput.trim()} onClick={reviewSeed} type="button"><FileInput size={17} />{labels.importAction}</button>
         </div>}
 
         {message && <p aria-live="polite" className={`${styles.seedMessage} ${isError ? styles.seedMessageError : ""}`}>{message}</p>}

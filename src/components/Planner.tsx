@@ -38,7 +38,16 @@ import {
   type AuthUser,
 } from "@/lib/appwrite";
 import { createICalendar } from "@/lib/ical";
-import { findConflicts, parseExams, parseMeetings } from "@/lib/schedule";
+import { courseNeedsQuotaCheck, findConflicts, parseExams, parseMeetings } from "@/lib/schedule";
+import {
+  parsePlanTerm,
+  parsePlanYear,
+  readLocalSchedule,
+  restoreCourses,
+  scopedStorageKey,
+  setActiveLocalOwner,
+  writeLocalSchedule,
+} from "@/lib/schedule-storage";
 import type { Course, Language, PlannedCourse } from "@/lib/types";
 import styles from "./Planner.module.css";
 
@@ -58,43 +67,8 @@ function formatTime(minutes: number) {
   return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:00`;
 }
 
-type StoredPlannedCourse = Course & {
-  planYear?: unknown;
-  planTerm?: unknown;
-};
-
-function parsePlanYear(value: unknown): PlannedCourse["planYear"] | null {
-  const year = Number(value);
-  return [1, 2, 3, 4].includes(year) ? year as PlannedCourse["planYear"] : null;
-}
-
-function parsePlanTerm(value: unknown): PlannedCourse["planTerm"] | null {
-  const term = Number(value);
-  return [1, 2, 3].includes(term) ? term as PlannedCourse["planTerm"] : null;
-}
-
-function restoreCourses(value: string | null): PlannedCourse[] {
-  if (!value) return [];
-  const parsed: unknown = JSON.parse(value);
-  if (!Array.isArray(parsed)) return [];
-
-  return parsed
-    .filter((course): course is StoredPlannedCourse => typeof course === "object" && course !== null)
-    .map((course) => ({
-      ...course,
-      planYear: parsePlanYear(course.planYear) ?? 1,
-      // Older saved schedules could place a class in a different term from the
-      // one supplied by REG. Keep the class, but move it to its real term.
-      planTerm: parsePlanTerm(course.semester) ?? parsePlanTerm(course.planTerm) ?? 1,
-    }));
-}
-
 function courseSectionKey(course: Pick<Course, "code" | "academicYear" | "semester">) {
   return `${course.code}:${course.academicYear}:${course.semester}`;
-}
-
-function scopedStorageKey(name: "schedule" | "language" | "plan-year" | "plan-term" | "local-updated-at" | "cloud-updated-at", userId?: string) {
-  return `tu-class-check:${name}:${userId ? `user:${encodeURIComponent(userId)}` : "guest"}`;
 }
 
 function isSectionQuery(value: string) {
@@ -109,10 +83,6 @@ function plannedCourseKey(course: PlannedCourse) {
   return `${course.planYear}:${course.planTerm}:${course.code}`;
 }
 
-function courseNeedsQuotaCheck(course: Course) {
-  return /โควตา|ขออนุญาต|ยื่นคำร้อง|คำร้อง|รับเฉพาะ|สงวนสิทธิ์|quota|permission|consent|approval|request/i.test(course.note);
-}
-
 function cloudScheduleSignature(
   courses: PlannedCourse[],
   activePlanYear: PlannedCourse["planYear"],
@@ -122,63 +92,8 @@ function cloudScheduleSignature(
   return JSON.stringify([courses, activePlanYear, activePlanTerm, language]);
 }
 
-type LocalScheduleSnapshot = {
-  courses: PlannedCourse[];
-  activePlanYear: PlannedCourse["planYear"];
-  activePlanTerm: PlannedCourse["planTerm"];
-  language: Language;
-  updatedAt: number;
-};
-
 function localOwnerKey(userId?: string) {
   return userId ? `user:${userId}` : "guest";
-}
-
-function readLocalSchedule(userId?: string, allowLegacyGuestFallback = false): LocalScheduleSnapshot {
-  const scheduleValue = localStorage.getItem(scopedStorageKey("schedule", userId))
-    ?? (allowLegacyGuestFallback ? localStorage.getItem("tu-class-check:schedule") : null);
-  let courses: PlannedCourse[] = [];
-
-  try {
-    courses = restoreCourses(scheduleValue);
-  } catch {
-    // Treat an unreadable entry as an empty schedule without affecting another
-    // account or the guest namespace.
-  }
-
-  const storedLanguage = localStorage.getItem(scopedStorageKey("language", userId))
-    ?? (allowLegacyGuestFallback ? localStorage.getItem("tu-class-check:language") : null);
-  const storedPlanYear = parsePlanYear(
-    localStorage.getItem(scopedStorageKey("plan-year", userId))
-      ?? (allowLegacyGuestFallback ? localStorage.getItem("tu-class-check:plan-year") : null),
-  );
-  const activePlanYear = storedPlanYear ?? courses[0]?.planYear ?? 1;
-  const storedPlanTerm = parsePlanTerm(
-    localStorage.getItem(scopedStorageKey("plan-term", userId))
-      ?? (allowLegacyGuestFallback ? localStorage.getItem("tu-class-check:plan-term") : null),
-  );
-
-  return {
-    courses,
-    activePlanYear,
-    activePlanTerm: storedPlanTerm
-      ?? courses.find((course) => course.planYear === activePlanYear)?.planTerm
-      ?? 1,
-    language: storedLanguage === "en" ? "en" : "th",
-    updatedAt: Number(localStorage.getItem(scopedStorageKey("local-updated-at", userId))) || 0,
-  };
-}
-
-function writeLocalSchedule(
-  userId: string | undefined,
-  snapshot: Omit<LocalScheduleSnapshot, "updatedAt">,
-  updatedAt = Date.now(),
-) {
-  localStorage.setItem(scopedStorageKey("schedule", userId), JSON.stringify(snapshot.courses));
-  localStorage.setItem(scopedStorageKey("language", userId), snapshot.language);
-  localStorage.setItem(scopedStorageKey("plan-year", userId), String(snapshot.activePlanYear));
-  localStorage.setItem(scopedStorageKey("plan-term", userId), String(snapshot.activePlanTerm));
-  localStorage.setItem(scopedStorageKey("local-updated-at", userId), String(updatedAt));
 }
 
 const copy = {
@@ -501,6 +416,7 @@ export default function Planner() {
     );
     localOwner.current = localOwnerKey(accountId);
     lastLocalSnapshot.current = accountLocalSignature;
+    setActiveLocalOwner(accountId);
     setUser(nextUser);
     // Switch to this account's local namespace before waiting for Appwrite.
     // An account with no local data starts empty; guest data is never reused.
@@ -596,6 +512,7 @@ export default function Planner() {
     getCurrentUser().then((currentUser) => {
       if (cancelled) return;
       if (currentUser) return synchronizeUser(currentUser);
+      setActiveLocalOwner();
       setIsAuthLoading(false);
     }).catch((authError) => {
       console.error("Unable to check the Appwrite session:", authError);
@@ -1092,6 +1009,7 @@ export default function Planner() {
               );
               localOwner.current = localOwnerKey();
               lastLocalSnapshot.current = guestSignature;
+              setActiveLocalOwner();
               setSelected(guest.courses);
               setActivePlanYear(guest.activePlanYear);
               setActivePlanTerm(guest.activePlanTerm);

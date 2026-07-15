@@ -38,6 +38,10 @@ export function parseExams(course: Course): Exam[] {
 
 const overlaps = (aStart: number, aEnd: number, bStart: number, bEnd: number) => aStart < bEnd && bStart < aEnd;
 
+export function courseNeedsQuotaCheck(course: Course) {
+  return /โควตา|ขออนุญาต|ยื่นคำร้อง|คำร้อง|รับเฉพาะ|สงวนสิทธิ์|quota|permission|consent|approval|request/i.test(course.note);
+}
+
 export function findConflicts(courses: Course[]): ScheduleConflict[] {
   const meetings = courses.flatMap(parseMeetings);
   const exams = courses.flatMap(parseExams);

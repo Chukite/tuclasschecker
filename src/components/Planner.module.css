@@ -75,6 +75,13 @@
 .seedPrimary { min-height: 43px; border: 0; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 7px; color: white; background: var(--tu-red); font-size: 11px; font-weight: 750; box-shadow: inset 0 -3px 0 rgba(0,0,0,.12); }
 .seedPrimary:hover:not(:disabled) { background: var(--tu-red-dark); }
 .seedPrimary:disabled { opacity: .45; }
+.seedActionGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.seedActionGrid > button:only-child, .seedActionGrid > button:last-child:nth-child(3) { grid-column: 1 / -1; }
+.seedSecondary { min-height: 43px; padding: 0 10px; border: 1px solid #d1d8d4; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 7px; color: #53605a; background: white; font-size: 11px; font-weight: 750; }
+.seedSecondary:hover:not(:disabled) { border-color: #b998a1; color: var(--tu-red); background: #fff8fa; }
+.seedSecondary:disabled { opacity: .45; }
+.seedPreviewHint { margin: 0 !important; padding: 10px 11px; border: 1px solid #cbd7d0; border-radius: 9px; display: flex; align-items: flex-start; gap: 8px; color: #53675d !important; background: #f2f8f4; line-height: 1.5; }
+.seedPreviewHint svg { flex: 0 0 auto; margin-top: 1px; color: var(--success); }
 .seedMessage { margin: 11px 0 0; padding: 9px 10px; border-radius: 8px; color: #28644a; background: #eaf6ef; font-size: 10px; line-height: 1.45; text-align: center; }
 .seedMessageError { color: #963d2c; background: #fff3f0; }
 
