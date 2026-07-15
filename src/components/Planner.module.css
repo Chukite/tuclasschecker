@@ -41,7 +41,7 @@
 .authClose:hover { color: var(--ink); background: var(--soft); }
 .authIcon { width: 50px; height: 50px; margin-bottom: 18px; border-radius: 14px 14px 14px 4px; display: grid; place-items: center; color: white; background: var(--tu-red); box-shadow: inset 0 -3px 0 rgba(0,0,0,.13); }
 .authForm, .authAccount { display: grid; gap: 14px; }
-.authForm h2, .authAccount h2 { margin: 0; padding-right: 20px; font-size: 21px; }
+.authForm h1, .authForm h2, .authAccount h2 { margin: 0; padding-right: 20px; font-size: 21px; }
 .authForm > p, .authAccount > p { margin: -5px 0 3px; color: var(--muted); font-size: 11px; line-height: 1.6; }
 .authForm label { display: grid; gap: 6px; color: #59635f; font-size: 11px; font-weight: 750; }
 .authForm input { width: 100%; height: 44px; padding: 0 12px; border: 1px solid #d4dad6; border-radius: 10px; outline: 0; color: var(--ink); background: #fbfcfb; font: inherit; }
@@ -54,6 +54,22 @@
 .authForgot { min-height: 34px; padding: 0 10px; border: 1px dashed #cbd1cd; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; color: #68726d; background: #f7f8f6; font-size: 10px; text-decoration: none; }
 .authForgot:hover { border-color: #d1a3ae; color: var(--tu-red); background: #fff8fa; }
 .authError { padding: 10px 11px; border: 1px solid #edc2b9; border-radius: 9px; color: #963d2c; background: #fff3f0; font-size: 10px; line-height: 1.45; }
+.authSuccess { padding: 12px; border: 1px solid #b9dbcc; border-radius: 9px; color: #225f49; background: #eff8f3; font-size: 10px; line-height: 1.55; }
+.recoveryCard .authSuccess { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 3px 8px; }
+.recoveryCard .authSuccess svg { grid-row: 1 / span 2; }
+.recoveryCard .authSuccess strong { font-size: 12px; }
+.recoveryCard .authSuccess span { color: #507064; }
+.recoveryPage { min-height: 100dvh; padding: 82px 20px 40px; position: relative; display: grid; place-items: center; background: radial-gradient(circle at 50% 10%, #fff 0, rgba(255,255,255,.76) 24%, transparent 54%), var(--paper); }
+.recoveryBrand { position: absolute; top: 26px; left: clamp(20px, 5vw, 64px); display: inline-flex; align-items: center; gap: 10px; }
+.recoveryBrand > span { width: 38px; height: 38px; border-radius: 9px 9px 9px 2px; display: grid; place-items: center; color: white; background: var(--tu-red); box-shadow: inset 0 -3px 0 rgba(0,0,0,.14); font-family: Georgia, serif; font-weight: 800; }
+.recoveryBrand strong { font-size: 16px; }
+.recoveryCard { width: min(100%, 440px); max-height: none; }
+.recoveryLanguage { min-height: 34px; padding: 0 10px; position: absolute; top: 14px; right: 14px; border: 1px solid var(--line); border-radius: 999px; display: inline-flex; align-items: center; gap: 6px; color: var(--ink); background: var(--surface); font-size: 10px; font-weight: 750; }
+.recoveryLanguage:hover { border-color: #b58a95; color: var(--tu-red); background: #fdf5f6; }
+.recoveryPrimaryLink { min-height: 44px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; color: white; background: var(--tu-red); font-size: 12px; font-weight: 750; box-shadow: inset 0 -3px 0 rgba(0,0,0,.12); }
+.recoveryPrimaryLink:hover { background: var(--tu-red-dark); }
+.recoveryHint { margin-top: -9px; color: var(--muted); font-size: 9px; line-height: 1.5; }
+.recoveryLoading { display: flex; align-items: center; justify-content: center; gap: 9px; color: var(--muted); font-size: 11px; }
 .seedOverlay { position: fixed; inset: 0; z-index: 1250; min-height: 100dvh; padding: 20px; display: flex; align-items: center; justify-content: center; overflow-y: auto; background: rgba(19,27,23,.5); backdrop-filter: blur(8px); animation: fadeIn .18s ease-out; }
 .seedDialog { width: min(100%, 560px); max-height: calc(100dvh - 40px); margin: auto; padding: 28px; position: relative; overflow-y: auto; border: 1px solid rgba(255,255,255,.75); border-radius: 20px; background: white; box-shadow: 0 24px 70px rgba(19,27,23,.24); animation: slideUp .24s ease-out; }
 .seedClose { width: 34px; height: 34px; position: absolute; top: 14px; right: 14px; border: 0; border-radius: 9px; display: grid; place-items: center; color: var(--muted); background: transparent; }

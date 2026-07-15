@@ -17,6 +17,7 @@
 - ใช้ฟอนต์ THAMMASAT จากไฟล์ที่จัดเก็บในโปรเจกต์
 - บันทึกตารางไว้ใน `localStorage` โดยอัตโนมัติ
 - สมัคร/เข้าสู่ระบบด้วย Appwrite แบบไม่บังคับ และซิงก์ตารางส่วนตัวข้ามอุปกรณ์
+- ขออีเมลกู้คืนและตั้งรหัสผ่านใหม่ผ่าน Appwrite Authentication
 - เก็บ Appwrite API key ไว้ฝั่ง server เท่านั้น
 
 ข้อมูล guest และข้อมูลของแต่ละบัญชีถูกแยก namespace ใน browser และใน Appwrite; เมื่อออกจากระบบ แอปจะคืนตาราง guest เดิมโดยไม่แสดงตารางของบัญชีที่เพิ่งออก
@@ -82,6 +83,26 @@ API key ต้องมีสิทธิ์อ่าน TablesDB ตารา�
 5. ที่ table permissions ให้ role **Users** มีสิทธิ์ **Create** เท่านั้น ไม่ต้องให้ Read/Update/Delete ระดับ table
 
 แอปกำหนด Read/Update/Delete ของแต่ละ row ให้เฉพาะเจ้าของบัญชีโดยอัตโนมัติ จึงไม่ควรปิด Row security หรือเปิดสิทธิ์ Read ระดับ table ให้ผู้ใช้ทั้งหมด ค่า `NEXT_PUBLIC_*` เป็น client configuration ไม่ใช่ secret และ local development สามารถ fallback ไปใช้ค่า server ที่ชื่อเดียวกันโดยไม่ส่ง API key ไปยัง browser; `APPWRITE_API_KEY` ยังคงใช้เฉพาะ server route สำหรับค้นหารายวิชา
+
+### Password recovery
+
+การกู้คืนรหัสผ่านใช้ Appwrite Account Web SDK โดยตรงและไม่ใช้ token ที่สร้างเอง ก่อนใช้งานให้ตั้งค่าใน Appwrite Console ดังนี้:
+
+1. ลงทะเบียน hostname ของ production เป็น **Web Platform** ใน Appwrite project
+2. ลงทะเบียน `localhost` เป็น Web Platform สำหรับ local development
+3. ตรวจสอบว่า URL `/reset-password` ใช้ hostname ที่ลงทะเบียนไว้ เช่น `https://your-domain.example/reset-password` เพราะ Appwrite จะปฏิเสธ redirect URL จาก hostname อื่น
+4. เปิดใช้งาน Auth > Email/Password ตามขั้นตอนการตั้งค่าบัญชีด้านบน
+
+Appwrite เป็นผู้ส่งอีเมล password recovery และแนบ `userId` กับ recovery secret กลับมายัง reset URL ที่แอปกำหนด สามารถเลือกตั้งค่า custom SMTP ใน Appwrite Console ได้หากต้องการใช้ผู้ให้บริการอีเมลของตนเอง
+
+production environment ต้องมี client configuration เดิมทั้งสองค่านี้:
+
+```env
+NEXT_PUBLIC_APPWRITE_ENDPOINT=https://sgp.cloud.appwrite.io/v1
+NEXT_PUBLIC_APPWRITE_PROJECT_ID=...
+```
+
+ค่าทั้งสองไม่ใช่ API key และจำเป็นสำหรับ Appwrite Account client ใน browser ห้ามนำ `APPWRITE_API_KEY` ไปใส่ในตัวแปร `NEXT_PUBLIC_*`
 
 ## Commands
 
