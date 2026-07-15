@@ -182,6 +182,28 @@
 .creditSummary strong { color: var(--ink); font: 800 24px "Thammasat Bold", sans-serif; line-height: 1; }
 .creditSummary > div:first-child strong { color: var(--tu-red); }
 .creditSummary small { color: var(--muted); font-size: 8px; }
+.scheduleFilter { margin-top: 12px; padding: 13px; border: 1px solid #cbd7d0; border-radius: 13px; background: #f7faf8; }
+.scheduleFilterHeading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.scheduleFilterTitle { display: flex; align-items: center; gap: 8px; }
+.scheduleFilterTitle > span { width: 29px; height: 29px; display: grid; place-items: center; border-radius: 8px; color: white; background: var(--tu-red); }
+.scheduleFilterTitle > div { display: grid; gap: 2px; }
+.scheduleFilterTitle strong { color: var(--ink); font-size: 12px; }
+.scheduleFilterTitle small { color: var(--muted); font-size: 9px; }
+.filterReset { padding: 5px 7px; border: 1px solid #c7d1cb; border-radius: 7px; color: #5d6b64; background: white; font-size: 9px; font-weight: 750; white-space: nowrap; }
+.filterReset:hover:not(:disabled) { border-color: #b8a0a8; color: var(--tu-red); background: #fff8fa; }
+.filterReset:disabled { opacity: .42; cursor: not-allowed; }
+.scheduleFilterControls { margin-top: 12px; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(230px, .7fr); gap: 13px; }
+.dayFilterGroup, .timeFilterGroup { min-width: 0; display: grid; gap: 6px; }
+.filterLabel { color: #64726b; font-size: 9px; font-weight: 800; letter-spacing: .03em; text-transform: uppercase; }
+.dayFilterList { display: flex; gap: 5px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: thin; }
+.dayFilterList button { min-height: 29px; padding: 0 8px; border: 1px solid #d2dad5; border-radius: 8px; color: #66726c; background: white; font-size: 9px; font-weight: 750; white-space: nowrap; transition: .18s ease; }
+.dayFilterList button:hover { border-color: #bda6ae; color: var(--tu-red); }
+.dayFilterList .activeFilterDay { border-color: var(--tu-red); color: white; background: var(--tu-red); box-shadow: 0 2px 5px rgba(166,29,63,.16); }
+.timeFilterInputs { display: flex; align-items: center; gap: 6px; }
+.timeFilterInputs label { min-width: 0; flex: 1; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 5px; color: #718079; font-size: 9px; font-weight: 700; }
+.timeFilterInputs select { min-width: 0; width: 100%; height: 31px; padding: 0 6px; border: 1px solid #d2dad5; border-radius: 7px; color: var(--ink); background: white; font: 700 10px ui-monospace, monospace; }
+.timeFilterInputs > span { color: #91a098; font-size: 12px; }
+.filterEmpty { margin: 10px 0 0; padding: 8px 10px; border-left: 3px solid #b58a20; border-radius: 6px; color: #76602a; background: #fffae9; font-size: 9px; line-height: 1.45; }
 .quotaNotice { margin-top: 12px; padding: 12px 13px; border: 1px solid #ddc77f; border-left: 5px solid #b58a20; border-radius: 11px; display: flex; align-items: flex-start; gap: 10px; color: #69571d; background: #fffae9; }
 .quotaIcon { width: 34px; height: 34px; flex: 0 0 auto; border-radius: 9px; display: grid; place-items: center; color: white; background: #aa8120; }
 .quotaNotice > div { min-width: 0; display: grid; gap: 3px; }
@@ -394,6 +416,11 @@
   .creditSummary { gap: 5px; }
   .creditSummary > div { min-height: 60px; padding: 8px 9px; }
   .creditSummary strong { font-size: 21px; }
+  .scheduleFilter { padding: 11px; }
+  .scheduleFilterControls { grid-template-columns: 1fr; gap: 10px; }
+  .dayFilterList { margin-right: -3px; padding-right: 3px; }
+  .dayFilterList button { min-height: 31px; padding: 0 9px; }
+  .timeFilterInputs label { grid-template-columns: auto minmax(0, 1fr); }
   .statusCard { align-items: flex-start; }
   .statusCard div span { line-height: 1.4; }
   .quotaNotice { padding: 11px; }
