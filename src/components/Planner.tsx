@@ -58,14 +58,15 @@ const COURSE_COLORS = ["#A61D3F", "#165D73", "#6C4B93", "#B66416", "#297052", "#
 const DAYS_TH = ["จันทร์", "อังคาร", "พุธ", "พฤหัส", "ศุกร์", "เสาร์", "อาทิตย์"];
 const DAYS_EN = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const START_MINUTES = 8 * 60;
-const END_MINUTES = 20 * 60;
+const END_MINUTES = 22 * 60;
 const SUGGESTION_MIN_LENGTH = 4;
 const CLOUD_SAVE_DEBOUNCE_MS = 2_500;
 const HOW_TO_STORAGE_KEY = "tu-class-check-hide-how-to";
-// Each label names the hour column it sits above; the final grid edge is 20:00.
-const HOURS = Array.from({ length: 12 }, (_, index) => index + 8);
-const START_TIME_OPTIONS = Array.from({ length: 12 }, (_, index) => (index + 8) * 60);
-const END_TIME_OPTIONS = Array.from({ length: 12 }, (_, index) => (index + 9) * 60);
+const TIMELINE_HOURS = (END_MINUTES - START_MINUTES) / 60;
+// Each label names the hour column it sits above; the final grid edge is 22:00.
+const HOURS = Array.from({ length: TIMELINE_HOURS }, (_, index) => index + START_MINUTES / 60);
+const START_TIME_OPTIONS = Array.from({ length: TIMELINE_HOURS }, (_, index) => START_MINUTES + index * 60);
+const END_TIME_OPTIONS = Array.from({ length: TIMELINE_HOURS }, (_, index) => START_MINUTES + (index + 1) * 60);
 
 function formatTime(minutes: number) {
   return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:00`;
