@@ -153,3 +153,45 @@
   .destructiveConfirm > div > div { flex-direction: column; }
   .destructiveConfirm button { width: 100%; }
 }
+
+/* The import manifest is a reading surface: keep its labels comfortably
+   above the planner's compact utility scale, especially for Thai text. */
+.pageShell .brand small { font-size: 12px; }
+.pageShell .topBar nav a, .pageShell .topBar nav button { min-height: 40px; padding-inline: 14px; font-size: 13px; }
+.pageShell .eyebrow { font-size: 13px !important; }
+.pageShell .routeCard > span { font-size: 11px; }
+.pageShell .routeCard p { font-size: 11px; }
+.pageShell .stateCard p { font-size: 14px; }
+.pageShell .stateCard small { font-size: 11px; }
+.pageShell .progressBlock span { font-size: 12px; }
+.pageShell .errorActions a, .pageShell .errorActions button, .pageShell .openPlannerButton { font-size: 13px; }
+.pageShell .cloudWarning { font-size: 13px; }
+.pageShell .sectionHeader h2 { font-size: 23px; }
+.pageShell .sectionHeader p { font-size: 13px; }
+.pageShell .summaryGrid span { font-size: 12px; }
+.pageShell .category h3, .pageShell .conflictColumns h3 { font-size: 14px; }
+.pageShell .courseList article > span { font-size: 11px; }
+.pageShell .courseIdentity strong { font-size: 13px; }
+.pageShell .courseIdentity > span { font-size: 12px; }
+.pageShell .courseIdentity small { font-size: 10px; }
+.pageShell .sectionSwap span { font-size: 10px; }
+.pageShell .emptyCategory { font-size: 12px; }
+.pageShell .metadataList article > div:last-child b { font-size: 10px; }
+.pageShell .metadataList article > div:last-child small { font-size: 10px; }
+.pageShell .quotaList p { font-size: 12px; }
+.pageShell .existingConflictNote { font-size: 12px; }
+.pageShell .conflictList p { font-size: 11px; }
+.pageShell .conflictList article > div strong { font-size: 12px; }
+.pageShell .conflictList footer span { font-size: 10px; }
+.pageShell .conflictList footer b { font-size: 9px; }
+.pageShell .modeOptions strong { font-size: 14px; }
+.pageShell .modeOptions small { font-size: 12px; }
+.pageShell .modeOptions b { font-size: 10px; }
+.pageShell .confirmButton { min-height: 50px; font-size: 14px; }
+.pageShell .destructiveConfirm h3 { font-size: 15px; }
+.pageShell .destructiveConfirm p { font-size: 12px; }
+.pageShell .destructiveConfirm button { font-size: 12px; }
+
+@media (max-width: 650px) {
+  .pageShell .topBar nav a { min-height: 36px; padding: 0; font-size: 0; }
+}
