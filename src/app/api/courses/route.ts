@@ -29,10 +29,40 @@ const COURSE_FIELDS = [
 const FULL_COURSE_LIMIT = 500;
 const BROAD_SEARCH_LIMIT = 80;
 const SUGGESTION_LIMIT = 20;
+const ONE_DAY_SECONDS = 86_400;
+const ONE_WEEK_SECONDS = 604_800;
+const ONE_MONTH_SECONDS = 2_592_000;
+const ONE_YEAR_SECONDS = 31_536_000;
 
-function cacheSeconds() {
+function appwriteCacheSeconds() {
   const configured = Number(process.env.APPWRITE_COURSE_CACHE_TTL_SECONDS);
-  return Number.isFinite(configured) ? Math.min(86_400, Math.max(60, Math.trunc(configured))) : 21_600;
+  return Number.isFinite(configured)
+    ? Math.min(ONE_DAY_SECONDS, Math.max(60, Math.trunc(configured)))
+    : ONE_DAY_SECONDS;
+}
+
+function sharedCacheSeconds() {
+  const configured = Number(process.env.COURSE_API_CACHE_TTL_SECONDS);
+  return Number.isFinite(configured)
+    ? Math.min(ONE_YEAR_SECONDS, Math.max(300, Math.trunc(configured)))
+    : ONE_WEEK_SECONDS;
+}
+
+function courseCacheHeaders() {
+  const sharedTtl = sharedCacheSeconds();
+  const browserTtl = Math.min(ONE_DAY_SECONDS, sharedTtl);
+  const staleTtl = Math.min(ONE_YEAR_SECONDS, Math.max(ONE_MONTH_SECONDS, sharedTtl * 4));
+  const sharedPolicy = `public, max-age=${sharedTtl}, stale-while-revalidate=${staleTtl}, stale-if-error=${staleTtl}`;
+
+  return {
+    // Keep a device-local copy while allowing deployments to refresh sooner
+    // than the shared edge cache when necessary.
+    "Cache-Control": `public, max-age=${browserTtl}, stale-if-error=${staleTtl}`,
+    // The course catalog is public and identical for every visitor, so one
+    // cached response can safely serve all users without touching Appwrite.
+    "CDN-Cache-Control": sharedPolicy,
+    "Vercel-CDN-Cache-Control": sharedPolicy,
+  };
 }
 
 function appwriteQuery(method: string, attribute?: string, values: unknown[] = []): AppwriteQuery {
@@ -95,16 +125,17 @@ async function fetchRows(
     url.searchParams.append("queries[]", JSON.stringify(query));
   }
   url.searchParams.set("total", "false");
-  url.searchParams.set("ttl", String(cacheSeconds()));
+  url.searchParams.set("ttl", String(appwriteCacheSeconds()));
 
   return fetch(url, {
+    cache: "force-cache",
     headers: {
       "X-Appwrite-Project": projectId,
       "X-Appwrite-Key": apiKey,
       "X-Appwrite-Response-Format": "1.9.5",
     },
     next: {
-      revalidate: cacheSeconds(),
+      revalidate: sharedCacheSeconds(),
       tags: ["course-rows"],
     },
   });
@@ -125,10 +156,9 @@ async function findRows(
 }
 
 function courseResponse(rows: AppwriteRow[]) {
-  const browserTtl = Math.min(300, cacheSeconds());
   return NextResponse.json(
     { courses: rows.map(sanitize) },
-    { headers: { "Cache-Control": `public, max-age=${browserTtl}, stale-while-revalidate=${cacheSeconds()}` } },
+    { headers: courseCacheHeaders() },
   );
 }
 

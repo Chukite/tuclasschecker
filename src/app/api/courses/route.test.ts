@@ -1,0 +1,79 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { NextRequest } from "next/server";
+import { GET } from "./route";
+
+const ORIGINAL_ENV = { ...process.env };
+
+function appwriteResponse() {
+  return new Response(JSON.stringify({
+    rows: [{
+      $id: "course-1",
+      academic_year: 2569,
+      semester: 1,
+      course_code: "CS101",
+      class_name_th: "วิทยาการคอมพิวเตอร์เบื้องต้น",
+      class_name_en: "Introduction to Computer Science",
+      section: "100001",
+      credits: "3",
+    }],
+  }), {
+    status: 200,
+    headers: { "Content-Type": "application/json" },
+  });
+}
+
+describe("course API caching", () => {
+  beforeEach(() => {
+    process.env.APPWRITE_ENDPOINT = "https://example.appwrite.test/v1";
+    process.env.APPWRITE_PROJECT_ID = "project";
+    process.env.APPWRITE_API_KEY = "server-secret";
+    delete process.env.APPWRITE_COURSE_CACHE_TTL_SECONDS;
+    delete process.env.COURSE_API_CACHE_TTL_SECONDS;
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(appwriteResponse()));
+  });
+
+  afterEach(() => {
+    process.env = { ...ORIGINAL_ENV };
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it("uses the maximum Appwrite cache and a week-long shared data cache by default", async () => {
+    const response = await GET(new NextRequest("https://tucc.test/api/courses?q=CS101&year=2569&semester=1"));
+
+    expect(response.status).toBe(200);
+    expect(fetch).toHaveBeenCalledTimes(1);
+    const [url, options] = vi.mocked(fetch).mock.calls[0];
+    expect(String(url)).toContain("ttl=86400");
+    expect(options).toMatchObject({
+      cache: "force-cache",
+      next: { revalidate: 604800, tags: ["course-rows"] },
+    });
+  });
+
+  it("sets separate browser and shared CDN cache policies", async () => {
+    const response = await GET(new NextRequest("https://tucc.test/api/courses?q=CS101&year=2569&semester=1"));
+
+    expect(response.headers.get("Cache-Control")).toBe(
+      "public, max-age=86400, stale-if-error=2592000",
+    );
+    expect(response.headers.get("CDN-Cache-Control")).toBe(
+      "public, max-age=604800, stale-while-revalidate=2592000, stale-if-error=2592000",
+    );
+    expect(response.headers.get("Vercel-CDN-Cache-Control")).toBe(
+      "public, max-age=604800, stale-while-revalidate=2592000, stale-if-error=2592000",
+    );
+  });
+
+  it("honors bounded cache configuration", async () => {
+    process.env.APPWRITE_COURSE_CACHE_TTL_SECONDS = "999999";
+    process.env.COURSE_API_CACHE_TTL_SECONDS = "120";
+
+    const response = await GET(new NextRequest("https://tucc.test/api/courses?q=CS101&year=2569&semester=1"));
+    const [url, options] = vi.mocked(fetch).mock.calls[0];
+
+    expect(String(url)).toContain("ttl=86400");
+    expect(options).toMatchObject({ next: { revalidate: 300 } });
+    expect(response.headers.get("Cache-Control")).toContain("max-age=300");
+  });
+});
