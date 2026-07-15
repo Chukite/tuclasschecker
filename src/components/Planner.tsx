@@ -100,6 +100,10 @@ function isSectionQuery(value: string) {
   return /^\d+$/.test(value.trim());
 }
 
+function isAbortError(error: unknown) {
+  return error instanceof Error && error.name === "AbortError";
+}
+
 function plannedCourseKey(course: PlannedCourse) {
   return `${course.planYear}:${course.planTerm}:${course.code}`;
 }
@@ -379,6 +383,8 @@ export default function Planner() {
   const localOwner = useRef(localOwnerKey());
   const lastLocalSnapshot = useRef<string | null>(null);
   const syncGeneration = useRef(0);
+  const activeSearchController = useRef<AbortController | null>(null);
+  const activeSearchId = useRef(0);
   const t = copy[language];
   const semester = activePlanTerm;
   const isSectionSearch = isSectionQuery(searchTerm);
@@ -409,6 +415,12 @@ export default function Planner() {
   useEffect(() => {
     document.documentElement.lang = language;
   }, [language]);
+
+  useEffect(() => () => {
+    activeSearchId.current += 1;
+    activeSearchController.current?.abort();
+    activeSearchController.current = null;
+  }, []);
 
   useEffect(() => {
     if (!hasLoaded) return;
@@ -729,6 +741,24 @@ export default function Planner() {
   async function runSearch(code = searchTerm, section?: string) {
     const cleanCode = code.trim().toUpperCase();
     if (cleanCode.length < 2) return;
+    activeSearchController.current?.abort();
+    const searchController = new AbortController();
+    const searchId = activeSearchId.current + 1;
+    activeSearchId.current = searchId;
+    activeSearchController.current = searchController;
+    const isCurrentSearch = () => (
+      activeSearchId.current === searchId
+      && activeSearchController.current === searchController
+      && !searchController.signal.aborted
+    );
+    const requireCurrentSearch = () => {
+      if (!isCurrentSearch()) {
+        const cancelledError = new Error("Search cancelled");
+        cancelledError.name = "AbortError";
+        throw cancelledError;
+      }
+    };
+
     setSearchTerm(cleanCode);
     setIsSearching(true);
     setError("");
@@ -739,8 +769,13 @@ export default function Planner() {
     try {
       const searchYear = async (academicYear: number) => {
         const sectionQuery = section ? `&section=${encodeURIComponent(section)}` : "";
-        const response = await fetch(`/api/courses?q=${encodeURIComponent(cleanCode)}&year=${academicYear}&semester=${semester}${sectionQuery}`);
+        const response = await fetch(
+          `/api/courses?q=${encodeURIComponent(cleanCode)}&year=${academicYear}&semester=${semester}${sectionQuery}`,
+          { signal: searchController.signal },
+        );
+        requireCurrentSearch();
         const payload = await response.json();
+        requireCurrentSearch();
         if (!response.ok) throw new Error(payload.error || "Search failed");
         const courses = (payload.courses || []) as Course[];
         if (!section && courses.length > 0 && courses.every((course) => course.code === cleanCode)) {
@@ -754,6 +789,7 @@ export default function Planner() {
       };
 
       const currentYearResults = await searchYear(year);
+      requireCurrentSearch();
       if (currentYearResults.length > 0) {
         setResults(currentYearResults);
         setResultsYear(null);
@@ -763,6 +799,7 @@ export default function Planner() {
         let fallbackYear: number | null = null;
 
         for (const academicYear of earlierYears) {
+          requireCurrentSearch();
           const previousYearResults = await searchYear(academicYear);
           if (previousYearResults.length > 0) {
             fallbackResults = previousYearResults;
@@ -771,15 +808,21 @@ export default function Planner() {
           }
         }
 
+        requireCurrentSearch();
         setResults(fallbackResults);
         setResultsYear(fallbackYear);
       }
     } catch (searchError) {
-      setResults([]);
-      setResultsYear(null);
-      setError(searchError instanceof Error ? searchError.message : "Search failed");
+      if (isCurrentSearch() && !isAbortError(searchError)) {
+        setResults([]);
+        setResultsYear(null);
+        setError(searchError instanceof Error ? searchError.message : "Search failed");
+      }
     } finally {
-      setIsSearching(false);
+      if (isCurrentSearch()) {
+        activeSearchController.current = null;
+        setIsSearching(false);
+      }
     }
   }
 
@@ -816,6 +859,10 @@ export default function Planner() {
   }
 
   function selectPlanTerm(planTerm: 1 | 2 | 3) {
+    activeSearchId.current += 1;
+    activeSearchController.current?.abort();
+    activeSearchController.current = null;
+    setIsSearching(false);
     setActivePlanTerm(planTerm);
     setResults([]);
     setResultsYear(null);
