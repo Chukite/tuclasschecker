@@ -318,4 +318,21 @@ describe("Planner full-search cancellation", () => {
     fireEvent.click(within(confirmation).getByRole("button", { name: "เปลี่ยนกลุ่ม" }));
     expect(screen.getAllByText(/กลุ่ม 910002/).length).toBeGreaterThan(0);
   });
+
+  it("requires confirmation when adding a selected course to another plan year", async () => {
+    const selectedCourse = course("AA", "a", "Selected course");
+    fetchMock.mockResolvedValue(response([selectedCourse]));
+    await renderSearchPlanner();
+
+    startSearch("AA");
+    await screen.findByText("Selected course");
+    fireEvent.click(screen.getByRole("button", { name: "เพิ่มลงตาราง" }));
+    fireEvent.click(screen.getByRole("button", { name: /ชั้นปี\s*2/ }));
+    fireEvent.click(screen.getByRole("button", { name: "เพิ่มลงตาราง" }));
+
+    const confirmation = screen.getByRole("dialog");
+    expect(within(confirmation).getByText(/แผนอื่น.*ชั้นปี 1/)).toBeInTheDocument();
+    fireEvent.click(within(confirmation).getByRole("button", { name: "เพิ่มในแผนนี้" }));
+    expect(screen.getAllByText("Selected course").length).toBeGreaterThan(1);
+  });
 });

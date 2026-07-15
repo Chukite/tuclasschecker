@@ -99,6 +99,7 @@ function localOwnerKey(userId?: string) {
 
 type PlannerConfirmAction =
   | { kind: "replace"; incoming: Course; existing: PlannedCourse }
+  | { kind: "duplicate"; incoming: Course; existing: PlannedCourse }
   | { kind: "remove"; course: PlannedCourse }
   | { kind: "clear" };
 
@@ -173,6 +174,7 @@ const copy = {
     remove: "นำออก",
     alreadySelectedTitle: "วิชานี้เลือกแล้ว",
     alreadySelectedHint: "คุณเลือกวิชานี้อยู่แล้ว ต้องการเลือกกลุ่มนี้อีกครั้งหรือไม่",
+    alreadySelectedElsewhereHint: "วิชานี้ถูกเลือกไว้แล้วในแผนอื่น ต้องการเพิ่มวิชานี้ในแผนที่เปิดอยู่หรือไม่",
     replaceSectionHint: "ต้องการเปลี่ยนกลุ่มจาก",
     removeTitle: "ยืนยันการลบวิชา",
     removeHint: "ต้องการลบวิชานี้ออกจากตารางหรือไม่",
@@ -180,6 +182,7 @@ const copy = {
     clearHint: "ต้องการลบวิชาทั้งหมดในภาคเรียนนี้ออกจากตารางหรือไม่",
     cancel: "ยกเลิก",
     confirmReplace: "เปลี่ยนกลุ่ม",
+    confirmDuplicate: "เพิ่มในแผนนี้",
     confirmRemove: "ลบวิชา",
     confirmClear: "ล้างภาคเรียน",
     privacy: "ตารางถูกเก็บไว้เฉพาะในเบราว์เซอร์ของคุณ",
@@ -270,6 +273,7 @@ const copy = {
     remove: "Remove",
     alreadySelectedTitle: "Course already selected",
     alreadySelectedHint: "This course is already selected. Do you want to choose this section again?",
+    alreadySelectedElsewhereHint: "This course is already selected in another plan. Add it to the plan currently open?",
     replaceSectionHint: "Change section from",
     removeTitle: "Confirm course removal",
     removeHint: "Remove this course from your schedule?",
@@ -277,6 +281,7 @@ const copy = {
     clearHint: "Remove all courses from this term?",
     cancel: "Cancel",
     confirmReplace: "Change section",
+    confirmDuplicate: "Add to this plan",
     confirmRemove: "Remove course",
     confirmClear: "Clear term",
     privacy: "Your schedule is stored only in this browser",
@@ -852,9 +857,10 @@ export default function Planner() {
   }
 
   function requestAddCourse(course: Course) {
-    const existing = activeCourses.find((item) => item.code === course.code);
+    const existing = selected.find((item) => item.code === course.code);
     if (existing) {
-      setPendingConfirmAction({ kind: "replace", incoming: course, existing });
+      const isSamePlan = existing.planYear === activePlanYear && existing.planTerm === activePlanTerm;
+      setPendingConfirmAction({ kind: isSamePlan ? "replace" : "duplicate", incoming: course, existing });
       return;
     }
     addCourse(course);
@@ -863,7 +869,7 @@ export default function Planner() {
   function confirmPendingAction() {
     if (!pendingConfirmAction) return;
 
-    if (pendingConfirmAction.kind === "replace") {
+    if (pendingConfirmAction.kind === "replace" || pendingConfirmAction.kind === "duplicate") {
       addCourse(pendingConfirmAction.incoming);
     } else if (pendingConfirmAction.kind === "remove") {
       const { course } = pendingConfirmAction;
@@ -1451,7 +1457,7 @@ export default function Planner() {
             <div className={styles.modalHeader}>
               <div className={styles.modalIcon}><AlertTriangle size={28} /></div>
               <h3 id="planner-confirm-title">
-                {pendingConfirmAction.kind === "replace"
+                {pendingConfirmAction.kind === "replace" || pendingConfirmAction.kind === "duplicate"
                   ? t.alreadySelectedTitle
                   : pendingConfirmAction.kind === "remove"
                     ? t.removeTitle
@@ -1464,6 +1470,8 @@ export default function Planner() {
                   ? pendingConfirmAction.existing.id === pendingConfirmAction.incoming.id
                     ? `${pendingConfirmAction.incoming.code} · ${t.alreadySelectedHint}`
                     : `${pendingConfirmAction.incoming.code} · ${t.replaceSectionHint} ${pendingConfirmAction.existing.section} → ${pendingConfirmAction.incoming.section}`
+                  : pendingConfirmAction.kind === "duplicate"
+                    ? `${pendingConfirmAction.incoming.code} · ${t.alreadySelectedElsewhereHint} (${t.studyYear} ${pendingConfirmAction.existing.planYear} · ${t.termShort} ${pendingConfirmAction.existing.planTerm})`
                   : pendingConfirmAction.kind === "remove"
                     ? `${pendingConfirmAction.course.code} · ${t.section} ${pendingConfirmAction.course.section} · ${t.removeHint}`
                     : t.clearHint}
@@ -1474,6 +1482,8 @@ export default function Planner() {
               <button onClick={confirmPendingAction} type="button">
                 {pendingConfirmAction.kind === "replace"
                   ? t.confirmReplace
+                  : pendingConfirmAction.kind === "duplicate"
+                    ? t.confirmDuplicate
                   : pendingConfirmAction.kind === "remove"
                     ? t.confirmRemove
                     : t.confirmClear}
