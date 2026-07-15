@@ -15,6 +15,7 @@ import {
   Clock3,
   Download,
   Filter,
+  FileInput,
   GraduationCap,
   Heart,
   KeyRound,
@@ -37,7 +38,17 @@ import {
   saveCloudSchedule,
   type AuthUser,
 } from "@/lib/appwrite";
-import { findConflicts, parseExams, parseMeetings } from "@/lib/schedule";
+import { createICalendar } from "@/lib/ical";
+import { courseNeedsQuotaCheck, findConflicts, parseExams, parseMeetings } from "@/lib/schedule";
+import {
+  parsePlanTerm,
+  parsePlanYear,
+  readLocalSchedule,
+  restoreCourses,
+  scopedStorageKey,
+  setActiveLocalOwner,
+  writeLocalSchedule,
+} from "@/lib/schedule-storage";
 import type { Course, Language, PlannedCourse } from "@/lib/types";
 import styles from "./Planner.module.css";
 
@@ -57,55 +68,20 @@ function formatTime(minutes: number) {
   return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:00`;
 }
 
-type StoredPlannedCourse = Course & {
-  planYear?: unknown;
-  planTerm?: unknown;
-};
-
-function parsePlanYear(value: unknown): PlannedCourse["planYear"] | null {
-  const year = Number(value);
-  return [1, 2, 3, 4].includes(year) ? year as PlannedCourse["planYear"] : null;
-}
-
-function parsePlanTerm(value: unknown): PlannedCourse["planTerm"] | null {
-  const term = Number(value);
-  return [1, 2, 3].includes(term) ? term as PlannedCourse["planTerm"] : null;
-}
-
-function restoreCourses(value: string | null): PlannedCourse[] {
-  if (!value) return [];
-  const parsed: unknown = JSON.parse(value);
-  if (!Array.isArray(parsed)) return [];
-
-  return parsed
-    .filter((course): course is StoredPlannedCourse => typeof course === "object" && course !== null)
-    .map((course) => ({
-      ...course,
-      planYear: parsePlanYear(course.planYear) ?? 1,
-      // Older saved schedules could place a class in a different term from the
-      // one supplied by REG. Keep the class, but move it to its real term.
-      planTerm: parsePlanTerm(course.semester) ?? parsePlanTerm(course.planTerm) ?? 1,
-    }));
-}
-
 function courseSectionKey(course: Pick<Course, "code" | "academicYear" | "semester">) {
   return `${course.code}:${course.academicYear}:${course.semester}`;
-}
-
-function scopedStorageKey(name: "schedule" | "language" | "plan-year" | "plan-term" | "local-updated-at" | "cloud-updated-at", userId?: string) {
-  return `tu-class-check:${name}:${userId ? `user:${encodeURIComponent(userId)}` : "guest"}`;
 }
 
 function isSectionQuery(value: string) {
   return /^\d+$/.test(value.trim());
 }
 
-function plannedCourseKey(course: PlannedCourse) {
-  return `${course.planYear}:${course.planTerm}:${course.code}`;
+function isAbortError(error: unknown) {
+  return error instanceof Error && error.name === "AbortError";
 }
 
-function courseNeedsQuotaCheck(course: Course) {
-  return /โควตา|ขออนุญาต|ยื่นคำร้อง|คำร้อง|รับเฉพาะ|สงวนสิทธิ์|quota|permission|consent|approval|request/i.test(course.note);
+function plannedCourseKey(course: PlannedCourse) {
+  return `${course.planYear}:${course.planTerm}:${course.code}`;
 }
 
 function cloudScheduleSignature(
@@ -115,6 +91,10 @@ function cloudScheduleSignature(
   language: Language,
 ) {
   return JSON.stringify([courses, activePlanYear, activePlanTerm, language]);
+}
+
+function localOwnerKey(userId?: string) {
+  return userId ? `user:${userId}` : "guest";
 }
 
 const copy = {
@@ -193,7 +173,22 @@ const copy = {
     showLess: "แสดงน้อยลง",
     exportImage: "บันทึกรูปภาพ",
     exportPdf: "บันทึก PDF",
-    shareSeed: "ส่งต่อ / นำเข้า Seed",
+    exportCalendar: "ส่งออกปฏิทิน",
+    calendarTitle: "กำหนดช่วงเวลาเรียน",
+    calendarHint: "กรอกวันเริ่มและวันสุดท้ายของช่วงสอน ระบบจะสร้างกิจกรรมรายสัปดาห์โดยไม่เดาวันภาคการศึกษาให้",
+    calendarStart: "วันเริ่มสอน",
+    calendarEnd: "วันสิ้นสุดการสอน",
+    calendarTimezone: "เขตเวลา Asia/Bangkok · UTC+7",
+    calendarDownload: "ดาวน์โหลดไฟล์ .ics",
+    calendarCancel: "ยกเลิก",
+    calendarClose: "ปิดหน้าต่างส่งออกปฏิทิน",
+    calendarTerm: "ช่วงเวลานี้จะใช้กับ",
+    calendarMissingDates: "กรุณาเลือกวันเริ่มและวันสิ้นสุดการสอน",
+    calendarInvalidRange: "วันสิ้นสุดต้องไม่ก่อนวันเริ่มสอน",
+    calendarNoMeetings: "ไม่พบเวลาเรียนที่ส่งออกได้ กรุณาตรวจสอบข้อมูลเวลาเรียนของรายวิชาในเทอมนี้",
+    calendarError: "สร้างไฟล์ปฏิทินไม่สำเร็จ กรุณาตรวจสอบวันที่แล้วลองอีกครั้ง",
+    shareSeed: "ส่งต่อ Seed",
+    importSeed: "นำเข้า Seed",
     quotaTitle: "ตรวจสอบโควตาก่อนลงทะเบียน",
     quotaHint: "หมายเหตุของรายวิชาเหล่านี้อาจมีเงื่อนไขหรือกำหนดให้ขอโควตา กรุณาตรวจสอบและยื่นคำร้องผ่าน REG TU",
     alternativeTitle: "มีกลุ่มเรียนอื่นที่อาจแก้เวลาชน",
@@ -264,7 +259,22 @@ const copy = {
     showLess: "Show less",
     exportImage: "Export Image",
     exportPdf: "Export PDF",
-    shareSeed: "Share / import seed",
+    exportCalendar: "Export Calendar",
+    calendarTitle: "Set the teaching period",
+    calendarHint: "Choose the first and last teaching dates. Weekly events are created from these dates without guessing the academic calendar.",
+    calendarStart: "Teaching starts",
+    calendarEnd: "Teaching ends",
+    calendarTimezone: "Asia/Bangkok timezone · UTC+7",
+    calendarDownload: "Download .ics file",
+    calendarCancel: "Cancel",
+    calendarClose: "Close calendar export",
+    calendarTerm: "These dates apply to",
+    calendarMissingDates: "Choose both the teaching start and end dates.",
+    calendarInvalidRange: "The teaching end date cannot be before the start date.",
+    calendarNoMeetings: "No valid class meetings can be exported. Check the meeting times for this term.",
+    calendarError: "The calendar file could not be created. Check the dates and try again.",
+    shareSeed: "Share Seed",
+    importSeed: "Import Seed",
     quotaTitle: "Check quota requirements before registration",
     quotaHint: "These course notes may contain restrictions or quota requirements. Verify them and submit any required request through REG TU.",
     alternativeTitle: "Another section may resolve the clash",
@@ -307,9 +317,14 @@ export default function Planner() {
   const [sectionPickerCourse, setSectionPickerCourse] = useState<string | null>(null);
   const [user, setUser] = useState<AuthUser | null>(null);
   const [isAuthLoading, setIsAuthLoading] = useState(true);
-  const [isCloudReady, setIsCloudReady] = useState(false);
+  const [hasCloudLoadSettled, setHasCloudLoadSettled] = useState(false);
   const [syncState, setSyncState] = useState<"local" | "saving" | "saved" | "error">("local");
   const [showSeedModal, setShowSeedModal] = useState(false);
+  const [seedModalMode, setSeedModalMode] = useState<"export" | "import">("export");
+  const [showCalendarModal, setShowCalendarModal] = useState(false);
+  const [calendarStart, setCalendarStart] = useState("");
+  const [calendarEnd, setCalendarEnd] = useState("");
+  const [calendarExportError, setCalendarExportError] = useState("");
   const [searchDayFilter, setSearchDayFilter] = useState<number | "all">("all");
   const [searchStartFilter, setSearchStartFilter] = useState(START_MINUTES);
   const [searchEndFilter, setSearchEndFilter] = useState(END_MINUTES);
@@ -317,81 +332,130 @@ export default function Planner() {
   const cloudSaveQueue = useRef<Promise<unknown>>(Promise.resolve());
   const cloudOwner = useRef<string | null>(null);
   const lastCloudSnapshot = useRef<string | null>(null);
+  const localOwner = useRef(localOwnerKey());
+  const lastLocalSnapshot = useRef<string | null>(null);
+  const syncGeneration = useRef(0);
+  const activeSearchController = useRef<AbortController | null>(null);
+  const activeSearchId = useRef(0);
   const t = copy[language];
   const semester = activePlanTerm;
   const isSectionSearch = isSectionQuery(searchTerm);
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
-      try {
-        const guestScheduleKey = scopedStorageKey("schedule");
-        const legacySchedule = localStorage.getItem("tu-class-check:schedule");
-        const restoredCourses = restoreCourses(localStorage.getItem(guestScheduleKey) ?? legacySchedule);
-        if (!localStorage.getItem(guestScheduleKey) && legacySchedule) {
-          localStorage.setItem(guestScheduleKey, legacySchedule);
-        }
-        setSelected(restoredCourses);
-        const storedLanguage = localStorage.getItem(scopedStorageKey("language")) as Language | null
-          || localStorage.getItem("tu-class-check:language") as Language | null;
-        if (storedLanguage === "th" || storedLanguage === "en") setLanguage(storedLanguage);
-        const storedYear = parsePlanYear(localStorage.getItem(scopedStorageKey("plan-year")) ?? localStorage.getItem("tu-class-check:plan-year"));
-        const nextYear = storedYear ?? restoredCourses[0]?.planYear ?? 1;
-        const storedTerm = parsePlanTerm(localStorage.getItem(scopedStorageKey("plan-term")) ?? localStorage.getItem("tu-class-check:plan-term"));
-        const nextTerm = storedTerm ?? restoredCourses.find((course) => course.planYear === nextYear)?.planTerm ?? 1;
-        setActivePlanYear(nextYear);
-        setActivePlanTerm(nextTerm);
-      } catch { /* Ignore unreadable local state. */ }
+      const guest = readLocalSchedule(undefined, true);
+      const guestSignature = cloudScheduleSignature(
+        guest.courses,
+        guest.activePlanYear,
+        guest.activePlanTerm,
+        guest.language,
+      );
+      localOwner.current = localOwnerKey();
+      lastLocalSnapshot.current = guestSignature;
+      // Complete migration from the old unscoped keys in one place. This only
+      // ever writes into the guest namespace.
+      writeLocalSchedule(undefined, guest, guest.updatedAt || Date.now());
+      setSelected(guest.courses);
+      setLanguage(guest.language);
+      setActivePlanYear(guest.activePlanYear);
+      setActivePlanTerm(guest.activePlanTerm);
       setHasLoaded(true);
     });
     return () => window.cancelAnimationFrame(frame);
   }, []);
 
   useEffect(() => {
-    if (!hasLoaded || (user && !isCloudReady)) return;
-    localStorage.setItem(scopedStorageKey("schedule", user?.$id), JSON.stringify(selected));
-    localStorage.setItem(scopedStorageKey("local-updated-at", user?.$id), String(Date.now()));
-  }, [selected, hasLoaded, user, isCloudReady]);
-
-  useEffect(() => {
     document.documentElement.lang = language;
-    if (!hasLoaded || (user && !isCloudReady)) return;
-    localStorage.setItem(scopedStorageKey("language", user?.$id), language);
-  }, [language, hasLoaded, user, isCloudReady]);
+  }, [language]);
 
   useEffect(() => {
-    if (!hasLoaded || (user && !isCloudReady)) return;
-    localStorage.setItem(scopedStorageKey("plan-year", user?.$id), String(activePlanYear));
-    localStorage.setItem(scopedStorageKey("plan-term", user?.$id), String(activePlanTerm));
-  }, [activePlanYear, activePlanTerm, hasLoaded, user, isCloudReady]);
+    if (!showCalendarModal) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setShowCalendarModal(false);
+      setCalendarExportError("");
+    };
+    document.addEventListener("keydown", closeOnEscape);
+    return () => document.removeEventListener("keydown", closeOnEscape);
+  }, [showCalendarModal]);
+
+  useEffect(() => () => {
+    activeSearchId.current += 1;
+    activeSearchController.current?.abort();
+    activeSearchController.current = null;
+  }, []);
+
+  useEffect(() => {
+    if (!hasLoaded) return;
+    const ownerId = user?.$id;
+    if (localOwner.current !== localOwnerKey(ownerId)) return;
+
+    const signature = cloudScheduleSignature(selected, activePlanYear, activePlanTerm, language);
+    if (signature === lastLocalSnapshot.current) return;
+
+    // Local storage is the durable first layer. This effect is intentionally
+    // independent of cloud readiness and runs before the cloud-save effect.
+    writeLocalSchedule(ownerId, {
+      courses: selected,
+      activePlanYear,
+      activePlanTerm,
+      language,
+    });
+    lastLocalSnapshot.current = signature;
+  }, [selected, activePlanYear, activePlanTerm, language, hasLoaded, user]);
 
   async function synchronizeUser(nextUser: AuthUser) {
-    cloudOwner.current = nextUser.$id;
+    const accountId = nextUser.$id;
+    const generation = syncGeneration.current + 1;
+    syncGeneration.current = generation;
+    cloudOwner.current = accountId;
     lastCloudSnapshot.current = null;
+    setHasCloudLoadSettled(false);
+    const accountLocal = readLocalSchedule(accountId);
+    const accountLocalSignature = cloudScheduleSignature(
+      accountLocal.courses,
+      accountLocal.activePlanYear,
+      accountLocal.activePlanTerm,
+      accountLocal.language,
+    );
+    localOwner.current = localOwnerKey(accountId);
+    lastLocalSnapshot.current = accountLocalSignature;
+    setActiveLocalOwner(accountId);
     setUser(nextUser);
-    setIsCloudReady(false);
+    // Switch to this account's local namespace before waiting for Appwrite.
+    // An account with no local data starts empty; guest data is never reused.
+    setSelected(accountLocal.courses);
+    setActivePlanYear(accountLocal.activePlanYear);
+    setActivePlanTerm(accountLocal.activePlanTerm);
+    setLanguage(accountLocal.language);
     setSyncState("saving");
 
     try {
       const cloud = await loadCloudSchedule(nextUser.$id);
-      const accountId = nextUser.$id;
-      const localCourses = restoreCourses(localStorage.getItem(scopedStorageKey("schedule", accountId)));
-      const localUpdatedAt = Number(localStorage.getItem(scopedStorageKey("local-updated-at", accountId))) || 0;
-      const localLanguage = localStorage.getItem(scopedStorageKey("language", accountId)) as Language | null;
-      const localPlanYear = parsePlanYear(localStorage.getItem(scopedStorageKey("plan-year", accountId)));
-      const localPlanTerm = parsePlanTerm(localStorage.getItem(scopedStorageKey("plan-term", accountId)));
-      let nextCourses = localCourses;
-      let nextPlanYear = localPlanYear ?? localCourses[0]?.planYear ?? 1;
-      let nextPlanTerm = localPlanTerm ?? localCourses.find((course) => course.planYear === nextPlanYear)?.planTerm ?? 1;
-      let nextLanguage: Language = localLanguage === "en" ? "en" : "th";
+      if (cloudOwner.current !== accountId || syncGeneration.current !== generation) return;
+
+      // Re-read after the request so edits made while Appwrite was loading win
+      // over an older cloud copy.
+      const latestLocal = readLocalSchedule(accountId);
+      let nextCourses = latestLocal.courses;
+      let nextPlanYear = latestLocal.activePlanYear;
+      let nextPlanTerm = latestLocal.activePlanTerm;
+      let nextLanguage = latestLocal.language;
       let shouldUpload = !cloud;
 
       if (cloud) {
         const cloudCourses = restoreCourses(JSON.stringify(cloud.courses));
-        if (cloud.updatedAt >= localUpdatedAt) {
+        if (cloud.updatedAt >= latestLocal.updatedAt) {
           nextCourses = cloudCourses;
           nextPlanYear = parsePlanYear(cloud.activePlanYear) ?? 1;
           nextPlanTerm = parsePlanTerm(cloud.activePlanTerm) ?? 1;
           nextLanguage = cloud.language;
+          writeLocalSchedule(accountId, {
+            courses: nextCourses,
+            activePlanYear: nextPlanYear,
+            activePlanTerm: nextPlanTerm,
+            language: nextLanguage,
+          }, cloud.updatedAt);
         } else {
           // This account has newer offline data on this device. Keep it
           // private to the account and push it after the session is ready.
@@ -399,32 +463,49 @@ export default function Planner() {
         }
       }
 
+      const nextSignature = cloudScheduleSignature(nextCourses, nextPlanYear, nextPlanTerm, nextLanguage);
+      lastLocalSnapshot.current = nextSignature;
       setSelected(nextCourses);
       setActivePlanYear(nextPlanYear);
       setActivePlanTerm(nextPlanTerm);
       setLanguage(nextLanguage);
-      const nextSignature = cloudScheduleSignature(nextCourses, nextPlanYear, nextPlanTerm, nextLanguage);
 
       if (shouldUpload) {
+        if (cloudOwner.current !== accountId || syncGeneration.current !== generation) return;
         const row = await saveCloudSchedule(nextUser, {
           courses: nextCourses,
           activePlanYear: nextPlanYear,
           activePlanTerm: nextPlanTerm,
           language: nextLanguage,
         });
+        if (cloudOwner.current !== accountId || syncGeneration.current !== generation) return;
         localStorage.setItem(scopedStorageKey("cloud-updated-at", accountId), String(Date.parse(row.$updatedAt)));
       } else if (cloud) {
         localStorage.setItem(scopedStorageKey("cloud-updated-at", accountId), String(cloud.updatedAt));
       }
-      if (cloudOwner.current === accountId) lastCloudSnapshot.current = nextSignature;
+      lastCloudSnapshot.current = nextSignature;
 
       setSyncState("saved");
-      setIsCloudReady(true);
+      setHasCloudLoadSettled(true);
     } catch (syncError) {
+      if (cloudOwner.current !== accountId || syncGeneration.current !== generation) return;
       console.error("Unable to sync the schedule with Appwrite:", syncError);
+      // Do not immediately overwrite an unknown cloud copy after a failed
+      // load. Mark the current local snapshot as the baseline; a later edit
+      // changes the signature and automatically retries the cloud save.
+      const latestLocal = readLocalSchedule(accountId);
+      lastCloudSnapshot.current = cloudScheduleSignature(
+        latestLocal.courses,
+        latestLocal.activePlanYear,
+        latestLocal.activePlanTerm,
+        latestLocal.language,
+      );
       setSyncState("error");
+      setHasCloudLoadSettled(true);
     } finally {
-      setIsAuthLoading(false);
+      if (cloudOwner.current === accountId && syncGeneration.current === generation) {
+        setIsAuthLoading(false);
+      }
     }
   }
 
@@ -435,6 +516,7 @@ export default function Planner() {
     getCurrentUser().then((currentUser) => {
       if (cancelled) return;
       if (currentUser) return synchronizeUser(currentUser);
+      setActiveLocalOwner();
       setIsAuthLoading(false);
     }).catch((authError) => {
       console.error("Unable to check the Appwrite session:", authError);
@@ -449,7 +531,7 @@ export default function Planner() {
   }, [hasLoaded]);
 
   useEffect(() => {
-    if (!hasLoaded || !user || !isCloudReady) return;
+    if (!hasLoaded || !user || !hasCloudLoadSettled) return;
     const snapshot = {
       courses: selected,
       activePlanYear,
@@ -460,25 +542,32 @@ export default function Planner() {
     if (signature === lastCloudSnapshot.current) return;
 
     const timer = window.setTimeout(() => {
+      const accountId = user.$id;
+      const generation = syncGeneration.current;
+      if (cloudOwner.current !== accountId) return;
       setSyncState("saving");
       cloudSaveQueue.current = cloudSaveQueue.current
         .catch(() => undefined)
-        .then(() => saveCloudSchedule(user, snapshot))
+        .then(() => {
+          if (cloudOwner.current !== accountId || syncGeneration.current !== generation) return null;
+          return saveCloudSchedule(user, snapshot);
+        })
         .then((row) => {
-          localStorage.setItem(scopedStorageKey("cloud-updated-at", user.$id), String(Date.parse(row.$updatedAt)));
-          if (cloudOwner.current === user.$id) {
+          if (!row || cloudOwner.current !== accountId || syncGeneration.current !== generation) return;
+          localStorage.setItem(scopedStorageKey("cloud-updated-at", accountId), String(Date.parse(row.$updatedAt)));
+          if (cloudOwner.current === accountId) {
             lastCloudSnapshot.current = signature;
             setSyncState("saved");
           }
         })
         .catch((syncError) => {
           console.error("Unable to save the schedule to Appwrite:", syncError);
-          if (cloudOwner.current === user.$id) setSyncState("error");
+          if (cloudOwner.current === accountId && syncGeneration.current === generation) setSyncState("error");
         });
     }, CLOUD_SAVE_DEBOUNCE_MS);
 
     return () => window.clearTimeout(timer);
-  }, [selected, activePlanYear, activePlanTerm, language, hasLoaded, user, isCloudReady]);
+  }, [selected, activePlanYear, activePlanTerm, language, hasLoaded, user, hasCloudLoadSettled]);
 
   useEffect(() => {
     const code = searchTerm.trim().toUpperCase();
@@ -617,6 +706,24 @@ export default function Planner() {
   async function runSearch(code = searchTerm, section?: string) {
     const cleanCode = code.trim().toUpperCase();
     if (cleanCode.length < 2) return;
+    activeSearchController.current?.abort();
+    const searchController = new AbortController();
+    const searchId = activeSearchId.current + 1;
+    activeSearchId.current = searchId;
+    activeSearchController.current = searchController;
+    const isCurrentSearch = () => (
+      activeSearchId.current === searchId
+      && activeSearchController.current === searchController
+      && !searchController.signal.aborted
+    );
+    const requireCurrentSearch = () => {
+      if (!isCurrentSearch()) {
+        const cancelledError = new Error("Search cancelled");
+        cancelledError.name = "AbortError";
+        throw cancelledError;
+      }
+    };
+
     setSearchTerm(cleanCode);
     setIsSearching(true);
     setError("");
@@ -627,8 +734,13 @@ export default function Planner() {
     try {
       const searchYear = async (academicYear: number) => {
         const sectionQuery = section ? `&section=${encodeURIComponent(section)}` : "";
-        const response = await fetch(`/api/courses?q=${encodeURIComponent(cleanCode)}&year=${academicYear}&semester=${semester}${sectionQuery}`);
+        const response = await fetch(
+          `/api/courses?q=${encodeURIComponent(cleanCode)}&year=${academicYear}&semester=${semester}${sectionQuery}`,
+          { signal: searchController.signal },
+        );
+        requireCurrentSearch();
         const payload = await response.json();
+        requireCurrentSearch();
         if (!response.ok) throw new Error(payload.error || "Search failed");
         const courses = (payload.courses || []) as Course[];
         if (!section && courses.length > 0 && courses.every((course) => course.code === cleanCode)) {
@@ -642,6 +754,7 @@ export default function Planner() {
       };
 
       const currentYearResults = await searchYear(year);
+      requireCurrentSearch();
       if (currentYearResults.length > 0) {
         setResults(currentYearResults);
         setResultsYear(null);
@@ -651,6 +764,7 @@ export default function Planner() {
         let fallbackYear: number | null = null;
 
         for (const academicYear of earlierYears) {
+          requireCurrentSearch();
           const previousYearResults = await searchYear(academicYear);
           if (previousYearResults.length > 0) {
             fallbackResults = previousYearResults;
@@ -659,15 +773,21 @@ export default function Planner() {
           }
         }
 
+        requireCurrentSearch();
         setResults(fallbackResults);
         setResultsYear(fallbackYear);
       }
     } catch (searchError) {
-      setResults([]);
-      setResultsYear(null);
-      setError(searchError instanceof Error ? searchError.message : "Search failed");
+      if (isCurrentSearch() && !isAbortError(searchError)) {
+        setResults([]);
+        setResultsYear(null);
+        setError(searchError instanceof Error ? searchError.message : "Search failed");
+      }
     } finally {
-      setIsSearching(false);
+      if (isCurrentSearch()) {
+        activeSearchController.current = null;
+        setIsSearching(false);
+      }
     }
   }
 
@@ -704,6 +824,10 @@ export default function Planner() {
   }
 
   function selectPlanTerm(planTerm: 1 | 2 | 3) {
+    activeSearchId.current += 1;
+    activeSearchController.current?.abort();
+    activeSearchController.current = null;
+    setIsSearching(false);
     setActivePlanTerm(planTerm);
     setResults([]);
     setResultsYear(null);
@@ -800,6 +924,59 @@ export default function Planner() {
     }
   };
 
+  function openCalendarExport() {
+    setCalendarStart("");
+    setCalendarEnd("");
+    setCalendarExportError("");
+    setShowCalendarModal(true);
+  }
+
+  function closeCalendarExport() {
+    setShowCalendarModal(false);
+    setCalendarExportError("");
+  }
+
+  function handleCalendarExport(event: FormEvent) {
+    event.preventDefault();
+    setCalendarExportError("");
+    if (!calendarStart || !calendarEnd) {
+      setCalendarExportError(t.calendarMissingDates);
+      return;
+    }
+    if (calendarEnd < calendarStart) {
+      setCalendarExportError(t.calendarInvalidRange);
+      return;
+    }
+
+    try {
+      const calendar = createICalendar(activeCourses, {
+        academicYear: year,
+        semester: activePlanTerm,
+        teachingStart: calendarStart,
+        teachingEnd: calendarEnd,
+        timezone: "Asia/Bangkok",
+      }, { language });
+      if (calendar.eventCount === 0) {
+        setCalendarExportError(t.calendarNoMeetings);
+        return;
+      }
+
+      const blob = new Blob([calendar.content], { type: "text/calendar;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `TU_Schedule_Year_${activePlanYear}_Term_${activePlanTerm}.ics`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 0);
+      closeCalendarExport();
+    } catch (calendarError) {
+      console.error("Failed to export calendar:", calendarError);
+      setCalendarExportError(t.calendarError);
+    }
+  }
+
   const days = language === "th" ? DAYS_TH : DAYS_EN;
   const planTermLabel = activePlanTerm === 3 ? t.summer : `${t.termShort} ${activePlanTerm}`;
 
@@ -816,25 +993,33 @@ export default function Planner() {
             language={language}
             onAuthenticated={synchronizeUser}
             onSignedOut={(signedOutUserId) => {
+              syncGeneration.current += 1;
               cloudOwner.current = null;
               lastCloudSnapshot.current = null;
               if (signedOutUserId) {
-                localStorage.setItem(scopedStorageKey("schedule", signedOutUserId), JSON.stringify(selected));
-                localStorage.setItem(scopedStorageKey("local-updated-at", signedOutUserId), String(Date.now()));
+                writeLocalSchedule(signedOutUserId, {
+                  courses: selected,
+                  activePlanYear,
+                  activePlanTerm,
+                  language,
+                });
               }
-              let guestCourses: PlannedCourse[] = [];
-              try {
-                guestCourses = restoreCourses(localStorage.getItem(scopedStorageKey("schedule")) ?? localStorage.getItem("tu-class-check:schedule"));
-              } catch { /* Keep the guest plan empty if its local cache is unreadable. */ }
-              const guestLanguage = localStorage.getItem(scopedStorageKey("language")) as Language | null;
-              const guestYear = parsePlanYear(localStorage.getItem(scopedStorageKey("plan-year")));
-              const guestTerm = parsePlanTerm(localStorage.getItem(scopedStorageKey("plan-term")));
-              setSelected(guestCourses);
-              setActivePlanYear(guestYear ?? guestCourses[0]?.planYear ?? 1);
-              setActivePlanTerm(guestTerm ?? guestCourses[0]?.planTerm ?? 1);
-              if (guestLanguage === "th" || guestLanguage === "en") setLanguage(guestLanguage);
+              const guest = readLocalSchedule(undefined, true);
+              const guestSignature = cloudScheduleSignature(
+                guest.courses,
+                guest.activePlanYear,
+                guest.activePlanTerm,
+                guest.language,
+              );
+              localOwner.current = localOwnerKey();
+              lastLocalSnapshot.current = guestSignature;
+              setActiveLocalOwner();
+              setSelected(guest.courses);
+              setActivePlanYear(guest.activePlanYear);
+              setActivePlanTerm(guest.activePlanTerm);
+              setLanguage(guest.language);
               setUser(null);
-              setIsCloudReady(false);
+              setHasCloudLoadSettled(false);
               setSyncState("local");
             }}
             user={user}
@@ -968,7 +1153,31 @@ export default function Planner() {
                   <Printer size={16} />
                   {t.exportPdf}
                 </button>
-                <button disabled={!selected.length} onClick={() => setShowSeedModal(true)} type="button"><KeyRound size={16} />{t.shareSeed}</button>
+                <button disabled={!activeCourses.length} onClick={openCalendarExport} type="button">
+                  <CalendarDays size={16} />
+                  {t.exportCalendar}
+                </button>
+                <button
+                  disabled={!selected.length}
+                  onClick={() => {
+                    setSeedModalMode("export");
+                    setShowSeedModal(true);
+                  }}
+                  type="button"
+                >
+                  <KeyRound size={16} />
+                  {t.shareSeed}
+                </button>
+                <button
+                  onClick={() => {
+                    setSeedModalMode("import");
+                    setShowSeedModal(true);
+                  }}
+                  type="button"
+                >
+                  <FileInput size={16} />
+                  {t.importSeed}
+                </button>
                 <button className={styles.iconButton} disabled={!activeCourses.length} onClick={() => setSelected((current) => current.filter((course) => course.planYear !== activePlanYear || course.planTerm !== activePlanTerm))} title={t.clear} type="button"><Trash2 size={17} /></button>
               </div>
             </div>
@@ -1089,11 +1298,60 @@ export default function Planner() {
 
       <ScheduleSeedModal
         courses={selected}
+        initialMode={seedModalMode}
         isOpen={showSeedModal}
+        key={seedModalMode}
         language={language}
         onClose={() => setShowSeedModal(false)}
         onImport={importSeedCourses}
       />
+
+      {showCalendarModal && (
+        <div className={styles.modalOverlay} onMouseDown={(event) => {
+          if (event.target === event.currentTarget) closeCalendarExport();
+        }}>
+          <div
+            aria-describedby="calendar-export-hint"
+            aria-labelledby="calendar-export-title"
+            aria-modal="true"
+            className={styles.calendarDialog}
+            role="dialog"
+          >
+            <div className={styles.calendarDialogHeader}>
+              <span className={styles.calendarDialogIcon}><CalendarDays size={23} /></span>
+              <div>
+                <small>{t.exportCalendar}</small>
+                <h2 id="calendar-export-title">{t.calendarTitle}</h2>
+              </div>
+              <button aria-label={t.calendarClose} className={styles.calendarDialogClose} onClick={closeCalendarExport} type="button"><X size={18} /></button>
+            </div>
+
+            <form className={styles.calendarForm} noValidate onSubmit={handleCalendarExport}>
+              <p id="calendar-export-hint">{t.calendarHint}</p>
+              <div className={styles.calendarTermContext}>
+                <span>{t.calendarTerm}</span>
+                <strong>{t.studyYear} {activePlanYear} · {planTermLabel} · {activeCourses.length} {t.courses}</strong>
+              </div>
+              <div className={styles.calendarDateFields}>
+                <label>
+                  <span>{t.calendarStart}</span>
+                  <input autoFocus onChange={(event) => { setCalendarStart(event.target.value); setCalendarExportError(""); }} required type="date" value={calendarStart} />
+                </label>
+                <label>
+                  <span>{t.calendarEnd}</span>
+                  <input min={calendarStart || undefined} onChange={(event) => { setCalendarEnd(event.target.value); setCalendarExportError(""); }} required type="date" value={calendarEnd} />
+                </label>
+              </div>
+              <div className={styles.calendarTimezone}><Clock3 size={15} /><span>{t.calendarTimezone}</span></div>
+              {calendarExportError && <div className={styles.calendarExportError} role="alert"><CircleAlert size={17} /><span>{calendarExportError}</span></div>}
+              <div className={styles.calendarDialogActions}>
+                <button onClick={closeCalendarExport} type="button">{t.calendarCancel}</button>
+                <button type="submit"><CalendarDays size={17} />{t.calendarDownload}</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
 
       {showLimitModal && (
         <div className={styles.modalOverlay} onClick={() => setShowLimitModal(false)}>

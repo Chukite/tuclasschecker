@@ -24,6 +24,14 @@ export type PlannedCourse = Course & {
   planTerm: 1 | 2 | 3;
 };
 
+export type AcademicTermDates = {
+  academicYear: number;
+  semester: 1 | 2 | 3;
+  teachingStart: string;
+  teachingEnd: string;
+  timezone: "Asia/Bangkok";
+};
+
 export type Meeting = {
   courseId: string;
   courseCode: string;

@@ -1,0 +1,296 @@
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { Course } from "@/lib/types";
+
+const appwrite = vi.hoisted(() => ({
+  getCurrentUser: vi.fn(),
+  loadCloudSchedule: vi.fn(),
+  saveCloudSchedule: vi.fn(),
+}));
+
+vi.mock("@/lib/appwrite", () => ({
+  getCurrentUser: appwrite.getCurrentUser,
+  loadCloudSchedule: appwrite.loadCloudSchedule,
+  saveCloudSchedule: appwrite.saveCloudSchedule,
+}));
+
+vi.mock("@/components/AuthMenu", () => ({
+  default: () => <span data-testid="auth-ready" />,
+}));
+
+vi.mock("@/components/ScheduleSeedModal", () => ({
+  default: () => null,
+}));
+
+vi.mock("next/link", () => ({
+  default: ({ children, href, ...props }: React.AnchorHTMLAttributes<HTMLAnchorElement>) => (
+    <a href={String(href)} {...props}>{children}</a>
+  ),
+}));
+
+import Planner from "@/components/Planner";
+
+type Deferred<T> = {
+  promise: Promise<T>;
+  resolve: (value: T) => void;
+  reject: (reason?: unknown) => void;
+};
+
+function deferred<T>(): Deferred<T> {
+  let resolve!: (value: T) => void;
+  let reject!: (reason?: unknown) => void;
+  const promise = new Promise<T>((resolvePromise, rejectPromise) => {
+    resolve = resolvePromise;
+    reject = rejectPromise;
+  });
+  return { promise, resolve, reject };
+}
+
+function course(code: string, id: string, name: string, academicYear = 2569): Course {
+  return {
+    id,
+    academicYear,
+    semester: 1,
+    code,
+    nameTh: name,
+    nameEn: name,
+    section: "910001",
+    credits: "3",
+    studyTime: "MON 09:30-12:30 SC101",
+    testTime: "",
+    campus: "RANGSIT",
+    instructor: "Instructor",
+    capacity: 30,
+    enrolled: 0,
+    available: 30,
+    note: "",
+  };
+}
+
+function response(courses: Course[]): Response {
+  return {
+    ok: true,
+    json: async () => ({ courses }),
+  } as Response;
+}
+
+function requestUrl(input: RequestInfo | URL) {
+  return String(input);
+}
+
+function queryFrom(input: RequestInfo | URL) {
+  return new URL(requestUrl(input), "https://example.test").searchParams;
+}
+
+async function renderSearchPlanner() {
+  const view = render(<Planner />);
+  await waitFor(() => expect(appwrite.getCurrentUser).toHaveBeenCalledTimes(1));
+  return view;
+}
+
+function startSearch(code: string) {
+  const input = screen.getByRole("combobox", { name: "วิชา / ชื่อวิชา / กลุ่ม" });
+  fireEvent.change(input, { target: { value: code } });
+  const form = input.closest("form");
+  if (!form) throw new Error("Search form not found");
+  fireEvent.submit(form);
+}
+
+async function resolveFetch(request: Deferred<Response>, value: Response) {
+  await act(async () => {
+    request.resolve(value);
+    await request.promise;
+    await Promise.resolve();
+    await Promise.resolve();
+  });
+}
+
+describe("Planner full-search cancellation", () => {
+  const fetchMock = vi.fn();
+
+  beforeEach(() => {
+    localStorage.clear();
+    appwrite.getCurrentUser.mockReset().mockResolvedValue(null);
+    appwrite.loadCloudSchedule.mockReset().mockResolvedValue(null);
+    appwrite.saveCloudSchedule.mockReset().mockResolvedValue({ $updatedAt: "2026-07-15T00:00:00.000Z" });
+    fetchMock.mockReset();
+    vi.stubGlobal("fetch", fetchMock);
+    vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => {
+      callback(0);
+      return 1;
+    });
+    vi.stubGlobal("cancelAnimationFrame", vi.fn());
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  it("shows search B when B finishes before search A", async () => {
+    const searchA = deferred<Response>();
+    const searchB = deferred<Response>();
+    fetchMock.mockImplementation((input: RequestInfo | URL) => (
+      queryFrom(input).get("q") === "AA" ? searchA.promise : searchB.promise
+    ));
+    await renderSearchPlanner();
+
+    startSearch("AA");
+    const firstSignal = fetchMock.mock.calls[0][1].signal as AbortSignal;
+    startSearch("BB");
+    expect(firstSignal.aborted).toBe(true);
+
+    await resolveFetch(searchB, response([course("BB", "b", "Newest B result")]));
+
+    expect(screen.getByText("Newest B result")).toBeInTheDocument();
+    expect(screen.queryByText("Older A result")).not.toBeInTheDocument();
+  });
+
+  it("does not let search A overwrite B when A resolves last", async () => {
+    const searchA = deferred<Response>();
+    const searchB = deferred<Response>();
+    fetchMock.mockImplementation((input: RequestInfo | URL) => (
+      queryFrom(input).get("q") === "AA" ? searchA.promise : searchB.promise
+    ));
+    await renderSearchPlanner();
+
+    startSearch("AA");
+    startSearch("BB");
+    await resolveFetch(searchB, response([course("BB", "b", "Newest B result")]));
+    await resolveFetch(searchA, response([course("AA", "a", "Older A result")]));
+
+    expect(screen.getByText("Newest B result")).toBeInTheDocument();
+    expect(screen.queryByText("Older A result")).not.toBeInTheDocument();
+  });
+
+  it("does not display an error when an older search is aborted", async () => {
+    fetchMock.mockImplementation((input: RequestInfo | URL, init?: RequestInit) => {
+      if (queryFrom(input).get("q") === "BB") {
+        return Promise.resolve(response([course("BB", "b", "B result")]));
+      }
+      return new Promise<Response>((_resolve, reject) => {
+        init?.signal?.addEventListener("abort", () => {
+          reject(new DOMException("The operation was aborted", "AbortError"));
+        }, { once: true });
+      });
+    });
+    await renderSearchPlanner();
+
+    startSearch("AA");
+    startSearch("BB");
+
+    await screen.findByText("B result");
+    expect(screen.queryByText(/operation was aborted|Search cancelled/i)).not.toBeInTheDocument();
+  });
+
+  it("cancels an in-progress previous-year fallback when a newer search starts", async () => {
+    const fallbackA = deferred<Response>();
+    const searchB = deferred<Response>();
+    const signals: AbortSignal[] = [];
+    fetchMock.mockImplementation((input: RequestInfo | URL, init?: RequestInit) => {
+      const query = queryFrom(input);
+      if (query.get("q") === "BB") return searchB.promise;
+      if (init?.signal) signals.push(init.signal);
+      return query.get("year") === "2569"
+        ? Promise.resolve(response([]))
+        : fallbackA.promise;
+    });
+    await renderSearchPlanner();
+
+    startSearch("AA");
+    await waitFor(() => expect(signals).toHaveLength(2));
+    expect(signals[0]).toBe(signals[1]);
+    startSearch("BB");
+    expect(signals[1].aborted).toBe(true);
+
+    await resolveFetch(searchB, response([course("BB", "b", "Current B result")]));
+    await resolveFetch(fallbackA, response([course("AA", "a-old", "Stale fallback A", 2568)]));
+
+    expect(screen.getByText("Current B result")).toBeInTheDocument();
+    expect(screen.queryByText("Stale fallback A")).not.toBeInTheDocument();
+    expect(fetchMock.mock.calls.some(([input]) => {
+      const query = queryFrom(input);
+      return query.get("q") === "AA" && query.get("year") === "2567";
+    })).toBe(false);
+  });
+
+  it("keeps the loading state when an old search settles while the latest is pending", async () => {
+    const searchA = deferred<Response>();
+    const searchB = deferred<Response>();
+    fetchMock.mockImplementation((input: RequestInfo | URL) => (
+      queryFrom(input).get("q") === "AA" ? searchA.promise : searchB.promise
+    ));
+    await renderSearchPlanner();
+
+    startSearch("AA");
+    startSearch("BB");
+    await resolveFetch(searchA, response([course("AA", "a", "Old A result")]));
+
+    expect(screen.getByRole("button", { name: "กำลังค้นหา" })).toBeDisabled();
+    expect(screen.queryByText("Old A result")).not.toBeInTheDocument();
+
+    await resolveFetch(searchB, response([course("BB", "b", "Latest B result")]));
+    expect(screen.getByText("Latest B result")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "ค้นหา" })).not.toBeDisabled();
+  });
+
+  it("cancels the active search when the plan term changes", async () => {
+    let searchSignal: AbortSignal | undefined;
+    fetchMock.mockImplementation((_input: RequestInfo | URL, init?: RequestInit) => {
+      searchSignal = init?.signal ?? undefined;
+      return new Promise<Response>((_resolve, reject) => {
+        init?.signal?.addEventListener("abort", () => {
+          reject(new DOMException("The operation was aborted", "AbortError"));
+        }, { once: true });
+      });
+    });
+    await renderSearchPlanner();
+
+    startSearch("AA");
+    fireEvent.click(screen.getByRole("button", { name: "ภาค 2" }));
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    expect(searchSignal?.aborted).toBe(true);
+    expect(screen.queryByRole("button", { name: "กำลังค้นหา" })).not.toBeInTheDocument();
+    expect(screen.queryByText(/operation was aborted|Search cancelled/i)).not.toBeInTheDocument();
+  });
+
+  it("aborts on unmount without a state-update warning", async () => {
+    const searchA = deferred<Response>();
+    let searchSignal: AbortSignal | undefined;
+    fetchMock.mockImplementation((_input: RequestInfo | URL, init?: RequestInit) => {
+      searchSignal = init?.signal ?? undefined;
+      return searchA.promise;
+    });
+    const view = await renderSearchPlanner();
+
+    startSearch("AA");
+    view.unmount();
+    expect(searchSignal?.aborted).toBe(true);
+    await resolveFetch(searchA, response([course("AA", "a", "Unmounted result")]));
+
+    const consoleOutput = vi.mocked(console.error).mock.calls.flat().join(" ");
+    expect(consoleOutput).not.toMatch(/unmounted|state update/i);
+  });
+
+  it("preserves successful previous-year fallback results", async () => {
+    const signals: AbortSignal[] = [];
+    fetchMock.mockImplementation((input: RequestInfo | URL, init?: RequestInit) => {
+      if (init?.signal) signals.push(init.signal);
+      return queryFrom(input).get("year") === "2569"
+        ? Promise.resolve(response([]))
+        : Promise.resolve(response([course("AA", "a-old", "Previous-year result", 2568)]));
+    });
+    await renderSearchPlanner();
+
+    startSearch("AA");
+
+    await screen.findByText("Previous-year result");
+    expect(screen.getByText("2568", { selector: "strong" })).toBeInTheDocument();
+    expect(signals).toHaveLength(2);
+    expect(signals[0]).toBe(signals[1]);
+  });
+});
