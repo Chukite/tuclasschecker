@@ -37,6 +37,7 @@ import {
   saveCloudSchedule,
   type AuthUser,
 } from "@/lib/appwrite";
+import { createICalendar } from "@/lib/ical";
 import { findConflicts, parseExams, parseMeetings } from "@/lib/schedule";
 import type { Course, Language, PlannedCourse } from "@/lib/types";
 import styles from "./Planner.module.css";
@@ -256,6 +257,20 @@ const copy = {
     showLess: "แสดงน้อยลง",
     exportImage: "บันทึกรูปภาพ",
     exportPdf: "บันทึก PDF",
+    exportCalendar: "ส่งออกปฏิทิน",
+    calendarTitle: "กำหนดช่วงเวลาเรียน",
+    calendarHint: "กรอกวันเริ่มและวันสุดท้ายของช่วงสอน ระบบจะสร้างกิจกรรมรายสัปดาห์โดยไม่เดาวันภาคการศึกษาให้",
+    calendarStart: "วันเริ่มสอน",
+    calendarEnd: "วันสิ้นสุดการสอน",
+    calendarTimezone: "เขตเวลา Asia/Bangkok · UTC+7",
+    calendarDownload: "ดาวน์โหลดไฟล์ .ics",
+    calendarCancel: "ยกเลิก",
+    calendarClose: "ปิดหน้าต่างส่งออกปฏิทิน",
+    calendarTerm: "ช่วงเวลานี้จะใช้กับ",
+    calendarMissingDates: "กรุณาเลือกวันเริ่มและวันสิ้นสุดการสอน",
+    calendarInvalidRange: "วันสิ้นสุดต้องไม่ก่อนวันเริ่มสอน",
+    calendarNoMeetings: "ไม่พบเวลาเรียนที่ส่งออกได้ กรุณาตรวจสอบข้อมูลเวลาเรียนของรายวิชาในเทอมนี้",
+    calendarError: "สร้างไฟล์ปฏิทินไม่สำเร็จ กรุณาตรวจสอบวันที่แล้วลองอีกครั้ง",
     shareSeed: "ส่งต่อ / นำเข้า Seed",
     quotaTitle: "ตรวจสอบโควตาก่อนลงทะเบียน",
     quotaHint: "หมายเหตุของรายวิชาเหล่านี้อาจมีเงื่อนไขหรือกำหนดให้ขอโควตา กรุณาตรวจสอบและยื่นคำร้องผ่าน REG TU",
@@ -327,6 +342,20 @@ const copy = {
     showLess: "Show less",
     exportImage: "Export Image",
     exportPdf: "Export PDF",
+    exportCalendar: "Export Calendar",
+    calendarTitle: "Set the teaching period",
+    calendarHint: "Choose the first and last teaching dates. Weekly events are created from these dates without guessing the academic calendar.",
+    calendarStart: "Teaching starts",
+    calendarEnd: "Teaching ends",
+    calendarTimezone: "Asia/Bangkok timezone · UTC+7",
+    calendarDownload: "Download .ics file",
+    calendarCancel: "Cancel",
+    calendarClose: "Close calendar export",
+    calendarTerm: "These dates apply to",
+    calendarMissingDates: "Choose both the teaching start and end dates.",
+    calendarInvalidRange: "The teaching end date cannot be before the start date.",
+    calendarNoMeetings: "No valid class meetings can be exported. Check the meeting times for this term.",
+    calendarError: "The calendar file could not be created. Check the dates and try again.",
     shareSeed: "Share / import seed",
     quotaTitle: "Check quota requirements before registration",
     quotaHint: "These course notes may contain restrictions or quota requirements. Verify them and submit any required request through REG TU.",
@@ -373,6 +402,10 @@ export default function Planner() {
   const [hasCloudLoadSettled, setHasCloudLoadSettled] = useState(false);
   const [syncState, setSyncState] = useState<"local" | "saving" | "saved" | "error">("local");
   const [showSeedModal, setShowSeedModal] = useState(false);
+  const [showCalendarModal, setShowCalendarModal] = useState(false);
+  const [calendarStart, setCalendarStart] = useState("");
+  const [calendarEnd, setCalendarEnd] = useState("");
+  const [calendarExportError, setCalendarExportError] = useState("");
   const [searchDayFilter, setSearchDayFilter] = useState<number | "all">("all");
   const [searchStartFilter, setSearchStartFilter] = useState(START_MINUTES);
   const [searchEndFilter, setSearchEndFilter] = useState(END_MINUTES);
@@ -415,6 +448,17 @@ export default function Planner() {
   useEffect(() => {
     document.documentElement.lang = language;
   }, [language]);
+
+  useEffect(() => {
+    if (!showCalendarModal) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setShowCalendarModal(false);
+      setCalendarExportError("");
+    };
+    document.addEventListener("keydown", closeOnEscape);
+    return () => document.removeEventListener("keydown", closeOnEscape);
+  }, [showCalendarModal]);
 
   useEffect(() => () => {
     activeSearchId.current += 1;
@@ -959,6 +1003,59 @@ export default function Planner() {
     }
   };
 
+  function openCalendarExport() {
+    setCalendarStart("");
+    setCalendarEnd("");
+    setCalendarExportError("");
+    setShowCalendarModal(true);
+  }
+
+  function closeCalendarExport() {
+    setShowCalendarModal(false);
+    setCalendarExportError("");
+  }
+
+  function handleCalendarExport(event: FormEvent) {
+    event.preventDefault();
+    setCalendarExportError("");
+    if (!calendarStart || !calendarEnd) {
+      setCalendarExportError(t.calendarMissingDates);
+      return;
+    }
+    if (calendarEnd < calendarStart) {
+      setCalendarExportError(t.calendarInvalidRange);
+      return;
+    }
+
+    try {
+      const calendar = createICalendar(activeCourses, {
+        academicYear: year,
+        semester: activePlanTerm,
+        teachingStart: calendarStart,
+        teachingEnd: calendarEnd,
+        timezone: "Asia/Bangkok",
+      }, { language });
+      if (calendar.eventCount === 0) {
+        setCalendarExportError(t.calendarNoMeetings);
+        return;
+      }
+
+      const blob = new Blob([calendar.content], { type: "text/calendar;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `TU_Schedule_Year_${activePlanYear}_Term_${activePlanTerm}.ics`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 0);
+      closeCalendarExport();
+    } catch (calendarError) {
+      console.error("Failed to export calendar:", calendarError);
+      setCalendarExportError(t.calendarError);
+    }
+  }
+
   const days = language === "th" ? DAYS_TH : DAYS_EN;
   const planTermLabel = activePlanTerm === 3 ? t.summer : `${t.termShort} ${activePlanTerm}`;
 
@@ -1134,6 +1231,10 @@ export default function Planner() {
                   <Printer size={16} />
                   {t.exportPdf}
                 </button>
+                <button disabled={!activeCourses.length} onClick={openCalendarExport} type="button">
+                  <CalendarDays size={16} />
+                  {t.exportCalendar}
+                </button>
                 <button disabled={!selected.length} onClick={() => setShowSeedModal(true)} type="button"><KeyRound size={16} />{t.shareSeed}</button>
                 <button className={styles.iconButton} disabled={!activeCourses.length} onClick={() => setSelected((current) => current.filter((course) => course.planYear !== activePlanYear || course.planTerm !== activePlanTerm))} title={t.clear} type="button"><Trash2 size={17} /></button>
               </div>
@@ -1260,6 +1361,53 @@ export default function Planner() {
         onClose={() => setShowSeedModal(false)}
         onImport={importSeedCourses}
       />
+
+      {showCalendarModal && (
+        <div className={styles.modalOverlay} onMouseDown={(event) => {
+          if (event.target === event.currentTarget) closeCalendarExport();
+        }}>
+          <div
+            aria-describedby="calendar-export-hint"
+            aria-labelledby="calendar-export-title"
+            aria-modal="true"
+            className={styles.calendarDialog}
+            role="dialog"
+          >
+            <div className={styles.calendarDialogHeader}>
+              <span className={styles.calendarDialogIcon}><CalendarDays size={23} /></span>
+              <div>
+                <small>{t.exportCalendar}</small>
+                <h2 id="calendar-export-title">{t.calendarTitle}</h2>
+              </div>
+              <button aria-label={t.calendarClose} className={styles.calendarDialogClose} onClick={closeCalendarExport} type="button"><X size={18} /></button>
+            </div>
+
+            <form className={styles.calendarForm} noValidate onSubmit={handleCalendarExport}>
+              <p id="calendar-export-hint">{t.calendarHint}</p>
+              <div className={styles.calendarTermContext}>
+                <span>{t.calendarTerm}</span>
+                <strong>{t.studyYear} {activePlanYear} · {planTermLabel} · {activeCourses.length} {t.courses}</strong>
+              </div>
+              <div className={styles.calendarDateFields}>
+                <label>
+                  <span>{t.calendarStart}</span>
+                  <input autoFocus onChange={(event) => { setCalendarStart(event.target.value); setCalendarExportError(""); }} required type="date" value={calendarStart} />
+                </label>
+                <label>
+                  <span>{t.calendarEnd}</span>
+                  <input min={calendarStart || undefined} onChange={(event) => { setCalendarEnd(event.target.value); setCalendarExportError(""); }} required type="date" value={calendarEnd} />
+                </label>
+              </div>
+              <div className={styles.calendarTimezone}><Clock3 size={15} /><span>{t.calendarTimezone}</span></div>
+              {calendarExportError && <div className={styles.calendarExportError} role="alert"><CircleAlert size={17} /><span>{calendarExportError}</span></div>}
+              <div className={styles.calendarDialogActions}>
+                <button onClick={closeCalendarExport} type="button">{t.calendarCancel}</button>
+                <button type="submit"><CalendarDays size={17} />{t.calendarDownload}</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
 
       {showLimitModal && (
         <div className={styles.modalOverlay} onClick={() => setShowLimitModal(false)}>

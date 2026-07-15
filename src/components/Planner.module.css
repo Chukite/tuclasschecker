@@ -490,6 +490,202 @@
   animation: fadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+.calendarDialog {
+  width: min(100%, 500px);
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, .72);
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 24px 70px rgba(19, 27, 23, .24);
+  animation: slideUp .24s ease-out;
+}
+
+.calendarDialogHeader {
+  padding: 22px 22px 17px;
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr) 34px;
+  align-items: center;
+  gap: 13px;
+  border-bottom: 1px solid var(--line);
+  background: linear-gradient(135deg, #fff8fa 0%, #f6f8f6 100%);
+}
+
+.calendarDialogIcon {
+  width: 46px;
+  height: 46px;
+  border-radius: 13px 13px 13px 4px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: var(--tu-red);
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .13);
+}
+
+.calendarDialogHeader small {
+  display: block;
+  margin-bottom: 3px;
+  color: var(--tu-red);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.calendarDialogHeader h2 {
+  margin: 0;
+  color: var(--ink);
+  font-family: "Thammasat Bold", "Noto Sans Thai", sans-serif;
+  font-size: 20px;
+  line-height: 1.25;
+}
+
+.calendarDialogClose {
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  background: transparent;
+}
+
+.calendarDialogClose:hover {
+  color: var(--ink);
+  background: rgba(255, 255, 255, .78);
+}
+
+.calendarForm {
+  padding: 20px 22px 22px;
+  display: grid;
+  gap: 15px;
+}
+
+.calendarForm > p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.65;
+}
+
+.calendarTermContext {
+  padding: 11px 13px;
+  border-left: 3px solid var(--tu-red);
+  border-radius: 3px 9px 9px 3px;
+  display: grid;
+  gap: 3px;
+  background: #fff7f9;
+}
+
+.calendarTermContext span {
+  color: #7b666c;
+  font-size: 9px;
+  font-weight: 750;
+}
+
+.calendarTermContext strong {
+  color: var(--ink);
+  font-size: 12px;
+}
+
+.calendarDateFields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.calendarDateFields label {
+  display: grid;
+  gap: 7px;
+  color: #59635f;
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.calendarDateFields input {
+  width: 100%;
+  height: 44px;
+  padding: 0 11px;
+  border: 1px solid #d4dad6;
+  border-radius: 10px;
+  outline: 0;
+  color: var(--ink);
+  background: #fbfcfb;
+  font: inherit;
+}
+
+.calendarDateFields input:focus {
+  border-color: var(--tu-red);
+  box-shadow: 0 0 0 3px rgba(166, 29, 63, .1);
+}
+
+.calendarTimezone {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #68726d;
+  font-size: 10px;
+}
+
+.calendarTimezone svg { color: var(--tu-red); }
+
+.calendarExportError {
+  padding: 10px 11px;
+  border: 1px solid #edc2b9;
+  border-radius: 9px;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: #963d2c;
+  background: #fff3f0;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.calendarExportError svg { flex: 0 0 auto; margin-top: 1px; }
+
+.calendarDialogActions {
+  display: grid;
+  grid-template-columns: minmax(100px, auto) minmax(0, 1fr);
+  gap: 9px;
+}
+
+.calendarDialogActions button {
+  min-height: 44px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.calendarDialogActions button:first-child {
+  border: 1px solid #d4dad6;
+  color: #59635f;
+  background: #fff;
+}
+
+.calendarDialogActions button:first-child:hover { background: var(--soft); }
+
+.calendarDialogActions button:last-child {
+  border: 0;
+  color: #fff;
+  background: var(--tu-red);
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .13);
+}
+
+.calendarDialogActions button:last-child:hover { background: var(--tu-red-dark); }
+
+@media (max-width: 520px) {
+  .calendarDialogHeader { padding: 18px 17px 15px; }
+  .calendarForm { padding: 17px; }
+  .calendarDateFields { grid-template-columns: 1fr; }
+  .calendarDialogActions { grid-template-columns: 1fr; }
+  .calendarDialogActions button:first-child { order: 2; }
+}
+
 .modalContent {
   width: 100%;
   max-width: 440px;
