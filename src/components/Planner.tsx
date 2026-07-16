@@ -1596,9 +1596,8 @@ export default function Planner() {
                 <div className={styles.timelineHeader}>
                   <span className={styles.timelineCorner} aria-label={language === "th" ? "วัน / เวลา" : "Day / time"} />
                   <div className={styles.timeHeader}>{TIMETABLE_LABELS.map((minutes, index) => {
-                    const nextBoundary = TIMETABLE_BOUNDARIES[index + 1];
-                    const position = ((((minutes + nextBoundary) / 2) - TIMETABLE_START_MINUTES) / (TIMETABLE_END_MINUTES - TIMETABLE_START_MINUTES)) * 100;
-                    return <span className={styles.timeLabel} key={minutes} style={{ left: `${position}%`, transform: "translateX(-50%)" }}>{formatTimelineTime(minutes)}</span>;
+                    const position = ((minutes - TIMETABLE_START_MINUTES) / (TIMETABLE_END_MINUTES - TIMETABLE_START_MINUTES)) * 100;
+                    return <span className={styles.timeLabel} key={minutes} style={{ left: `${position}%`, transform: index === 0 ? "none" : "translateX(-50%)" }}>{formatTimelineTime(minutes)}</span>;
                   })}
                     {TIMETABLE_BOUNDARIES.slice(1, -1).map((minutes) => <span aria-hidden="true" className={styles.timeGridLine} key={`header-line-${minutes}`} style={{ left: `${((minutes - TIMETABLE_START_MINUTES) / (TIMETABLE_END_MINUTES - TIMETABLE_START_MINUTES)) * 100}%` }} />)}
                   </div>
