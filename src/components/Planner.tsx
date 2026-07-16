@@ -183,7 +183,6 @@ const copy = {
     noteLabel: "หมายเหตุ",
     classSetLabel: "กลุ่มชุดวิชา",
     quotaLabel: "โควตา",
-    quotaIncorrect: "ไม่ถูกต้อง",
     reserveLabel: "ที่นั่งสำรอง",
     feeAdjustmentLabel: "ค่าธรรมเนียมเพิ่มเติม",
     ready: "ตารางลงตัว",
@@ -367,7 +366,6 @@ const copy = {
     noteLabel: "Note",
     classSetLabel: "Class set",
     quotaLabel: "Quota",
-    quotaIncorrect: "Incorrect",
     reserveLabel: "Reserved seats",
     feeAdjustmentLabel: "Fee adjustment",
   },
@@ -1451,7 +1449,7 @@ export default function Planner() {
                               <Check size={14} strokeWidth={3} />
                             </span>
                           ) : (
-                            <span aria-label={t.quotaIncorrect} className={styles.quotaIncorrect}><X size={13} strokeWidth={3} />{t.quotaIncorrect}</span>
+                            <span aria-label="Incorrect" className={styles.quotaIncorrect}><X size={13} strokeWidth={3} />Incorrect</span>
                           )}
                         </p>
                       )}
