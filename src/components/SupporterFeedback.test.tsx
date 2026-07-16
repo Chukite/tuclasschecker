@@ -22,6 +22,23 @@ describe("supporter and feedback UI", () => {
     expect(container.querySelector("script")).toBeNull();
   });
 
+  it("renders the planner shoutout as a compact one-line strip without another request", () => {
+    render(<DonorShoutouts compact language="en" shoutouts={[{
+      id: "compact",
+      displayName: "Small supporter",
+      message: "Keep building",
+      donationAmount: 100,
+      isAnonymous: false,
+      isPublished: true,
+      displayOrder: 0,
+      createdAt: "2026-07-15T00:00:00Z",
+      updatedAt: "2026-07-15T00:00:00Z",
+    }]} />);
+    expect(screen.getByText("Small supporter")).toBeInTheDocument();
+    expect(screen.getByText("“Keep building”")).toBeInTheDocument();
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
   it("submits feedback without authentication and clears only after success", async () => {
     vi.mocked(fetch).mockResolvedValueOnce({ ok: true, status: 201, json: async () => ({ ok: true }) } as Response);
     render(<FeedbackForm language="en" />);

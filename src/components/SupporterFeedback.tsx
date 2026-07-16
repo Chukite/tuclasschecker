@@ -12,7 +12,7 @@ export function DonorShoutouts({ language, compact = false, shoutouts: suppliedS
   useEffect(() => {
     if (suppliedShoutouts) return;
     const controller = new AbortController();
-    fetch("/api/public/donor-shoutouts", { signal: controller.signal })
+    fetch("/api/public/donor-shoutouts", { cache: "no-store", signal: controller.signal })
       .then((response) => response.ok ? response.json() : Promise.reject(new Error("Unavailable")))
       .then((body: { shoutouts?: DonorShoutout[] }) => setLoadedShoutouts(Array.isArray(body.shoutouts) ? body.shoutouts : []))
       .catch(() => undefined);
@@ -22,9 +22,27 @@ export function DonorShoutouts({ language, compact = false, shoutouts: suppliedS
   const shoutouts = suppliedShoutouts ?? loadedShoutouts;
 
   if (!shoutouts.length) return null;
+  if (compact) {
+    return (
+      <section aria-labelledby="supporter-title-home" className={styles.supportersCompact}>
+        <div className={styles.compactLead}>
+          <span><HeartHandshake size={15} /></span>
+          <div><small>{language === "th" ? "ผู้สนับสนุน" : "SUPPORTERS"}</small><strong id="supporter-title-home">{language === "th" ? "ขอบคุณที่ช่วยให้เว็บไปต่อ" : "Thanks for keeping us going"}</strong></div>
+        </div>
+        <div className={styles.compactRail}>{shoutouts.slice(0, 10).map((shoutout) => {
+          const displayName = shoutout.isAnonymous && language === "th" ? "ไม่ประสงค์ออกนาม" : shoutout.displayName;
+          return <article key={shoutout.id}>
+            <strong>{displayName}</strong>
+            {shoutout.donationAmount !== undefined && <b>฿{shoutout.donationAmount.toLocaleString(language === "th" ? "th-TH" : "en-US", { maximumFractionDigits: 2 })}</b>}
+            {shoutout.message && <span>“{shoutout.message}”</span>}
+          </article>;
+        })}</div>
+      </section>
+    );
+  }
   return (
-    <section aria-labelledby={compact ? "supporter-title-home" : "supporter-title"} className={`${styles.supporters} ${compact ? styles.supportersCompact : ""}`}>
-      <header><span><HeartHandshake size={21} /></span><div><small>{language === "th" ? "ผู้ร่วมสนับสนุนโปรเจกต์" : "PROJECT SUPPORTERS"}</small><h2 id={compact ? "supporter-title-home" : "supporter-title"}>{language === "th" ? "ขอบคุณที่ช่วยให้ TU Class Check ไปต่อ" : "Thank you for keeping TU Class Check going"}</h2><p>{language === "th" ? "ข้อความจากผู้สนับสนุนที่ช่วยให้เว็บนี้เปิดให้ทุกคนใช้งานได้ฟรี" : "Messages from the supporters helping keep this planner free for everyone."}</p></div></header>
+    <section aria-labelledby="supporter-title" className={styles.supporters}>
+      <header><span><HeartHandshake size={21} /></span><div><small>{language === "th" ? "ผู้ร่วมสนับสนุนโปรเจกต์" : "PROJECT SUPPORTERS"}</small><h2 id="supporter-title">{language === "th" ? "ขอบคุณที่ช่วยให้ TU Class Check ไปต่อ" : "Thank you for keeping TU Class Check going"}</h2><p>{language === "th" ? "ข้อความจากผู้สนับสนุนที่ช่วยให้เว็บนี้เปิดให้ทุกคนใช้งานได้ฟรี" : "Messages from the supporters helping keep this planner free for everyone."}</p></div></header>
       <div className={styles.supporterGrid}>{shoutouts.map((shoutout) => {
         const displayName = shoutout.isAnonymous && language === "th" ? "ผู้สนับสนุนไม่ประสงค์ออกนาม" : shoutout.displayName;
         return <article key={shoutout.id}>

@@ -12,6 +12,6 @@ describe("public notification API resilience", () => {
     const response = await GET();
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({ notifications: [], shoutouts: [] });
-    expect(response.headers.get("Cache-Control")).toContain("stale-while-revalidate");
+    expect(response.headers.get("Cache-Control")).toContain("no-store");
   });
 });

@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { listPublicDonorShoutouts, listPublicNotifications } from "@/lib/content-store";
 
 const CACHE_HEADERS = {
-  "Cache-Control": "public, max-age=60, s-maxage=300, stale-while-revalidate=600",
+  "Cache-Control": "no-store, max-age=0",
 };
 
 export async function GET() {

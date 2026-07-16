@@ -2,28 +2,10 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Check, Copy, Heart, Languages, Mail, QrCode } from "lucide-react";
-import { DonorShoutouts, FeedbackForm } from "@/components/SupporterFeedback";
+import { ArrowLeft, Check, Copy, Heart, Languages, QrCode } from "lucide-react";
+import { DonorShoutouts } from "@/components/SupporterFeedback";
 import { readActiveLocalOwner, scopedStorageKey } from "@/lib/schedule-storage";
 import styles from "./credit.module.css";
-
-const InstagramIcon = ({ size = 16 }: { size?: number }) => (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    width={size}
-    height={size}
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-  >
-    <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
-    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
-    <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
-  </svg>
-);
 
 const copyText = {
   th: {
@@ -47,10 +29,6 @@ const copyText = {
     customAmount: "จำนวนเงินสนับสนุน (บาท)",
     amountHint: "สแกน QR Code เพื่อทำการโอนเงินสนับสนุนโดยตรง",
     thankYou: "ขอบคุณสำหรับทุกการสนับสนุนครับ",
-    bugTitle: "แจ้งปัญหาการใช้งาน / ติดต่อสอบถาม",
-    bugDesc: "พบปัญหาในการใช้งานระบบหรือมีข้อเสนอแนะ? ติดต่อผู้พัฒนาระบบได้ทางช่องทางเหล่านี้",
-    email: "อีเมล",
-    instagram: "อินสตาแกรม",
   },
   en: {
     back: "Back to Schedule Planner",
@@ -73,10 +51,6 @@ const copyText = {
     customAmount: "Donation Amount (THB)",
     amountHint: "Scan the QR Code below to complete the donation",
     thankYou: "Thank you so much for your kind support and encouragement! ❤️",
-    bugTitle: "Report a Bug / Contact Us",
-    bugDesc: "Found a bug or have any suggestions? Feel free to contact the developer directly.",
-    email: "Email",
-    instagram: "Instagram",
   }
 };
 
@@ -175,24 +149,6 @@ export default function CreditPage() {
                 <p>{t.ideaBio}</p>
               </div>
 
-              <div id="bug-report" className={styles.bugCard}>
-                <span className={styles.roleTag}>{language === "th" ? "แจ้งปัญหา" : "Report Bug"}</span>
-                <h2>{t.bugTitle}</h2>
-                <p className={styles.bugDesc}>{t.bugDesc}</p>
-                <div className={styles.bugLinks}>
-                  <a href="mailto:chukite@chukite.me" className={styles.bugLink}>
-                    <Mail size={16} />
-                    <span className={styles.bugLinkLabel}>{t.email}</span>
-                    <strong className={styles.bugLinkValue}>chukite@chukite.me</strong>
-                  </a>
-                  <a href="https://instagram.com/chkt3s" target="_blank" rel="noopener noreferrer" className={styles.bugLink}>
-                    <InstagramIcon size={16} />
-                    <span className={styles.bugLinkLabel}>{t.instagram}</span>
-                    <strong className={styles.bugLinkValue}>@chkt3s</strong>
-                  </a>
-                </div>
-              </div>
-
               <div className={styles.donationDetails}>
                 <h3>{t.donateTitle}</h3>
                 <p className={styles.freeNotice}>{t.freeNotice}</p>
@@ -272,7 +228,6 @@ export default function CreditPage() {
           </div>
         </div>
         <DonorShoutouts language={language} />
-        <FeedbackForm language={language} />
       </main>
     </div>
   );

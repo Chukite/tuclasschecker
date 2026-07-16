@@ -21,21 +21,34 @@ export function usePublicNotifications(fetcher: PublicFetch = defaultPublicFetch
 
   useEffect(() => {
     const controller = new AbortController();
-    fetcher("/api/public/notifications", { signal: controller.signal })
-      .then((response) => response.ok ? response.json() : Promise.reject(new Error("Unavailable")))
-      .then((body: { notifications?: SiteNotification[]; shoutouts?: DonorShoutout[] }) => {
-        const next = Array.isArray(body.notifications) ? body.notifications : [];
-        setNotifications(next);
-        setShoutouts(Array.isArray(body.shoutouts) ? body.shoutouts : []);
-        const stored = new Set<string>();
-        for (const notification of next) {
-          const key = notificationDismissalKey(notification);
-          try { if (localStorage.getItem(key) === "1") stored.add(key); } catch {}
-        }
-        setDismissed(stored);
-      })
-      .catch(() => undefined);
-    return () => controller.abort();
+    let lastLoadedAt = 0;
+    function load() {
+      if (Date.now() - lastLoadedAt < 1_000) return;
+      lastLoadedAt = Date.now();
+      fetcher("/api/public/notifications", { cache: "no-store", signal: controller.signal })
+        .then((response) => response.ok ? response.json() : Promise.reject(new Error("Unavailable")))
+        .then((body: { notifications?: SiteNotification[]; shoutouts?: DonorShoutout[] }) => {
+          const next = Array.isArray(body.notifications) ? body.notifications : [];
+          setNotifications(next);
+          setShoutouts(Array.isArray(body.shoutouts) ? body.shoutouts : []);
+          const stored = new Set<string>();
+          for (const notification of next) {
+            const key = notificationDismissalKey(notification);
+            try { if (localStorage.getItem(key) === "1") stored.add(key); } catch {}
+          }
+          setDismissed(stored);
+        })
+        .catch(() => undefined);
+    }
+    function refreshVisibleContent() { if (document.visibilityState === "visible") load(); }
+    load();
+    window.addEventListener("focus", load);
+    document.addEventListener("visibilitychange", refreshVisibleContent);
+    return () => {
+      controller.abort();
+      window.removeEventListener("focus", load);
+      document.removeEventListener("visibilitychange", refreshVisibleContent);
+    };
   }, [fetcher]);
 
   function dismiss(notification: SiteNotification) {
