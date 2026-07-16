@@ -312,6 +312,16 @@ describe("Planner full-search cancellation", () => {
     expect(within(endTimeFilter).getByRole("option", { name: "23:00" })).toBeInTheDocument();
   });
 
+  it("synchronizes the draggable time handles with the time controls", async () => {
+    await renderSearchPlanner();
+
+    fireEvent.change(screen.getByRole("slider", { name: "เลื่อนเวลาเริ่มต้น" }), { target: { value: "540" } });
+    expect(screen.getByRole("combobox", { name: "ตั้งแต่" })).toHaveValue("540");
+
+    fireEvent.change(screen.getByRole("slider", { name: "เลื่อนเวลาสิ้นสุด" }), { target: { value: "1320" } });
+    expect(screen.getByRole("combobox", { name: "ถึง" })).toHaveValue("1320");
+  });
+
   it("allows more than one class day to be selected", async () => {
     const monday = { ...course("AA", "monday", "Monday course"), studyTime: "MON 09:30-12:30 SC101" };
     const tuesday = { ...course("AB", "tuesday", "Tuesday course"), studyTime: "TUE 09:30-12:30 SC101" };

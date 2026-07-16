@@ -69,7 +69,6 @@ const CAMPUSES = [
 ];
 const START_MINUTES = 7 * 60;
 const END_MINUTES = 23 * 60;
-const FULL_DAY_MINUTES = 24 * 60;
 const SUGGESTION_MIN_LENGTH = 4;
 const CLOUD_SAVE_DEBOUNCE_MS = 2_500;
 const HOW_TO_STORAGE_KEY = "tu-class-check-hide-how-to";
@@ -1446,9 +1445,13 @@ export default function Planner() {
                         />
                       </label>
                     </div>
-                    <div className={styles.timeRangeVisual} aria-hidden="true">
-                      <div className={styles.timeRangeRail}><span style={{ left: `${(searchStartFilter / FULL_DAY_MINUTES) * 100}%`, right: `${100 - (searchEndFilter / FULL_DAY_MINUTES) * 100}%` }}><i /><i /></span></div>
-                      <div><small>00:00</small><b style={{ left: `${(searchStartFilter / FULL_DAY_MINUTES) * 100}%` }}>{formatTime(searchStartFilter)}</b><b style={{ left: `${(searchEndFilter / FULL_DAY_MINUTES) * 100}%` }}>{formatTime(searchEndFilter)}</b><small>24:00</small></div>
+                    <div className={styles.timeRangeVisual}>
+                      <div className={styles.timeRangeRail}>
+                        <span aria-hidden="true" style={{ left: `${((searchStartFilter - START_MINUTES) / (END_MINUTES - START_MINUTES)) * 100}%`, right: `${100 - ((searchEndFilter - START_MINUTES) / (END_MINUTES - START_MINUTES)) * 100}%` }} />
+                        <input aria-label={language === "th" ? "เลื่อนเวลาเริ่มต้น" : "Adjust start time"} aria-valuetext={formatTime(searchStartFilter)} max={searchEndFilter - 60} min={START_MINUTES} onChange={(event) => updateSearchStart(Number(event.target.value))} step={60} type="range" value={searchStartFilter} />
+                        <input aria-label={language === "th" ? "เลื่อนเวลาสิ้นสุด" : "Adjust end time"} aria-valuetext={formatTime(searchEndFilter)} max={END_MINUTES} min={searchStartFilter + 60} onChange={(event) => updateSearchEnd(Number(event.target.value))} step={60} type="range" value={searchEndFilter} />
+                      </div>
+                      <div><small>07:00</small><b style={{ left: `${((searchStartFilter - START_MINUTES) / (END_MINUTES - START_MINUTES)) * 100}%` }}>{formatTime(searchStartFilter)}</b><b style={{ left: `${((searchEndFilter - START_MINUTES) / (END_MINUTES - START_MINUTES)) * 100}%` }}>{formatTime(searchEndFilter)}</b><small>23:00</small></div>
                     </div>
                   </div>
                 </div>
