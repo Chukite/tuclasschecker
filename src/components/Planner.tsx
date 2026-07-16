@@ -75,13 +75,23 @@ const CLOUD_SAVE_DEBOUNCE_MS = 2_500;
 const HOW_TO_STORAGE_KEY = "tu-class-check-hide-how-to";
 const ACKNOWLEDGEMENT_SESSION_PREFIX = "tu-class-check-acknowledged";
 const TIMELINE_HOURS = (END_MINUTES - START_MINUTES) / 60;
-// Each label names the hour column it sits above; the final grid edge is 23:00.
-const HOURS = Array.from({ length: TIMELINE_HOURS }, (_, index) => index + START_MINUTES / 60);
+const TIMETABLE_START_MINUTES = 8 * 60;
+const TIMETABLE_END_MINUTES = 22 * 60;
+const TIMETABLE_TICK_MINUTES = 90;
+// Labels sit in the centre of each 90-minute timetable column. The last grid edge is 22:00.
+const TIMETABLE_LABELS = Array.from(
+  { length: Math.floor((TIMETABLE_END_MINUTES - TIMETABLE_START_MINUTES) / TIMETABLE_TICK_MINUTES) },
+  (_, index) => TIMETABLE_START_MINUTES + index * TIMETABLE_TICK_MINUTES,
+);
 const START_TIME_OPTIONS = Array.from({ length: TIMELINE_HOURS }, (_, index) => START_MINUTES + index * 60);
 const END_TIME_OPTIONS = Array.from({ length: TIMELINE_HOURS }, (_, index) => START_MINUTES + (index + 1) * 60);
 
 function formatTime(minutes: number) {
   return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:00`;
+}
+
+function formatTimelineTime(minutes: number) {
+  return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
 }
 
 function sectionProgramLabel(course: Pick<Course, "levelName">, language: Language) {
@@ -1583,10 +1593,10 @@ export default function Planner() {
             </div> : <>
               <div className={styles.weekScroll} ref={scheduleRef}>
                 <div className={styles.timelineHeader}>
-                  <span className={styles.timelineCorner}>{language === "th" ? "วัน / เวลา" : "Day / time"}</span>
-                  <div className={styles.timeHeader}>{HOURS.map((hour) => {
-                    const position = ((hour * 60 - START_MINUTES + 30) / (END_MINUTES - START_MINUTES)) * 100;
-                    return <span key={hour} style={{ left: `${position}%`, transform: "translateX(-50%)" }}>{String(hour).padStart(2, "0")}:00</span>;
+                  <span className={styles.timelineCorner} aria-label={language === "th" ? "วัน / เวลา" : "Day / time"} />
+                  <div className={styles.timeHeader}>{TIMETABLE_LABELS.map((minutes) => {
+                    const position = ((minutes + TIMETABLE_TICK_MINUTES / 2 - TIMETABLE_START_MINUTES) / (TIMETABLE_END_MINUTES - TIMETABLE_START_MINUTES)) * 100;
+                    return <span key={minutes} style={{ left: `${position}%`, transform: "translateX(-50%)" }}>{formatTimelineTime(minutes)}</span>;
                   })}</div>
                 </div>
                 <div className={styles.timelineBody}>
@@ -1598,8 +1608,11 @@ export default function Planner() {
                     {dayMeetings.map((meeting) => {
                       const courseIndex = activeCourses.findIndex((course) => course.id === meeting.courseId);
                       const course = activeCourses[courseIndex];
-                      const left = ((meeting.start - START_MINUTES) / (END_MINUTES - START_MINUTES)) * 100;
-                      const blockWidth = ((meeting.end - meeting.start) / (END_MINUTES - START_MINUTES)) * 100;
+                      const visibleStart = Math.max(meeting.start, TIMETABLE_START_MINUTES);
+                      const visibleEnd = Math.min(meeting.end, TIMETABLE_END_MINUTES);
+                      if (visibleEnd <= visibleStart) return null;
+                      const left = ((visibleStart - TIMETABLE_START_MINUTES) / (TIMETABLE_END_MINUTES - TIMETABLE_START_MINUTES)) * 100;
+                      const blockWidth = ((visibleEnd - visibleStart) / (TIMETABLE_END_MINUTES - TIMETABLE_START_MINUTES)) * 100;
                       const overlapping = dayMeetings.filter((other) => meeting.start < other.end && other.start < meeting.end);
                       const slot = overlapping.findIndex((other) => other.courseId === meeting.courseId && other.start === meeting.start);
                       const laneHeight = 100 / overlapping.length;
