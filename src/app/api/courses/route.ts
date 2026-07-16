@@ -11,6 +11,7 @@ type AppwriteQuery = {
 const COURSE_FIELDS = [
   "academic_year",
   "semester",
+  "campus_id",
   "course_code",
   "class_name",
   "class_name_th",
@@ -20,7 +21,19 @@ const COURSE_FIELDS = [
   "study_time",
   "test_time",
   "campus_name",
+  "level_name",
+  "revision_code",
+  "class_status",
+  "class_status_description",
+  "class_set",
+  "class_set_description",
   "instructor",
+  "program",
+  "version_year",
+  "quota_flag",
+  "reserve",
+  "fee_adjustment",
+  "course_details",
   "capacity",
   "enrolled",
   "available",
@@ -88,8 +101,21 @@ function sanitize(row: AppwriteRow): Course {
     credits: asText(row.credits),
     studyTime: asText(row.study_time),
     testTime: asText(row.test_time),
+    campusId: asNumber(row.campus_id),
     campus: asText(row.campus_name),
+    levelName: asText(row.level_name),
+    revisionCode: asText(row.revision_code),
+    status: asText(row.class_status),
+    statusDescription: asText(row.class_status_description),
+    classSet: asText(row.class_set),
+    classSetDescription: asText(row.class_set_description),
     instructor: asText(row.instructor),
+    program: asText(row.program),
+    versionYear: asText(row.version_year),
+    quotaFlag: asText(row.quota_flag),
+    reserve: asNumber(row.reserve),
+    feeAdjustment: asNumber(row.fee_adjustment),
+    courseDetails: asText(row.course_details),
     capacity: asNumber(row.capacity),
     enrolled: asNumber(row.enrolled),
     available: asNumber(row.available),
@@ -147,9 +173,10 @@ async function findRows(
   matches: Array<{ attribute: SearchField; method: SearchMethod }>,
   value: string,
   limit: number,
+  extraQueries: AppwriteQuery[] = [],
 ) {
   const matchQueries = matches.map((match) => appwriteQuery(match.method, match.attribute, [value]));
-  const response = await fetchRows(year, semester, [anyOf(matchQueries)], limit);
+  const response = await fetchRows(year, semester, [...extraQueries, anyOf(matchQueries)], limit);
   const payload = await response.json();
   if (!response.ok) throw new Error(payload.message || "Appwrite rejected the course query.");
   return Array.isArray(payload.rows) ? payload.rows as AppwriteRow[] : [];
@@ -169,6 +196,11 @@ export async function GET(request: NextRequest) {
   const requestedSection = (request.nextUrl.searchParams.get("section") || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 16);
   const year = Number(request.nextUrl.searchParams.get("year")) || 2569;
   const semester = Number(request.nextUrl.searchParams.get("semester")) || 1;
+  const rawCampusId = request.nextUrl.searchParams.get("campusId") || "";
+  const campusId = /^\d+$/.test(rawCampusId) ? Number(rawCampusId) : null;
+  const campusQueries = campusId === null
+    ? []
+    : [appwriteQuery("equal", "campus_id", [campusId])];
   const isSuggestion = request.nextUrl.searchParams.get("suggest") === "1";
   const isSectionLookup = /^\d+$/.test(codeOrSection);
   const isCourseLookup = normalizedQuery === codeOrSection && (
@@ -182,7 +214,7 @@ export async function GET(request: NextRequest) {
 
   try {
     if (requestedSection) {
-      const searchQueries = [appwriteQuery("equal", "section", [requestedSection])];
+      const searchQueries = [...campusQueries, appwriteQuery("equal", "section", [requestedSection])];
       if (codeOrSection) searchQueries.push(appwriteQuery("equal", "course_code", [codeOrSection]));
       const response = await fetchRows(year, semester, searchQueries, 5);
       const payload = await response.json();
@@ -193,11 +225,11 @@ export async function GET(request: NextRequest) {
     if (isSectionLookup) {
       const exactRows = await findRows(year, semester, [
         { attribute: "section", method: "equal" },
-      ], codeOrSection, isSuggestion ? SUGGESTION_LIMIT : FULL_COURSE_LIMIT);
+      ], codeOrSection, isSuggestion ? SUGGESTION_LIMIT : FULL_COURSE_LIMIT, campusQueries);
       if (exactRows.length > 0) return courseResponse(exactRows);
       const prefixRows = await findRows(year, semester, [
         { attribute: "section", method: "startsWith" },
-      ], codeOrSection, isSuggestion ? SUGGESTION_LIMIT : BROAD_SEARCH_LIMIT);
+      ], codeOrSection, isSuggestion ? SUGGESTION_LIMIT : BROAD_SEARCH_LIMIT, campusQueries);
       if (prefixRows.length > 0) return courseResponse(prefixRows);
       return courseResponse([]);
     }
@@ -208,11 +240,11 @@ export async function GET(request: NextRequest) {
     if (isCourseLookup) {
       const exactRows = await findRows(year, semester, [
         { attribute: "course_code", method: "equal" },
-      ], codeOrSection, isSuggestion ? SUGGESTION_LIMIT : FULL_COURSE_LIMIT);
+      ], codeOrSection, isSuggestion ? SUGGESTION_LIMIT : FULL_COURSE_LIMIT, campusQueries);
       if (exactRows.length > 0) return courseResponse(exactRows);
       const prefixRows = await findRows(year, semester, [
         { attribute: "course_code", method: "startsWith" },
-      ], codeOrSection, isSuggestion ? SUGGESTION_LIMIT : BROAD_SEARCH_LIMIT);
+      ], codeOrSection, isSuggestion ? SUGGESTION_LIMIT : BROAD_SEARCH_LIMIT, campusQueries);
       if (prefixRows.length > 0) return courseResponse(prefixRows);
       return courseResponse([]);
     }
@@ -221,7 +253,7 @@ export async function GET(request: NextRequest) {
       { attribute: "class_name", method: "contains" },
       { attribute: "class_name_th", method: "contains" },
       { attribute: "class_name_en", method: "contains" },
-    ], normalizedQuery, isSuggestion ? SUGGESTION_LIMIT : BROAD_SEARCH_LIMIT);
+    ], normalizedQuery, isSuggestion ? SUGGESTION_LIMIT : BROAD_SEARCH_LIMIT, campusQueries);
     return courseResponse(nameRows);
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unable to reach Appwrite.";

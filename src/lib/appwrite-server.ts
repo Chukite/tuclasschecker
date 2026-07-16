@@ -1,0 +1,59 @@
+import "server-only";
+
+type AppwriteRequestInit = Omit<RequestInit, "body"> & { body?: unknown };
+
+export class AppwriteServerError extends Error {
+  status: number;
+
+  constructor(status: number, message = "Appwrite request failed") {
+    super(message);
+    this.name = "AppwriteServerError";
+    this.status = status;
+  }
+}
+
+export function getAppwriteServerConfig() {
+  const endpoint = process.env.APPWRITE_ENDPOINT;
+  const projectId = process.env.APPWRITE_PROJECT_ID;
+  const apiKey = process.env.APPWRITE_API_KEY;
+  const databaseId = process.env.APPWRITE_DATABASE_ID;
+  if (!endpoint || !projectId || !apiKey || !databaseId) {
+    throw new AppwriteServerError(503, "Appwrite server configuration is incomplete");
+  }
+  return {
+    endpoint: endpoint.replace(/\/$/, ""),
+    projectId,
+    apiKey,
+    databaseId,
+    notificationsTableId: process.env.APPWRITE_NOTIFICATIONS_TABLE_ID || "site_notifications",
+    donorShoutoutsTableId: process.env.APPWRITE_DONOR_SHOUTOUTS_TABLE_ID || "donor_shoutouts",
+  };
+}
+
+export async function appwriteServerFetch<T>(path: string, init: AppwriteRequestInit = {}): Promise<T> {
+  const config = getAppwriteServerConfig();
+  const response = await fetch(`${config.endpoint}${path}`, {
+    ...init,
+    body: init.body === undefined ? undefined : JSON.stringify(init.body),
+    cache: "no-store",
+    headers: {
+      "Content-Type": "application/json",
+      "X-Appwrite-Project": config.projectId,
+      "X-Appwrite-Key": config.apiKey,
+      ...init.headers,
+    },
+  });
+  if (!response.ok) throw new AppwriteServerError(response.status);
+  if (response.status === 204) return undefined as T;
+  return response.json() as Promise<T>;
+}
+
+export function appwriteQuery(method: string, attribute?: string, values: unknown[] = []) {
+  return JSON.stringify({ method, attribute, values });
+}
+
+export function tableRowsPath(tableId: string, rowId?: string) {
+  const { databaseId } = getAppwriteServerConfig();
+  const base = `/tablesdb/${encodeURIComponent(databaseId)}/tables/${encodeURIComponent(tableId)}/rows`;
+  return rowId ? `${base}/${encodeURIComponent(rowId)}` : base;
+}

@@ -10,11 +10,15 @@ function appwriteResponse() {
       $id: "course-1",
       academic_year: 2569,
       semester: 1,
+      campus_id: 3,
+      campus_name: "ศูนย์ลำปาง",
       course_code: "CS101",
       class_name_th: "วิทยาการคอมพิวเตอร์เบื้องต้น",
       class_name_en: "Introduction to Computer Science",
       section: "100001",
       credits: "3",
+      level_name: "ปริญญาตรี โครงการปกติ",
+      course_details: "Course details",
     }],
   }), {
     status: 200,
@@ -75,5 +79,20 @@ describe("course API caching", () => {
     expect(String(url)).toContain("ttl=86400");
     expect(options).toMatchObject({ next: { revalidate: 300 } });
     expect(response.headers.get("Cache-Control")).toContain("max-age=300");
+  });
+
+  it("filters Appwrite rows by campus and exposes the expanded course metadata", async () => {
+    const response = await GET(new NextRequest("https://tucc.test/api/courses?q=CS101&year=2569&semester=1&campusId=3"));
+    const [url] = vi.mocked(fetch).mock.calls[0];
+    const queries = new URL(String(url)).searchParams.getAll("queries[]").map((query) => JSON.parse(query));
+    const payload = await response.json();
+
+    expect(queries).toContainEqual({ method: "equal", attribute: "campus_id", values: [3] });
+    expect(payload.courses[0]).toMatchObject({
+      campusId: 3,
+      campus: "ศูนย์ลำปาง",
+      levelName: "ปริญญาตรี โครงการปกติ",
+      courseDetails: "Course details",
+    });
   });
 });

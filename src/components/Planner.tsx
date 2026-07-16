@@ -32,8 +32,11 @@ import {
   X,
 } from "lucide-react";
 import AuthMenu from "@/components/AuthMenu";
+import FeedbackModal from "@/components/FeedbackModal";
 import HowToModal from "@/components/HowToModal";
+import { NotificationBanners, NotificationCenter, usePublicNotifications } from "@/components/PublicNotifications";
 import ScheduleSeedModal from "@/components/ScheduleSeedModal";
+import { DonorShoutouts } from "@/components/SupporterFeedback";
 import {
   getCurrentUser,
   loadCloudSchedule,
@@ -57,6 +60,12 @@ import styles from "./Planner.module.css";
 const COURSE_COLORS = ["#A61D3F", "#165D73", "#6C4B93", "#B66416", "#297052", "#91545F", "#3F5F9A"];
 const DAYS_TH = ["จันทร์", "อังคาร", "พุธ", "พฤหัส", "ศุกร์", "เสาร์", "อาทิตย์"];
 const DAYS_EN = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const CAMPUSES = [
+  { id: 1, th: "ศูนย์ท่าพระจันทร์", en: "Tha Prachan Campus" },
+  { id: 2, th: "ศูนย์รังสิต", en: "Rangsit Campus" },
+  { id: 3, th: "ศูนย์ลำปาง", en: "Lampang Campus" },
+  { id: 4, th: "ศูนย์พัทยา", en: "Pattaya Campus" },
+];
 const START_MINUTES = 8 * 60;
 const END_MINUTES = 22 * 60;
 const SUGGESTION_MIN_LENGTH = 4;
@@ -152,6 +161,10 @@ const copy = {
     filterTitle: "กรองผลการค้นหา",
     filterDay: "วันเรียน",
     filterTime: "ช่วงเวลา",
+    filterCampus: "ศูนย์การศึกษา",
+    allCampuses: "ทุกศูนย์",
+    filterLevel: "ระดับการศึกษา",
+    allLevels: "ทุกระดับปริญญาตรี",
     filterHint: "ตัวกรองจะใช้กับผลการค้นหา",
     allDays: "ทุกวัน",
     from: "ตั้งแต่",
@@ -160,6 +173,18 @@ const copy = {
     resetFilter: "ล้างตัวกรอง",
     filterEmpty: "ไม่พบวิชาในวันหรือช่วงเวลาที่เลือก",
     filterEmptyHint: "ลองล้างตัวกรองแล้วค้นหาอีกครั้ง",
+    moreInfo: "ข้อมูลเพิ่มเติม",
+    level: "ระดับการศึกษา",
+    revision: "หลักสูตร",
+    instructorLabel: "ผู้สอน",
+    statusLabel: "สถานะ",
+    courseDetailsLabel: "คำอธิบายรายวิชา",
+    programLabel: "โครงการ",
+    noteLabel: "หมายเหตุ",
+    classSetLabel: "กลุ่มชุดวิชา",
+    quotaLabel: "โควตา",
+    reserveLabel: "ที่นั่งสำรอง",
+    feeAdjustmentLabel: "ค่าธรรมเนียมเพิ่มเติม",
     ready: "ตารางลงตัว",
     readyHint: "ยังไม่พบเวลาเรียนหรือเวลาสอบชนกัน",
     conflict: "พบเวลาชนกัน",
@@ -319,6 +344,10 @@ const copy = {
     filterTitle: "Filter search results",
     filterDay: "Class day",
     filterTime: "Time window",
+    filterCampus: "Campus",
+    allCampuses: "All campuses",
+    filterLevel: "Education level",
+    allLevels: "All Undergraduate",
     filterHint: "Filters apply to search results",
     allDays: "All days",
     from: "From",
@@ -327,11 +356,131 @@ const copy = {
     resetFilter: "Reset filters",
     filterEmpty: "No classes match this day and time window.",
     filterEmptyHint: "Reset the filters to see all search results again.",
+    moreInfo: "More information",
+    level: "Study level",
+    revision: "Curriculum",
+    instructorLabel: "Instructor",
+    statusLabel: "Status",
+    courseDetailsLabel: "Course description",
+    programLabel: "Program",
+    noteLabel: "Note",
+    classSetLabel: "Class set",
+    quotaLabel: "Quota",
+    reserveLabel: "Reserved seats",
+    feeAdjustmentLabel: "Fee adjustment",
   },
 };
 
+interface CustomSelectOption<T> {
+  value: T;
+  label: string;
+}
+
+interface CustomSelectProps<T> {
+  id?: string;
+  "aria-label"?: string;
+  value: T;
+  onChange: (value: T) => void;
+  options: CustomSelectOption<T>[];
+  disabled?: boolean;
+  triggerClassName?: string;
+  popupClassName?: string;
+}
+
+function CustomSelect<T extends string | number>({
+  id,
+  "aria-label": ariaLabel,
+  value,
+  onChange,
+  options,
+  disabled = false,
+  triggerClassName = "",
+  popupClassName = "",
+}: CustomSelectProps<T>) {
+  const [isOpen, setIsOpen] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    function handleOutsideClick(event: MouseEvent) {
+      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
+        setIsOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleOutsideClick);
+    return () => document.removeEventListener("mousedown", handleOutsideClick);
+  }, [isOpen]);
+
+  const selectedOption = options.find((opt) => opt.value === value);
+
+  return (
+    <div ref={containerRef} className={styles.customSelectContainer}>
+      <select
+        id={id}
+        aria-label={ariaLabel}
+        value={value}
+        onChange={(e) => {
+          const raw = e.target.value;
+          const val = /^\d+$/.test(raw) ? Number(raw) : raw;
+          onChange(val as T);
+        }}
+        disabled={disabled}
+        className={styles.visuallyHiddenSelect}
+        style={{
+          position: "absolute",
+          width: "1px",
+          height: "1px",
+          padding: "0",
+          margin: "-1px",
+          overflow: "hidden",
+          clip: "rect(0, 0, 0, 0)",
+          border: "0",
+        }}
+      >
+        {options.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
+      </select>
+
+      <button
+        type="button"
+        disabled={disabled}
+        onClick={() => setIsOpen(!isOpen)}
+        className={`${styles.customSelectTrigger} ${triggerClassName}`}
+        aria-haspopup="listbox"
+        aria-expanded={isOpen}
+      >
+        <span>{selectedOption ? selectedOption.label : ""}</span>
+        <ChevronDown size={14} className={styles.customSelectChevron} style={{ transform: isOpen ? "rotate(180deg)" : "none", transition: "transform 0.15s ease" }} />
+      </button>
+      {isOpen && !disabled && (
+        <div className={`${styles.customSelectPopup} ${popupClassName}`} role="listbox">
+          {options.map((option) => (
+            <button
+              key={option.value}
+              type="button"
+              role="option"
+              aria-selected={option.value === value}
+              className={`${styles.customSelectOption} ${option.value === value ? styles.customSelectOptionActive : ""}`}
+              onClick={() => {
+                onChange(option.value);
+                setIsOpen(false);
+              }}
+            >
+              {option.label}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function Planner() {
   const [language, setLanguage] = useState<Language>("th");
+  const publicNotifications = usePublicNotifications();
   const [year, setYear] = useState(2569);
   const [activePlanYear, setActivePlanYear] = useState<1 | 2 | 3 | 4>(1);
   const [activePlanTerm, setActivePlanTerm] = useState<1 | 2 | 3>(1);
@@ -347,7 +496,6 @@ export default function Planner() {
   const [error, setError] = useState("");
   const [hasLoaded, setHasLoaded] = useState(false);
   const [showLimitModal, setShowLimitModal] = useState(false);
-  const [limitType, setLimitType] = useState<"classes" | "credits" | null>(null);
   const [pendingConfirmAction, setPendingConfirmAction] = useState<PlannerConfirmAction | null>(null);
   const [isResultsExpanded, setIsResultsExpanded] = useState(false);
   const [sectionsByCourse, setSectionsByCourse] = useState<Record<string, Course[]>>({});
@@ -358,6 +506,7 @@ export default function Planner() {
   const [syncState, setSyncState] = useState<"local" | "saving" | "saved" | "error">("local");
   const [showSeedModal, setShowSeedModal] = useState(false);
   const [showHowToModal, setShowHowToModal] = useState(false);
+  const [showFeedbackModal, setShowFeedbackModal] = useState(false);
   const [dontShowHowToAgain, setDontShowHowToAgain] = useState(false);
   const [seedModalMode, setSeedModalMode] = useState<"export" | "import">("export");
   const [showCalendarModal, setShowCalendarModal] = useState(false);
@@ -365,6 +514,8 @@ export default function Planner() {
   const [calendarEnd, setCalendarEnd] = useState("");
   const [calendarExportError, setCalendarExportError] = useState("");
   const [searchDayFilter, setSearchDayFilter] = useState<number | "all">("all");
+  const [searchCampusFilter, setSearchCampusFilter] = useState<number | "all">("all");
+  const [searchLevelFilter, setSearchLevelFilter] = useState<string>("all");
   const [searchStartFilter, setSearchStartFilter] = useState(START_MINUTES);
   const [searchEndFilter, setSearchEndFilter] = useState(END_MINUTES);
   const scheduleRef = useRef<HTMLDivElement>(null);
@@ -678,15 +829,28 @@ export default function Planner() {
   }, [activeCourses, sectionsByCourse]);
 
   const meetings = useMemo(() => activeCourses.flatMap(parseMeetings), [activeCourses]);
-  const hasSearchFilter = searchDayFilter !== "all" || searchStartFilter !== START_MINUTES || searchEndFilter !== END_MINUTES;
+  const hasSearchFilter = searchCampusFilter !== "all" || searchDayFilter !== "all" || searchStartFilter !== START_MINUTES || searchEndFilter !== END_MINUTES || searchLevelFilter !== "all";
   const filteredResults = useMemo(() => {
     if (!hasSearchFilter) return results;
-    return results.filter((course) => parseMeetings(course).some((meeting) => (
-      (searchDayFilter === "all" || meeting.day === searchDayFilter)
-      && meeting.start < searchEndFilter
-      && meeting.end > searchStartFilter
-    )));
-  }, [results, hasSearchFilter, searchDayFilter, searchStartFilter, searchEndFilter]);
+    return results.filter((course) => (
+      (searchLevelFilter === "all" || course.levelName === searchLevelFilter)
+      && (
+        parseMeetings(course).some((meeting) => (
+          (searchCampusFilter === "all" || course.campusId === searchCampusFilter)
+          &&
+          (searchDayFilter === "all" || meeting.day === searchDayFilter)
+          && meeting.start < searchEndFilter
+          && meeting.end > searchStartFilter
+        )) || (
+          parseMeetings(course).length === 0
+          && (searchCampusFilter === "all" || course.campusId === searchCampusFilter)
+          && searchDayFilter === "all"
+          && searchStartFilter === START_MINUTES
+          && searchEndFilter === END_MINUTES
+        )
+      )
+    ));
+  }, [results, hasSearchFilter, searchCampusFilter, searchDayFilter, searchStartFilter, searchEndFilter, searchLevelFilter]);
   const exams = useMemo(() => activeCourses.flatMap(parseExams), [activeCourses]);
   const conflicts = useMemo(() => findConflicts(activeCourses), [activeCourses]);
   const quotaCourses = useMemo(() => activeCourses.filter(courseNeedsQuotaCheck), [activeCourses]);
@@ -730,6 +894,8 @@ export default function Planner() {
   const conflictingCodes = new Set(conflicts.flatMap((item) => [item.first, item.second]));
 
   function resetSearchFilter() {
+    setSearchCampusFilter("all");
+    setSearchLevelFilter("all");
     setSearchDayFilter("all");
     setSearchStartFilter(START_MINUTES);
     setSearchEndFilter(END_MINUTES);
@@ -745,7 +911,11 @@ export default function Planner() {
     if (nextEnd <= searchStartFilter) setSearchStartFilter(Math.max(START_MINUTES, nextEnd - 60));
   }
 
-  async function runSearch(code = searchTerm, section?: string) {
+  async function runSearch(
+    code = searchTerm,
+    section?: string,
+    campusFilter: number | "all" = searchCampusFilter,
+  ) {
     const cleanCode = code.trim().toUpperCase();
     if (cleanCode.length < 2) return;
     activeSearchController.current?.abort();
@@ -776,8 +946,9 @@ export default function Planner() {
     try {
       const searchYear = async (academicYear: number) => {
         const sectionQuery = section ? `&section=${encodeURIComponent(section)}` : "";
+        const campusQuery = campusFilter === "all" ? "" : `&campusId=${campusFilter}`;
         const response = await fetch(
-          `/api/courses?q=${encodeURIComponent(cleanCode)}&year=${academicYear}&semester=${semester}${sectionQuery}`,
+          `/api/courses?q=${encodeURIComponent(cleanCode)}&year=${academicYear}&semester=${semester}${campusQuery}${sectionQuery}`,
           { signal: searchController.signal },
         );
         requireCurrentSearch();
@@ -844,16 +1015,9 @@ export default function Planner() {
       return;
     }
     const filteredActive = activeCourses.filter((item) => item.code !== course.code);
-    const newClassCount = filteredActive.length + 1;
     const newCredits = filteredActive.reduce((sum, item) => sum + (Number.parseFloat(item.credits) || 0), 0) + (Number.parseFloat(course.credits) || 0);
 
-    if (newClassCount > 7) {
-      setLimitType("classes");
-      setShowLimitModal(true);
-      return;
-    }
     if (newCredits > 21) {
-      setLimitType("credits");
       setShowLimitModal(true);
       return;
     }
@@ -904,6 +1068,8 @@ export default function Planner() {
     setResultsYear(null);
     setCourseSuggestions([]);
     setSearchTerm("");
+    setSearchCampusFilter("all");
+    resetSearchFilter();
     setError("");
     setHasSearched(false);
     setShowSuggestions(false);
@@ -1059,6 +1225,7 @@ export default function Planner() {
           <span><strong>TU class check</strong><small>{language === "th" ? "ตัวช่วยจัดตารางเรียน" : "Schedule planner"}</small></span>
         </a>
         <div className={styles.headerActions}>
+          <NotificationCenter {...publicNotifications} language={language} />
           <AuthMenu
             isLoading={isAuthLoading}
             language={language}
@@ -1114,6 +1281,8 @@ export default function Planner() {
         </div>
       </header>
 
+      <NotificationBanners {...publicNotifications} language={language} />
+
       <main id="top">
         <section className={styles.hero}>
           <div className={styles.heroCopy}>
@@ -1135,8 +1304,31 @@ export default function Planner() {
 
             <form onSubmit={submitSearch} className={styles.searchForm}>
               <div className={styles.termFields}>
-                <label>{t.year}<select value={year} onChange={(event) => setYear(Number(event.target.value))}><option>2569</option><option>2568</option><option>2567</option></select></label>
-                <label>{t.semester}<select value={semester} disabled><option value={1}>1</option><option value={2}>2</option><option value={3}>3</option></select></label>
+                <label>{t.year}
+                  <CustomSelect
+                    value={year}
+                    onChange={(val) => setYear(val)}
+                    options={[
+                      { value: 2569, label: "2569" },
+                      { value: 2568, label: "2568" },
+                      { value: 2567, label: "2567" },
+                    ]}
+                    triggerClassName={styles.customSelectLargeTrigger}
+                  />
+                </label>
+                <label>{t.semester}
+                  <CustomSelect
+                    value={semester}
+                    onChange={() => {}}
+                    options={[
+                      { value: 1, label: "1" },
+                      { value: 2, label: "2" },
+                      { value: 3, label: "3" },
+                    ]}
+                    disabled
+                    triggerClassName={styles.customSelectLargeTrigger}
+                  />
+                </label>
               </div>
               <label className={styles.searchLabel}>{t.courseCode}
                 <div className={styles.searchControl}>
@@ -1150,6 +1342,37 @@ export default function Planner() {
               <div aria-label={t.filterTitle} className={styles.searchFilters}>
                 <div className={styles.searchFilterHeading}><span><Filter size={15} /></span><div><strong>{t.filterTitle}</strong><small>{hasSearched ? `${filteredResults.length} ${t.visibleClasses}` : t.filterHint}</small></div><button className={styles.filterReset} disabled={!hasSearchFilter} onClick={resetSearchFilter} type="button">{t.resetFilter}</button></div>
                 <div className={styles.searchFilterControls}>
+                  <div className={styles.searchCampusGroup}>
+                    <label className={styles.filterLabel} htmlFor="campus-filter">{t.filterCampus}</label>
+                    <CustomSelect
+                      id="campus-filter"
+                      value={searchCampusFilter}
+                      onChange={(val) => {
+                        setSearchCampusFilter(val);
+                        if (hasSearched && searchTerm.trim().length >= 2) void runSearch(searchTerm, undefined, val);
+                      }}
+                      options={[
+                        { value: "all", label: t.allCampuses },
+                        ...CAMPUSES.map((campus) => ({ value: campus.id, label: language === "th" ? campus.th : campus.en })),
+                      ]}
+                      triggerClassName={styles.customSelectSmallTrigger}
+                    />
+                  </div>
+                  <div className={styles.searchLevelGroup}>
+                    <label className={styles.filterLabel} htmlFor="level-filter">{t.filterLevel}</label>
+                    <CustomSelect
+                      id="level-filter"
+                      value={searchLevelFilter}
+                      onChange={(val) => setSearchLevelFilter(val)}
+                      options={[
+                        { value: "all", label: t.allLevels },
+                        { value: "ปริญญาตรี โครงการปกติ", label: language === "th" ? "ปริญญาตรี โครงการปกติ" : "Bachelor - Regular" },
+                        { value: "ปริญญาตรี โครงการพิเศษ", label: language === "th" ? "ปริญญาตรี โครงการพิเศษ" : "Bachelor - Special" },
+                        { value: "ปริญญาตรี SIIT", label: language === "th" ? "ปริญญาตรี SIIT" : "Bachelor - SIIT" },
+                      ]}
+                      triggerClassName={styles.customSelectSmallTrigger}
+                    />
+                  </div>
                   <div className={styles.searchDayGroup}>
                     <span className={styles.filterLabel}>{t.filterDay}</span>
                     <div className={styles.dayFilterList} role="group" aria-label={t.filterDay}>
@@ -1160,13 +1383,25 @@ export default function Planner() {
                   <div className={styles.searchTimeGroup}>
                     <span className={styles.filterLabel}>{t.filterTime}</span>
                     <div className={styles.timeFilterInputs}>
-                      <label>{t.from}<select aria-label={t.from} value={searchStartFilter} onChange={(event) => updateSearchStart(Number(event.target.value))}>
-                        {START_TIME_OPTIONS.map((minutes) => <option key={minutes} value={minutes}>{formatTime(minutes)}</option>)}
-                      </select></label>
+                      <label>{t.from}
+                        <CustomSelect
+                          aria-label={t.from}
+                          value={searchStartFilter}
+                          onChange={(val) => updateSearchStart(val)}
+                          options={START_TIME_OPTIONS.map((minutes) => ({ value: minutes, label: formatTime(minutes) }))}
+                          triggerClassName={styles.customSelectMiniTrigger}
+                        />
+                      </label>
                       <span aria-hidden="true">—</span>
-                      <label>{t.to}<select aria-label={t.to} value={searchEndFilter} onChange={(event) => updateSearchEnd(Number(event.target.value))}>
-                        {END_TIME_OPTIONS.map((minutes) => <option key={minutes} value={minutes}>{formatTime(minutes)}</option>)}
-                      </select></label>
+                      <label>{t.to}
+                        <CustomSelect
+                          aria-label={t.to}
+                          value={searchEndFilter}
+                          onChange={(val) => updateSearchEnd(val)}
+                          options={END_TIME_OPTIONS.map((minutes) => ({ value: minutes, label: formatTime(minutes) }))}
+                          triggerClassName={styles.customSelectMiniTrigger}
+                        />
+                      </label>
                     </div>
                   </div>
                 </div>
@@ -1192,6 +1427,35 @@ export default function Planner() {
                   <div className={styles.courseTop}><div><strong>{course.code}</strong><span>{t.section} {course.section}</span></div></div>
                   <h4>{language === "th" ? course.nameTh || course.nameEn : course.nameEn || course.nameTh}</h4>
                   <div className={styles.courseMeta}>{course.studyTime ? <span><Clock3 size={14} />{course.studyTime.replace(/\n/g, " · ")}</span> : <span><Clock3 size={14} />—</span>}<span><GraduationCap size={14} />{course.credits} {t.credit}</span></div>
+                  <div className={styles.courseFacts}>
+                    {course.campus && <span><MapPin size={13} />{course.campus}</span>}
+                    {course.levelName && <span><GraduationCap size={13} />{course.levelName}</span>}
+                    {course.instructor && <span><BookOpen size={13} />{course.instructor.replace(/\n/g, " · ")}</span>}
+                  </div>
+                  {(course.courseDetails || course.note || course.revisionCode || course.program || course.classSetDescription || course.quotaFlag || course.reserve) && <details className={styles.courseDetails}>
+                    <summary>{t.moreInfo}</summary>
+                    <div>
+                      {course.courseDetails && <p><strong>{t.courseDetailsLabel}</strong>{course.courseDetails}</p>}
+                      {course.note && <p><strong>{t.noteLabel}</strong>{course.note}</p>}
+                      {course.levelName && <p><strong>{t.level}</strong>{course.levelName}</p>}
+                      {course.revisionCode && <p><strong>{t.revision}</strong>{course.revisionCode}{course.versionYear ? ` · ${course.versionYear}` : ""}</p>}
+                      {course.program && <p><strong>{t.programLabel}</strong>{course.program}</p>}
+                      {(course.classSetDescription || course.classSet) && <p><strong>{t.classSetLabel}</strong>{course.classSetDescription || course.classSet}</p>}
+                      {course.quotaFlag && (
+                        <p style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}>
+                          <strong>{t.quotaLabel}</strong>
+                          {course.quotaFlag.trim().toUpperCase() === "Y" ? (
+                            <span style={{ display: "inline-flex", alignItems: "center", color: "var(--success)" }} aria-label="Yes">
+                              <Check size={14} strokeWidth={3} />
+                            </span>
+                          ) : (
+                            <span aria-label="No quota" className={styles.quotaIncorrect}><X size={13} strokeWidth={3} /></span>
+                          )}
+                        </p>
+                      )}
+                      {!!course.reserve && <p><strong>{t.reserveLabel}</strong>{course.reserve}</p>}
+                    </div>
+                  </details>}
                   <button type="button" onClick={() => requestAddCourse(course)}>{isSelected ? <Check size={16} /> : <Plus size={16} />}{isSelected ? t.selected : hasSelectedCode ? t.changeSection : t.add}</button>
                 </article>;
               })}
@@ -1343,7 +1607,7 @@ export default function Planner() {
                 const isPickerOpen = sectionPickerCourse === sectionKey;
 
                 return <article key={`${course.id}-${course.planYear}-${course.planTerm}`} style={{ "--course-color": COURSE_COLORS[index % COURSE_COLORS.length] } as React.CSSProperties}>
-                  <span className={styles.colorBar} /><div><strong>{course.code}</strong><h4>{language === "th" ? course.nameTh || course.nameEn : course.nameEn || course.nameTh}</h4><p>{t.section} {course.section} · {course.studyTime ? course.studyTime.replace(/\n/g, " · ") : t.noClassTime} · {course.credits} {t.credit}</p>
+                  <span className={styles.colorBar} /><div><strong>{course.code}</strong><h4>{language === "th" ? course.nameTh || course.nameEn : course.nameEn || course.nameTh}</h4><p>{t.section} {course.section} · {course.studyTime ? course.studyTime.replace(/\n/g, " · ") : t.noClassTime} · {course.credits} {t.credit}</p>{(course.campus || course.instructor) && <small className={styles.selectedCourseInfo}>{[course.campus, course.instructor].filter(Boolean).join(" · ")}</small>}
                     {hasMultipleSections && <div className={styles.sectionSwitch}>
                       <button aria-expanded={isPickerOpen} aria-controls={`sections-${course.id}`} className={styles.sectionSwitchButton} onClick={() => setSectionPickerCourse(isPickerOpen ? null : sectionKey)} type="button"><Repeat2 size={13} />{t.changeSection}<ChevronDown size={13} /></button>
                       {isPickerOpen && <div className={styles.sectionPicker} id={`sections-${course.id}`} role="group" aria-label={`${t.chooseSection}: ${course.code}`}>
@@ -1364,18 +1628,22 @@ export default function Planner() {
         </section>
       </main>
 
+      <div className={styles.supporterHome}><DonorShoutouts compact language={language} shoutouts={publicNotifications.shoutouts} /></div>
+
       <footer className={styles.footer}>
         <span className={styles.footerMark}>TU</span>
         <div className={styles.footerContent}>
           <p>{t.footer}</p>
           <div className={styles.footerLinks}>
-            <Link href="/credit#bug-report" className={styles.footerLink}>
+            <button className={styles.footerLink} onClick={() => setShowFeedbackModal(true)} type="button">
               <AlertTriangle size={12} className={styles.footerLinkIcon} />
               <span>{language === "th" ? "แจ้งปัญหาการใช้งาน / ข้อเสนอแนะ" : "Report Bug / Feedback"}</span>
-            </Link>
+            </button>
           </div>
         </div>
       </footer>
+
+      {showFeedbackModal && <FeedbackModal language={language} onClose={() => setShowFeedbackModal(false)} />}
 
       <ScheduleSeedModal
         courses={selected}
@@ -1458,14 +1726,9 @@ export default function Planner() {
             </div>
             <div className={styles.modalBody}>
               <p>
-                {limitType === "classes"
-                  ? (language === "th"
-                      ? "คุณลงทะเบียนเรียนได้ไม่เกิน 7 รายวิชาต่อภาคเรียน"
-                      : "You can register for a maximum of 7 classes per semester.")
-                  : (language === "th"
-                      ? "คุณลงทะเบียนเรียนได้ไม่เกิน 21 หน่วยกิตต่อภาคเรียน"
-                      : "You can register for a maximum of 21 credits per semester.")
-                }
+                {language === "th"
+                  ? "คุณลงทะเบียนเรียนได้ไม่เกิน 21 หน่วยกิตต่อภาคเรียน"
+                  : "You can register for a maximum of 21 credits per semester."}
               </p>
             </div>
             <div className={styles.modalFooter}>

@@ -1,0 +1,11 @@
+.shell { min-height: 100vh; padding: 24px; display: grid; place-items: center; background: var(--paper); }
+.card { width: min(100%, 520px); padding: 38px; border: 1px solid var(--line); border-radius: 18px; background: white; box-shadow: 0 18px 52px rgba(23,32,29,.09); text-align: center; }
+.mark { width: 44px; height: 44px; margin: 0 auto 22px; display: grid; place-items: center; border-radius: 10px 10px 10px 3px; color: white; background: var(--tu-red); font: 800 13px Georgia, serif; }
+.card > svg { color: var(--tu-red); }
+.card h1 { margin: 15px 0 8px; font-size: 26px; }
+.card p { margin: 0 auto 24px; max-width: 410px; color: var(--muted); font-size: 14px; line-height: 1.65; }
+.actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; }
+.actions a, .actions button { min-height: 42px; padding: 0 16px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--tu-red); border-radius: 8px; color: white; background: var(--tu-red); font-size: 13px; font-weight: 800; }
+.actions button { color: var(--tu-red); background: white; }
+.spinner { animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }

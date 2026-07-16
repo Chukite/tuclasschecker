@@ -58,7 +58,10 @@ function course(code: string, id: string, name: string, academicYear = 2569): Co
     credits: "3",
     studyTime: "MON 09:30-12:30 SC101",
     testTime: "",
+    campusId: 2,
     campus: "RANGSIT",
+    levelName: "Undergraduate",
+    courseDetails: "Expanded course description",
     instructor: "Instructor",
     capacity: 30,
     enrolled: 0,
@@ -303,6 +306,58 @@ describe("Planner full-search cancellation", () => {
 
     const endTimeFilter = screen.getByRole("combobox", { name: "ถึง" });
     expect(within(endTimeFilter).getByRole("option", { name: "22:00" })).toBeInTheDocument();
+  });
+
+  it("filters by campus through the API and shows expanded course information", async () => {
+    const rangsit = course("AA", "rangsit", "Rangsit course");
+    const lampang = { ...course("AA", "lampang", "Lampang course"), campusId: 3, campus: "ศูนย์ลำปาง" };
+    fetchMock.mockImplementation((input: RequestInfo | URL) => (
+      queryFrom(input).get("campusId") === "3"
+        ? Promise.resolve(response([lampang]))
+        : Promise.resolve(response([rangsit, lampang]))
+    ));
+    await renderSearchPlanner();
+
+    startSearch("AA");
+    await screen.findByText("Rangsit course");
+    fireEvent.change(screen.getByRole("combobox", { name: "ศูนย์การศึกษา" }), { target: { value: "3" } });
+
+    await waitFor(() => expect(fetchMock.mock.calls.some(([input]) => queryFrom(input).get("campusId") === "3")).toBe(true));
+    expect(await screen.findByText("Lampang course")).toBeInTheDocument();
+    expect(screen.queryByText("Rangsit course")).not.toBeInTheDocument();
+    expect(screen.getAllByText("ศูนย์ลำปาง").length).toBeGreaterThan(1);
+    fireEvent.click(screen.getByText("ข้อมูลเพิ่มเติม"));
+    expect(screen.getByText("Expanded course description")).toBeInTheDocument();
+  });
+
+  it("allows more than seven courses while keeping the 21-credit cap", async () => {
+    const courses = Array.from({ length: 9 }, (_, index) => ({
+      ...course(`A${index}`, `course-${index}`, `Course ${index}`),
+      credits: "2",
+    }));
+    fetchMock.mockResolvedValue(response(courses));
+    await renderSearchPlanner();
+
+    startSearch("AA");
+    await screen.findByText("Course 0");
+    fireEvent.click(screen.getByRole("button", { name: /แสดงเพิ่มเติม/ }));
+    screen.getAllByRole("button", { name: "เพิ่มลงตาราง" }).slice(0, 8).forEach((button) => fireEvent.click(button));
+
+    expect(screen.queryByText(/ไม่เกิน 7 รายวิชา/)).not.toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: "เลือกแล้ว" })).toHaveLength(8);
+  });
+
+  it("still blocks additions above 21 credits", async () => {
+    const courses = Array.from({ length: 8 }, (_, index) => course(`B${index}`, `credit-${index}`, `Credit course ${index}`));
+    fetchMock.mockResolvedValue(response(courses));
+    await renderSearchPlanner();
+
+    startSearch("BB");
+    await screen.findByText("Credit course 0");
+    fireEvent.click(screen.getByRole("button", { name: /แสดงเพิ่มเติม/ }));
+    screen.getAllByRole("button", { name: "เพิ่มลงตาราง" }).forEach((button) => fireEvent.click(button));
+
+    expect(screen.getByText("คุณลงทะเบียนเรียนได้ไม่เกิน 21 หน่วยกิตต่อภาคเรียน")).toBeInTheDocument();
   });
 
   it("requires confirmation before changing an already selected course section", async () => {

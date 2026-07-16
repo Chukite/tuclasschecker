@@ -64,6 +64,7 @@ export async function signUp(email: string, password: string) {
   requireConfiguration();
   await account.create({ userId: ID.unique(), email, password });
   await account.createEmailPasswordSession({ email, password });
+  await account.createVerification({ url: `${window.location.origin}/verify-email` });
   return account.get();
 }
 
@@ -76,6 +77,21 @@ export async function signIn(email: string, password: string) {
 export async function signOut() {
   requireConfiguration();
   await account.deleteSession({ sessionId: "current" });
+}
+
+export async function createAdminJwt() {
+  requireConfiguration();
+  return account.createJWT({ duration: 3_600 });
+}
+
+export async function sendEmailVerification() {
+  requireConfiguration();
+  return account.createVerification({ url: `${window.location.origin}/verify-email` });
+}
+
+export async function confirmEmailVerification(userId: string, secret: string) {
+  requireConfiguration();
+  return account.updateVerification({ userId, secret });
 }
 
 export async function requestPasswordRecovery(email: string) {

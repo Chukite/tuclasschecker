@@ -288,64 +288,8 @@
   .container { padding-left: 42px; padding-right: 42px; }
   .header, .main { max-width: 1320px; }
   .subtitle { font-size: 17px; }
-  .devCard p, .donateDesc, .bugDesc { font-size: 15px; }
+  .devCard p, .donateDesc { font-size: 15px; }
   .devCard h2 { font-size: 23px; }
   .donationDetails h3 { font-size: 25px; }
   .freeNotice { font-size: 14px; }
-  .bugLinkValue { font-size: 14px; }
-}
-
-.bugCard {
-  position: relative;
-  margin: 0 0 24px;
-  padding: 21px 24px 20px;
-  border-left: 4px solid var(--blue);
-  background: #f0f4f8;
-  border-radius: 0 8px 8px 0;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-.bugCard:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(0, 59, 112, 0.08);
-}
-.bugDesc {
-  margin: 0 0 16px;
-  color: #55605a;
-  font-size: 13px;
-  line-height: 1.55;
-}
-.bugLinks {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.bugLink {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 14px;
-  border: 1px solid #cfd6d1;
-  border-radius: 7px;
-  background: #fff;
-  color: #26302c;
-  transition: all 0.2s ease;
-  width: fit-content;
-}
-.bugLink:hover {
-  border-color: var(--blue);
-  color: var(--blue);
-  background: #f4f8fc;
-  transform: translateX(4px);
-}
-.bugLinkLabel {
-  font-size: 11px;
-  color: #77817c;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: .05em;
-}
-.bugLinkValue {
-  font-size: 13px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-weight: 600;
 }

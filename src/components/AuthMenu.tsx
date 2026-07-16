@@ -36,6 +36,12 @@ export default function AuthMenu({ language, user, isLoading, onAuthenticated, o
   const wasOpenRef = useRef(false);
 
   useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("admin") !== "login") return;
+    const frame = window.requestAnimationFrame(() => setIsOpen(true));
+    return () => window.cancelAnimationFrame(frame);
+  }, []);
+
+  useEffect(() => {
     if (!isOpen) return;
     const handleDialogKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape" && !isSubmitting) {
@@ -96,6 +102,9 @@ export default function AuthMenu({ language, user, isLoading, onAuthenticated, o
       await onAuthenticated(nextUser);
       setPassword("");
       setIsOpen(false);
+      if (new URLSearchParams(window.location.search).get("admin") === "login") {
+        window.location.assign("/admin");
+      }
     } catch (submitError) {
       setError(submitError instanceof Error ? submitError.message : "Authentication failed");
     } finally {

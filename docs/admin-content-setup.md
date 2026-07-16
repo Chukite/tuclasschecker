@@ -1,0 +1,103 @@
+# Admin content, supporter, notification, and feedback setup
+
+This feature keeps all Appwrite content-table reads and writes behind Next.js route handlers. Browser clients do not receive the Appwrite API key, Discord webhook, administrator allowlist, audit fields, or general table permissions.
+
+## Required environment variables
+
+```env
+# Server-side administrator authorization (server only)
+ADMIN_EMAIL=vy155692@gmail.com
+ADMIN_USER_ID=
+
+# Discord secret (server only)
+DISCORD_FEEDBACK_WEBHOOK_URL=https://discord.com/api/webhooks/...
+
+# Optional secret used to pseudonymize feedback rate-limit identifiers
+FEEDBACK_RATE_LIMIT_SECRET=generate-a-long-random-value
+
+# Appwrite server integration (APPWRITE_API_KEY is secret)
+APPWRITE_ENDPOINT=https://sgp.cloud.appwrite.io/v1
+APPWRITE_PROJECT_ID=...
+APPWRITE_API_KEY=...
+APPWRITE_DATABASE_ID=tu_classes
+APPWRITE_NOTIFICATIONS_TABLE_ID=site_notifications
+APPWRITE_DONOR_SHOUTOUTS_TABLE_ID=donor_shoutouts
+```
+
+`ADMIN_EMAIL`, `ADMIN_USER_ID`, `APPWRITE_API_KEY`, `DISCORD_FEEDBACK_WEBHOOK_URL`, and `FEEDBACK_RATE_LIMIT_SECRET` must never use a `NEXT_PUBLIC_` prefix. The endpoint and project ID are also used by the existing Appwrite browser client and are not credentials; the API key and webhook URL are secrets.
+
+## Appwrite authentication setup
+
+1. Enable Email/Password authentication.
+2. Add the production hostname and local development hostname as Web platforms.
+3. Allow the verification callback URL `/verify-email` for those registered hostnames. Signup now sends an Appwrite verification email and the callback completes `updateVerification` in the browser.
+4. Create or identify the administrator Appwrite account, verify its email, and set `ADMIN_EMAIL` to its normalized email.
+5. Recommended: copy the stable Appwrite user `$id` into `ADMIN_USER_ID`. When configured, both the verified email and user ID must match.
+6. The admin signs in at `/admin/login`. `/admin` itself returns the application 404 page unless the short-lived HttpOnly admin cookie is valid.
+
+Appwrite JWTs are generated from an existing browser session, exchanged through `/api/admin/session`, and revalidated against `GET /account` on every protected page/API request. The admin dashboard refreshes the JWT periodically. Logging out or expiration invalidates access.
+
+The two content tables can be created idempotently from the schema below with `pnpm setup:content-tables`. The script reads server credentials from the environment or `.env.local`, never prints them, enforces row security with an empty client permission list, and waits for each schema resource to become available.
+
+## `site_notifications` table
+
+Create the table with **Row security enabled** and no table-level permissions for `Any`, `Guests`, or `Users`.
+
+| Column | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `title_th` | varchar(160) | yes | Thai title |
+| `title_en` | varchar(160) | no | English title |
+| `body_th` | longtext | yes | Thai body |
+| `body_en` | longtext | no | English body |
+| `severity` | enum | yes | `info`, `success`, `warning`, `critical` |
+| `placement` | enum | yes | `banner`, `notification-center` |
+| `is_published` | boolean | yes | no default required |
+| `is_dismissible` | boolean | yes | no default required |
+| `starts_at` | datetime | no | ISO date/time |
+| `ends_at` | datetime | no | ISO date/time |
+| `created_by` | varchar(36) | yes | internal Appwrite user ID |
+| `updated_by` | varchar(36) | yes | internal Appwrite user ID |
+
+Add a key index on `is_published`. Appwrite's `$createdAt` and `$updatedAt` fields provide record timestamps.
+
+## `donor_shoutouts` table
+
+Create the table with **Row security enabled** and no table-level permissions for `Any`, `Guests`, or `Users`.
+
+| Column | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `display_name` | varchar(100) | yes | consented public name or internal name when anonymous |
+| `message` | longtext | no | public message; suppressed when anonymous |
+| `donation_label` | varchar(100) | no | public label, never a required amount |
+| `donated_at` | datetime | no | optional donation date |
+| `is_anonymous` | boolean | yes | public API replaces the name and suppresses the message |
+| `is_published` | boolean | yes | draft/public state |
+| `display_order` | integer | yes | lower values appear first; range `-10000..10000` |
+| `created_by` | varchar(36) | yes | internal Appwrite user ID |
+| `updated_by` | varchar(36) | yes | internal Appwrite user ID |
+
+Add a key index on `is_published`. Sorting by `display_order` is completed on the server after the filtered read.
+
+## Permissions and API key
+
+- Leave both content tables without client table permissions. Rows are created with an explicit empty permission list.
+- Grant the server API key only the database/table/row scopes needed to read, create, update, and delete rows in the configured database. Do not grant user-management or unrelated project scopes.
+- Public users read sanitized DTOs only through `/api/public/notifications` and `/api/public/donor-shoutouts`.
+- Admin reads and mutations use `/api/admin/*`; every handler calls `requireAdmin()` independently before touching Appwrite.
+- Audit values are Appwrite user IDs and are removed from public responses.
+
+## Discord webhook and rate limiting
+
+Create a webhook in the private Discord channel that should receive feedback and store it only in `DISCORD_FEEDBACK_WEBHOOK_URL`. The route uses an embed with `allowed_mentions.parse = []`, also inserts a zero-width separator after `@`, removes page query strings, and never forwards request headers or cookies.
+
+The default feedback limiter allows five accepted attempts per privacy-preserving identifier per ten minutes. It hashes the connecting address with `FEEDBACK_RATE_LIMIT_SECRET` and never logs the address or full message. The included store is process-local: it is suitable for development and a single long-lived server, but limits are not shared across serverless instances and reset on restart. For multi-instance production, replace the `FeedbackRateLimiter` implementation in `src/lib/feedback-rate-limit.ts` with a shared TTL store such as Redis/KV while preserving the interface.
+
+## Deployment checks
+
+1. Create both tables, columns, and indexes, then wait until every Appwrite column/index status is `available`.
+2. Configure production environment variables in the hosting provider; do not commit `.env.local`.
+3. Confirm the production and local hostnames exist as Appwrite Web platforms so verification, recovery, and browser sessions work.
+4. Verify the administrator email once, set the stable user ID allowlist, and sign in through `/admin/login`.
+5. Create draft records, preview them, publish them, and check the public planner and `/credit` page in Thai and English.
+6. Send one non-sensitive test feedback message and confirm the private Discord channel receives it without pinging mentions.
+7. Run `pnpm lint`, `pnpm test`, and `pnpm build` before release.
