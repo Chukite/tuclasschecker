@@ -79,7 +79,7 @@ const TIMETABLE_START_MINUTES = 8 * 60;
 const TIMETABLE_END_MINUTES = 21 * 60 + 30;
 const TIMETABLE_PERIOD_MINUTES = 90;
 // TU periods run back-to-back in 90-minute blocks from 08:00; the final period ends at 21:30,
-// which stays the unlabelled right edge of the timetable.
+// which is rendered as the right-edge label of the timetable.
 const TIMETABLE_LABELS = Array.from(
   { length: (TIMETABLE_END_MINUTES - TIMETABLE_START_MINUTES) / TIMETABLE_PERIOD_MINUTES },
   (_, index) => TIMETABLE_START_MINUTES + index * TIMETABLE_PERIOD_MINUTES,
@@ -1600,9 +1600,10 @@ export default function Planner() {
               <div className={styles.weekScroll} ref={scheduleRef}>
                 <div className={styles.timelineHeader}>
                   <span className={styles.timelineCorner} aria-label={language === "th" ? "วัน / เวลา" : "Day / time"} />
-                  <div className={styles.timeHeader}>{TIMETABLE_LABELS.map((minutes, index) => {
+                  <div className={styles.timeHeader}>{TIMETABLE_BOUNDARIES.map((minutes, index) => {
                     const position = timetablePosition(minutes);
-                    return <span className={styles.timeLabel} key={minutes} style={{ left: `${position}%`, transform: index === 0 ? "none" : "translateX(-50%)" }}>{formatTimelineTime(minutes)}</span>;
+                    const transform = index === 0 ? "none" : index === TIMETABLE_BOUNDARIES.length - 1 ? "translateX(-100%)" : "translateX(-50%)";
+                    return <span className={styles.timeLabel} key={minutes} style={{ left: `${position}%`, transform }}>{formatTimelineTime(minutes)}</span>;
                   })}
                     {TIMETABLE_BOUNDARIES.slice(1, -1).map((minutes) => <span aria-hidden="true" className={styles.timeGridLine} key={`header-line-${minutes}`} style={{ left: `${timetablePosition(minutes)}%` }} />)}
                   </div>
