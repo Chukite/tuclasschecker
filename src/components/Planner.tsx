@@ -78,9 +78,9 @@ const TIMELINE_HOURS = (END_MINUTES - START_MINUTES) / 60;
 const TIMETABLE_START_MINUTES = 8 * 60;
 const TIMETABLE_END_MINUTES = 22 * 60;
 const TIMETABLE_TICK_MINUTES = 90;
-// Labels sit in the centre of each 90-minute timetable column. The last grid edge is 22:00.
+// Include the final 21:30 label; its shortened final column ends at 22:00.
 const TIMETABLE_LABELS = Array.from(
-  { length: Math.floor((TIMETABLE_END_MINUTES - TIMETABLE_START_MINUTES) / TIMETABLE_TICK_MINUTES) },
+  { length: Math.ceil((TIMETABLE_END_MINUTES - TIMETABLE_START_MINUTES) / TIMETABLE_TICK_MINUTES) },
   (_, index) => TIMETABLE_START_MINUTES + index * TIMETABLE_TICK_MINUTES,
 );
 const TIMETABLE_BOUNDARIES = [...TIMETABLE_LABELS, TIMETABLE_END_MINUTES];
