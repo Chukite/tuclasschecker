@@ -202,6 +202,21 @@ describe("Planner local-first persistence", () => {
     expect(screen.getByTestId("seed-modal-mode")).toHaveTextContent("import");
   });
 
+  it("aligns half-hour meetings against an hourly timetable scale", async () => {
+    seedLocal(undefined, [fixtures.guestCourse as PlannedCourse]);
+
+    const { container } = await renderPlanner();
+    const labels = Array.from(container.querySelectorAll('[class*="timeLabel"]'), (label) => label.textContent);
+    const classBlock = screen.getByText("09:30–12:30").closest("div");
+
+    expect(labels).toEqual([
+      "08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00",
+      "15:00", "16:00", "17:00", "18:00", "19:00", "20:00", "21:00",
+    ]);
+    expect(Number.parseFloat(classBlock?.style.left ?? "")).toBeCloseTo((90 / 840) * 100, 4);
+    expect(Number.parseFloat(classBlock?.style.width ?? "")).toBeCloseTo((180 / 840) * 100, 4);
+  });
+
   it("saves guest schedule changes in the guest namespace", async () => {
     await renderPlanner();
 

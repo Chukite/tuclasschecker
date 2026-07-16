@@ -77,10 +77,10 @@ const ACKNOWLEDGEMENT_SESSION_PREFIX = "tu-class-check-acknowledged";
 const TIMELINE_HOURS = (END_MINUTES - START_MINUTES) / 60;
 const TIMETABLE_START_MINUTES = 8 * 60;
 const TIMETABLE_END_MINUTES = 22 * 60;
-const TIMETABLE_TICK_MINUTES = 90;
-// Include the final 21:30 label; its shortened final column ends at 22:00.
+const TIMETABLE_TICK_MINUTES = 60;
+// Label each full hour; the unlabelled right edge is the 22:00 boundary.
 const TIMETABLE_LABELS = Array.from(
-  { length: Math.ceil((TIMETABLE_END_MINUTES - TIMETABLE_START_MINUTES) / TIMETABLE_TICK_MINUTES) },
+  { length: (TIMETABLE_END_MINUTES - TIMETABLE_START_MINUTES) / TIMETABLE_TICK_MINUTES },
   (_, index) => TIMETABLE_START_MINUTES + index * TIMETABLE_TICK_MINUTES,
 );
 const TIMETABLE_BOUNDARIES = [...TIMETABLE_LABELS, TIMETABLE_END_MINUTES];
@@ -93,6 +93,10 @@ function formatTime(minutes: number) {
 
 function formatTimelineTime(minutes: number) {
   return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
+}
+
+function timetablePosition(minutes: number) {
+  return ((minutes - TIMETABLE_START_MINUTES) / (TIMETABLE_END_MINUTES - TIMETABLE_START_MINUTES)) * 100;
 }
 
 function sectionProgramLabel(course: Pick<Course, "levelName">, language: Language) {
@@ -1596,10 +1600,10 @@ export default function Planner() {
                 <div className={styles.timelineHeader}>
                   <span className={styles.timelineCorner} aria-label={language === "th" ? "วัน / เวลา" : "Day / time"} />
                   <div className={styles.timeHeader}>{TIMETABLE_LABELS.map((minutes, index) => {
-                    const position = ((minutes - TIMETABLE_START_MINUTES) / (TIMETABLE_END_MINUTES - TIMETABLE_START_MINUTES)) * 100;
+                    const position = timetablePosition(minutes);
                     return <span className={styles.timeLabel} key={minutes} style={{ left: `${position}%`, transform: index === 0 ? "none" : "translateX(-50%)" }}>{formatTimelineTime(minutes)}</span>;
                   })}
-                    {TIMETABLE_BOUNDARIES.slice(1, -1).map((minutes) => <span aria-hidden="true" className={styles.timeGridLine} key={`header-line-${minutes}`} style={{ left: `${((minutes - TIMETABLE_START_MINUTES) / (TIMETABLE_END_MINUTES - TIMETABLE_START_MINUTES)) * 100}%` }} />)}
+                    {TIMETABLE_BOUNDARIES.slice(1, -1).map((minutes) => <span aria-hidden="true" className={styles.timeGridLine} key={`header-line-${minutes}`} style={{ left: `${timetablePosition(minutes)}%` }} />)}
                   </div>
                 </div>
                 <div className={styles.timelineBody}>
@@ -1608,15 +1612,15 @@ export default function Planner() {
                     return <div className={styles.dayRow} key={day}>
                       <div className={styles.dayLabel}><small>{dayIndex + 1}</small><strong>{day}</strong></div>
                       <div className={styles.dayTrack}>
-                    {TIMETABLE_BOUNDARIES.slice(1, -1).map((minutes) => <span aria-hidden="true" className={styles.timeGridLine} key={`day-${dayIndex}-line-${minutes}`} style={{ left: `${((minutes - TIMETABLE_START_MINUTES) / (TIMETABLE_END_MINUTES - TIMETABLE_START_MINUTES)) * 100}%` }} />)}
+                    {TIMETABLE_BOUNDARIES.slice(1, -1).map((minutes) => <span aria-hidden="true" className={styles.timeGridLine} key={`day-${dayIndex}-line-${minutes}`} style={{ left: `${timetablePosition(minutes)}%` }} />)}
                     {dayMeetings.map((meeting) => {
                       const courseIndex = activeCourses.findIndex((course) => course.id === meeting.courseId);
                       const course = activeCourses[courseIndex];
                       const visibleStart = Math.max(meeting.start, TIMETABLE_START_MINUTES);
                       const visibleEnd = Math.min(meeting.end, TIMETABLE_END_MINUTES);
                       if (visibleEnd <= visibleStart) return null;
-                      const left = ((visibleStart - TIMETABLE_START_MINUTES) / (TIMETABLE_END_MINUTES - TIMETABLE_START_MINUTES)) * 100;
-                      const blockWidth = ((visibleEnd - visibleStart) / (TIMETABLE_END_MINUTES - TIMETABLE_START_MINUTES)) * 100;
+                      const left = timetablePosition(visibleStart);
+                      const blockWidth = timetablePosition(visibleEnd) - left;
                       const overlapping = dayMeetings.filter((other) => meeting.start < other.end && other.start < meeting.end);
                       const slot = overlapping.findIndex((other) => other.courseId === meeting.courseId && other.start === meeting.start);
                       const laneHeight = 100 / overlapping.length;
