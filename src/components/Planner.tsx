@@ -32,6 +32,7 @@ import {
   X,
 } from "lucide-react";
 import AuthMenu from "@/components/AuthMenu";
+import AcknowledgementModal from "@/components/AcknowledgementModal";
 import FeedbackModal from "@/components/FeedbackModal";
 import HowToModal from "@/components/HowToModal";
 import { NotificationBanners, NotificationCenter, usePublicNotifications } from "@/components/PublicNotifications";
@@ -68,9 +69,11 @@ const CAMPUSES = [
 ];
 const START_MINUTES = 8 * 60;
 const END_MINUTES = 22 * 60;
+const FULL_DAY_MINUTES = 24 * 60;
 const SUGGESTION_MIN_LENGTH = 4;
 const CLOUD_SAVE_DEBOUNCE_MS = 2_500;
 const HOW_TO_STORAGE_KEY = "tu-class-check-hide-how-to";
+const ACKNOWLEDGEMENT_SESSION_PREFIX = "tu-class-check-acknowledged";
 const TIMELINE_HOURS = (END_MINUTES - START_MINUTES) / 60;
 // Each label names the hour column it sits above; the final grid edge is 22:00.
 const HOURS = Array.from({ length: TIMELINE_HOURS }, (_, index) => index + START_MINUTES / 60);
@@ -79,6 +82,14 @@ const END_TIME_OPTIONS = Array.from({ length: TIMELINE_HOURS }, (_, index) => ST
 
 function formatTime(minutes: number) {
   return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:00`;
+}
+
+function sectionProgramLabel(course: Pick<Course, "levelName">, language: Language) {
+  const level = course.levelName?.toLowerCase() || "";
+  if (level.includes("siit")) return "SIIT";
+  if (level.includes("พิเศษ") || level.includes("special")) return language === "th" ? "โครงการพิเศษ" : "Special";
+  if (level.includes("ปกติ") || level.includes("regular")) return language === "th" ? "โครงการปกติ" : "Regular";
+  return "";
 }
 
 function courseSectionKey(course: Pick<Course, "code" | "academicYear" | "semester">) {
@@ -506,6 +517,8 @@ export default function Planner() {
   const [syncState, setSyncState] = useState<"local" | "saving" | "saved" | "error">("local");
   const [showSeedModal, setShowSeedModal] = useState(false);
   const [showHowToModal, setShowHowToModal] = useState(false);
+  const [showAcknowledgementModal, setShowAcknowledgementModal] = useState(false);
+  const [hasResolvedAcknowledgement, setHasResolvedAcknowledgement] = useState(false);
   const [showFeedbackModal, setShowFeedbackModal] = useState(false);
   const [dontShowHowToAgain, setDontShowHowToAgain] = useState(false);
   const [seedModalMode, setSeedModalMode] = useState<"export" | "import">("export");
@@ -513,7 +526,7 @@ export default function Planner() {
   const [calendarStart, setCalendarStart] = useState("");
   const [calendarEnd, setCalendarEnd] = useState("");
   const [calendarExportError, setCalendarExportError] = useState("");
-  const [searchDayFilter, setSearchDayFilter] = useState<number | "all">("all");
+  const [searchDayFilters, setSearchDayFilters] = useState<number[]>([]);
   const [searchCampusFilter, setSearchCampusFilter] = useState<number | "all">("all");
   const [searchLevelFilter, setSearchLevelFilter] = useState<string>("all");
   const [searchStartFilter, setSearchStartFilter] = useState(START_MINUTES);
@@ -527,6 +540,7 @@ export default function Planner() {
   const syncGeneration = useRef(0);
   const activeSearchController = useRef<AbortController | null>(null);
   const activeSearchId = useRef(0);
+  const acknowledgementOwner = useRef<string | null>(null);
   const t = copy[language];
   const semester = activePlanTerm;
   const isSectionSearch = isSectionQuery(searchTerm);
@@ -551,7 +565,6 @@ export default function Planner() {
       setActivePlanTerm(guest.activePlanTerm);
       const hasHiddenHowTo = window.localStorage.getItem(HOW_TO_STORAGE_KEY) === "true";
       setDontShowHowToAgain(hasHiddenHowTo);
-      setShowHowToModal(!hasHiddenHowTo);
       setHasLoaded(true);
     });
     return () => window.cancelAnimationFrame(frame);
@@ -560,6 +573,25 @@ export default function Planner() {
   useEffect(() => {
     document.documentElement.lang = language;
   }, [language]);
+
+  useEffect(() => {
+    if (!hasLoaded || isAuthLoading) return;
+    const owner = user?.$id || "guest";
+    if (acknowledgementOwner.current === owner) return;
+    const key = `${ACKNOWLEDGEMENT_SESSION_PREFIX}:${owner}`;
+    acknowledgementOwner.current = owner;
+    const frame = window.requestAnimationFrame(() => {
+      if (window.sessionStorage.getItem(key) === "true") {
+        setShowAcknowledgementModal(false);
+        setShowHowToModal(!window.localStorage.getItem(HOW_TO_STORAGE_KEY));
+      } else {
+        setShowHowToModal(false);
+        setShowAcknowledgementModal(true);
+      }
+      setHasResolvedAcknowledgement(true);
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [hasLoaded, isAuthLoading, user]);
 
   useEffect(() => {
     if (!showCalendarModal) return;
@@ -598,6 +630,7 @@ export default function Planner() {
   }, [selected, activePlanYear, activePlanTerm, language, hasLoaded, user]);
 
   async function synchronizeUser(nextUser: AuthUser) {
+    setHasResolvedAcknowledgement(false);
     const accountId = nextUser.$id;
     const generation = syncGeneration.current + 1;
     syncGeneration.current = generation;
@@ -829,7 +862,7 @@ export default function Planner() {
   }, [activeCourses, sectionsByCourse]);
 
   const meetings = useMemo(() => activeCourses.flatMap(parseMeetings), [activeCourses]);
-  const hasSearchFilter = searchCampusFilter !== "all" || searchDayFilter !== "all" || searchStartFilter !== START_MINUTES || searchEndFilter !== END_MINUTES || searchLevelFilter !== "all";
+  const hasSearchFilter = searchCampusFilter !== "all" || searchDayFilters.length > 0 || searchStartFilter !== START_MINUTES || searchEndFilter !== END_MINUTES || searchLevelFilter !== "all";
   const filteredResults = useMemo(() => {
     if (!hasSearchFilter) return results;
     return results.filter((course) => (
@@ -838,19 +871,19 @@ export default function Planner() {
         parseMeetings(course).some((meeting) => (
           (searchCampusFilter === "all" || course.campusId === searchCampusFilter)
           &&
-          (searchDayFilter === "all" || meeting.day === searchDayFilter)
+          (searchDayFilters.length === 0 || searchDayFilters.includes(meeting.day))
           && meeting.start < searchEndFilter
           && meeting.end > searchStartFilter
         )) || (
           parseMeetings(course).length === 0
           && (searchCampusFilter === "all" || course.campusId === searchCampusFilter)
-          && searchDayFilter === "all"
+          && searchDayFilters.length === 0
           && searchStartFilter === START_MINUTES
           && searchEndFilter === END_MINUTES
         )
       )
     ));
-  }, [results, hasSearchFilter, searchCampusFilter, searchDayFilter, searchStartFilter, searchEndFilter, searchLevelFilter]);
+  }, [results, hasSearchFilter, searchCampusFilter, searchDayFilters, searchStartFilter, searchEndFilter, searchLevelFilter]);
   const exams = useMemo(() => activeCourses.flatMap(parseExams), [activeCourses]);
   const conflicts = useMemo(() => findConflicts(activeCourses), [activeCourses]);
   const quotaCourses = useMemo(() => activeCourses.filter(courseNeedsQuotaCheck), [activeCourses]);
@@ -896,7 +929,7 @@ export default function Planner() {
   function resetSearchFilter() {
     setSearchCampusFilter("all");
     setSearchLevelFilter("all");
-    setSearchDayFilter("all");
+    setSearchDayFilters([]);
     setSearchStartFilter(START_MINUTES);
     setSearchEndFilter(END_MINUTES);
   }
@@ -909,6 +942,10 @@ export default function Planner() {
   function updateSearchEnd(nextEnd: number) {
     setSearchEndFilter(nextEnd);
     if (nextEnd <= searchStartFilter) setSearchStartFilter(Math.max(START_MINUTES, nextEnd - 60));
+  }
+
+  function toggleSearchDay(day: number) {
+    setSearchDayFilters((current) => current.includes(day) ? current.filter((item) => item !== day) : [...current, day]);
   }
 
   async function runSearch(
@@ -1231,6 +1268,8 @@ export default function Planner() {
             language={language}
             onAuthenticated={synchronizeUser}
             onSignedOut={(signedOutUserId) => {
+              setHasResolvedAcknowledgement(false);
+              if (signedOutUserId) window.sessionStorage.removeItem(`${ACKNOWLEDGEMENT_SESSION_PREFIX}:${signedOutUserId}`);
               syncGeneration.current += 1;
               cloudOwner.current = null;
               lastCloudSnapshot.current = null;
@@ -1281,7 +1320,11 @@ export default function Planner() {
         </div>
       </header>
 
-      <NotificationBanners {...publicNotifications} language={language} />
+      <NotificationBanners
+        dismiss={publicNotifications.dismiss}
+        language={language}
+        notifications={isAuthLoading || !hasResolvedAcknowledgement || showAcknowledgementModal || showHowToModal ? [] : publicNotifications.notifications}
+      />
 
       <main id="top">
         <section className={styles.hero}>
@@ -1376,8 +1419,8 @@ export default function Planner() {
                   <div className={styles.searchDayGroup}>
                     <span className={styles.filterLabel}>{t.filterDay}</span>
                     <div className={styles.dayFilterList} role="group" aria-label={t.filterDay}>
-                      <button aria-pressed={searchDayFilter === "all"} className={searchDayFilter === "all" ? styles.activeFilterDay : ""} onClick={() => setSearchDayFilter("all")} type="button">{t.allDays}</button>
-                      {days.map((day, dayIndex) => <button aria-pressed={searchDayFilter === dayIndex} className={searchDayFilter === dayIndex ? styles.activeFilterDay : ""} key={day} onClick={() => setSearchDayFilter(dayIndex)} type="button">{day}</button>)}
+                      <button aria-pressed={searchDayFilters.length === 0} className={searchDayFilters.length === 0 ? styles.activeFilterDay : ""} onClick={() => setSearchDayFilters([])} type="button">{t.allDays}</button>
+                      {days.map((day, dayIndex) => <button aria-pressed={searchDayFilters.includes(dayIndex)} className={searchDayFilters.includes(dayIndex) ? styles.activeFilterDay : ""} key={day} onClick={() => toggleSearchDay(dayIndex)} type="button">{day}</button>)}
                     </div>
                   </div>
                   <div className={styles.searchTimeGroup}>
@@ -1403,6 +1446,10 @@ export default function Planner() {
                         />
                       </label>
                     </div>
+                    <div className={styles.timeRangeVisual} aria-hidden="true">
+                      <div className={styles.timeRangeRail}><span style={{ left: `${(searchStartFilter / FULL_DAY_MINUTES) * 100}%`, right: `${100 - (searchEndFilter / FULL_DAY_MINUTES) * 100}%` }}><i /><i /></span></div>
+                      <div><small>00:00</small><b style={{ left: `${(searchStartFilter / FULL_DAY_MINUTES) * 100}%` }}>{formatTime(searchStartFilter)}</b><b style={{ left: `${(searchEndFilter / FULL_DAY_MINUTES) * 100}%` }}>{formatTime(searchEndFilter)}</b><small>24:00</small></div>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -1424,21 +1471,21 @@ export default function Planner() {
                 const isSelected = activeCourses.some((item) => item.id === course.id);
                 const hasSelectedCode = activeCourses.some((item) => item.code === course.code);
                 return <article className={`${styles.courseResult} ${isSelected ? styles.resultSelected : ""}`} key={course.id}>
-                  <div className={styles.courseTop}><div><strong>{course.code}</strong><span>{t.section} {course.section}</span></div></div>
+                  <div className={styles.courseTop}><div><strong>{course.code}</strong><span>{t.section} {course.section}{sectionProgramLabel(course, language) ? ` · ${sectionProgramLabel(course, language)}` : ""}</span></div></div>
                   <h4>{language === "th" ? course.nameTh || course.nameEn : course.nameEn || course.nameTh}</h4>
+                  {course.revisionCode && <p className={styles.courseCurriculum}><strong>{t.revision}</strong>{course.revisionCode}{course.versionYear ? ` · ${course.versionYear}` : ""}</p>}
                   <div className={styles.courseMeta}>{course.studyTime ? <span><Clock3 size={14} />{course.studyTime.replace(/\n/g, " · ")}</span> : <span><Clock3 size={14} />—</span>}<span><GraduationCap size={14} />{course.credits} {t.credit}</span></div>
                   <div className={styles.courseFacts}>
                     {course.campus && <span><MapPin size={13} />{course.campus}</span>}
                     {course.levelName && <span><GraduationCap size={13} />{course.levelName}</span>}
                     {course.instructor && <span><BookOpen size={13} />{course.instructor.replace(/\n/g, " · ")}</span>}
                   </div>
-                  {(course.courseDetails || course.note || course.revisionCode || course.program || course.classSetDescription || course.quotaFlag || course.reserve) && <details className={styles.courseDetails}>
+                  {(course.courseDetails || course.note || course.program || course.classSetDescription || course.quotaFlag || course.reserve) && <details className={styles.courseDetails}>
                     <summary>{t.moreInfo}</summary>
                     <div>
                       {course.courseDetails && <p><strong>{t.courseDetailsLabel}</strong>{course.courseDetails}</p>}
                       {course.note && <p><strong>{t.noteLabel}</strong>{course.note}</p>}
                       {course.levelName && <p><strong>{t.level}</strong>{course.levelName}</p>}
-                      {course.revisionCode && <p><strong>{t.revision}</strong>{course.revisionCode}{course.versionYear ? ` · ${course.versionYear}` : ""}</p>}
                       {course.program && <p><strong>{t.programLabel}</strong>{course.program}</p>}
                       {(course.classSetDescription || course.classSet) && <p><strong>{t.classSetLabel}</strong>{course.classSetDescription || course.classSet}</p>}
                       {course.quotaFlag && (
@@ -1611,7 +1658,7 @@ export default function Planner() {
                     {hasMultipleSections && <div className={styles.sectionSwitch}>
                       <button aria-expanded={isPickerOpen} aria-controls={`sections-${course.id}`} className={styles.sectionSwitchButton} onClick={() => setSectionPickerCourse(isPickerOpen ? null : sectionKey)} type="button"><Repeat2 size={13} />{t.changeSection}<ChevronDown size={13} /></button>
                       {isPickerOpen && <div className={styles.sectionPicker} id={`sections-${course.id}`} role="group" aria-label={`${t.chooseSection}: ${course.code}`}>
-                        {sections.map((section) => <button className={section.id === course.id ? styles.activeSectionOption : ""} disabled={section.id === course.id} key={section.id} onClick={() => switchSection(course, section)} type="button"><strong>{t.section} {section.section}</strong><span>{section.studyTime ? section.studyTime.replace(/\n/g, " · ") : t.noClassTime}</span></button>)}
+                        {sections.map((section) => <button className={section.id === course.id ? styles.activeSectionOption : ""} disabled={section.id === course.id} key={section.id} onClick={() => switchSection(course, section)} type="button"><strong>{t.section} {section.section}{sectionProgramLabel(section, language) ? ` · ${sectionProgramLabel(section, language)}` : ""}</strong><span>{section.studyTime ? section.studyTime.replace(/\n/g, " · ") : t.noClassTime}</span></button>)}
                       </div>}
                     </div>}
                   </div>
@@ -1667,6 +1714,18 @@ export default function Planner() {
           } else {
             window.localStorage.removeItem(HOW_TO_STORAGE_KEY);
           }
+        }}
+      />
+
+      <AcknowledgementModal
+        isOpen={showAcknowledgementModal}
+        key={user?.$id || "guest"}
+        language={language}
+        onAccept={() => {
+          const owner = user?.$id || "guest";
+          window.sessionStorage.setItem(`${ACKNOWLEDGEMENT_SESSION_PREFIX}:${owner}`, "true");
+          setShowAcknowledgementModal(false);
+          if (!dontShowHowToAgain) setShowHowToModal(true);
         }}
       />
 

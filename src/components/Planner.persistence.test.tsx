@@ -133,14 +133,21 @@ function deferred<T>() {
 }
 
 async function renderPlanner(expectedUser = "guest") {
+  const expectedAuthChecks = appwrite.getCurrentUser.mock.calls.length + 1;
   const view = render(<Planner />);
   await waitFor(() => expect(screen.getByTestId("auth-user")).toHaveTextContent(expectedUser));
+  await waitFor(() => expect(appwrite.getCurrentUser).toHaveBeenCalledTimes(expectedAuthChecks));
+  await act(async () => { await Promise.resolve(); await Promise.resolve(); });
   return view;
 }
 
 describe("Planner local-first persistence", () => {
   beforeEach(() => {
     localStorage.clear();
+    sessionStorage.clear();
+    sessionStorage.setItem("tu-class-check-acknowledged:guest", "true");
+    sessionStorage.setItem("tu-class-check-acknowledged:account-a", "true");
+    sessionStorage.setItem("tu-class-check-acknowledged:account-b", "true");
     appwrite.getCurrentUser.mockReset().mockResolvedValue(null);
     appwrite.loadCloudSchedule.mockReset().mockResolvedValue(null);
     appwrite.saveCloudSchedule.mockReset().mockResolvedValue({ $updatedAt: "2026-07-15T00:00:00.000Z" });
@@ -165,7 +172,7 @@ describe("Planner local-first persistence", () => {
   it("shows the how-to guide on first visit and lets users reopen it", async () => {
     const view = await renderPlanner();
 
-    expect(screen.getByRole("alertdialog")).toBeInTheDocument();
+    expect(await screen.findByRole("alertdialog")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "ค้นหาให้ตรงปี ภาค และกลุ่ม" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "ถัดไป" }));
     expect(screen.getByRole("heading", { name: "เลือกชั้นปีและภาคเรียนก่อนเพิ่มวิชา" })).toBeInTheDocument();

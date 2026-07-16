@@ -117,6 +117,8 @@ describe("Planner full-search cancellation", () => {
 
   beforeEach(() => {
     localStorage.clear();
+    sessionStorage.clear();
+    sessionStorage.setItem("tu-class-check-acknowledged:guest", "true");
     appwrite.getCurrentUser.mockReset().mockResolvedValue(null);
     appwrite.loadCloudSchedule.mockReset().mockResolvedValue(null);
     appwrite.saveCloudSchedule.mockReset().mockResolvedValue({ $updatedAt: "2026-07-15T00:00:00.000Z" });
@@ -306,6 +308,38 @@ describe("Planner full-search cancellation", () => {
 
     const endTimeFilter = screen.getByRole("combobox", { name: "ถึง" });
     expect(within(endTimeFilter).getByRole("option", { name: "22:00" })).toBeInTheDocument();
+  });
+
+  it("allows more than one class day to be selected", async () => {
+    const monday = { ...course("AA", "monday", "Monday course"), studyTime: "MON 09:30-12:30 SC101" };
+    const tuesday = { ...course("AB", "tuesday", "Tuesday course"), studyTime: "TUE 09:30-12:30 SC101" };
+    fetchMock.mockResolvedValue(response([monday, tuesday]));
+    await renderSearchPlanner();
+
+    startSearch("AA");
+    await screen.findByText("Monday course");
+    fireEvent.click(screen.getByRole("button", { name: "จันทร์" }));
+    expect(screen.getByText("Monday course")).toBeInTheDocument();
+    expect(screen.queryByText("Tuesday course")).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "อังคาร" }));
+    expect(screen.getByText("Monday course")).toBeInTheDocument();
+    expect(screen.getByText("Tuesday course")).toBeInTheDocument();
+  });
+
+  it("shows curriculum below the course name and labels the section program", async () => {
+    fetchMock.mockResolvedValue(response([{
+      ...course("AA", "regular", "Program-labelled course"),
+      levelName: "ปริญญาตรี โครงการปกติ",
+      revisionCode: "2566",
+      versionYear: "2023",
+    }]));
+    await renderSearchPlanner();
+
+    startSearch("AA");
+    await screen.findByText("Program-labelled course");
+    expect(screen.getByText("หลักสูตร").parentElement).toHaveTextContent("2566 · 2023");
+    expect(screen.getByText(/กลุ่ม 910001 · โครงการปกติ/)).toBeInTheDocument();
   });
 
   it("filters by campus through the API and shows expanded course information", async () => {
