@@ -1,0 +1,318 @@
+"use client";
+
+import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import {
+  AlertTriangle,
+  ArrowDown,
+  ArrowUp,
+  BellRing,
+  Check,
+  Eye,
+  EyeOff,
+  HeartHandshake,
+  LayoutDashboard,
+  LoaderCircle,
+  LogOut,
+  Pencil,
+  Plus,
+  RefreshCw,
+  Save,
+  Trash2,
+  X,
+} from "lucide-react";
+import { createAdminJwt, signOut } from "@/lib/appwrite";
+import type { AdminDonorShoutout, AdminSiteNotification, NotificationPlacement, NotificationSeverity } from "@/lib/content-types";
+import styles from "./Admin.module.css";
+
+type Section = "dashboard" | "notifications" | "donors";
+type NotificationFilter = "active" | "scheduled" | "expired" | "draft" | "published";
+type NotificationDraft = {
+  titleTh: string;
+  titleEn: string;
+  bodyTh: string;
+  bodyEn: string;
+  severity: NotificationSeverity;
+  placement: NotificationPlacement;
+  isPublished: boolean;
+  isDismissible: boolean;
+  startsAt: string;
+  endsAt: string;
+};
+type DonorDraft = {
+  displayName: string;
+  message: string;
+  donationLabel: string;
+  donatedAt: string;
+  isAnonymous: boolean;
+  isPublished: boolean;
+  displayOrder: number;
+};
+
+const emptyNotification: NotificationDraft = { titleTh: "", titleEn: "", bodyTh: "", bodyEn: "", severity: "info", placement: "banner", isPublished: false, isDismissible: true, startsAt: "", endsAt: "" };
+const emptyDonor: DonorDraft = { displayName: "", message: "", donationLabel: "", donatedAt: "", isAnonymous: false, isPublished: false, displayOrder: 0 };
+
+function localDateTime(value?: string) {
+  if (!value) return "";
+  const date = new Date(value);
+  const offset = date.getTimezoneOffset() * 60_000;
+  return new Date(date.getTime() - offset).toISOString().slice(0, 16);
+}
+
+function isoDateTime(value: string) {
+  return value ? new Date(value).toISOString() : undefined;
+}
+
+function notificationDraft(record: AdminSiteNotification): NotificationDraft {
+  return { ...record, titleEn: record.titleEn || "", bodyEn: record.bodyEn || "", startsAt: localDateTime(record.startsAt), endsAt: localDateTime(record.endsAt) };
+}
+
+function donorDraft(record: AdminDonorShoutout): DonorDraft {
+  return { ...record, message: record.message || "", donationLabel: record.donationLabel || "", donatedAt: record.donatedAt?.slice(0, 10) || "" };
+}
+
+function notificationPayload(draft: NotificationDraft) {
+  return { ...draft, startsAt: isoDateTime(draft.startsAt), endsAt: isoDateTime(draft.endsAt) };
+}
+
+function donorPayload(draft: DonorDraft) {
+  return { ...draft, donatedAt: draft.donatedAt ? new Date(`${draft.donatedAt}T00:00:00`).toISOString() : undefined };
+}
+
+function statusOf(record: AdminSiteNotification, now = Date.now()): NotificationFilter {
+  if (!record.isPublished) return "draft";
+  if (record.startsAt && Date.parse(record.startsAt) > now) return "scheduled";
+  if (record.endsAt && Date.parse(record.endsAt) <= now) return "expired";
+  return "active";
+}
+
+async function api<T>(url: string, init?: RequestInit): Promise<T> {
+  const response = await fetch(url, init);
+  const body = response.status === 204 ? {} : await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error((body as { error?: string }).error || "Request failed.");
+  return body as T;
+}
+
+export default function AdminDashboard() {
+  const [section, setSection] = useState<Section>("dashboard");
+  const [notifications, setNotifications] = useState<AdminSiteNotification[]>([]);
+  const [donors, setDonors] = useState<AdminDonorShoutout[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState("");
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+  const [notificationFilter, setNotificationFilter] = useState<NotificationFilter>("active");
+  const [editingNotification, setEditingNotification] = useState<string | "new" | null>(null);
+  const [notificationForm, setNotificationForm] = useState<NotificationDraft>(emptyNotification);
+  const [editingDonor, setEditingDonor] = useState<string | "new" | null>(null);
+  const [donorForm, setDonorForm] = useState<DonorDraft>(emptyDonor);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError("");
+    try {
+      const [notificationResult, donorResult] = await Promise.all([
+        api<{ notifications: AdminSiteNotification[] }>("/api/admin/notifications"),
+        api<{ shoutouts: AdminDonorShoutout[] }>("/api/admin/donor-shoutouts"),
+      ]);
+      setNotifications(notificationResult.notifications);
+      setDonors(donorResult.shoutouts);
+    } catch (loadError) {
+      setError(loadError instanceof Error ? loadError.message : "Unable to load content.");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    const frame = window.requestAnimationFrame(() => void load());
+    return () => window.cancelAnimationFrame(frame);
+  }, [load]);
+  useEffect(() => {
+    const refresh = async () => {
+      try {
+        const token = await createAdminJwt();
+        await api("/api/admin/session", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ jwt: token.jwt }) });
+      } catch {
+        setError("The admin session could not be refreshed. Save your work and sign in again.");
+      }
+    };
+    const interval = window.setInterval(() => void refresh(), 10 * 60 * 1_000);
+    return () => window.clearInterval(interval);
+  }, []);
+
+  const counts = useMemo(() => ({
+    active: notifications.filter((item) => statusOf(item) === "active").length,
+    scheduled: notifications.filter((item) => statusOf(item) === "scheduled").length,
+    expired: notifications.filter((item) => statusOf(item) === "expired").length,
+    draft: notifications.filter((item) => statusOf(item) === "draft").length,
+    published: notifications.filter((item) => item.isPublished).length,
+    donorsPublished: donors.filter((item) => item.isPublished).length,
+  }), [donors, notifications]);
+
+  const filteredNotifications = notifications.filter((item) => notificationFilter === "published" ? item.isPublished : statusOf(item) === notificationFilter);
+
+  function announce(message: string) {
+    setSuccess(message);
+    setError("");
+    window.setTimeout(() => setSuccess(""), 3_500);
+  }
+
+  async function saveNotification(event: FormEvent) {
+    event.preventDefault();
+    if (!editingNotification || busy) return;
+    if (notificationForm.startsAt && notificationForm.endsAt && Date.parse(notificationForm.endsAt) <= Date.parse(notificationForm.startsAt)) {
+      setError("End time must be later than start time.");
+      return;
+    }
+    setBusy("notification-save");
+    setError("");
+    try {
+      const url = editingNotification === "new" ? "/api/admin/notifications" : `/api/admin/notifications/${editingNotification}`;
+      const result = await api<{ notification: AdminSiteNotification }>(url, { method: editingNotification === "new" ? "POST" : "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(notificationPayload(notificationForm)) });
+      setNotifications((current) => editingNotification === "new" ? [result.notification, ...current] : current.map((item) => item.id === result.notification.id ? result.notification : item));
+      setEditingNotification(null);
+      announce(editingNotification === "new" ? "Notification created." : "Notification updated.");
+    } catch (saveError) {
+      setError(saveError instanceof Error ? saveError.message : "Unable to save notification.");
+    } finally {
+      setBusy("");
+    }
+  }
+
+  async function toggleNotification(record: AdminSiteNotification) {
+    if (busy) return;
+    setBusy(`notification-${record.id}`);
+    try {
+      const result = await api<{ notification: AdminSiteNotification }>(`/api/admin/notifications/${record.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(notificationPayload({ ...notificationDraft(record), isPublished: !record.isPublished })) });
+      setNotifications((current) => current.map((item) => item.id === record.id ? result.notification : item));
+      announce(result.notification.isPublished ? "Notification published." : "Notification moved to draft.");
+    } catch (toggleError) { setError(toggleError instanceof Error ? toggleError.message : "Unable to update notification."); }
+    finally { setBusy(""); }
+  }
+
+  async function removeNotification(record: AdminSiteNotification) {
+    if (busy || !window.confirm(`Permanently delete “${record.titleTh}”? This cannot be undone.`)) return;
+    setBusy(`notification-${record.id}`);
+    try {
+      await api(`/api/admin/notifications/${record.id}`, { method: "DELETE" });
+      setNotifications((current) => current.filter((item) => item.id !== record.id));
+      announce("Notification deleted.");
+    } catch (deleteError) { setError(deleteError instanceof Error ? deleteError.message : "Unable to delete notification."); }
+    finally { setBusy(""); }
+  }
+
+  async function saveDonor(event: FormEvent) {
+    event.preventDefault();
+    if (!editingDonor || busy) return;
+    setBusy("donor-save");
+    setError("");
+    try {
+      const url = editingDonor === "new" ? "/api/admin/donor-shoutouts" : `/api/admin/donor-shoutouts/${editingDonor}`;
+      const result = await api<{ shoutout: AdminDonorShoutout }>(url, { method: editingDonor === "new" ? "POST" : "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(donorPayload(donorForm)) });
+      setDonors((current) => (editingDonor === "new" ? [...current, result.shoutout] : current.map((item) => item.id === result.shoutout.id ? result.shoutout : item)).sort((a, b) => a.displayOrder - b.displayOrder));
+      setEditingDonor(null);
+      announce(editingDonor === "new" ? "Supporter shout-out created." : "Supporter shout-out updated.");
+    } catch (saveError) { setError(saveError instanceof Error ? saveError.message : "Unable to save supporter."); }
+    finally { setBusy(""); }
+  }
+
+  async function toggleDonor(record: AdminDonorShoutout) {
+    if (busy) return;
+    setBusy(`donor-${record.id}`);
+    try {
+      const result = await api<{ shoutout: AdminDonorShoutout }>(`/api/admin/donor-shoutouts/${record.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(donorPayload({ ...donorDraft(record), isPublished: !record.isPublished })) });
+      setDonors((current) => current.map((item) => item.id === record.id ? result.shoutout : item));
+      announce(result.shoutout.isPublished ? "Supporter published." : "Supporter moved to draft.");
+    } catch (toggleError) { setError(toggleError instanceof Error ? toggleError.message : "Unable to update supporter."); }
+    finally { setBusy(""); }
+  }
+
+  async function removeDonor(record: AdminDonorShoutout) {
+    if (busy || !window.confirm(`Permanently delete the shout-out for “${record.displayName}”? This cannot be undone.`)) return;
+    setBusy(`donor-${record.id}`);
+    try {
+      await api(`/api/admin/donor-shoutouts/${record.id}`, { method: "DELETE" });
+      setDonors((current) => current.filter((item) => item.id !== record.id));
+      announce("Supporter shout-out deleted.");
+    } catch (deleteError) { setError(deleteError instanceof Error ? deleteError.message : "Unable to delete supporter."); }
+    finally { setBusy(""); }
+  }
+
+  async function moveDonor(index: number, direction: -1 | 1) {
+    const destination = index + direction;
+    if (busy || destination < 0 || destination >= donors.length) return;
+    const next = [...donors];
+    [next[index], next[destination]] = [next[destination], next[index]];
+    setBusy("donor-reorder");
+    try {
+      const result = await api<{ shoutouts: AdminDonorShoutout[] }>("/api/admin/donor-shoutouts/reorder", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ orderedIds: next.map((item) => item.id) }) });
+      setDonors(result.shoutouts);
+      announce("Supporter order updated.");
+    } catch (reorderError) { setError(reorderError instanceof Error ? reorderError.message : "Unable to reorder supporters."); }
+    finally { setBusy(""); }
+  }
+
+  async function logout() {
+    if (busy) return;
+    setBusy("logout");
+    await fetch("/api/admin/session", { method: "DELETE" }).catch(() => undefined);
+    await signOut().catch(() => undefined);
+    window.location.assign("/admin/login");
+  }
+
+  return (
+    <div className={styles.adminShell}>
+      <aside className={styles.sidebar}>
+        <Link className={styles.sidebarBrand} href="/"><span>TU</span><div><strong>Content desk</strong><small>TU Class Check</small></div></Link>
+        <nav aria-label="Admin sections">
+          <button className={section === "dashboard" ? styles.activeNav : ""} onClick={() => setSection("dashboard")} type="button"><LayoutDashboard size={17} />Dashboard</button>
+          <button className={section === "notifications" ? styles.activeNav : ""} onClick={() => setSection("notifications")} type="button"><BellRing size={17} />Notifications <b>{notifications.length}</b></button>
+          <button className={section === "donors" ? styles.activeNav : ""} onClick={() => setSection("donors")} type="button"><HeartHandshake size={17} />Supporters <b>{donors.length}</b></button>
+        </nav>
+        <button className={styles.logoutButton} disabled={Boolean(busy)} onClick={logout} type="button"><LogOut size={16} />Sign out</button>
+      </aside>
+
+      <main className={styles.adminMain}>
+        <header className={styles.adminHeader}>
+          <div><small>SERVER-AUTHORIZED WORKSPACE</small><h1>{section === "dashboard" ? "Dashboard" : section === "notifications" ? "Notifications" : "Donor shout-outs"}</h1></div>
+          <button disabled={loading || Boolean(busy)} onClick={() => void load()} type="button"><RefreshCw className={loading ? styles.spinner : ""} size={16} />Refresh</button>
+        </header>
+        <div aria-live="polite" className={styles.liveRegion}>{error && <span className={styles.errorBanner}><AlertTriangle size={16} />{error}</span>}{success && <span className={styles.successBanner}><Check size={16} />{success}</span>}</div>
+
+        {loading ? <div className={styles.loadingState}><LoaderCircle className={styles.spinner} size={28} /><span>Loading protected content…</span></div> : section === "dashboard" ? (
+          <div className={styles.dashboardGrid}>
+            <section className={styles.summaryPanel}><span><BellRing size={18} /></span><small>ACTIVE NOW</small><strong>{counts.active}</strong><p>Notifications currently visible to users</p><button onClick={() => { setSection("notifications"); setNotificationFilter("active"); }} type="button">Review active notices</button></section>
+            <section className={styles.summaryPanel}><span><HeartHandshake size={18} /></span><small>PUBLISHED SUPPORTERS</small><strong>{counts.donorsPublished}</strong><p>Public acknowledgements on the credit page</p><button onClick={() => setSection("donors")} type="button">Manage supporters</button></section>
+            <section className={styles.statusPanel}><h2>Publishing queue</h2><div><span>Scheduled notifications</span><b>{counts.scheduled}</b></div><div><span>Notification drafts</span><b>{counts.draft}</b></div><div><span>Expired notifications</span><b>{counts.expired}</b></div><div><span>Supporter drafts</span><b>{donors.length - counts.donorsPublished}</b></div></section>
+            <section className={styles.securityPanel}><h2>Security boundary</h2><p>Every read and mutation on this desk repeats server-side Appwrite account verification. Content tables are accessed only with the server API key.</p><ul><li>Verified-email allowlist</li><li>Optional stable user-ID match</li><li>HttpOnly short-lived admin cookie</li><li>No browser database write permissions</li></ul></section>
+          </div>
+        ) : section === "notifications" ? (
+          <div className={styles.contentArea}>
+            <div className={styles.toolbar}><div className={styles.filterTabs}>{(["active", "scheduled", "expired", "draft", "published"] as NotificationFilter[]).map((filter) => <button className={notificationFilter === filter ? styles.activeFilter : ""} key={filter} onClick={() => setNotificationFilter(filter)} type="button">{filter}<b>{counts[filter]}</b></button>)}</div><button className={styles.primaryButton} disabled={Boolean(busy)} onClick={() => { setNotificationForm(emptyNotification); setEditingNotification("new"); }} type="button"><Plus size={16} />New notification</button></div>
+            {editingNotification && <form className={styles.editor} onSubmit={saveNotification}>
+              <div className={styles.editorHeading}><div><small>{editingNotification === "new" ? "CREATE" : "EDIT"}</small><h2>{editingNotification === "new" ? "New notification" : "Edit notification"}</h2></div><button aria-label="Close editor" disabled={Boolean(busy)} onClick={() => setEditingNotification(null)} type="button"><X size={18} /></button></div>
+              <div className={styles.formGrid}><label>หัวข้อภาษาไทย<input maxLength={160} onChange={(event) => setNotificationForm({ ...notificationForm, titleTh: event.target.value })} required value={notificationForm.titleTh} /></label><label>English title <small>optional</small><input maxLength={160} onChange={(event) => setNotificationForm({ ...notificationForm, titleEn: event.target.value })} value={notificationForm.titleEn} /></label><label className={styles.fullField}>เนื้อหาภาษาไทย<textarea maxLength={4000} onChange={(event) => setNotificationForm({ ...notificationForm, bodyTh: event.target.value })} required rows={4} value={notificationForm.bodyTh} /></label><label className={styles.fullField}>English body <small>optional</small><textarea maxLength={4000} onChange={(event) => setNotificationForm({ ...notificationForm, bodyEn: event.target.value })} rows={4} value={notificationForm.bodyEn} /></label><label>Severity<select onChange={(event) => setNotificationForm({ ...notificationForm, severity: event.target.value as NotificationSeverity })} value={notificationForm.severity}><option value="info">Info</option><option value="success">Success</option><option value="warning">Warning</option><option value="critical">Critical</option></select></label><label>Placement<select onChange={(event) => setNotificationForm({ ...notificationForm, placement: event.target.value as NotificationPlacement })} value={notificationForm.placement}><option value="banner">Banner</option><option value="notification-center">Notification center</option></select></label><label>Starts at <small>optional</small><input onChange={(event) => setNotificationForm({ ...notificationForm, startsAt: event.target.value })} type="datetime-local" value={notificationForm.startsAt} /></label><label>Ends at <small>optional</small><input min={notificationForm.startsAt || undefined} onChange={(event) => setNotificationForm({ ...notificationForm, endsAt: event.target.value })} type="datetime-local" value={notificationForm.endsAt} /></label></div>
+              <div className={styles.checkRow}><label><input checked={notificationForm.isDismissible} onChange={(event) => setNotificationForm({ ...notificationForm, isDismissible: event.target.checked })} type="checkbox" />Dismissible</label><label><input checked={notificationForm.isPublished} onChange={(event) => setNotificationForm({ ...notificationForm, isPublished: event.target.checked })} type="checkbox" />Publish when saved</label></div>
+              <div className={`${styles.notificationPreview} ${styles[`severity_${notificationForm.severity}`]}`}><small><Eye size={13} />PUBLIC PREVIEW · {notificationForm.placement}</small><strong>{notificationForm.titleTh || "หัวข้อประกาศ"}</strong><p>{notificationForm.bodyTh || "เนื้อหาประกาศจะแสดงเป็นข้อความธรรมดา"}</p></div>
+              <div className={styles.editorActions}><button disabled={Boolean(busy)} onClick={() => setEditingNotification(null)} type="button">Cancel</button><button className={styles.primaryButton} disabled={Boolean(busy)} type="submit">{busy === "notification-save" ? <LoaderCircle className={styles.spinner} size={16} /> : <Save size={16} />}Save notification</button></div>
+            </form>}
+            <div className={styles.recordList}>{filteredNotifications.length ? filteredNotifications.map((record) => <article className={styles.recordCard} key={record.id}><div className={`${styles.severityBar} ${styles[`severity_${record.severity}`]}`} /><div className={styles.recordBody}><div className={styles.recordMeta}><span className={styles.statusTag}>{statusOf(record)}</span><span>{record.severity}</span><span>{record.placement}</span></div><h3>{record.titleTh}</h3><p>{record.bodyTh}</p><small>Updated {new Date(record.updatedAt).toLocaleString()}</small></div><div className={styles.recordActions}><button disabled={Boolean(busy)} onClick={() => { setNotificationForm(notificationDraft(record)); setEditingNotification(record.id); }} title="Edit" type="button"><Pencil size={16} /></button><button disabled={Boolean(busy)} onClick={() => void toggleNotification(record)} title={record.isPublished ? "Unpublish" : "Publish"} type="button">{record.isPublished ? <EyeOff size={16} /> : <Eye size={16} />}</button><button className={styles.dangerButton} disabled={Boolean(busy)} onClick={() => void removeNotification(record)} title="Delete permanently" type="button"><Trash2 size={16} /></button></div></article>) : <div className={styles.emptyState}>No {notificationFilter} notifications.</div>}</div>
+          </div>
+        ) : (
+          <div className={styles.contentArea}>
+            <div className={styles.toolbar}><p>Drag-free order controls remain keyboard accessible. The top item appears first.</p><button className={styles.primaryButton} disabled={Boolean(busy)} onClick={() => { setDonorForm({ ...emptyDonor, displayOrder: donors.length }); setEditingDonor("new"); }} type="button"><Plus size={16} />New supporter</button></div>
+            {editingDonor && <form className={styles.editor} onSubmit={saveDonor}>
+              <div className={styles.editorHeading}><div><small>{editingDonor === "new" ? "CREATE" : "EDIT"}</small><h2>{editingDonor === "new" ? "New donor shout-out" : "Edit donor shout-out"}</h2></div><button aria-label="Close editor" disabled={Boolean(busy)} onClick={() => setEditingDonor(null)} type="button"><X size={18} /></button></div>
+              <div className={styles.formGrid}><label>Public display name<input maxLength={100} onChange={(event) => setDonorForm({ ...donorForm, displayName: event.target.value })} required value={donorForm.displayName} /></label><label>Donation date <small>optional</small><input onChange={(event) => setDonorForm({ ...donorForm, donatedAt: event.target.value })} type="date" value={donorForm.donatedAt} /></label><label>Public label <small>optional</small><input maxLength={100} onChange={(event) => setDonorForm({ ...donorForm, donationLabel: event.target.value })} placeholder="Coffee supporter" value={donorForm.donationLabel} /></label><label>Display order<input max={10000} min={-10000} onChange={(event) => setDonorForm({ ...donorForm, displayOrder: Number(event.target.value) })} required type="number" value={donorForm.displayOrder} /></label><label className={styles.fullField}>Public message <small>optional</small><textarea maxLength={1000} onChange={(event) => setDonorForm({ ...donorForm, message: event.target.value })} rows={3} value={donorForm.message} /></label></div>
+              <div className={styles.checkRow}><label><input checked={donorForm.isAnonymous} onChange={(event) => setDonorForm({ ...donorForm, isAnonymous: event.target.checked })} type="checkbox" />Anonymous — public name and message are suppressed</label><label><input checked={donorForm.isPublished} onChange={(event) => setDonorForm({ ...donorForm, isPublished: event.target.checked })} type="checkbox" />Publish when saved</label></div>
+              <div className={styles.donorPreview}><small><HeartHandshake size={13} />PUBLIC PREVIEW</small><strong>{donorForm.isAnonymous ? "Anonymous Supporter" : donorForm.displayName || "Supporter name"}</strong>{donorForm.donationLabel && <span>{donorForm.donationLabel}</span>}{donorForm.message && !donorForm.isAnonymous && <p>“{donorForm.message}”</p>}</div>
+              <div className={styles.editorActions}><button disabled={Boolean(busy)} onClick={() => setEditingDonor(null)} type="button">Cancel</button><button className={styles.primaryButton} disabled={Boolean(busy)} type="submit">{busy === "donor-save" ? <LoaderCircle className={styles.spinner} size={16} /> : <Save size={16} />}Save supporter</button></div>
+            </form>}
+            <div className={styles.recordList}>{donors.length ? donors.map((record, index) => <article className={styles.recordCard} key={record.id}><div className={styles.orderControls}><button aria-label={`Move ${record.displayName} up`} disabled={Boolean(busy) || index === 0} onClick={() => void moveDonor(index, -1)} type="button"><ArrowUp size={15} /></button><b>{index + 1}</b><button aria-label={`Move ${record.displayName} down`} disabled={Boolean(busy) || index === donors.length - 1} onClick={() => void moveDonor(index, 1)} type="button"><ArrowDown size={15} /></button></div><div className={styles.recordBody}><div className={styles.recordMeta}><span className={styles.statusTag}>{record.isPublished ? "published" : "draft"}</span>{record.isAnonymous && <span>anonymous</span>}{record.donationLabel && <span>{record.donationLabel}</span>}</div><h3>{record.isAnonymous ? "Anonymous Supporter" : record.displayName}</h3>{record.message && !record.isAnonymous && <p>{record.message}</p>}<small>{record.donatedAt ? `Donated ${new Date(record.donatedAt).toLocaleDateString()} · ` : ""}Updated {new Date(record.updatedAt).toLocaleString()}</small></div><div className={styles.recordActions}><button disabled={Boolean(busy)} onClick={() => { setDonorForm(donorDraft(record)); setEditingDonor(record.id); }} title="Edit" type="button"><Pencil size={16} /></button><button disabled={Boolean(busy)} onClick={() => void toggleDonor(record)} title={record.isPublished ? "Unpublish" : "Publish"} type="button">{record.isPublished ? <EyeOff size={16} /> : <Eye size={16} />}</button><button className={styles.dangerButton} disabled={Boolean(busy)} onClick={() => void removeDonor(record)} title="Delete permanently" type="button"><Trash2 size={16} /></button></div></article>) : <div className={styles.emptyState}>No supporter shout-outs yet.</div>}</div>
+          </div>
+        )}
+      </main>
+    </div>
+  );
+}

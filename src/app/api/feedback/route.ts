@@ -1,0 +1,59 @@
+import { NextResponse } from "next/server";
+import { discordFeedbackPayload, feedbackIdentifier, FeedbackValidationError, validateFeedbackSubmission } from "@/lib/feedback";
+import { feedbackRateLimiter } from "@/lib/feedback-rate-limit";
+
+const MAX_BODY_BYTES = 8_192;
+const DISCORD_TIMEOUT_MS = 5_000;
+
+function genericError(status: number) {
+  return NextResponse.json({ error: "Feedback could not be sent." }, { status });
+}
+
+export async function POST(request: Request) {
+  const contentType = request.headers.get("content-type")?.split(";", 1)[0].trim().toLowerCase();
+  if (contentType !== "application/json") return genericError(415);
+  const declaredLength = Number(request.headers.get("content-length") || 0);
+  if (declaredLength > MAX_BODY_BYTES) return genericError(413);
+
+  let submission;
+  try {
+    const rawBody = await request.text();
+    if (new TextEncoder().encode(rawBody).byteLength > MAX_BODY_BYTES) return genericError(413);
+    submission = validateFeedbackSubmission(JSON.parse(rawBody));
+  } catch (error) {
+    if (!(error instanceof FeedbackValidationError) && !(error instanceof SyntaxError)) {
+      console.error("Feedback validation failed", error instanceof Error ? error.name : "UnknownError");
+    }
+    return genericError(400);
+  }
+
+  const identifier = feedbackIdentifier(request);
+  if (!await feedbackRateLimiter.consume(identifier)) return genericError(429);
+
+  const webhookUrl = process.env.DISCORD_FEEDBACK_WEBHOOK_URL;
+  if (!webhookUrl) return genericError(503);
+  const payload = discordFeedbackPayload(submission);
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), DISCORD_TIMEOUT_MS);
+  try {
+    const response = await fetch(webhookUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload.body),
+      signal: controller.signal,
+    });
+    if (!response.ok) {
+      console.error("Discord feedback delivery failed", { requestId: payload.requestId, status: response.status });
+      return genericError(502);
+    }
+    return NextResponse.json({ ok: true, requestId: payload.requestId }, { status: 201 });
+  } catch (error) {
+    console.error("Discord feedback delivery failed", {
+      requestId: payload.requestId,
+      error: error instanceof Error ? error.name : "UnknownError",
+    });
+    return genericError(502);
+  } finally {
+    clearTimeout(timeout);
+  }
+}

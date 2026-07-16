@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Check, Copy, Heart, Languages, Mail, QrCode } from "lucide-react";
+import { DonorShoutouts, FeedbackForm } from "@/components/SupporterFeedback";
+import { readActiveLocalOwner, scopedStorageKey } from "@/lib/schedule-storage";
 import styles from "./credit.module.css";
 
 const InstagramIcon = ({ size = 16 }: { size?: number }) => (
@@ -87,7 +89,10 @@ export default function CreditPage() {
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
       try {
-        const storedLanguage = localStorage.getItem("tu-class-check:language");
+        const activeOwner = readActiveLocalOwner();
+        const storedLanguage = localStorage.getItem(scopedStorageKey("language", activeOwner))
+          ?? localStorage.getItem(scopedStorageKey("language"))
+          ?? localStorage.getItem("tu-class-check:language");
         if (storedLanguage === "th" || storedLanguage === "en") {
           setLanguage(storedLanguage);
         }
@@ -136,7 +141,7 @@ export default function CreditPage() {
             const nextLang = language === "th" ? "en" : "th";
             setLanguage(nextLang);
             try {
-              localStorage.setItem("tu-class-check:language", nextLang);
+              localStorage.setItem(scopedStorageKey("language", readActiveLocalOwner()), nextLang);
             } catch {}
           }}
           type="button"
@@ -266,6 +271,8 @@ export default function CreditPage() {
             <p className={styles.thankYouMessage}>{t.thankYou}</p>
           </div>
         </div>
+        <DonorShoutouts language={language} />
+        <FeedbackForm language={language} />
       </main>
     </div>
   );

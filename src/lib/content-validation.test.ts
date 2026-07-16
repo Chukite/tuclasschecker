@@ -1,0 +1,29 @@
+import { describe, expect, it } from "vitest";
+import { ContentValidationError, validateDonorShoutoutInput, validateNotificationInput } from "./content-validation";
+
+describe("admin content validation", () => {
+  it("requires notification end time to follow start time", () => {
+    expect(() => validateNotificationInput({
+      titleTh: "ประกาศ",
+      bodyTh: "รายละเอียด",
+      severity: "warning",
+      placement: "banner",
+      isPublished: false,
+      isDismissible: true,
+      startsAt: "2026-07-16T12:00:00.000Z",
+      endsAt: "2026-07-16T11:00:00.000Z",
+    })).toThrow(ContentValidationError);
+  });
+
+  it("allows optional donor message, label, and date to remain empty", () => {
+    expect(validateDonorShoutoutInput({
+      displayName: "Anonymous Supporter",
+      message: "",
+      donationLabel: "",
+      donatedAt: "",
+      isAnonymous: true,
+      isPublished: false,
+      displayOrder: 0,
+    })).toMatchObject({ message: undefined, donationLabel: undefined, donatedAt: undefined });
+  });
+});
