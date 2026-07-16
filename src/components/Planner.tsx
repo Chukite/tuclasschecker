@@ -77,12 +77,20 @@ const ACKNOWLEDGEMENT_SESSION_PREFIX = "tu-class-check-acknowledged";
 const TIMELINE_HOURS = (END_MINUTES - START_MINUTES) / 60;
 const TIMETABLE_START_MINUTES = 8 * 60;
 const TIMETABLE_END_MINUTES = 22 * 60;
-const TIMETABLE_TICK_MINUTES = 60;
-// Label each full hour; the unlabelled right edge is the 22:00 boundary.
-const TIMETABLE_LABELS = Array.from(
-  { length: (TIMETABLE_END_MINUTES - TIMETABLE_START_MINUTES) / TIMETABLE_TICK_MINUTES },
-  (_, index) => TIMETABLE_START_MINUTES + index * TIMETABLE_TICK_MINUTES,
-);
+// TU's regular periods are 90 minutes, with a one-hour lunch break after 12:30.
+// The unlabelled right edge remains the 22:00 timetable boundary.
+const TIMETABLE_LABELS = [
+  8 * 60,
+  9 * 60 + 30,
+  11 * 60,
+  12 * 60 + 30,
+  13 * 60 + 30,
+  15 * 60,
+  16 * 60 + 30,
+  18 * 60,
+  19 * 60 + 30,
+  21 * 60,
+];
 const TIMETABLE_BOUNDARIES = [...TIMETABLE_LABELS, TIMETABLE_END_MINUTES];
 const START_TIME_OPTIONS = Array.from({ length: TIMELINE_HOURS }, (_, index) => START_MINUTES + index * 60);
 const END_TIME_OPTIONS = Array.from({ length: TIMELINE_HOURS }, (_, index) => START_MINUTES + (index + 1) * 60);
