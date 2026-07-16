@@ -6,27 +6,31 @@ import type { DonorShoutout, FeedbackCategory } from "@/lib/content-types";
 import type { Language } from "@/lib/types";
 import styles from "./SupporterFeedback.module.css";
 
-export function DonorShoutouts({ language }: { language: Language }) {
-  const [shoutouts, setShoutouts] = useState<DonorShoutout[]>([]);
+export function DonorShoutouts({ language, compact = false, shoutouts: suppliedShoutouts }: { language: Language; compact?: boolean; shoutouts?: DonorShoutout[] }) {
+  const [loadedShoutouts, setLoadedShoutouts] = useState<DonorShoutout[]>([]);
 
   useEffect(() => {
+    if (suppliedShoutouts) return;
     const controller = new AbortController();
     fetch("/api/public/donor-shoutouts", { signal: controller.signal })
       .then((response) => response.ok ? response.json() : Promise.reject(new Error("Unavailable")))
-      .then((body: { shoutouts?: DonorShoutout[] }) => setShoutouts(Array.isArray(body.shoutouts) ? body.shoutouts : []))
+      .then((body: { shoutouts?: DonorShoutout[] }) => setLoadedShoutouts(Array.isArray(body.shoutouts) ? body.shoutouts : []))
       .catch(() => undefined);
     return () => controller.abort();
-  }, []);
+  }, [suppliedShoutouts]);
+
+  const shoutouts = suppliedShoutouts ?? loadedShoutouts;
 
   if (!shoutouts.length) return null;
   return (
-    <section aria-labelledby="supporter-title" className={styles.supporters}>
-      <header><span><HeartHandshake size={21} /></span><div><small>{language === "th" ? "ผู้ร่วมสนับสนุนโปรเจกต์" : "PROJECT SUPPORTERS"}</small><h2 id="supporter-title">{language === "th" ? "ขอบคุณที่ช่วยให้ TU Class Check ไปต่อ" : "Thank you for keeping TU Class Check going"}</h2><p>{language === "th" ? "รายชื่อด้านล่างแสดงเฉพาะข้อมูลที่ผู้สนับสนุนยินยอมให้เผยแพร่" : "Only information supporters consented to share is shown here."}</p></div></header>
+    <section aria-labelledby={compact ? "supporter-title-home" : "supporter-title"} className={`${styles.supporters} ${compact ? styles.supportersCompact : ""}`}>
+      <header><span><HeartHandshake size={21} /></span><div><small>{language === "th" ? "ผู้ร่วมสนับสนุนโปรเจกต์" : "PROJECT SUPPORTERS"}</small><h2 id={compact ? "supporter-title-home" : "supporter-title"}>{language === "th" ? "ขอบคุณที่ช่วยให้ TU Class Check ไปต่อ" : "Thank you for keeping TU Class Check going"}</h2><p>{language === "th" ? "ข้อความจากผู้สนับสนุนที่ช่วยให้เว็บนี้เปิดให้ทุกคนใช้งานได้ฟรี" : "Messages from the supporters helping keep this planner free for everyone."}</p></div></header>
       <div className={styles.supporterGrid}>{shoutouts.map((shoutout) => {
         const displayName = shoutout.isAnonymous && language === "th" ? "ผู้สนับสนุนไม่ประสงค์ออกนาม" : shoutout.displayName;
         return <article key={shoutout.id}>
           <small>{shoutout.donatedAt ? new Date(shoutout.donatedAt).toLocaleDateString(language === "th" ? "th-TH" : "en-GB", { year: "numeric", month: "short", day: "numeric" }) : language === "th" ? "ด้วยความขอบคุณ" : "WITH THANKS"}</small>
           <strong>{displayName}</strong>
+          {shoutout.donationAmount !== undefined && <span>฿{shoutout.donationAmount.toLocaleString(language === "th" ? "th-TH" : "en-US", { maximumFractionDigits: 2 })}</span>}
           {shoutout.donationLabel && <span>{shoutout.donationLabel}</span>}
           {shoutout.message && <p>“{shoutout.message}”</p>}
         </article>;

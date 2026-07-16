@@ -7,6 +7,8 @@ const notification: SiteNotification = {
   bodyTh: "เนื้อหาไทย",
   severity: "info",
   placement: "banner",
+  showInBanner: true,
+  showInNotificationCenter: false,
   isPublished: true,
   isDismissible: true,
   createdAt: "2026-07-15T00:00:00.000Z",

@@ -32,9 +32,11 @@ import {
   X,
 } from "lucide-react";
 import AuthMenu from "@/components/AuthMenu";
+import FeedbackModal from "@/components/FeedbackModal";
 import HowToModal from "@/components/HowToModal";
 import { NotificationBanners, NotificationCenter, usePublicNotifications } from "@/components/PublicNotifications";
 import ScheduleSeedModal from "@/components/ScheduleSeedModal";
+import { DonorShoutouts } from "@/components/SupporterFeedback";
 import {
   getCurrentUser,
   loadCloudSchedule,
@@ -504,6 +506,7 @@ export default function Planner() {
   const [syncState, setSyncState] = useState<"local" | "saving" | "saved" | "error">("local");
   const [showSeedModal, setShowSeedModal] = useState(false);
   const [showHowToModal, setShowHowToModal] = useState(false);
+  const [showFeedbackModal, setShowFeedbackModal] = useState(false);
   const [dontShowHowToAgain, setDontShowHowToAgain] = useState(false);
   const [seedModalMode, setSeedModalMode] = useState<"export" | "import">("export");
   const [showCalendarModal, setShowCalendarModal] = useState(false);
@@ -1625,18 +1628,22 @@ export default function Planner() {
         </section>
       </main>
 
+      <div className={styles.supporterHome}><DonorShoutouts compact language={language} shoutouts={publicNotifications.shoutouts} /></div>
+
       <footer className={styles.footer}>
         <span className={styles.footerMark}>TU</span>
         <div className={styles.footerContent}>
           <p>{t.footer}</p>
           <div className={styles.footerLinks}>
-            <Link href="/credit#bug-report" className={styles.footerLink}>
+            <button className={styles.footerLink} onClick={() => setShowFeedbackModal(true)} type="button">
               <AlertTriangle size={12} className={styles.footerLinkIcon} />
               <span>{language === "th" ? "แจ้งปัญหาการใช้งาน / ข้อเสนอแนะ" : "Report Bug / Feedback"}</span>
-            </Link>
+            </button>
           </div>
         </div>
       </footer>
+
+      {showFeedbackModal && <FeedbackModal language={language} onClose={() => setShowFeedbackModal(false)} />}
 
       <ScheduleSeedModal
         courses={selected}

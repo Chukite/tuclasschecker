@@ -1,14 +1,16 @@
-import { notFound } from "next/navigation";
+import AdminAutoAuth from "@/components/admin/AdminAutoAuth";
 import AdminDashboard from "@/components/admin/AdminDashboard";
 import { requireAdmin } from "@/lib/admin-auth";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminPage() {
+  let authorized = false;
   try {
     await requireAdmin();
+    authorized = true;
   } catch {
-    notFound();
+    authorized = false;
   }
-  return <AdminDashboard />;
+  return authorized ? <AdminDashboard /> : <AdminAutoAuth />;
 }

@@ -39,6 +39,15 @@ function requiredBoolean(value: unknown, label: string) {
   return value;
 }
 
+function optionalMoney(value: unknown, label: string) {
+  if (value === undefined || value === null || value === "") return undefined;
+  const amount = Number(value);
+  if (!Number.isFinite(amount) || amount < 0 || amount > 10_000_000 || Math.round(amount * 100) !== amount * 100) {
+    throw new ContentValidationError(`${label} must be between 0 and 10,000,000 with no more than two decimal places.`);
+  }
+  return amount;
+}
+
 export type NotificationInput = Omit<AdminSiteNotification, "id" | "createdAt" | "updatedAt" | "createdBy" | "updatedBy">;
 export type DonorShoutoutInput = Omit<AdminDonorShoutout, "id" | "createdAt" | "updatedAt" | "createdBy" | "updatedBy">;
 
@@ -60,6 +69,11 @@ export function validateNotificationInput(input: unknown): NotificationInput {
   if (startsAt && endsAt && Date.parse(endsAt) <= Date.parse(startsAt)) {
     throw new ContentValidationError("End time must be later than start time.");
   }
+  const showInBanner = value.showInBanner === undefined ? placement === "banner" : requiredBoolean(value.showInBanner, "Show in banner");
+  const showInNotificationCenter = value.showInNotificationCenter === undefined ? placement === "notification-center" : requiredBoolean(value.showInNotificationCenter, "Show in notification center");
+  if (!showInBanner && !showInNotificationCenter) {
+    throw new ContentValidationError("Select at least one notification placement.");
+  }
   return {
     titleTh: requiredText(value.titleTh, "Thai title", 160),
     titleEn: optionalText(value.titleEn, "English title", 160),
@@ -67,6 +81,8 @@ export function validateNotificationInput(input: unknown): NotificationInput {
     bodyEn: optionalText(value.bodyEn, "English body", 4_000),
     severity: severity as NotificationInput["severity"],
     placement: placement as NotificationInput["placement"],
+    showInBanner,
+    showInNotificationCenter,
     isPublished: requiredBoolean(value.isPublished, "Published"),
     isDismissible: requiredBoolean(value.isDismissible, "Dismissible"),
     startsAt,
@@ -87,6 +103,7 @@ export function validateDonorShoutoutInput(input: unknown): DonorShoutoutInput {
     displayName: requiredText(value.displayName, "Display name", 100),
     message: optionalText(value.message, "Message", 1_000),
     donationLabel: optionalText(value.donationLabel, "Donation label", 100),
+    donationAmount: optionalMoney(value.donationAmount, "Donation amount"),
     donatedAt: optionalDate(value.donatedAt, "Donation date"),
     isAnonymous: requiredBoolean(value.isAnonymous, "Anonymous"),
     isPublished: requiredBoolean(value.isPublished, "Published"),

@@ -8,6 +8,8 @@ describe("admin content validation", () => {
       bodyTh: "รายละเอียด",
       severity: "warning",
       placement: "banner",
+      showInBanner: true,
+      showInNotificationCenter: true,
       isPublished: false,
       isDismissible: true,
       startsAt: "2026-07-16T12:00:00.000Z",
@@ -20,10 +22,11 @@ describe("admin content validation", () => {
       displayName: "Anonymous Supporter",
       message: "",
       donationLabel: "",
+      donationAmount: "250.50",
       donatedAt: "",
       isAnonymous: true,
       isPublished: false,
       displayOrder: 0,
-    })).toMatchObject({ message: undefined, donationLabel: undefined, donatedAt: undefined });
+    })).toMatchObject({ message: undefined, donationLabel: undefined, donationAmount: 250.5, donatedAt: undefined });
   });
 });

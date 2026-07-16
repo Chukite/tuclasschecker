@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 
-const store = vi.hoisted(() => ({ list: vi.fn() }));
+const store = vi.hoisted(() => ({ list: vi.fn(), donors: vi.fn() }));
 vi.mock("server-only", () => ({}));
-vi.mock("@/lib/content-store", () => ({ listPublicNotifications: store.list }));
+vi.mock("@/lib/content-store", () => ({ listPublicNotifications: store.list, listPublicDonorShoutouts: store.donors }));
 
 import { GET } from "./route";
 
@@ -11,7 +11,7 @@ describe("public notification API resilience", () => {
     store.list.mockRejectedValueOnce(new Error("database unavailable"));
     const response = await GET();
     expect(response.status).toBe(200);
-    expect(await response.json()).toEqual({ notifications: [] });
+    expect(await response.json()).toEqual({ notifications: [], shoutouts: [] });
     expect(response.headers.get("Cache-Control")).toContain("stale-while-revalidate");
   });
 });

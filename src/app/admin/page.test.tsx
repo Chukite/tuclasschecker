@@ -1,19 +1,17 @@
 import { describe, expect, it, vi } from "vitest";
 
-const mocks = vi.hoisted(() => ({ requireAdmin: vi.fn(), notFound: vi.fn() }));
+const mocks = vi.hoisted(() => ({ requireAdmin: vi.fn() }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/admin-auth", () => ({ requireAdmin: mocks.requireAdmin }));
-vi.mock("next/navigation", () => ({ notFound: mocks.notFound }));
 vi.mock("@/components/admin/AdminDashboard", () => ({ default: () => null }));
+vi.mock("@/components/admin/AdminAutoAuth", () => ({ default: () => null }));
 
 import AdminPage from "./page";
 
 describe("admin page protection", () => {
-  it("renders the not-found boundary before any admin UI for unauthorized users", async () => {
+  it("renders automatic session authorization for requests without an admin cookie", async () => {
     mocks.requireAdmin.mockRejectedValueOnce(new Error("unauthorized"));
-    mocks.notFound.mockImplementationOnce(() => { throw new Error("NEXT_NOT_FOUND"); });
-    await expect(AdminPage()).rejects.toThrow("NEXT_NOT_FOUND");
-    expect(mocks.notFound).toHaveBeenCalledOnce();
+    await expect(AdminPage()).resolves.toBeTruthy();
   });
 
   it("allows a verified server-authorized user", async () => {

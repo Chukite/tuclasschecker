@@ -11,6 +11,8 @@ const notice: SiteNotification = {
   bodyEn: "Course data refresh tonight",
   severity: "warning",
   placement: "banner",
+  showInBanner: true,
+  showInNotificationCenter: false,
   isPublished: true,
   isDismissible: true,
   createdAt: "2026-07-15T00:00:00.000Z",
@@ -55,11 +57,19 @@ describe("public notification UI", () => {
   });
 
   it("shows a compact unread count for notification-center items", async () => {
-    vi.mocked(fetch).mockResolvedValueOnce({ ok: true, json: async () => ({ notifications: [{ ...notice, placement: "notification-center" }] }) } as Response);
+    vi.mocked(fetch).mockResolvedValueOnce({ ok: true, json: async () => ({ notifications: [{ ...notice, placement: "notification-center", showInBanner: false, showInNotificationCenter: true }] }) } as Response);
     render(<Harness />);
     const trigger = await screen.findByRole("button", { name: "1 notifications" });
     fireEvent.click(trigger);
     expect(screen.getByRole("dialog", { name: "Notification center" })).toBeInTheDocument();
     expect(screen.getByText("Course data refresh tonight")).toBeInTheDocument();
+  });
+
+  it("can show one notification in both the banner and notification center", async () => {
+    vi.mocked(fetch).mockResolvedValueOnce({ ok: true, json: async () => ({ notifications: [{ ...notice, showInBanner: true, showInNotificationCenter: true }] }) } as Response);
+    render(<Harness />);
+    expect(await screen.findByText("Maintenance")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "1 notifications" }));
+    expect(screen.getAllByText("Course data refresh tonight")).toHaveLength(2);
   });
 });

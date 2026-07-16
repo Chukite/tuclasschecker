@@ -1,5 +1,5 @@
-import AdminLogin from "@/components/admin/AdminLogin";
+import { redirect } from "next/navigation";
 
 export default function AdminLoginPage() {
-  return <AdminLogin />;
+  redirect("/admin");
 }

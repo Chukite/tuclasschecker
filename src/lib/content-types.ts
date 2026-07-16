@@ -14,6 +14,8 @@ export type SiteNotification = {
   bodyEn?: string;
   severity: NotificationSeverity;
   placement: NotificationPlacement;
+  showInBanner: boolean;
+  showInNotificationCenter: boolean;
   isPublished: boolean;
   isDismissible: boolean;
   startsAt?: string;
@@ -32,6 +34,7 @@ export type DonorShoutout = {
   displayName: string;
   message?: string;
   donationLabel?: string;
+  donationAmount?: number;
   donatedAt?: string;
   isAnonymous: boolean;
   isPublished: boolean;

@@ -5,6 +5,7 @@ import { AlertOctagon, Bell, CheckCircle2, CircleAlert, Info, X } from "lucide-r
 import {
   localizedNotification,
   notificationDismissalKey,
+  type DonorShoutout,
   type SiteNotification,
 } from "@/lib/content-types";
 import type { Language } from "@/lib/types";
@@ -15,15 +16,17 @@ const defaultPublicFetch = globalThis.fetch.bind(globalThis) as PublicFetch;
 
 export function usePublicNotifications(fetcher: PublicFetch = defaultPublicFetch) {
   const [notifications, setNotifications] = useState<SiteNotification[]>([]);
+  const [shoutouts, setShoutouts] = useState<DonorShoutout[]>([]);
   const [dismissed, setDismissed] = useState<Set<string>>(() => new Set());
 
   useEffect(() => {
     const controller = new AbortController();
     fetcher("/api/public/notifications", { signal: controller.signal })
       .then((response) => response.ok ? response.json() : Promise.reject(new Error("Unavailable")))
-      .then((body: { notifications?: SiteNotification[] }) => {
+      .then((body: { notifications?: SiteNotification[]; shoutouts?: DonorShoutout[] }) => {
         const next = Array.isArray(body.notifications) ? body.notifications : [];
         setNotifications(next);
+        setShoutouts(Array.isArray(body.shoutouts) ? body.shoutouts : []);
         const stored = new Set<string>();
         for (const notification of next) {
           const key = notificationDismissalKey(notification);
@@ -43,6 +46,7 @@ export function usePublicNotifications(fetcher: PublicFetch = defaultPublicFetch
 
   return {
     notifications: notifications.filter((notification) => !dismissed.has(notificationDismissalKey(notification))),
+    shoutouts,
     dismiss,
   };
 }
@@ -54,10 +58,10 @@ function SeverityIcon({ severity }: Pick<SiteNotification, "severity">) {
   return <Info size={18} />;
 }
 
-type NotificationsProps = ReturnType<typeof usePublicNotifications> & { language: Language };
+type NotificationsProps = Pick<ReturnType<typeof usePublicNotifications>, "notifications" | "dismiss"> & { language: Language };
 
 export function NotificationBanners({ notifications, dismiss, language }: NotificationsProps) {
-  const banners = notifications.filter((notification) => notification.placement === "banner");
+  const banners = notifications.filter((notification) => notification.showInBanner ?? notification.placement === "banner");
   if (!banners.length) return null;
   return (
     <section aria-label={language === "th" ? "ประกาศ" : "Announcements"} className={styles.bannerStack}>
@@ -76,7 +80,7 @@ export function NotificationBanners({ notifications, dismiss, language }: Notifi
 export function NotificationCenter({ notifications, dismiss, language }: NotificationsProps) {
   const [open, setOpen] = useState(false);
   const wrapper = useRef<HTMLDivElement>(null);
-  const items = notifications.filter((notification) => notification.placement === "notification-center");
+  const items = notifications.filter((notification) => notification.showInNotificationCenter ?? notification.placement === "notification-center");
 
   useEffect(() => {
     if (!open) return;
