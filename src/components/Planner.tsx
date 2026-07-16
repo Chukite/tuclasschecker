@@ -1451,7 +1451,7 @@ export default function Planner() {
                         <input aria-label={language === "th" ? "เลื่อนเวลาเริ่มต้น" : "Adjust start time"} aria-valuetext={formatTime(searchStartFilter)} max={searchEndFilter - 60} min={START_MINUTES} onChange={(event) => updateSearchStart(Number(event.target.value))} step={60} type="range" value={searchStartFilter} />
                         <input aria-label={language === "th" ? "เลื่อนเวลาสิ้นสุด" : "Adjust end time"} aria-valuetext={formatTime(searchEndFilter)} max={END_MINUTES} min={searchStartFilter + 60} onChange={(event) => updateSearchEnd(Number(event.target.value))} step={60} type="range" value={searchEndFilter} />
                       </div>
-                      <div><small>07:00</small><b style={{ left: `${((searchStartFilter - START_MINUTES) / (END_MINUTES - START_MINUTES)) * 100}%` }}>{formatTime(searchStartFilter)}</b><b style={{ left: `${((searchEndFilter - START_MINUTES) / (END_MINUTES - START_MINUTES)) * 100}%` }}>{formatTime(searchEndFilter)}</b><small>23:00</small></div>
+                      <div><small>07:00</small>{searchStartFilter !== START_MINUTES && <b style={{ left: `${((searchStartFilter - START_MINUTES) / (END_MINUTES - START_MINUTES)) * 100}%` }}>{formatTime(searchStartFilter)}</b>}{searchEndFilter !== END_MINUTES && <b style={{ left: `${((searchEndFilter - START_MINUTES) / (END_MINUTES - START_MINUTES)) * 100}%` }}>{formatTime(searchEndFilter)}</b>}<small>23:00</small></div>
                     </div>
                   </div>
                 </div>
@@ -1534,46 +1534,18 @@ export default function Planner() {
 
           <section className={styles.schedulePanel}>
             <div className={styles.scheduleHeading}>
-              <div><span className={styles.step}>2</span><div><h2>{t.schedule}</h2><p>{t.fourYearPlan} · {t.yearShort} {activePlanYear} · {planTermLabel}</p></div></div>
+              <div><span className={styles.step}>2</span><div><h2>{t.schedule}</h2><p>{t.fourYearPlan} · {t.yearShort} {activePlanYear} · {planTermLabel}</p><span className={`${styles.saveState} ${syncState === "error" ? styles.saveError : ""}`}>{syncState === "saving" ? <LoaderCircle className={styles.spinner} size={14} /> : syncState === "error" ? <CircleAlert size={14} /> : <Check size={14} />}{syncState === "saving" ? t.cloudSaving : syncState === "error" ? t.cloudError : user ? t.cloudSaved : t.saved}</span></div></div>
               <div className={styles.scheduleActions}>
-                <span className={`${styles.saveState} ${syncState === "error" ? styles.saveError : ""}`}>
-                  {syncState === "saving" ? <LoaderCircle className={styles.spinner} size={14} /> : syncState === "error" ? <CircleAlert size={14} /> : <Check size={14} />}
-                  {syncState === "saving" ? t.cloudSaving : syncState === "error" ? t.cloudError : user ? t.cloudSaved : t.saved}
-                </span>
-                <button disabled={!activeCourses.length} onClick={handleExportImage} type="button">
-                  <Download size={16} />
-                  {t.exportImage}
-                </button>
-                <button disabled={!activeCourses.length} onClick={handlePrintPDF} type="button">
-                  <Printer size={16} />
-                  {t.exportPdf}
-                </button>
-                <button disabled={!activeCourses.length} onClick={openCalendarExport} type="button">
-                  <CalendarDays size={16} />
-                  {t.exportCalendar}
-                </button>
-                <button
-                  disabled={!selected.length}
-                  onClick={() => {
-                    setSeedModalMode("export");
-                    setShowSeedModal(true);
-                  }}
-                  type="button"
-                >
-                  <KeyRound size={16} />
-                  {t.shareSeed}
-                </button>
-                <button
-                  onClick={() => {
-                    setSeedModalMode("import");
-                    setShowSeedModal(true);
-                  }}
-                  type="button"
-                >
-                  <FileInput size={16} />
-                  {t.importSeed}
-                </button>
-                <button className={styles.iconButton} disabled={!activeCourses.length} onClick={() => setPendingConfirmAction({ kind: "clear" })} title={t.clear} type="button"><Trash2 size={17} /></button>
+                <div className={styles.scheduleActionMain}>
+                  <button disabled={!activeCourses.length} onClick={handleExportImage} type="button"><Download size={16} />{t.exportImage}</button>
+                  <button disabled={!activeCourses.length} onClick={handlePrintPDF} type="button"><Printer size={16} />{t.exportPdf}</button>
+                  <button disabled={!activeCourses.length} onClick={openCalendarExport} type="button"><CalendarDays size={16} />{t.exportCalendar}</button>
+                </div>
+                <div className={styles.scheduleActionSeeds}>
+                  <button disabled={!selected.length} onClick={() => { setSeedModalMode("export"); setShowSeedModal(true); }} type="button"><KeyRound size={16} />{t.shareSeed}</button>
+                  <button onClick={() => { setSeedModalMode("import"); setShowSeedModal(true); }} type="button"><FileInput size={16} />{t.importSeed}</button>
+                  <button className={styles.iconButton} disabled={!activeCourses.length} onClick={() => setPendingConfirmAction({ kind: "clear" })} title={t.clear} type="button"><Trash2 size={17} /></button>
+                </div>
               </div>
             </div>
 
