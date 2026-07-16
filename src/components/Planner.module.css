@@ -122,6 +122,7 @@
 .step { width: 25px; height: 25px; border-radius: 7px; display: grid; place-items: center; background: var(--tu-red); color: white; font: 700 12px ui-monospace, monospace; }
 .panelHeading h2, .scheduleHeading h2 { margin: 0; font-size: 21px; letter-spacing: -.4px; }
 .panelHeading p { margin: 8px 0 0 36px; color: var(--muted); font-size: 12px; }
+.searchHintAccent { color: var(--tu-red); font-weight: 800; }
 .searchForm { margin-top: 22px; display: grid; gap: 14px; }
 .termFields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .searchForm label { display: grid; gap: 7px; color: #59635f; font-size: 12px; font-weight: 700; }
@@ -204,6 +205,8 @@
 .previousYearNotice svg { flex: 0 0 auto; margin-top: 1px; }
 
 .scheduleHeading { display: flex; justify-content: space-between; gap: 20px; }
+.scheduleHeading > div:first-child { min-width: max-content; }
+.scheduleHeading h2 { white-space: nowrap; }
 .scheduleHeading > div:first-child > div p { margin: 4px 0 0; color: var(--muted); font-size: 11px; }
 .scheduleActions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 7px; }
 .saveState { color: var(--success); display: flex; align-items: center; gap: 4px; font-size: 10px; margin-right: 4px; }
@@ -238,7 +241,7 @@
 .searchFilterHeading strong { color: var(--ink); font-size: 11px; }
 .searchFilterHeading small { color: var(--muted); font-size: 9px; }
 .searchFilterHeading .filterReset { margin-left: auto; }
-.filterReset { padding: 5px 7px; border: 1px solid #c7d1cb; border-radius: 7px; color: #5d6b64; background: white; font-size: 9px; font-weight: 750; white-space: nowrap; }
+.filterReset { padding: 5px 7px; border: 1px solid #d8a6b4; border-radius: 7px; color: var(--tu-red); background: #fff8fa; font-size: 9px; font-weight: 750; white-space: nowrap; }
 .filterReset:hover:not(:disabled) { border-color: #b8a0a8; color: var(--tu-red); background: #fff8fa; }
 .filterReset:disabled { opacity: .42; cursor: not-allowed; }
 .searchFilterControls { margin-top: 10px; display: grid; gap: 10px; }
@@ -482,6 +485,12 @@
   .hero { grid-template-columns: 1fr 250px; }
   .saveState { display: none; }
   .scheduleHeading { align-items: flex-start; }
+}
+
+@media (min-width: 1121px) {
+  .scheduleActions { flex-wrap: nowrap; gap: 5px; }
+  .scheduleActions button { padding-left: 8px; padding-right: 8px; white-space: nowrap; }
+  .saveState { white-space: nowrap; }
 }
 
 @media (max-width: 860px) {

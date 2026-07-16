@@ -67,15 +67,15 @@ const CAMPUSES = [
   { id: 3, th: "ศูนย์ลำปาง", en: "Lampang Campus" },
   { id: 4, th: "ศูนย์พัทยา", en: "Pattaya Campus" },
 ];
-const START_MINUTES = 8 * 60;
-const END_MINUTES = 22 * 60;
+const START_MINUTES = 7 * 60;
+const END_MINUTES = 23 * 60;
 const FULL_DAY_MINUTES = 24 * 60;
 const SUGGESTION_MIN_LENGTH = 4;
 const CLOUD_SAVE_DEBOUNCE_MS = 2_500;
 const HOW_TO_STORAGE_KEY = "tu-class-check-hide-how-to";
 const ACKNOWLEDGEMENT_SESSION_PREFIX = "tu-class-check-acknowledged";
 const TIMELINE_HOURS = (END_MINUTES - START_MINUTES) / 60;
-// Each label names the hour column it sits above; the final grid edge is 22:00.
+// Each label names the hour column it sits above; the final grid edge is 23:00.
 const HOURS = Array.from({ length: TIMELINE_HOURS }, (_, index) => index + START_MINUTES / 60);
 const START_TIME_OPTIONS = Array.from({ length: TIMELINE_HOURS }, (_, index) => START_MINUTES + index * 60);
 const END_TIME_OPTIONS = Array.from({ length: TIMELINE_HOURS }, (_, index) => START_MINUTES + (index + 1) * 60);
@@ -1342,7 +1342,7 @@ export default function Planner() {
           <aside className={styles.searchPanel}>
             <div className={styles.panelHeading}>
               <div><span className={styles.step}>1</span><h2>{t.searchTitle}</h2></div>
-              <p>{t.searchHint}</p>
+              <p>{language === "th" ? <>ค้นหาด้วยรหัสวิชา ชื่อวิชา หรือรหัสกลุ่ม เช่น <span className={styles.searchHintAccent}>EL105</span>, <span className={styles.searchHintAccent}>English</span> หรือ <span className={styles.searchHintAccent}>910003</span></> : t.searchHint}</p>
             </div>
 
             <form onSubmit={submitSearch} className={styles.searchForm}>

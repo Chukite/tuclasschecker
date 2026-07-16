@@ -307,7 +307,9 @@ describe("Planner full-search cancellation", () => {
     await renderSearchPlanner();
 
     const endTimeFilter = screen.getByRole("combobox", { name: "ถึง" });
+    expect(within(screen.getByRole("combobox", { name: "ตั้งแต่" })).getByRole("option", { name: "07:00" })).toBeInTheDocument();
     expect(within(endTimeFilter).getByRole("option", { name: "22:00" })).toBeInTheDocument();
+    expect(within(endTimeFilter).getByRole("option", { name: "23:00" })).toBeInTheDocument();
   });
 
   it("allows more than one class day to be selected", async () => {
