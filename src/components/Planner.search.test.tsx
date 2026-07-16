@@ -397,7 +397,7 @@ describe("Planner full-search cancellation", () => {
     expect(screen.getByText("Expanded course description")).toBeInTheDocument();
   });
 
-  it("allows more than seven courses while keeping the 21-credit cap", async () => {
+  it("allows more than seven courses while keeping the 22-credit cap", async () => {
     const courses = Array.from({ length: 9 }, (_, index) => ({
       ...course(`A${index}`, `course-${index}`, `Course ${index}`),
       credits: "2",
@@ -414,7 +414,7 @@ describe("Planner full-search cancellation", () => {
     expect(screen.getAllByRole("button", { name: "เลือกแล้ว" })).toHaveLength(8);
   });
 
-  it("still blocks additions above 21 credits", async () => {
+  it("still blocks additions above 22 credits", async () => {
     const courses = Array.from({ length: 8 }, (_, index) => course(`B${index}`, `credit-${index}`, `Credit course ${index}`));
     fetchMock.mockResolvedValue(response(courses));
     await renderSearchPlanner();
@@ -424,7 +424,7 @@ describe("Planner full-search cancellation", () => {
     fireEvent.click(screen.getByRole("button", { name: /แสดงเพิ่มเติม/ }));
     screen.getAllByRole("button", { name: "เพิ่มลงตาราง" }).forEach((button) => fireEvent.click(button));
 
-    expect(screen.getByText("คุณลงทะเบียนเรียนได้ไม่เกิน 21 หน่วยกิตต่อภาคเรียน")).toBeInTheDocument();
+    expect(screen.getByText("คุณลงทะเบียนเรียนได้ไม่เกิน 22 หน่วยกิตต่อภาคเรียน")).toBeInTheDocument();
   });
 
   it("requires confirmation before changing an already selected course section", async () => {

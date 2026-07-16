@@ -69,6 +69,7 @@ const CAMPUSES = [
 ];
 const START_MINUTES = 7 * 60;
 const END_MINUTES = 23 * 60;
+const MAX_TERM_CREDITS = 22;
 const SUGGESTION_MIN_LENGTH = 4;
 const CLOUD_SAVE_DEBOUNCE_MS = 2_500;
 const HOW_TO_STORAGE_KEY = "tu-class-check-hide-how-to";
@@ -1055,7 +1056,7 @@ export default function Planner() {
     const filteredActive = activeCourses.filter((item) => item.code !== course.code);
     const newCredits = filteredActive.reduce((sum, item) => sum + (Number.parseFloat(item.credits) || 0), 0) + (Number.parseFloat(course.credits) || 0);
 
-    if (newCredits > 21) {
+    if (newCredits > MAX_TERM_CREDITS) {
       setShowLimitModal(true);
       return;
     }
@@ -1763,8 +1764,8 @@ export default function Planner() {
             <div className={styles.modalBody}>
               <p>
                 {language === "th"
-                  ? "คุณลงทะเบียนเรียนได้ไม่เกิน 21 หน่วยกิตต่อภาคเรียน"
-                  : "You can register for a maximum of 21 credits per semester."}
+                  ? `คุณลงทะเบียนเรียนได้ไม่เกิน ${MAX_TERM_CREDITS} หน่วยกิตต่อภาคเรียน`
+                  : `You can register for a maximum of ${MAX_TERM_CREDITS} credits per semester.`}
               </p>
             </div>
             <div className={styles.modalFooter}>
