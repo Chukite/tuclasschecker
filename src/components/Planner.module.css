@@ -334,19 +334,20 @@
 .emptySchedule > strong { margin-top: 24px; font-size: 15px; }
 .emptySchedule > p { max-width: 370px; margin: 7px 0 0; color: var(--muted); font-size: 11px; line-height: 1.6; }
 
-.weekScroll { --timeline-tick-width: 10.7142857%; margin-top: 18px; border: 1px solid #b9bfbc; border-radius: 0; overflow-x: auto; overflow-y: hidden; }
+.weekScroll { margin-top: 18px; border: 1px solid #b9bfbc; border-radius: 0; overflow-x: auto; overflow-y: hidden; }
 .timelineHeader, .dayRow { min-width: 1120px; display: grid; grid-template-columns: 100px minmax(0, 1fr); }
 .timelineHeader { height: 48px; border-bottom: 1px solid #b9bfbc; background: #fff; }
 .timelineCorner { border-right: 1px solid #b9bfbc; }
-.timeHeader { position: relative; background: repeating-linear-gradient(to right, transparent 0, transparent calc(var(--timeline-tick-width) - 1px), #b9bfbc calc(var(--timeline-tick-width) - 1px), #b9bfbc var(--timeline-tick-width)); }
-.timeHeader span { position: absolute; top: 12px; z-index: 1; color: #383b3a; font-size: 14px; font-weight: 850; letter-spacing: -.04em; white-space: nowrap; }
+.timeHeader { position: relative; }
+.timeHeader .timeLabel { position: absolute; top: 12px; z-index: 1; color: #383b3a; font-size: 14px; font-weight: 850; letter-spacing: -.04em; white-space: nowrap; }
+.timeGridLine { position: absolute; inset-block: 0; z-index: 0; width: 1px; background: #b9bfbc; pointer-events: none; }
 .timelineBody { min-width: 1120px; }
 .dayRow { min-height: 64px; border-top: 1px solid #b9bfbc; }
 .dayRow:first-child { border-top: 0; }
 .dayLabel { display: grid; place-items: center; border-right: 1px solid #b9bfbc; background: #fff; }
 .dayLabel small { display: none; }
 .dayLabel strong { color: #383b3a; font-size: 14px; font-weight: 850; text-transform: uppercase; }
-.dayTrack { position: relative; min-height: 64px; overflow: hidden; background: repeating-linear-gradient(to right, transparent 0, transparent calc(var(--timeline-tick-width) - 1px), #b9bfbc calc(var(--timeline-tick-width) - 1px), #b9bfbc var(--timeline-tick-width)); }
+.dayTrack { position: relative; min-height: 64px; overflow: hidden; }
 .classBlock { position: absolute; z-index: 2; overflow: hidden; min-height: 28px; padding: 6px 7px 5px 9px; border: 1px solid color-mix(in srgb, var(--course-color) 45%, white); border-left: 4px solid var(--course-color); border-radius: 7px; display: flex; flex-direction: column; background: color-mix(in srgb, var(--course-color) 11%, white); color: #26302c; box-shadow: 0 2px 5px rgba(21,31,27,.06); }
 .classBlock strong { color: var(--course-color); font: 850 11px ui-monospace, monospace; }
 .classBlock > span { margin-top: 2px; font: 700 9px ui-monospace, monospace; }

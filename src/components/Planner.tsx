@@ -83,6 +83,7 @@ const TIMETABLE_LABELS = Array.from(
   { length: Math.floor((TIMETABLE_END_MINUTES - TIMETABLE_START_MINUTES) / TIMETABLE_TICK_MINUTES) },
   (_, index) => TIMETABLE_START_MINUTES + index * TIMETABLE_TICK_MINUTES,
 );
+const TIMETABLE_BOUNDARIES = [...TIMETABLE_LABELS, TIMETABLE_END_MINUTES];
 const START_TIME_OPTIONS = Array.from({ length: TIMELINE_HOURS }, (_, index) => START_MINUTES + index * 60);
 const END_TIME_OPTIONS = Array.from({ length: TIMELINE_HOURS }, (_, index) => START_MINUTES + (index + 1) * 60);
 
@@ -1594,10 +1595,13 @@ export default function Planner() {
               <div className={styles.weekScroll} ref={scheduleRef}>
                 <div className={styles.timelineHeader}>
                   <span className={styles.timelineCorner} aria-label={language === "th" ? "วัน / เวลา" : "Day / time"} />
-                  <div className={styles.timeHeader}>{TIMETABLE_LABELS.map((minutes) => {
-                    const position = ((minutes + TIMETABLE_TICK_MINUTES / 2 - TIMETABLE_START_MINUTES) / (TIMETABLE_END_MINUTES - TIMETABLE_START_MINUTES)) * 100;
-                    return <span key={minutes} style={{ left: `${position}%`, transform: "translateX(-50%)" }}>{formatTimelineTime(minutes)}</span>;
-                  })}</div>
+                  <div className={styles.timeHeader}>{TIMETABLE_LABELS.map((minutes, index) => {
+                    const nextBoundary = TIMETABLE_BOUNDARIES[index + 1];
+                    const position = ((((minutes + nextBoundary) / 2) - TIMETABLE_START_MINUTES) / (TIMETABLE_END_MINUTES - TIMETABLE_START_MINUTES)) * 100;
+                    return <span className={styles.timeLabel} key={minutes} style={{ left: `${position}%`, transform: "translateX(-50%)" }}>{formatTimelineTime(minutes)}</span>;
+                  })}
+                    {TIMETABLE_BOUNDARIES.slice(1, -1).map((minutes) => <span aria-hidden="true" className={styles.timeGridLine} key={`header-line-${minutes}`} style={{ left: `${((minutes - TIMETABLE_START_MINUTES) / (TIMETABLE_END_MINUTES - TIMETABLE_START_MINUTES)) * 100}%` }} />)}
+                  </div>
                 </div>
                 <div className={styles.timelineBody}>
                   {days.map((day, dayIndex) => {
@@ -1605,6 +1609,7 @@ export default function Planner() {
                     return <div className={styles.dayRow} key={day}>
                       <div className={styles.dayLabel}><small>{dayIndex + 1}</small><strong>{day}</strong></div>
                       <div className={styles.dayTrack}>
+                    {TIMETABLE_BOUNDARIES.slice(1, -1).map((minutes) => <span aria-hidden="true" className={styles.timeGridLine} key={`day-${dayIndex}-line-${minutes}`} style={{ left: `${((minutes - TIMETABLE_START_MINUTES) / (TIMETABLE_END_MINUTES - TIMETABLE_START_MINUTES)) * 100}%` }} />)}
                     {dayMeetings.map((meeting) => {
                       const courseIndex = activeCourses.findIndex((course) => course.id === meeting.courseId);
                       const course = activeCourses[courseIndex];
