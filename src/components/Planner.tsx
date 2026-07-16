@@ -1601,9 +1601,12 @@ export default function Planner() {
                 <div className={styles.timelineHeader}>
                   <span className={styles.timelineCorner} aria-label={language === "th" ? "วัน / เวลา" : "Day / time"} />
                   <div className={styles.timeHeader}>{TIMETABLE_BOUNDARIES.map((minutes, index) => {
-                    const position = timetablePosition(minutes);
-                    const transform = index === 0 ? "none" : index === TIMETABLE_BOUNDARIES.length - 1 ? "translateX(-100%)" : "translateX(-50%)";
-                    return <span className={styles.timeLabel} key={minutes} style={{ left: `${position}%`, transform }}>{formatTimelineTime(minutes)}</span>;
+                    const isFirst = index === 0;
+                    const isLast = index === TIMETABLE_BOUNDARIES.length - 1;
+                    // Edge labels are anchored inward with a small inset so they stay inside the table borders.
+                    const left = isFirst ? "6px" : isLast ? "calc(100% - 6px)" : `${timetablePosition(minutes)}%`;
+                    const transform = isFirst ? "none" : isLast ? "translateX(-100%)" : "translateX(-50%)";
+                    return <span className={styles.timeLabel} key={minutes} style={{ left, transform }}>{formatTimelineTime(minutes)}</span>;
                   })}
                     {TIMETABLE_BOUNDARIES.slice(1, -1).map((minutes) => <span aria-hidden="true" className={styles.timeGridLine} key={`header-line-${minutes}`} style={{ left: `${timetablePosition(minutes)}%` }} />)}
                   </div>

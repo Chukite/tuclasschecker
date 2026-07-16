@@ -341,6 +341,7 @@
 .timeHeader { position: relative; }
 .timeHeader .timeLabel { position: absolute; top: 12px; z-index: 1; color: #383b3a; font-size: 14px; font-weight: 850; letter-spacing: -.04em; white-space: nowrap; }
 .timeGridLine { position: absolute; inset-block: 0; z-index: 0; width: 1px; background: #b9bfbc; pointer-events: none; }
+.timeHeader .timeGridLine { inset-block: 34px 0; }
 .timelineBody { min-width: 1120px; }
 .dayRow { min-height: 64px; border-top: 1px solid #b9bfbc; }
 .dayRow:first-child { border-top: 0; }
