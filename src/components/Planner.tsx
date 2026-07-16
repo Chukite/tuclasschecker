@@ -76,21 +76,14 @@ const HOW_TO_STORAGE_KEY = "tu-class-check-hide-how-to";
 const ACKNOWLEDGEMENT_SESSION_PREFIX = "tu-class-check-acknowledged";
 const TIMELINE_HOURS = (END_MINUTES - START_MINUTES) / 60;
 const TIMETABLE_START_MINUTES = 8 * 60;
-const TIMETABLE_END_MINUTES = 22 * 60;
-// TU's regular periods are 90 minutes, with a one-hour lunch break after 12:30.
-// The unlabelled right edge remains the 22:00 timetable boundary.
-const TIMETABLE_LABELS = [
-  8 * 60,
-  9 * 60 + 30,
-  11 * 60,
-  12 * 60 + 30,
-  13 * 60 + 30,
-  15 * 60,
-  16 * 60 + 30,
-  18 * 60,
-  19 * 60 + 30,
-  21 * 60,
-];
+const TIMETABLE_END_MINUTES = 21 * 60 + 30;
+const TIMETABLE_PERIOD_MINUTES = 90;
+// TU periods run back-to-back in 90-minute blocks from 08:00; the final period ends at 21:30,
+// which stays the unlabelled right edge of the timetable.
+const TIMETABLE_LABELS = Array.from(
+  { length: (TIMETABLE_END_MINUTES - TIMETABLE_START_MINUTES) / TIMETABLE_PERIOD_MINUTES },
+  (_, index) => TIMETABLE_START_MINUTES + index * TIMETABLE_PERIOD_MINUTES,
+);
 const TIMETABLE_BOUNDARIES = [...TIMETABLE_LABELS, TIMETABLE_END_MINUTES];
 const START_TIME_OPTIONS = Array.from({ length: TIMELINE_HOURS }, (_, index) => START_MINUTES + index * 60);
 const END_TIME_OPTIONS = Array.from({ length: TIMELINE_HOURS }, (_, index) => START_MINUTES + (index + 1) * 60);
