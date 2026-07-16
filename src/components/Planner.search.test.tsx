@@ -315,11 +315,32 @@ describe("Planner full-search cancellation", () => {
   it("synchronizes the draggable time handles with the time controls", async () => {
     await renderSearchPlanner();
 
-    fireEvent.change(screen.getByRole("slider", { name: "เลื่อนเวลาเริ่มต้น" }), { target: { value: "540" } });
+    const startSlider = screen.getByRole("slider", { name: "เลื่อนเวลาเริ่มต้น" });
+    const endSlider = screen.getByRole("slider", { name: "เลื่อนเวลาสิ้นสุด" });
+    expect(startSlider).toHaveAttribute("min", "420");
+    expect(startSlider).toHaveAttribute("max", "1380");
+    expect(endSlider).toHaveAttribute("min", "420");
+    expect(endSlider).toHaveAttribute("max", "1380");
+
+    fireEvent.change(startSlider, { target: { value: "540" } });
     expect(screen.getByRole("combobox", { name: "ตั้งแต่" })).toHaveValue("540");
 
-    fireEvent.change(screen.getByRole("slider", { name: "เลื่อนเวลาสิ้นสุด" }), { target: { value: "1320" } });
+    fireEvent.change(endSlider, { target: { value: "1320" } });
     expect(screen.getByRole("combobox", { name: "ถึง" })).toHaveValue("1320");
+  });
+
+  it("only shows classes fully contained in the selected time window", async () => {
+    const overlapsWindow = { ...course("AA", "overlap", "Starts before window"), studyTime: "MON 13:00-16:30 SC101" };
+    const startsInWindow = { ...course("AB", "inside", "Starts at window"), studyTime: "MON 16:00-18:00 SC102" };
+    fetchMock.mockResolvedValue(response([overlapsWindow, startsInWindow]));
+    await renderSearchPlanner();
+
+    startSearch("AA");
+    await screen.findByText("Starts before window");
+    fireEvent.change(screen.getByRole("slider", { name: "เลื่อนเวลาเริ่มต้น" }), { target: { value: "960" } });
+
+    expect(screen.queryByText("Starts before window")).not.toBeInTheDocument();
+    expect(screen.getByText("Starts at window")).toBeInTheDocument();
   });
 
   it("allows more than one class day to be selected", async () => {

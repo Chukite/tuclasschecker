@@ -871,8 +871,8 @@ export default function Planner() {
           (searchCampusFilter === "all" || course.campusId === searchCampusFilter)
           &&
           (searchDayFilters.length === 0 || searchDayFilters.includes(meeting.day))
-          && meeting.start < searchEndFilter
-          && meeting.end > searchStartFilter
+          && meeting.start >= searchStartFilter
+          && meeting.end <= searchEndFilter
         )) || (
           parseMeetings(course).length === 0
           && (searchCampusFilter === "all" || course.campusId === searchCampusFilter)
@@ -934,13 +934,15 @@ export default function Planner() {
   }
 
   function updateSearchStart(nextStart: number) {
-    setSearchStartFilter(nextStart);
-    if (nextStart >= searchEndFilter) setSearchEndFilter(Math.min(END_MINUTES, nextStart + 60));
+    const boundedStart = Math.min(END_MINUTES - 60, Math.max(START_MINUTES, nextStart));
+    setSearchStartFilter(boundedStart);
+    if (boundedStart >= searchEndFilter) setSearchEndFilter(boundedStart + 60);
   }
 
   function updateSearchEnd(nextEnd: number) {
-    setSearchEndFilter(nextEnd);
-    if (nextEnd <= searchStartFilter) setSearchStartFilter(Math.max(START_MINUTES, nextEnd - 60));
+    const boundedEnd = Math.max(START_MINUTES + 60, Math.min(END_MINUTES, nextEnd));
+    setSearchEndFilter(boundedEnd);
+    if (boundedEnd <= searchStartFilter) setSearchStartFilter(boundedEnd - 60);
   }
 
   function toggleSearchDay(day: number) {
@@ -1448,8 +1450,8 @@ export default function Planner() {
                     <div className={styles.timeRangeVisual}>
                       <div className={styles.timeRangeRail}>
                         <span aria-hidden="true" style={{ left: `${((searchStartFilter - START_MINUTES) / (END_MINUTES - START_MINUTES)) * 100}%`, right: `${100 - ((searchEndFilter - START_MINUTES) / (END_MINUTES - START_MINUTES)) * 100}%` }} />
-                        <input aria-label={language === "th" ? "เลื่อนเวลาเริ่มต้น" : "Adjust start time"} aria-valuetext={formatTime(searchStartFilter)} max={searchEndFilter - 60} min={START_MINUTES} onChange={(event) => updateSearchStart(Number(event.target.value))} step={60} type="range" value={searchStartFilter} />
-                        <input aria-label={language === "th" ? "เลื่อนเวลาสิ้นสุด" : "Adjust end time"} aria-valuetext={formatTime(searchEndFilter)} max={END_MINUTES} min={searchStartFilter + 60} onChange={(event) => updateSearchEnd(Number(event.target.value))} step={60} type="range" value={searchEndFilter} />
+                        <input aria-label={language === "th" ? "เลื่อนเวลาเริ่มต้น" : "Adjust start time"} aria-valuetext={formatTime(searchStartFilter)} max={END_MINUTES} min={START_MINUTES} onChange={(event) => updateSearchStart(Number(event.target.value))} step={60} type="range" value={searchStartFilter} />
+                        <input aria-label={language === "th" ? "เลื่อนเวลาสิ้นสุด" : "Adjust end time"} aria-valuetext={formatTime(searchEndFilter)} max={END_MINUTES} min={START_MINUTES} onChange={(event) => updateSearchEnd(Number(event.target.value))} step={60} type="range" value={searchEndFilter} />
                       </div>
                       <div><small>07:00</small>{searchStartFilter !== START_MINUTES && <b style={{ left: `${((searchStartFilter - START_MINUTES) / (END_MINUTES - START_MINUTES)) * 100}%` }}>{formatTime(searchStartFilter)}</b>}{searchEndFilter !== END_MINUTES && <b style={{ left: `${((searchEndFilter - START_MINUTES) / (END_MINUTES - START_MINUTES)) * 100}%` }}>{formatTime(searchEndFilter)}</b>}<small>23:00</small></div>
                     </div>
