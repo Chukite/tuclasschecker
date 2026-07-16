@@ -1449,7 +1449,7 @@ export default function Planner() {
                               <Check size={14} strokeWidth={3} />
                             </span>
                           ) : (
-                            <span aria-label="Incorrect" className={styles.quotaIncorrect}><X size={13} strokeWidth={3} />Incorrect</span>
+                            <span aria-label="No quota" className={styles.quotaIncorrect}><X size={13} strokeWidth={3} /></span>
                           )}
                         </p>
                       )}
