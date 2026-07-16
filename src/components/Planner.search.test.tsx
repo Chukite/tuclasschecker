@@ -117,6 +117,8 @@ describe("Planner full-search cancellation", () => {
 
   beforeEach(() => {
     localStorage.clear();
+    sessionStorage.clear();
+    sessionStorage.setItem("tu-class-check-acknowledged:guest", "true");
     appwrite.getCurrentUser.mockReset().mockResolvedValue(null);
     appwrite.loadCloudSchedule.mockReset().mockResolvedValue(null);
     appwrite.saveCloudSchedule.mockReset().mockResolvedValue({ $updatedAt: "2026-07-15T00:00:00.000Z" });
@@ -305,7 +307,72 @@ describe("Planner full-search cancellation", () => {
     await renderSearchPlanner();
 
     const endTimeFilter = screen.getByRole("combobox", { name: "ถึง" });
+    expect(within(screen.getByRole("combobox", { name: "ตั้งแต่" })).getByRole("option", { name: "07:00" })).toBeInTheDocument();
     expect(within(endTimeFilter).getByRole("option", { name: "22:00" })).toBeInTheDocument();
+    expect(within(endTimeFilter).getByRole("option", { name: "23:00" })).toBeInTheDocument();
+  });
+
+  it("synchronizes the draggable time handles with the time controls", async () => {
+    await renderSearchPlanner();
+
+    const startSlider = screen.getByRole("slider", { name: "เลื่อนเวลาเริ่มต้น" });
+    const endSlider = screen.getByRole("slider", { name: "เลื่อนเวลาสิ้นสุด" });
+    expect(startSlider).toHaveAttribute("min", "420");
+    expect(startSlider).toHaveAttribute("max", "1380");
+    expect(endSlider).toHaveAttribute("min", "420");
+    expect(endSlider).toHaveAttribute("max", "1380");
+
+    fireEvent.change(startSlider, { target: { value: "540" } });
+    expect(screen.getByRole("combobox", { name: "ตั้งแต่" })).toHaveValue("540");
+
+    fireEvent.change(endSlider, { target: { value: "1320" } });
+    expect(screen.getByRole("combobox", { name: "ถึง" })).toHaveValue("1320");
+  });
+
+  it("only shows classes fully contained in the selected time window", async () => {
+    const overlapsWindow = { ...course("AA", "overlap", "Starts before window"), studyTime: "MON 13:00-16:30 SC101" };
+    const startsInWindow = { ...course("AB", "inside", "Starts at window"), studyTime: "MON 16:00-18:00 SC102" };
+    fetchMock.mockResolvedValue(response([overlapsWindow, startsInWindow]));
+    await renderSearchPlanner();
+
+    startSearch("AA");
+    await screen.findByText("Starts before window");
+    fireEvent.change(screen.getByRole("slider", { name: "เลื่อนเวลาเริ่มต้น" }), { target: { value: "960" } });
+
+    expect(screen.queryByText("Starts before window")).not.toBeInTheDocument();
+    expect(screen.getByText("Starts at window")).toBeInTheDocument();
+  });
+
+  it("allows more than one class day to be selected", async () => {
+    const monday = { ...course("AA", "monday", "Monday course"), studyTime: "MON 09:30-12:30 SC101" };
+    const tuesday = { ...course("AB", "tuesday", "Tuesday course"), studyTime: "TUE 09:30-12:30 SC101" };
+    fetchMock.mockResolvedValue(response([monday, tuesday]));
+    await renderSearchPlanner();
+
+    startSearch("AA");
+    await screen.findByText("Monday course");
+    fireEvent.click(screen.getByRole("button", { name: "จันทร์" }));
+    expect(screen.getByText("Monday course")).toBeInTheDocument();
+    expect(screen.queryByText("Tuesday course")).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "อังคาร" }));
+    expect(screen.getByText("Monday course")).toBeInTheDocument();
+    expect(screen.getByText("Tuesday course")).toBeInTheDocument();
+  });
+
+  it("shows curriculum below the course name and labels the section program", async () => {
+    fetchMock.mockResolvedValue(response([{
+      ...course("AA", "regular", "Program-labelled course"),
+      levelName: "ปริญญาตรี โครงการปกติ",
+      revisionCode: "2566",
+      versionYear: "2023",
+    }]));
+    await renderSearchPlanner();
+
+    startSearch("AA");
+    await screen.findByText("Program-labelled course");
+    expect(screen.getByText("หลักสูตร").parentElement).toHaveTextContent("2566 · 2023");
+    expect(screen.getByText(/กลุ่ม 910001 · โครงการปกติ/)).toBeInTheDocument();
   });
 
   it("filters by campus through the API and shows expanded course information", async () => {
@@ -330,7 +397,7 @@ describe("Planner full-search cancellation", () => {
     expect(screen.getByText("Expanded course description")).toBeInTheDocument();
   });
 
-  it("allows more than seven courses while keeping the 21-credit cap", async () => {
+  it("allows more than seven courses while keeping the 22-credit cap", async () => {
     const courses = Array.from({ length: 9 }, (_, index) => ({
       ...course(`A${index}`, `course-${index}`, `Course ${index}`),
       credits: "2",
@@ -347,7 +414,7 @@ describe("Planner full-search cancellation", () => {
     expect(screen.getAllByRole("button", { name: "เลือกแล้ว" })).toHaveLength(8);
   });
 
-  it("still blocks additions above 21 credits", async () => {
+  it("still blocks additions above 22 credits", async () => {
     const courses = Array.from({ length: 8 }, (_, index) => course(`B${index}`, `credit-${index}`, `Credit course ${index}`));
     fetchMock.mockResolvedValue(response(courses));
     await renderSearchPlanner();
@@ -357,7 +424,7 @@ describe("Planner full-search cancellation", () => {
     fireEvent.click(screen.getByRole("button", { name: /แสดงเพิ่มเติม/ }));
     screen.getAllByRole("button", { name: "เพิ่มลงตาราง" }).forEach((button) => fireEvent.click(button));
 
-    expect(screen.getByText("คุณลงทะเบียนเรียนได้ไม่เกิน 21 หน่วยกิตต่อภาคเรียน")).toBeInTheDocument();
+    expect(screen.getByText("คุณลงทะเบียนเรียนได้ไม่เกิน 22 หน่วยกิตต่อภาคเรียน")).toBeInTheDocument();
   });
 
   it("requires confirmation before changing an already selected course section", async () => {

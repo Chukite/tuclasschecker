@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { AlertOctagon, Bell, CheckCircle2, CircleAlert, Info, X } from "lucide-react";
 import {
   localizedNotification,
@@ -74,19 +75,24 @@ function SeverityIcon({ severity }: Pick<SiteNotification, "severity">) {
 type NotificationsProps = Pick<ReturnType<typeof usePublicNotifications>, "notifications" | "dismiss"> & { language: Language };
 
 export function NotificationBanners({ notifications, dismiss, language }: NotificationsProps) {
+  const [sessionHidden, setSessionHidden] = useState<Set<string>>(() => new Set());
   const banners = notifications.filter((notification) => notification.showInBanner ?? notification.placement === "banner");
-  if (!banners.length) return null;
-  return (
-    <section aria-label={language === "th" ? "ประกาศ" : "Announcements"} className={styles.bannerStack}>
-      {banners.map((notification) => {
-        const content = localizedNotification(notification, language);
-        return <article className={`${styles.banner} ${styles[notification.severity]}`} key={notification.id} role={notification.severity === "critical" ? "alert" : "status"}>
-          <span className={styles.severityIcon}><SeverityIcon severity={notification.severity} /></span>
-          <div><strong>{content.title}</strong><p>{content.body}</p></div>
-          {notification.isDismissible && <button aria-label={language === "th" ? `ปิดประกาศ ${content.title}` : `Dismiss ${content.title}`} onClick={() => dismiss(notification)} type="button"><X size={16} /></button>}
-        </article>;
-      })}
-    </section>
+  const notification = banners.find((item) => !sessionHidden.has(notificationDismissalKey(item)));
+  if (!notification || typeof document === "undefined") return null;
+  const content = localizedNotification(notification, language);
+  const close = () => {
+    if (notification.isDismissible) dismiss(notification);
+    else setSessionHidden((current) => new Set(current).add(notificationDismissalKey(notification)));
+  };
+  return createPortal(
+    <div className={styles.notificationOverlay} onMouseDown={(event) => { if (event.target === event.currentTarget) close(); }}>
+      <article aria-labelledby={`notification-${notification.id}`} aria-modal="true" className={`${styles.notificationDialog} ${styles[notification.severity]}`} role={notification.severity === "critical" ? "alertdialog" : "dialog"}>
+        <header><span className={styles.severityIcon}><SeverityIcon severity={notification.severity} /></span><div><small>{language === "th" ? "ประกาศจากระบบ" : "SITE ANNOUNCEMENT"}</small><strong id={`notification-${notification.id}`}>{content.title}</strong></div><button aria-label={language === "th" ? `ปิดประกาศ ${content.title}` : `Dismiss ${content.title}`} onClick={close} type="button"><X size={18} /></button></header>
+        <p>{content.body}</p>
+        <footer><button onClick={close} type="button">{language === "th" ? "รับทราบ" : "Got it"}</button></footer>
+      </article>
+    </div>,
+    document.body,
   );
 }
 
