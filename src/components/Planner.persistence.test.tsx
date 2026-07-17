@@ -218,9 +218,11 @@ describe("Planner local-first persistence", () => {
 
     expect(labels).toEqual([
       "08:00", "09:30", "11:00", "12:30", "14:00",
-      "15:30", "17:00", "18:30", "20:00", "21:30",
+      "15:30", "17:00", "18:30", "20:00",
     ]);
-    expect(Number.parseFloat(firstClassBlock?.style.left ?? "")).toBeCloseTo(Number.parseFloat(seventeenLabel?.style.left ?? ""), 4);
+    // Each label is centered over its period column, 45 minutes past the period start.
+    expect(Number.parseFloat(seventeenLabel?.style.left ?? "")).toBeCloseTo((585 / 810) * 100, 4);
+    expect(Number.parseFloat(firstClassBlock?.style.left ?? "")).toBeCloseTo((540 / 810) * 100, 4);
     expect(Number.parseFloat(firstClassBlock?.style.width ?? "")).toBeCloseTo((90 / 810) * 100, 4);
     expect(Number.parseFloat(secondClassBlock?.style.left ?? "")).toBeCloseTo((630 / 810) * 100, 4);
     expect(Number.parseFloat(secondClassBlock?.style.width ?? "")).toBeCloseTo((180 / 810) * 100, 4);

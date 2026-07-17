@@ -78,8 +78,8 @@ const TIMELINE_HOURS = (END_MINUTES - START_MINUTES) / 60;
 const TIMETABLE_START_MINUTES = 8 * 60;
 const TIMETABLE_END_MINUTES = 21 * 60 + 30;
 const TIMETABLE_PERIOD_MINUTES = 90;
-// TU periods run back-to-back in 90-minute blocks from 08:00; the final period ends at 21:30,
-// which is labelled like every other boundary.
+// TU periods run back-to-back in 90-minute blocks from 08:00 until 21:30. Each label names a
+// period and is centered over its column; the boundaries between periods carry the grid lines.
 const TIMETABLE_LABELS = Array.from(
   { length: (TIMETABLE_END_MINUTES - TIMETABLE_START_MINUTES) / TIMETABLE_PERIOD_MINUTES },
   (_, index) => TIMETABLE_START_MINUTES + index * TIMETABLE_PERIOD_MINUTES,
@@ -1601,10 +1601,7 @@ export default function Planner() {
                 <div className={styles.timelineHeader}>
                   <span className={styles.timelineCorner} aria-label={language === "th" ? "วัน / เวลา" : "Day / time"} />
                   <div className={styles.timeHeader}>
-                    <div className={styles.timeScale}>
-                      {TIMETABLE_BOUNDARIES.map((minutes) => <span className={styles.timeLabel} key={minutes} style={{ left: `${timetablePosition(minutes)}%` }}>{formatTimelineTime(minutes)}</span>)}
-                      {TIMETABLE_BOUNDARIES.map((minutes) => <span aria-hidden="true" className={styles.timeGridLine} key={`header-line-${minutes}`} style={{ left: `${timetablePosition(minutes)}%` }} />)}
-                    </div>
+                    {TIMETABLE_LABELS.map((minutes) => <span className={styles.timeLabel} key={minutes} style={{ left: `${timetablePosition(minutes + TIMETABLE_PERIOD_MINUTES / 2)}%` }}>{formatTimelineTime(minutes)}</span>)}
                   </div>
                 </div>
                 <div className={styles.timelineBody}>
@@ -1613,8 +1610,7 @@ export default function Planner() {
                     return <div className={styles.dayRow} key={day}>
                       <div className={styles.dayLabel}><small>{dayIndex + 1}</small><strong>{day}</strong></div>
                       <div className={styles.dayTrack}>
-                    <div className={styles.timeScale}>
-                    {TIMETABLE_BOUNDARIES.map((minutes) => <span aria-hidden="true" className={styles.timeGridLine} key={`day-${dayIndex}-line-${minutes}`} style={{ left: `${timetablePosition(minutes)}%` }} />)}
+                    {TIMETABLE_BOUNDARIES.slice(1, -1).map((minutes) => <span aria-hidden="true" className={styles.timeGridLine} key={`day-${dayIndex}-line-${minutes}`} style={{ left: `${timetablePosition(minutes)}%` }} />)}
                     {dayMeetings.map((meeting) => {
                       const courseIndex = activeCourses.findIndex((course) => course.id === meeting.courseId);
                       const course = activeCourses[courseIndex];
@@ -1630,7 +1626,6 @@ export default function Planner() {
                         <strong>{meeting.courseCode}</strong><span>{meeting.startLabel}–{meeting.endLabel}</span><small><MapPin size={11} />{meeting.room}</small><em>{t.section} {course.section}</em>
                       </div>;
                     })}
-                    </div>
                       </div>
                     </div>;})}
                 </div>

@@ -334,15 +334,13 @@
 .emptySchedule > strong { margin-top: 24px; font-size: 15px; }
 .emptySchedule > p { max-width: 370px; margin: 7px 0 0; color: var(--muted); font-size: 11px; line-height: 1.6; }
 
-.weekScroll { --timeline-edge-inset: 28px; margin-top: 18px; border: 1px solid #b9bfbc; border-radius: 0; overflow-x: auto; overflow-y: hidden; }
+.weekScroll { margin-top: 18px; border: 1px solid #b9bfbc; border-radius: 0; overflow-x: auto; overflow-y: hidden; }
 .timelineHeader, .dayRow { min-width: 1120px; display: grid; grid-template-columns: 100px minmax(0, 1fr); }
 .timelineHeader { height: 48px; border-bottom: 1px solid #b9bfbc; background: #fff; }
 .timelineCorner { border-right: 1px solid #b9bfbc; }
 .timeHeader { position: relative; }
-.timeScale { position: absolute; inset: 0 var(--timeline-edge-inset); }
-.timeHeader .timeLabel { position: absolute; top: 12px; z-index: 1; transform: translateX(-50%); color: #383b3a; font-size: 14px; font-weight: 850; letter-spacing: -.04em; white-space: nowrap; }
+.timeHeader .timeLabel { position: absolute; top: 50%; z-index: 1; transform: translate(-50%, -50%); color: #383b3a; font-size: 14px; font-weight: 850; letter-spacing: -.04em; white-space: nowrap; }
 .timeGridLine { position: absolute; inset-block: 0; z-index: 0; width: 1px; background: #b9bfbc; pointer-events: none; }
-.timeHeader .timeGridLine { inset-block: 34px 0; }
 .timelineBody { min-width: 1120px; }
 .dayRow { min-height: 64px; border-top: 1px solid #b9bfbc; }
 .dayRow:first-child { border-top: 0; }
