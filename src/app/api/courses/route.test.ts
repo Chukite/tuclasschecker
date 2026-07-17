@@ -95,4 +95,30 @@ describe("course API caching", () => {
       courseDetails: "Course details",
     });
   });
+
+  it.each([
+    "year=not-a-year&semester=1",
+    "year=2400&semester=1",
+    "year=2569&semester=4",
+    "year=2569&semester=1&campusId=999",
+  ])("rejects invalid bounded search parameters: %s", async (parameters) => {
+    const response = await GET(new NextRequest(`https://tucc.test/api/courses?q=CS101&${parameters}`));
+
+    expect(response.status).toBe(400);
+    expect(response.headers.get("Cache-Control")).toBe("no-store");
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("does not disclose upstream Appwrite error messages", async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(new Response(JSON.stringify({
+      message: "Secret table class_sections and project internals",
+    }), { status: 500, headers: { "Content-Type": "application/json" } }));
+
+    const response = await GET(new NextRequest("https://tucc.test/api/courses?q=CS101&year=2569&semester=1"));
+    const payload = await response.json();
+
+    expect(response.status).toBe(502);
+    expect(payload.error).toBe("Course search is temporarily unavailable.");
+    expect(JSON.stringify(payload)).not.toContain("class_sections");
+  });
 });

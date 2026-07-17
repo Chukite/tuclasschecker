@@ -16,6 +16,45 @@ export function validateAdminMutationRequest(request: Request, expectsJson = tru
   }
 }
 
+async function readLimitedBody(request: Request, maxBytes: number) {
+  if (!request.body) return "";
+  const reader = request.body.getReader();
+  const decoder = new TextDecoder();
+  let total = 0;
+  let result = "";
+
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        await reader.cancel();
+        throw new ContentValidationError("Request is too large.");
+      }
+      result += decoder.decode(value, { stream: true });
+    }
+    result += decoder.decode();
+    return result;
+  } finally {
+    reader.releaseLock();
+  }
+}
+
+export async function parseAdminJson(request: Request, maxBytes = 16_384): Promise<unknown> {
+  validateAdminMutationRequest(request);
+  const declaredLength = Number(request.headers.get("content-length") || 0);
+  if (!Number.isFinite(declaredLength) || declaredLength < 0 || declaredLength > maxBytes) {
+    throw new ContentValidationError("Request is too large.");
+  }
+  try {
+    return JSON.parse(await readLimitedBody(request, maxBytes));
+  } catch (error) {
+    if (error instanceof ContentValidationError) throw error;
+    throw new ContentValidationError("Invalid request format.");
+  }
+}
+
 export function adminApiError(error: unknown) {
   if (error instanceof AdminAuthorizationError) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });

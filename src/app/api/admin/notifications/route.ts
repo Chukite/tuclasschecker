@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { adminApiError, validateAdminMutationRequest } from "@/lib/admin-api";
+import { adminApiError, parseAdminJson } from "@/lib/admin-api";
 import { requireAdmin } from "@/lib/admin-auth";
 import { createNotification, listAdminNotifications } from "@/lib/content-store";
 import { validateNotificationInput } from "@/lib/content-validation";
@@ -16,8 +16,7 @@ export async function GET() {
 export async function POST(request: Request) {
   try {
     const admin = await requireAdmin();
-    validateAdminMutationRequest(request);
-    const input = validateNotificationInput(await request.json());
+    const input = validateNotificationInput(await parseAdminJson(request));
     return NextResponse.json({ notification: await createNotification(input, admin.$id) }, { status: 201 });
   } catch (error) {
     return adminApiError(error);

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { adminApiError, validateAdminMutationRequest } from "@/lib/admin-api";
+import { adminApiError, parseAdminJson, validateAdminMutationRequest } from "@/lib/admin-api";
 import { requireAdmin } from "@/lib/admin-auth";
 import { deleteDonorShoutout, updateDonorShoutout } from "@/lib/content-store";
 import { validateDonorShoutoutInput } from "@/lib/content-validation";
@@ -11,10 +11,9 @@ function validId(id: string) {
 export async function PATCH(request: Request, context: { params: Promise<{ id: string }> }) {
   try {
     const admin = await requireAdmin();
-    validateAdminMutationRequest(request);
     const { id } = await context.params;
     if (!validId(id)) return NextResponse.json({ error: "Invalid record." }, { status: 400 });
-    const input = validateDonorShoutoutInput(await request.json());
+    const input = validateDonorShoutoutInput(await parseAdminJson(request));
     return NextResponse.json({ shoutout: await updateDonorShoutout(id, input, admin.$id) });
   } catch (error) {
     return adminApiError(error);

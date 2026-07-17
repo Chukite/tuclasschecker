@@ -8,7 +8,9 @@ import {
   confirmPasswordRecovery,
   getPasswordRecoveryErrorKind,
   isAppwriteConfigured,
+  MIN_PASSWORD_LENGTH,
 } from "@/lib/appwrite";
+import { consumeAuthCallbackFragment, type AuthCallbackCredentials } from "@/lib/auth-callback";
 import type { Language } from "@/lib/types";
 import styles from "@/components/Planner.module.css";
 
@@ -18,8 +20,8 @@ const copy = {
     description: "ตั้งรหัสผ่านใหม่สำหรับบัญชี TUclasscheck ของคุณ",
     newPassword: "รหัสผ่านใหม่",
     confirmPassword: "ยืนยันรหัสผ่านใหม่",
-    passwordHint: "รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร",
-    passwordTooShort: "รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร",
+    passwordHint: "รหัสผ่านต้องมีอย่างน้อย 12 ตัวอักษร",
+    passwordTooShort: "รหัสผ่านต้องมีอย่างน้อย 12 ตัวอักษร",
     passwordsDoNotMatch: "รหัสผ่านไม่ตรงกัน",
     invalidLink: "ลิงก์ตั้งรหัสผ่านใหม่ไม่ถูกต้องหรือหมดอายุแล้ว",
     passwordUpdated: "อัปเดตรหัสผ่านสำเร็จแล้ว",
@@ -39,8 +41,8 @@ const copy = {
     description: "Set a new password for your TUclasscheck account.",
     newPassword: "New password",
     confirmPassword: "Confirm new password",
-    passwordHint: "Password must contain at least 8 characters",
-    passwordTooShort: "Password must contain at least 8 characters",
+    passwordHint: "Password must contain at least 12 characters",
+    passwordTooShort: "Password must contain at least 12 characters",
     passwordsDoNotMatch: "Passwords do not match",
     invalidLink: "Invalid or expired reset link",
     passwordUpdated: "Password updated successfully",
@@ -83,9 +85,7 @@ function resolveClientLanguage(languageParam: string | null): Language {
 function ResetPasswordContent() {
   const searchParams = useSearchParams();
   const languageParam = searchParams.get("lang");
-  const userId = searchParams.get("userId")?.trim() ?? "";
-  const secret = searchParams.get("secret")?.trim() ?? "";
-  const hasValidParameters = Boolean(userId && secret);
+  const [credentials, setCredentials] = useState<AuthCallbackCredentials | null | undefined>(undefined);
   const preferredLanguage = useSyncExternalStore(
     subscribeToLanguagePreference,
     () => resolveClientLanguage(languageParam),
@@ -100,6 +100,10 @@ function ResetPasswordContent() {
   const [isSuccess, setIsSuccess] = useState(false);
   const successRef = useRef<HTMLDivElement>(null);
   const t = copy[language];
+
+  useEffect(() => {
+    setCredentials(consumeAuthCallbackFragment());
+  }, []);
 
   useEffect(() => {
     document.documentElement.lang = language;
@@ -125,7 +129,7 @@ function ResetPasswordContent() {
     if (isSubmitting || isSuccess) return;
 
     setError("");
-    if (password.length < 8) {
+    if (password.length < MIN_PASSWORD_LENGTH) {
       setError(t.passwordTooShort);
       return;
     }
@@ -136,9 +140,11 @@ function ResetPasswordContent() {
 
     setIsSubmitting(true);
     try {
-      await confirmPasswordRecovery(userId, secret, password);
+      if (!credentials) throw new Error("Invalid password recovery callback");
+      await confirmPasswordRecovery(credentials.userId, credentials.secret, password);
       setPassword("");
       setConfirmation("");
+      setCredentials(null);
       setIsSuccess(true);
     } catch (recoveryError) {
       const errorKind = getPasswordRecoveryErrorKind(recoveryError);
@@ -151,7 +157,7 @@ function ResetPasswordContent() {
       } else if (errorKind === "configuration") {
         setError(t.configuration);
       } else {
-        console.error("Unexpected Appwrite password reset error:", recoveryError);
+        console.error("Unexpected Appwrite password reset error", recoveryError instanceof Error ? recoveryError.name : "UnknownError");
         setError(t.genericFailure);
       }
     } finally {
@@ -173,11 +179,10 @@ function ResetPasswordContent() {
         </button>
         <span className={styles.authIcon}><KeyRound size={24} /></span>
 
-        {!hasValidParameters ? (
-          <div className={styles.authForm}>
-            <h1 id="reset-password-title">{t.title}</h1>
-            <div aria-live="assertive" className={styles.authError} role="alert">{t.invalidLink}</div>
-            <Link className={styles.recoveryPrimaryLink} href="/">{t.returnToApp}</Link>
+        {credentials === undefined ? (
+          <div aria-live="polite" className={`${styles.authForm} ${styles.recoveryLoading}`}>
+            <LoaderCircle aria-hidden="true" className={styles.spinner} size={22} />
+            <span>{t.loading}</span>
           </div>
         ) : isSuccess ? (
           <div className={styles.authForm}>
@@ -187,6 +192,12 @@ function ResetPasswordContent() {
               <strong>{t.passwordUpdated}</strong>
               <span>{t.successHint}</span>
             </div>
+            <Link className={styles.recoveryPrimaryLink} href="/">{t.returnToApp}</Link>
+          </div>
+        ) : !credentials ? (
+          <div className={styles.authForm}>
+            <h1 id="reset-password-title">{t.title}</h1>
+            <div aria-live="assertive" className={styles.authError} role="alert">{t.invalidLink}</div>
             <Link className={styles.recoveryPrimaryLink} href="/">{t.returnToApp}</Link>
           </div>
         ) : (
@@ -203,7 +214,7 @@ function ResetPasswordContent() {
                 autoComplete="new-password"
                 autoFocus
                 id="new-password"
-                minLength={8}
+                minLength={MIN_PASSWORD_LENGTH}
                 onChange={(event) => setPassword(event.target.value)}
                 required
                 type="password"
@@ -218,7 +229,7 @@ function ResetPasswordContent() {
                 aria-invalid={Boolean(error)}
                 autoComplete="new-password"
                 id="confirm-new-password"
-                minLength={8}
+                minLength={MIN_PASSWORD_LENGTH}
                 onChange={(event) => setConfirmation(event.target.value)}
                 required
                 type="password"

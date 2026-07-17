@@ -19,6 +19,7 @@ const scheduleTableId = process.env.NEXT_PUBLIC_APPWRITE_SCHEDULE_TABLE_ID || "u
 const client = new Client();
 
 export const isAppwriteConfigured = Boolean(endpoint && projectId);
+export const MIN_PASSWORD_LENGTH = 12;
 
 if (endpoint && projectId) {
   client.setEndpoint(endpoint).setProject(projectId);
@@ -74,6 +75,9 @@ export async function getCurrentUser(): Promise<AuthUser | null> {
 
 export async function signUp(email: string, password: string) {
   requireConfiguration();
+  if (password.length < MIN_PASSWORD_LENGTH) {
+    throw new Error("Password does not meet the minimum length requirement.");
+  }
   await account.create({ userId: ID.unique(), email, password });
   await account.createEmailPasswordSession({ email, password });
   await account.createVerification({ url: `${window.location.origin}/verify-email` });
@@ -149,6 +153,9 @@ export async function confirmPasswordRecovery(
   password: string,
 ) {
   requireConfiguration();
+  if (password.length < MIN_PASSWORD_LENGTH) {
+    throw new Error("Password does not meet the minimum length requirement.");
+  }
 
   return account.updateRecovery({
     userId,

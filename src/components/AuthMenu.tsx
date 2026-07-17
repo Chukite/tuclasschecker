@@ -7,6 +7,7 @@ import CustomSelect from "@/components/CustomSelect";
 import {
   getPasswordRecoveryErrorKind,
   isAppwriteConfigured,
+  MIN_PASSWORD_LENGTH,
   requestPasswordRecovery,
   saveCampusPreference,
   saveTimetableStyle,
@@ -121,8 +122,14 @@ export default function AuthMenu({
 
   async function submit(event: FormEvent) {
     event.preventDefault();
-    setIsSubmitting(true);
     setError("");
+    if (mode === "signup" && password.length < MIN_PASSWORD_LENGTH) {
+      setError(language === "th"
+        ? `รหัสผ่านต้องมีอย่างน้อย ${MIN_PASSWORD_LENGTH} ตัวอักษร`
+        : `Password must contain at least ${MIN_PASSWORD_LENGTH} characters.`);
+      return;
+    }
+    setIsSubmitting(true);
     try {
       const nextUser = mode === "login"
         ? await signIn(email.trim(), password)
@@ -134,7 +141,10 @@ export default function AuthMenu({
         window.location.assign("/admin");
       }
     } catch (submitError) {
-      setError(submitError instanceof Error ? submitError.message : "Authentication failed");
+      console.error("Authentication request failed", submitError instanceof Error ? submitError.name : "UnknownError");
+      setError(language === "th"
+        ? "ไม่สามารถเข้าสู่ระบบหรือสร้างบัญชีได้ กรุณาตรวจสอบข้อมูลแล้วลองอีกครั้ง"
+        : "Unable to log in or create the account. Check your details and try again.");
     } finally {
       setIsSubmitting(false);
     }
@@ -240,7 +250,8 @@ export default function AuthMenu({
       onSignedOut(user?.$id || "");
       setIsOpen(false);
     } catch (logoutError) {
-      setError(logoutError instanceof Error ? logoutError.message : "Sign out failed");
+      console.error("Sign-out request failed", logoutError instanceof Error ? logoutError.name : "UnknownError");
+      setError(language === "th" ? "ออกจากระบบไม่สำเร็จ กรุณาลองอีกครั้ง" : "Sign out failed. Please try again.");
     } finally {
       setIsSubmitting(false);
     }
@@ -419,7 +430,7 @@ export default function AuthMenu({
                 {!isAppwriteConfigured && <div aria-live="assertive" className={styles.authError} role="alert">{labels.config}</div>}
                 {error && <div aria-live="assertive" className={styles.authError} role="alert">{error}</div>}
                 <label htmlFor="auth-email">{labels.email}<input autoComplete="email" data-auth-autofocus id="auth-email" onChange={(event) => setEmail(event.target.value)} required type="email" value={email} /></label>
-                <label htmlFor="auth-password">{labels.password}<input autoComplete={mode === "login" ? "current-password" : "new-password"} id="auth-password" minLength={8} onChange={(event) => setPassword(event.target.value)} required type="password" value={password} /></label>
+                <label htmlFor="auth-password">{labels.password}<input autoComplete={mode === "login" ? "current-password" : "new-password"} id="auth-password" minLength={mode === "signup" ? MIN_PASSWORD_LENGTH : undefined} onChange={(event) => setPassword(event.target.value)} required type="password" value={password} /></label>
                 <button disabled={isSubmitting || !isAppwriteConfigured} type="submit">
                   {isSubmitting ? <LoaderCircle className={styles.spinner} size={17} /> : <LogIn size={17} />}
                   {mode === "login" ? labels.login : labels.signup}

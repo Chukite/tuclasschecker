@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { parseCampusId } from "@/lib/campus";
 import type { Course } from "@/lib/types";
 
 type AppwriteRow = Record<string, unknown> & { $id: string };
@@ -194,10 +195,12 @@ export async function GET(request: NextRequest) {
   const normalizedQuery = rawQuery.toUpperCase();
   const codeOrSection = normalizedQuery.replace(/[^A-Z0-9]/g, "").slice(0, 16);
   const requestedSection = (request.nextUrl.searchParams.get("section") || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 16);
-  const year = Number(request.nextUrl.searchParams.get("year")) || 2569;
-  const semester = Number(request.nextUrl.searchParams.get("semester")) || 1;
+  const rawYear = request.nextUrl.searchParams.get("year");
+  const rawSemester = request.nextUrl.searchParams.get("semester");
+  const year = rawYear === null ? 2569 : Number(rawYear);
+  const semester = rawSemester === null ? 1 : Number(rawSemester);
   const rawCampusId = request.nextUrl.searchParams.get("campusId") || "";
-  const campusId = /^\d+$/.test(rawCampusId) ? Number(rawCampusId) : null;
+  const campusId = rawCampusId ? parseCampusId(rawCampusId) : null;
   const campusQueries = campusId === null
     ? []
     : [appwriteQuery("equal", "campus_id", [campusId])];
@@ -209,7 +212,19 @@ export async function GET(request: NextRequest) {
   );
 
   if (rawQuery.length < 2) {
-    return NextResponse.json({ error: "กรุณากรอกคำค้นหาอย่างน้อย 2 ตัวอักษร" }, { status: 400 });
+    return NextResponse.json(
+      { error: "กรุณากรอกคำค้นหาอย่างน้อย 2 ตัวอักษร" },
+      { status: 400, headers: { "Cache-Control": "no-store" } },
+    );
+  }
+
+  if (!Number.isSafeInteger(year) || year < 2500 || year > 2700
+    || !Number.isSafeInteger(semester) || semester < 1 || semester > 3
+    || (rawCampusId && campusId === null)) {
+    return NextResponse.json(
+      { error: "Invalid course search parameters." },
+      { status: 400, headers: { "Cache-Control": "no-store" } },
+    );
   }
 
   try {
@@ -256,7 +271,10 @@ export async function GET(request: NextRequest) {
     ], normalizedQuery, isSuggestion ? SUGGESTION_LIMIT : BROAD_SEARCH_LIMIT, campusQueries);
     return courseResponse(nameRows);
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Unable to reach Appwrite.";
-    return NextResponse.json({ error: message }, { status: 502 });
+    console.error("Course search failed", error instanceof Error ? error.name : "UnknownError");
+    return NextResponse.json(
+      { error: "Course search is temporarily unavailable." },
+      { status: 502, headers: { "Cache-Control": "no-store" } },
+    );
   }
 }

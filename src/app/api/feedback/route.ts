@@ -6,10 +6,25 @@ const MAX_BODY_BYTES = 8_192;
 const DISCORD_TIMEOUT_MS = 5_000;
 
 function genericError(status: number) {
-  return NextResponse.json({ error: "Feedback could not be sent." }, { status });
+  return NextResponse.json(
+    { error: "Feedback could not be sent." },
+    {
+      status,
+      headers: {
+        "Cache-Control": "no-store",
+        ...(status === 429 ? { "Retry-After": "600" } : {}),
+      },
+    },
+  );
 }
 
 export async function POST(request: Request) {
+  const origin = request.headers.get("origin");
+  const fetchSite = request.headers.get("sec-fetch-site")?.toLowerCase();
+  if ((origin && origin !== new URL(request.url).origin)
+    || (fetchSite && fetchSite !== "same-origin" && fetchSite !== "none")) {
+    return genericError(403);
+  }
   const contentType = request.headers.get("content-type")?.split(";", 1)[0].trim().toLowerCase();
   if (contentType !== "application/json") return genericError(415);
   const declaredLength = Number(request.headers.get("content-length") || 0);
@@ -46,7 +61,10 @@ export async function POST(request: Request) {
       console.error("Discord feedback delivery failed", { requestId: payload.requestId, status: response.status });
       return genericError(502);
     }
-    return NextResponse.json({ ok: true, requestId: payload.requestId }, { status: 201 });
+    return NextResponse.json(
+      { ok: true, requestId: payload.requestId },
+      { status: 201, headers: { "Cache-Control": "no-store" } },
+    );
   } catch (error) {
     console.error("Discord feedback delivery failed", {
       requestId: payload.requestId,

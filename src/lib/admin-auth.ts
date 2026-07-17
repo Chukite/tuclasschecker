@@ -2,7 +2,9 @@ import "server-only";
 
 import { cookies } from "next/headers";
 
-export const ADMIN_SESSION_COOKIE = "tu-class-check-admin-session";
+export const ADMIN_SESSION_COOKIE = process.env.NODE_ENV === "production"
+  ? "__Host-tu-class-check-admin-session"
+  : "tu-class-check-admin-session";
 
 export type VerifiedAdminUser = {
   $id: string;

@@ -6,7 +6,7 @@ This feature keeps all Appwrite content-table reads and writes behind Next.js ro
 
 ```env
 # Server-side administrator authorization (server only)
-ADMIN_EMAIL=vy155692@gmail.com
+ADMIN_EMAIL=admin@example.com
 ADMIN_USER_ID=
 
 # Discord secret (server only)
