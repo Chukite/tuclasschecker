@@ -1141,23 +1141,48 @@ export default function Planner() {
     }
   }
 
+  // The timetable grid carries its own min-width, so on screen it is normally
+  // wider than the scroll box around it. Exports have to be sized from the
+  // scrolled content instead of the visible box, or the last periods of the day
+  // are cropped off the right edge. html-to-image renders screen styles, so the
+  // print stylesheet's narrower overrides never apply here.
+  async function renderScheduleImage() {
+    const node = scheduleRef.current;
+    if (!node) return null;
+
+    const { toPng } = await import("html-to-image");
+    // scrollWidth/scrollHeight measure the content, so the borders are added
+    // back on for this border-box element. Deriving them from offsetWidth would
+    // also pick up the scrollbar gutter, which the exported copy does not have.
+    const style = window.getComputedStyle(node);
+    const borderX = Number.parseFloat(style.borderLeftWidth) + Number.parseFloat(style.borderRightWidth);
+    const borderY = Number.parseFloat(style.borderTopWidth) + Number.parseFloat(style.borderBottomWidth);
+    const width = Math.ceil(node.scrollWidth + borderX);
+    const height = Math.ceil(node.scrollHeight + borderY);
+
+    const dataUrl = await toPng(node, {
+      backgroundColor: "#ffffff",
+      width,
+      height,
+      style: {
+        width: `${width}px`,
+        height: `${height}px`,
+        overflow: "visible",
+        transform: "scale(1)",
+        borderRadius: "0",
+      },
+    });
+
+    return { dataUrl, width, height };
+  }
+
   const handleExportImage = async () => {
-    if (!scheduleRef.current) return;
     try {
-      const { toPng } = await import("html-to-image");
-      const dataUrl = await toPng(scheduleRef.current, {
-        backgroundColor: "#ffffff",
-        width: 980,
-        style: {
-          width: "980px",
-          overflow: "visible",
-          transform: "scale(1)",
-          borderRadius: "0",
-        },
-      });
+      const image = await renderScheduleImage();
+      if (!image) return;
       const link = document.createElement("a");
       link.download = `TU_Schedule_${activePlanYear}_Term_${activePlanTerm}.png`;
-      link.href = dataUrl;
+      link.href = image.dataUrl;
       link.click();
     } catch (err) {
       console.error("Failed to export image:", err);
@@ -1166,21 +1191,10 @@ export default function Planner() {
   };
 
   const handlePrintPDF = async () => {
-    if (!scheduleRef.current) return;
     try {
-      const { toPng } = await import("html-to-image");
+      const image = await renderScheduleImage();
+      if (!image) return;
       const { jsPDF } = await import("jspdf");
-
-      const dataUrl = await toPng(scheduleRef.current, {
-        backgroundColor: "#ffffff",
-        width: 980,
-        style: {
-          width: "980px",
-          overflow: "visible",
-          transform: "scale(1)",
-          borderRadius: "0",
-        },
-      });
 
       const pdf = new jsPDF({
         orientation: "landscape",
@@ -1189,12 +1203,10 @@ export default function Planner() {
       });
 
       const imgWidth = 297;
-      const elHeight = scheduleRef.current.offsetHeight || 668;
-      const elWidth = 980;
-      const imgHeight = (elHeight * imgWidth) / elWidth;
+      const imgHeight = (image.height * imgWidth) / image.width;
       const yOffset = imgHeight < 210 ? (210 - imgHeight) / 2 : 0;
 
-      pdf.addImage(dataUrl, "PNG", 0, yOffset, imgWidth, imgHeight);
+      pdf.addImage(image.dataUrl, "PNG", 0, yOffset, imgWidth, imgHeight);
       pdf.save(`TU_Schedule_${activePlanYear}_Term_${activePlanTerm}.pdf`);
     } catch (err) {
       console.error("Failed to export PDF:", err);

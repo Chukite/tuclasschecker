@@ -71,7 +71,7 @@ describe("AuthMenu campus setting", () => {
     await waitFor(() => expect(appwrite.saveCampusPreference).toHaveBeenCalledWith(user, 3));
   });
 
-  it("clears the preference when the user picks every campus", async () => {
+  it("clears the preference when the user picks no campus", async () => {
     const { onCampusChange } = renderMenu(2);
 
     fireEvent.change(campusSelect(), { target: { value: "all" } });

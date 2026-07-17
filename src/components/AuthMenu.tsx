@@ -237,7 +237,7 @@ export default function AuthMenu({
     settings: "การตั้งค่า",
     campus: "ศูนย์การศึกษาของฉัน",
     campusHint: "ระบบจะเลือกศูนย์นี้ให้อัตโนมัติเมื่อค้นหารายวิชา และคุณยังเปลี่ยนเป็นศูนย์อื่นได้ตลอด",
-    campusNone: "ทุกศูนย์",
+    campusNone: "ไม่ได้ตั้งค่าไว้",
     campusSaving: "กำลังบันทึก",
   } : {
     login: "Log in",
@@ -264,7 +264,7 @@ export default function AuthMenu({
     settings: "Settings",
     campus: "My campus",
     campusHint: "Searches start on this campus. You can still switch to another campus at any time.",
-    campusNone: "All campuses",
+    campusNone: "Not set",
     campusSaving: "Saving",
   };
 
@@ -311,6 +311,7 @@ export default function AuthMenu({
                         label: language === "th" ? campus.th : campus.en,
                       })),
                     ]}
+                    triggerClassName={styles.customSelectLargeTrigger}
                     value={(campusId ?? "all") as CampusFilter}
                   />
                   <small>{labels.campusHint}</small>
