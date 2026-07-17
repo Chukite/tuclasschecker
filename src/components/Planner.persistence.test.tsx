@@ -39,12 +39,14 @@ const appwrite = vi.hoisted(() => ({
   getCurrentUser: vi.fn(),
   loadCloudSchedule: vi.fn(),
   saveCloudSchedule: vi.fn(),
+  readCampusPreference: vi.fn(() => null),
 }));
 
 vi.mock("@/lib/appwrite", () => ({
   getCurrentUser: appwrite.getCurrentUser,
   loadCloudSchedule: appwrite.loadCloudSchedule,
   saveCloudSchedule: appwrite.saveCloudSchedule,
+  readCampusPreference: appwrite.readCampusPreference,
 }));
 
 vi.mock("@/components/AuthMenu", () => ({

@@ -55,6 +55,10 @@
 .authForm .authSwitch:hover { text-decoration: underline; }
 .authForgot { min-height: 34px; padding: 0 10px; border: 1px dashed #cbd1cd; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; color: #68726d; background: #f7f8f6; font-size: 10px; text-decoration: none; }
 .authForgot:hover { border-color: #d1a3ae; color: var(--tu-red); background: #fff8fa; }
+.authSettings { display: grid; gap: 8px; padding: 13px; border: 1px solid var(--line); border-radius: 11px; background: var(--soft); }
+.authSettingHeading { display: flex; align-items: center; gap: 6px; color: #59635f; }
+.authSettingHeading label { font-size: 11px; font-weight: 750; }
+.authSettings small { color: var(--muted); font-size: 10px; line-height: 1.55; }
 .authError { padding: 10px 11px; border: 1px solid #edc2b9; border-radius: 9px; color: #963d2c; background: #fff3f0; font-size: 10px; line-height: 1.45; }
 .authSuccess { padding: 12px; border: 1px solid #b9dbcc; border-radius: 9px; color: #225f49; background: #eff8f3; font-size: 10px; line-height: 1.55; }
 .recoveryCard .authSuccess { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 3px 8px; }
@@ -217,6 +221,7 @@
 .scheduleActions button:hover:not(:disabled) { border-color: #b8c0bb; background: var(--soft); }
 .scheduleActions button:disabled { opacity: .38; }
 .scheduleActions .iconButton { width: 36px; padding: 0; justify-content: center; color: #9d4333; }
+.scheduleActions .historyButton { width: 36px; padding: 0; justify-content: center; color: #4e5954; }
 .planControls { margin-top: 22px; padding: 10px; border: 1px solid var(--line); border-radius: 13px; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; background: #f7f8f6; }
 .yearTabs { display: grid; grid-template-columns: repeat(4, minmax(70px, 1fr)); gap: 7px; }
 .yearTabs button { min-height: 48px; padding: 6px 12px; border: 1px solid transparent; border-radius: 9px; display: flex; align-items: center; justify-content: center; gap: 7px; color: #68726d; background: transparent; }

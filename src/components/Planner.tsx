@@ -26,13 +26,16 @@ import {
   MapPin,
   Plus,
   Printer,
+  Redo2,
   Repeat2,
   Search,
   Trash2,
+  Undo2,
   X,
 } from "lucide-react";
 import AuthMenu from "@/components/AuthMenu";
 import AcknowledgementModal from "@/components/AcknowledgementModal";
+import CustomSelect from "@/components/CustomSelect";
 import FeedbackModal from "@/components/FeedbackModal";
 import HowToModal from "@/components/HowToModal";
 import { NotificationBanners, NotificationCenter, usePublicNotifications } from "@/components/PublicNotifications";
@@ -41,9 +44,11 @@ import { DonorShoutouts } from "@/components/SupporterFeedback";
 import {
   getCurrentUser,
   loadCloudSchedule,
+  readCampusPreference,
   saveCloudSchedule,
   type AuthUser,
 } from "@/lib/appwrite";
+import { CAMPUSES, type CampusFilter, type CampusId } from "@/lib/campus";
 import { createICalendar } from "@/lib/ical";
 import { courseNeedsQuotaCheck, findConflicts, parseExams, parseMeetings } from "@/lib/schedule";
 import {
@@ -61,17 +66,12 @@ import styles from "./Planner.module.css";
 const COURSE_COLORS = ["#A61D3F", "#165D73", "#6C4B93", "#B66416", "#297052", "#91545F", "#3F5F9A"];
 const DAYS_TH = ["จันทร์", "อังคาร", "พุธ", "พฤหัส", "ศุกร์", "เสาร์", "อาทิตย์"];
 const DAYS_EN = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-const CAMPUSES = [
-  { id: 1, th: "ศูนย์ท่าพระจันทร์", en: "Tha Prachan Campus" },
-  { id: 2, th: "ศูนย์รังสิต", en: "Rangsit Campus" },
-  { id: 3, th: "ศูนย์ลำปาง", en: "Lampang Campus" },
-  { id: 4, th: "ศูนย์พัทยา", en: "Pattaya Campus" },
-];
 const START_MINUTES = 7 * 60;
 const END_MINUTES = 23 * 60;
 const MAX_TERM_CREDITS = 22;
 const SUGGESTION_MIN_LENGTH = 4;
 const CLOUD_SAVE_DEBOUNCE_MS = 2_500;
+const HISTORY_LIMIT = 20;
 const HOW_TO_STORAGE_KEY = "tu-class-check-hide-how-to";
 const ACKNOWLEDGEMENT_SESSION_PREFIX = "tu-class-check-acknowledged";
 const TIMELINE_HOURS = (END_MINUTES - START_MINUTES) / 60;
@@ -137,6 +137,18 @@ function localOwnerKey(userId?: string) {
   return userId ? `user:${userId}` : "guest";
 }
 
+// One undo step. The active year and term ride along with the courses so that
+// undoing an edit also returns the planner to the term the edit was made in.
+type ScheduleSnapshot = {
+  courses: PlannedCourse[];
+  planYear: PlannedCourse["planYear"];
+  planTerm: PlannedCourse["planTerm"];
+};
+
+function snapshotSignature(snapshot: ScheduleSnapshot) {
+  return JSON.stringify([snapshot.courses, snapshot.planYear, snapshot.planTerm]);
+}
+
 type PlannerConfirmAction =
   | { kind: "replace"; incoming: Course; existing: PlannedCourse }
   | { kind: "duplicate"; incoming: Course; existing: PlannedCourse }
@@ -185,6 +197,8 @@ const copy = {
     share: "คัดลอกรายวิชา",
     copied: "คัดลอกแล้ว",
     clear: "ล้างรายวิชาภาคนี้",
+    undo: "ย้อนกลับ",
+    redo: "ทำซ้ำ",
     filterTitle: "กรองผลการค้นหา",
     filterDay: "วันเรียน",
     filterTime: "ช่วงเวลา",
@@ -311,6 +325,8 @@ const copy = {
     share: "Copy course list",
     copied: "Copied",
     clear: "Clear this term",
+    undo: "Undo",
+    redo: "Redo",
     ready: "Schedule looks good",
     readyHint: "No class or exam conflicts found",
     conflict: "Conflicts found",
@@ -398,113 +414,6 @@ const copy = {
   },
 };
 
-interface CustomSelectOption<T> {
-  value: T;
-  label: string;
-}
-
-interface CustomSelectProps<T> {
-  id?: string;
-  "aria-label"?: string;
-  value: T;
-  onChange: (value: T) => void;
-  options: CustomSelectOption<T>[];
-  disabled?: boolean;
-  triggerClassName?: string;
-  popupClassName?: string;
-}
-
-function CustomSelect<T extends string | number>({
-  id,
-  "aria-label": ariaLabel,
-  value,
-  onChange,
-  options,
-  disabled = false,
-  triggerClassName = "",
-  popupClassName = "",
-}: CustomSelectProps<T>) {
-  const [isOpen, setIsOpen] = useState(false);
-  const containerRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!isOpen) return;
-    function handleOutsideClick(event: MouseEvent) {
-      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
-        setIsOpen(false);
-      }
-    }
-    document.addEventListener("mousedown", handleOutsideClick);
-    return () => document.removeEventListener("mousedown", handleOutsideClick);
-  }, [isOpen]);
-
-  const selectedOption = options.find((opt) => opt.value === value);
-
-  return (
-    <div ref={containerRef} className={styles.customSelectContainer}>
-      <select
-        id={id}
-        aria-label={ariaLabel}
-        value={value}
-        onChange={(e) => {
-          const raw = e.target.value;
-          const val = /^\d+$/.test(raw) ? Number(raw) : raw;
-          onChange(val as T);
-        }}
-        disabled={disabled}
-        className={styles.visuallyHiddenSelect}
-        style={{
-          position: "absolute",
-          width: "1px",
-          height: "1px",
-          padding: "0",
-          margin: "-1px",
-          overflow: "hidden",
-          clip: "rect(0, 0, 0, 0)",
-          border: "0",
-        }}
-      >
-        {options.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
-
-      <button
-        type="button"
-        disabled={disabled}
-        onClick={() => setIsOpen(!isOpen)}
-        className={`${styles.customSelectTrigger} ${triggerClassName}`}
-        aria-haspopup="listbox"
-        aria-expanded={isOpen}
-      >
-        <span>{selectedOption ? selectedOption.label : ""}</span>
-        <ChevronDown size={14} className={styles.customSelectChevron} style={{ transform: isOpen ? "rotate(180deg)" : "none", transition: "transform 0.15s ease" }} />
-      </button>
-      {isOpen && !disabled && (
-        <div className={`${styles.customSelectPopup} ${popupClassName}`} role="listbox">
-          {options.map((option) => (
-            <button
-              key={option.value}
-              type="button"
-              role="option"
-              aria-selected={option.value === value}
-              className={`${styles.customSelectOption} ${option.value === value ? styles.customSelectOptionActive : ""}`}
-              onClick={() => {
-                onChange(option.value);
-                setIsOpen(false);
-              }}
-            >
-              {option.label}
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}
-
 export default function Planner() {
   const [language, setLanguage] = useState<Language>("th");
   const publicNotifications = usePublicNotifications();
@@ -542,8 +451,11 @@ export default function Planner() {
   const [calendarStart, setCalendarStart] = useState("");
   const [calendarEnd, setCalendarEnd] = useState("");
   const [calendarExportError, setCalendarExportError] = useState("");
+  const [campusPreference, setCampusPreference] = useState<CampusId | null>(null);
+  const [past, setPast] = useState<ScheduleSnapshot[]>([]);
+  const [future, setFuture] = useState<ScheduleSnapshot[]>([]);
   const [searchDayFilters, setSearchDayFilters] = useState<number[]>([]);
-  const [searchCampusFilter, setSearchCampusFilter] = useState<number | "all">("all");
+  const [searchCampusFilter, setSearchCampusFilter] = useState<CampusFilter>("all");
   const [searchLevelFilter, setSearchLevelFilter] = useState<string>("all");
   const [searchStartFilter, setSearchStartFilter] = useState(START_MINUTES);
   const [searchEndFilter, setSearchEndFilter] = useState(END_MINUTES);
@@ -557,9 +469,13 @@ export default function Planner() {
   const activeSearchController = useRef<AbortController | null>(null);
   const activeSearchId = useRef(0);
   const acknowledgementOwner = useRef<string | null>(null);
+  const previousSnapshot = useRef<ScheduleSnapshot | null>(null);
   const t = copy[language];
   const semester = activePlanTerm;
   const isSectionSearch = isSectionQuery(searchTerm);
+  // A signed-in user's saved campus becomes the resting value of the filter:
+  // pre-selected on load and restored by "reset filters", but never enforced.
+  const defaultCampusFilter: CampusFilter = campusPreference ?? "all";
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
@@ -579,6 +495,11 @@ export default function Planner() {
       setLanguage(guest.language);
       setActivePlanYear(guest.activePlanYear);
       setActivePlanTerm(guest.activePlanTerm);
+      resetHistory({
+        courses: guest.courses,
+        planYear: guest.activePlanYear,
+        planTerm: guest.activePlanTerm,
+      });
       const hasHiddenHowTo = window.localStorage.getItem(HOW_TO_STORAGE_KEY) === "true";
       setDontShowHowToAgain(hasHiddenHowTo);
       setHasLoaded(true);
@@ -589,6 +510,21 @@ export default function Planner() {
   useEffect(() => {
     document.documentElement.lang = language;
   }, [language]);
+
+  // Every schedule edit lands in these three pieces of state, whoever made it,
+  // so recording history here covers all of them without wrapping each setter.
+  // Undo, redo and account switches pre-set previousSnapshot to the state they
+  // are about to install, which reads here as "no change" and records nothing.
+  useEffect(() => {
+    if (!hasLoaded) return;
+    const snapshot: ScheduleSnapshot = { courses: selected, planYear: activePlanYear, planTerm: activePlanTerm };
+    const previous = previousSnapshot.current;
+    previousSnapshot.current = snapshot;
+    if (!previous || snapshotSignature(previous) === snapshotSignature(snapshot)) return;
+
+    setPast((current) => [...current, previous].slice(-HISTORY_LIMIT));
+    setFuture([]);
+  }, [selected, activePlanYear, activePlanTerm, hasLoaded]);
 
   useEffect(() => {
     if (!hasLoaded || isAuthLoading) return;
@@ -670,6 +606,12 @@ export default function Planner() {
     setActivePlanYear(accountLocal.activePlanYear);
     setActivePlanTerm(accountLocal.activePlanTerm);
     setLanguage(accountLocal.language);
+    resetHistory({
+      courses: accountLocal.courses,
+      planYear: accountLocal.activePlanYear,
+      planTerm: accountLocal.activePlanTerm,
+    });
+    applyCampusPreference(readCampusPreference(nextUser));
     setSyncState("saving");
 
     try {
@@ -711,6 +653,7 @@ export default function Planner() {
       setActivePlanYear(nextPlanYear);
       setActivePlanTerm(nextPlanTerm);
       setLanguage(nextLanguage);
+      resetHistory({ courses: nextCourses, planYear: nextPlanYear, planTerm: nextPlanTerm });
 
       if (shouldUpload) {
         if (cloudOwner.current !== accountId || syncGeneration.current !== generation) return;
@@ -879,6 +822,8 @@ export default function Planner() {
 
   const meetings = useMemo(() => activeCourses.flatMap(parseMeetings), [activeCourses]);
   const hasSearchFilter = searchCampusFilter !== "all" || searchDayFilters.length > 0 || searchStartFilter !== START_MINUTES || searchEndFilter !== END_MINUTES || searchLevelFilter !== "all";
+  // Sitting on the saved campus is the resting state, not something to reset.
+  const canResetSearchFilter = searchCampusFilter !== defaultCampusFilter || searchDayFilters.length > 0 || searchStartFilter !== START_MINUTES || searchEndFilter !== END_MINUTES || searchLevelFilter !== "all";
   const filteredResults = useMemo(() => {
     if (!hasSearchFilter) return results;
     return results.filter((course) => (
@@ -942,8 +887,13 @@ export default function Planner() {
   const allCredits = selected.reduce((sum, course) => sum + (Number.parseFloat(course.credits) || 0), 0);
   const conflictingCodes = new Set(conflicts.flatMap((item) => [item.first, item.second]));
 
+  function applyCampusPreference(nextCampusId: CampusId | null) {
+    setCampusPreference(nextCampusId);
+    setSearchCampusFilter(nextCampusId ?? "all");
+  }
+
   function resetSearchFilter() {
-    setSearchCampusFilter("all");
+    setSearchCampusFilter(defaultCampusFilter);
     setSearchLevelFilter("all");
     setSearchDayFilters([]);
     setSearchStartFilter(START_MINUTES);
@@ -969,7 +919,7 @@ export default function Planner() {
   async function runSearch(
     code = searchTerm,
     section?: string,
-    campusFilter: number | "all" = searchCampusFilter,
+    campusFilter: CampusFilter = searchCampusFilter,
   ) {
     const cleanCode = code.trim().toUpperCase();
     if (cleanCode.length < 2) return;
@@ -1113,6 +1063,43 @@ export default function Planner() {
     setPendingConfirmAction(null);
   }
 
+  function applySnapshot(snapshot: ScheduleSnapshot) {
+    previousSnapshot.current = snapshot;
+    setSelected(snapshot.courses);
+    setActivePlanYear(snapshot.planYear);
+    setActivePlanTerm(snapshot.planTerm);
+  }
+
+  // Loading another owner's schedule is not an edit anyone should be able to
+  // undo their way back across, so the stacks start over from that state.
+  function resetHistory(snapshot: ScheduleSnapshot) {
+    previousSnapshot.current = snapshot;
+    setPast([]);
+    setFuture([]);
+  }
+
+  function undo() {
+    const restored = past[past.length - 1];
+    if (!restored) return;
+    setPast((current) => current.slice(0, -1));
+    setFuture((current) => [
+      { courses: selected, planYear: activePlanYear, planTerm: activePlanTerm },
+      ...current,
+    ].slice(0, HISTORY_LIMIT));
+    applySnapshot(restored);
+  }
+
+  function redo() {
+    const restored = future[0];
+    if (!restored) return;
+    setFuture((current) => current.slice(1));
+    setPast((current) => [
+      ...current,
+      { courses: selected, planYear: activePlanYear, planTerm: activePlanTerm },
+    ].slice(-HISTORY_LIMIT));
+    applySnapshot(restored);
+  }
+
   function selectPlanTerm(planTerm: 1 | 2 | 3) {
     activeSearchId.current += 1;
     activeSearchController.current?.abort();
@@ -1123,7 +1110,6 @@ export default function Planner() {
     setResultsYear(null);
     setCourseSuggestions([]);
     setSearchTerm("");
-    setSearchCampusFilter("all");
     resetSearchFilter();
     setError("");
     setHasSearched(false);
@@ -1282,9 +1268,11 @@ export default function Planner() {
         <div className={styles.headerActions}>
           <NotificationCenter {...publicNotifications} language={language} />
           <AuthMenu
+            campusId={campusPreference}
             isLoading={isAuthLoading}
             language={language}
             onAuthenticated={synchronizeUser}
+            onCampusChange={applyCampusPreference}
             onSignedOut={(signedOutUserId) => {
               setHasResolvedAcknowledgement(false);
               if (signedOutUserId) window.sessionStorage.removeItem(`${ACKNOWLEDGEMENT_SESSION_PREFIX}:${signedOutUserId}`);
@@ -1313,6 +1301,12 @@ export default function Planner() {
               setActivePlanYear(guest.activePlanYear);
               setActivePlanTerm(guest.activePlanTerm);
               setLanguage(guest.language);
+              resetHistory({
+                courses: guest.courses,
+                planYear: guest.activePlanYear,
+                planTerm: guest.activePlanTerm,
+              });
+              applyCampusPreference(null);
               setUser(null);
               setHasCloudLoadSettled(false);
               setSyncState("local");
@@ -1401,7 +1395,7 @@ export default function Planner() {
                 </div>
               </label>
               <div aria-label={t.filterTitle} className={styles.searchFilters}>
-                <div className={styles.searchFilterHeading}><span><Filter size={15} /></span><div><strong>{t.filterTitle}</strong><small>{hasSearched ? `${filteredResults.length} ${t.visibleClasses}` : t.filterHint}</small></div><button className={styles.filterReset} disabled={!hasSearchFilter} onClick={resetSearchFilter} type="button">{t.resetFilter}</button></div>
+                <div className={styles.searchFilterHeading}><span><Filter size={15} /></span><div><strong>{t.filterTitle}</strong><small>{hasSearched ? `${filteredResults.length} ${t.visibleClasses}` : t.filterHint}</small></div><button className={styles.filterReset} disabled={!canResetSearchFilter} onClick={resetSearchFilter} type="button">{t.resetFilter}</button></div>
                 <div className={styles.searchFilterControls}>
                   <div className={styles.searchCampusGroup}>
                     <label className={styles.filterLabel} htmlFor="campus-filter">{t.filterCampus}</label>
@@ -1561,9 +1555,11 @@ export default function Planner() {
                   <button disabled={!activeCourses.length} onClick={openCalendarExport} type="button"><CalendarDays size={16} />{t.exportCalendar}</button>
                 </div>
                 <div className={styles.scheduleActionSeeds}>
+                  <button aria-label={t.undo} className={styles.historyButton} disabled={!past.length} onClick={undo} title={t.undo} type="button"><Undo2 size={17} /></button>
+                  <button aria-label={t.redo} className={styles.historyButton} disabled={!future.length} onClick={redo} title={t.redo} type="button"><Redo2 size={17} /></button>
                   <button disabled={!selected.length} onClick={() => { setSeedModalMode("export"); setShowSeedModal(true); }} type="button"><KeyRound size={16} />{t.shareSeed}</button>
                   <button onClick={() => { setSeedModalMode("import"); setShowSeedModal(true); }} type="button"><FileInput size={16} />{t.importSeed}</button>
-                  <button className={styles.iconButton} disabled={!activeCourses.length} onClick={() => setPendingConfirmAction({ kind: "clear" })} title={t.clear} type="button"><Trash2 size={17} /></button>
+                  <button aria-label={t.clear} className={styles.iconButton} disabled={!activeCourses.length} onClick={() => setPendingConfirmAction({ kind: "clear" })} title={t.clear} type="button"><Trash2 size={17} /></button>
                 </div>
               </div>
             </div>

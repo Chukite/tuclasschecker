@@ -2,35 +2,50 @@
 
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Cloud, LoaderCircle, LogIn, LogOut, Mail, UserRound, X } from "lucide-react";
+import { Cloud, LoaderCircle, LogIn, LogOut, Mail, MapPin, UserRound, X } from "lucide-react";
+import CustomSelect from "@/components/CustomSelect";
 import {
   getPasswordRecoveryErrorKind,
   isAppwriteConfigured,
   requestPasswordRecovery,
+  saveCampusPreference,
   signIn,
   signOut,
   signUp,
   type AuthUser,
 } from "@/lib/appwrite";
+import { CAMPUSES, type CampusFilter, type CampusId } from "@/lib/campus";
 import type { Language } from "@/lib/types";
 import styles from "./Planner.module.css";
 
 type AuthMenuProps = {
   language: Language;
   user: AuthUser | null;
+  campusId: CampusId | null;
   isLoading: boolean;
   onAuthenticated: (user: AuthUser) => Promise<void>;
+  onCampusChange: (campusId: CampusId | null) => void;
   onSignedOut: (userId: string) => void;
 };
 
-export default function AuthMenu({ language, user, isLoading, onAuthenticated, onSignedOut }: AuthMenuProps) {
+export default function AuthMenu({
+  language,
+  user,
+  campusId,
+  isLoading,
+  onAuthenticated,
+  onCampusChange,
+  onSignedOut,
+}: AuthMenuProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [mode, setMode] = useState<"login" | "recovery" | "signup">("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [campusError, setCampusError] = useState("");
   const [recoverySent, setRecoverySent] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSavingCampus, setIsSavingCampus] = useState(false);
   const dialogRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const wasOpenRef = useRef(false);
@@ -144,6 +159,29 @@ export default function AuthMenu({ language, user, isLoading, onAuthenticated, o
     }
   }
 
+  async function changeCampus(selection: CampusFilter) {
+    if (!user || isSavingCampus) return;
+    const nextCampusId = selection === "all" ? null : selection;
+    if (nextCampusId === campusId) return;
+
+    const previousCampusId = campusId;
+    setCampusError("");
+    setIsSavingCampus(true);
+    // Move the planner's filter straight away; the save is a background detail.
+    onCampusChange(nextCampusId);
+    try {
+      await saveCampusPreference(user, nextCampusId);
+    } catch (campusSaveError) {
+      console.error("Failed to save the campus preference:", campusSaveError);
+      onCampusChange(previousCampusId);
+      setCampusError(language === "th"
+        ? "บันทึกศูนย์การศึกษาไม่สำเร็จ กรุณาลองอีกครั้ง"
+        : "Could not save your campus. Please try again.");
+    } finally {
+      setIsSavingCampus(false);
+    }
+  }
+
   function showLogin() {
     setMode("login");
     setError("");
@@ -196,6 +234,11 @@ export default function AuthMenu({ language, user, isLoading, onAuthenticated, o
     logout: "ออกจากระบบ",
     config: "ยังไม่ได้ตั้งค่า Appwrite สำหรับการเข้าสู่ระบบ",
     close: "ปิด",
+    settings: "การตั้งค่า",
+    campus: "ศูนย์การศึกษาของฉัน",
+    campusHint: "ระบบจะเลือกศูนย์นี้ให้อัตโนมัติเมื่อค้นหารายวิชา และคุณยังเปลี่ยนเป็นศูนย์อื่นได้ตลอด",
+    campusNone: "ทุกศูนย์",
+    campusSaving: "กำลังบันทึก",
   } : {
     login: "Log in",
     signup: "Create account",
@@ -218,6 +261,11 @@ export default function AuthMenu({ language, user, isLoading, onAuthenticated, o
     logout: "Log out",
     config: "Appwrite login has not been configured yet",
     close: "Close",
+    settings: "Settings",
+    campus: "My campus",
+    campusHint: "Searches start on this campus. You can still switch to another campus at any time.",
+    campusNone: "All campuses",
+    campusSaving: "Saving",
   };
 
   return (
@@ -245,6 +293,30 @@ export default function AuthMenu({ language, user, isLoading, onAuthenticated, o
               <div className={styles.authAccount}>
                 <h2 id="auth-title">{labels.cloud}</h2>
                 <p>{user.email}</p>
+
+                <section aria-label={labels.settings} className={styles.authSettings}>
+                  <div className={styles.authSettingHeading}>
+                    <MapPin size={14} />
+                    <label htmlFor="account-campus">{labels.campus}</label>
+                    {isSavingCampus && <LoaderCircle aria-label={labels.campusSaving} className={styles.spinner} size={13} />}
+                  </div>
+                  <CustomSelect
+                    disabled={isSavingCampus}
+                    id="account-campus"
+                    onChange={(value) => void changeCampus(value)}
+                    options={[
+                      { value: "all" as CampusFilter, label: labels.campusNone },
+                      ...CAMPUSES.map((campus) => ({
+                        value: campus.id as CampusFilter,
+                        label: language === "th" ? campus.th : campus.en,
+                      })),
+                    ]}
+                    value={(campusId ?? "all") as CampusFilter}
+                  />
+                  <small>{labels.campusHint}</small>
+                  {campusError && <div aria-live="assertive" className={styles.authError} role="alert">{campusError}</div>}
+                </section>
+
                 {error && <div aria-live="assertive" className={styles.authError} role="alert">{error}</div>}
                 <button disabled={isSubmitting} onClick={logout} type="button">
                   {isSubmitting ? <LoaderCircle className={styles.spinner} size={17} /> : <LogOut size={17} />}
