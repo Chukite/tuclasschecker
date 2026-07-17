@@ -189,8 +189,8 @@
   .pageShell .topBar nav a { min-height: 36px; padding: 0; font-size: 0; }
 }
 
-:global(html[data-theme="dark"]) .pageShell { background: radial-gradient(circle at 86% 8%, rgba(224,91,124,.08), transparent 28%), var(--paper); }
-:global(html[data-theme="dark"]) .topBar { background: rgba(15,22,19,.9); }
+:global(html[data-theme="dark"]) .pageShell { background: var(--paper); }
+:global(html[data-theme="dark"]) .topBar { background: rgba(0,0,0,.92); }
 :global(html[data-theme="dark"]) .topBar nav a,
 :global(html[data-theme="dark"]) .topBar nav button,
 :global(html[data-theme="dark"]) .stateCard,
@@ -201,7 +201,7 @@
 :global(html[data-theme="dark"]) .destructiveConfirm button { border-color: var(--line); color: var(--ink); background: var(--surface); }
 :global(html[data-theme="dark"]) .topBar nav a:hover,
 :global(html[data-theme="dark"]) .topBar nav button:hover { border-color: var(--tu-red); color: var(--tu-red); background: var(--accent-soft); }
-:global(html[data-theme="dark"]) .routeCard { border-color: var(--line); border-left-color: var(--tu-red); background: var(--surface); box-shadow: 8px 9px 0 #080d0b; }
+:global(html[data-theme="dark"]) .routeCard { border-color: var(--line); border-left-color: var(--tu-red); background: var(--surface); box-shadow: 8px 9px 0 #000; }
 :global(html[data-theme="dark"]) .routeCard > span { color: var(--ink); background: var(--soft); }
 :global(html[data-theme="dark"]) .routeCard > span:first-child { color: white; background: var(--tu-red); }
 :global(html[data-theme="dark"]) .summaryGrid > div,

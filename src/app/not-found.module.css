@@ -215,7 +215,7 @@
   .card { transform: none; }
 }
 
-:global(html[data-theme="dark"]) .page { background: radial-gradient(circle at 50% 22%, rgba(50,68,59,.48), transparent 34%), var(--paper); }
-:global(html[data-theme="dark"]) .card { border-color: var(--line); background: rgba(24,33,29,.9); box-shadow: 12px 14px 0 #080d0b, 0 24px 70px var(--shadow-color); }
+:global(html[data-theme="dark"]) .page { background: var(--paper); }
+:global(html[data-theme="dark"]) .card { border-color: var(--line); background: rgba(10,10,10,.96); box-shadow: 12px 14px 0 #000, 0 24px 70px var(--shadow-color); }
 :global(html[data-theme="dark"]) .routeCode { border-color: var(--line); color: var(--muted); }
 :global(html[data-theme="dark"]) .card p { color: var(--muted); }

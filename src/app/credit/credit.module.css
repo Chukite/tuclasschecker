@@ -301,13 +301,13 @@
   --wine-pale: var(--accent-soft);
   --blue: #72b8e7;
   color: var(--ink);
-  background: radial-gradient(circle at 78% 10%, rgba(224,91,124,.11), transparent 27rem), linear-gradient(115deg,#0f1613 0%,#121b17 48%,#0d1411 100%);
+  background: var(--paper);
 }
 :global(html[data-theme="dark"]) .backButton,
-:global(html[data-theme="dark"]) .languageToggle { border-color: var(--line); color: var(--ink); background: rgba(24,33,29,.76); }
+:global(html[data-theme="dark"]) .languageToggle { border-color: var(--line); color: var(--ink); background: rgba(10,10,10,.9); }
 :global(html[data-theme="dark"]) .backButton:hover,
 :global(html[data-theme="dark"]) .languageToggle:hover { border-color: var(--tu-red); color: var(--tu-red); background: var(--accent-soft); }
-:global(html[data-theme="dark"]) .card { border-color: var(--line); background: rgba(24,33,29,.94); box-shadow: 0 25px 65px rgba(0,0,0,.32); }
+:global(html[data-theme="dark"]) .card { border-color: var(--line); background: rgba(10,10,10,.98); box-shadow: 0 25px 65px rgba(0,0,0,.72); }
 :global(html[data-theme="dark"]) .devCard { background: var(--surface-muted); }
 :global(html[data-theme="dark"]) .profileSection h1,
 :global(html[data-theme="dark"]) .devCard h2,
@@ -326,6 +326,6 @@
 :global(html[data-theme="dark"]) .inputWrapper { border-color: var(--line); background: var(--input-bg); }
 :global(html[data-theme="dark"]) .copyButton { border-color: var(--line); color: var(--ink); background: var(--soft); }
 :global(html[data-theme="dark"]) .inputWrapper:focus-within { background: var(--input-bg); }
-:global(html[data-theme="dark"]) .rightColumn { background: #111916; }
+:global(html[data-theme="dark"]) .rightColumn { background: #050505; }
 :global(html[data-theme="dark"]) .footerSection { border-color: var(--line); background: var(--surface-muted); }
 :global(html[data-theme="dark"]) .thankYouMessage { color: #7fd1aa; }

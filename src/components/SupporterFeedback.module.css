@@ -21,7 +21,7 @@
 
 :global(html[data-theme="dark"]) .supporters,
 :global(html[data-theme="dark"]) .feedback,
-:global(html[data-theme="dark"]) .supportersCompact { border-color: var(--line); background: rgba(24,33,29,.92); box-shadow: 0 18px 45px var(--shadow-color); }
+:global(html[data-theme="dark"]) .supportersCompact { border-color: var(--line); background: rgba(10,10,10,.96); box-shadow: 0 18px 45px var(--shadow-color); }
 :global(html[data-theme="dark"]) .supporters h2,
 :global(html[data-theme="dark"]) .feedback h2,
 :global(html[data-theme="dark"]) .supporterGrid strong,

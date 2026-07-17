@@ -1762,7 +1762,7 @@
 /* Night mode keeps the planner's paper-and-ink character while lowering the
    surrounding luminance. The timetable remains the visual reading surface. */
 :global(html[data-theme="dark"]) .appShell { background: var(--paper); }
-:global(html[data-theme="dark"]) .header { border-color: var(--line); background: rgba(15, 22, 19, .9); }
+:global(html[data-theme="dark"]) .header { border-color: var(--line); background: rgba(0, 0, 0, .92); }
 :global(html[data-theme="dark"]) .searchPanel,
 :global(html[data-theme="dark"]) .schedulePanel,
 :global(html[data-theme="dark"]) .authDialog,
@@ -1819,8 +1819,8 @@
 :global(html[data-theme="dark"]) .searchFilters,
 :global(html[data-theme="dark"]) .selectedGrid article,
 :global(html[data-theme="dark"]) .howToProgress { background: var(--surface-muted); }
-:global(html[data-theme="dark"]) .heroNote { color: var(--ink); border-color: var(--line); border-left-color: var(--tu-red); background: var(--soft); box-shadow: 8px 10px 0 #080d0b; }
-:global(html[data-theme="dark"]) .emptyCalendar { box-shadow: 8px 8px 0 #080d0b; }
+:global(html[data-theme="dark"]) .heroNote { color: var(--ink); border-color: var(--line); border-left-color: var(--tu-red); background: var(--soft); box-shadow: 8px 10px 0 #000; }
+:global(html[data-theme="dark"]) .emptyCalendar { box-shadow: 8px 8px 0 #000; }
 
 :global(html[data-theme="dark"]) .searchForm label,
 :global(html[data-theme="dark"]) .seedPanel label,
