@@ -1427,6 +1427,73 @@
 .detailModal .modalFooter { padding: 14px 24px 20px; border-top: 1px solid var(--line); }
 .detailModal .modalFooter button { display: flex; align-items: center; justify-content: center; gap: 6px; }
 
+.sectionPickerOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1010;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(15, 23, 20, .26);
+  backdrop-filter: blur(3px);
+  animation: fadeIn .16s ease-out;
+}
+.sectionPickerDialog {
+  width: min(100%, 420px);
+  max-height: min(78dvh, 620px);
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, .82);
+  border-radius: 16px;
+  background: white;
+  box-shadow: 0 24px 70px rgba(19, 27, 23, .24);
+  animation: slideUp .2s ease-out;
+}
+.sectionPickerHeader {
+  padding: 18px 20px 14px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  border-bottom: 1px solid var(--line);
+  background: linear-gradient(135deg, #fff8fa 0%, #f6f8f6 100%);
+}
+.sectionPickerHeader > div { min-width: 0; flex: 1; }
+.sectionPickerHeader > div > span { color: var(--tu-red); font: 850 11px ui-monospace, monospace; }
+.sectionPickerHeader h3 { margin: 4px 0 3px; color: var(--ink); font-size: 17px; }
+.sectionPickerHeader p { margin: 0; overflow: hidden; color: var(--muted); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+.sectionPickerPopupBody { max-height: min(56dvh, 430px); padding: 12px; overflow-y: auto; }
+.sectionPickerPopupList { display: grid; gap: 6px; }
+.sectionPickerPopupList button {
+  width: 100%;
+  min-height: 58px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  display: grid;
+  gap: 4px;
+  color: var(--ink);
+  background: white;
+  text-align: left;
+  cursor: pointer;
+}
+.sectionPickerPopupList button strong { color: var(--tu-red); font: 800 12px ui-monospace, monospace; }
+.sectionPickerPopupList button span { color: var(--muted); font-size: 11px; line-height: 1.45; }
+.sectionPickerPopupList button:hover:not(:disabled), .sectionPickerPopupList button:focus-visible { border-color: #d8a8b5; background: #fff8fa; }
+.sectionPickerPopupList button:disabled { cursor: default; }
+.sectionPickerPopupList button:disabled.activeSectionOption { border-color: #e7bdc8; color: var(--tu-red); background: #fff1f4; opacity: 1; }
+.sectionPickerPopupFooter { padding: 0 12px 12px; }
+.sectionPickerPopupFooter button {
+  width: 100%;
+  min-height: 40px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  color: var(--ink);
+  background: white;
+  font-size: 11px;
+  font-weight: 750;
+}
+.sectionPickerPopupFooter button:hover { background: var(--soft); }
+
 .confirmModalFooter { gap: 10px; }
 .confirmModalFooter button { flex: 1; }
 .confirmModalFooter .modalCancelButton {

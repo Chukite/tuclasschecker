@@ -238,17 +238,16 @@ const copy = {
     closeDetail: "ปิดหน้าต่างข้อมูลรายวิชา",
     done: "ปิด",
     noSections: "ยังไม่พบกลุ่มเรียนอื่นของวิชานี้",
+    closeSectionPicker: "ปิดหน้าต่างเลือกกลุ่ม",
     level: "ระดับการศึกษา",
     revision: "หลักสูตร",
     instructorLabel: "ผู้สอน",
-    statusLabel: "สถานะ",
     courseDetailsLabel: "คำอธิบายรายวิชา",
     programLabel: "โครงการ",
     noteLabel: "หมายเหตุ",
     classSetLabel: "กลุ่มชุดวิชา",
     quotaLabel: "โควตา",
     reserveLabel: "ที่นั่งสำรอง",
-    feeAdjustmentLabel: "ค่าธรรมเนียมเพิ่มเติม",
     ready: "ตารางลงตัว",
     readyHint: "ยังไม่พบเวลาเรียนหรือเวลาสอบชนกัน",
     conflict: "พบเวลาชนกัน",
@@ -431,17 +430,16 @@ const copy = {
     closeDetail: "Close course details",
     done: "Close",
     noSections: "No other sections found for this course",
+    closeSectionPicker: "Close section selector",
     level: "Study level",
     revision: "Curriculum",
     instructorLabel: "Instructor",
-    statusLabel: "Status",
     courseDetailsLabel: "Course description",
     programLabel: "Program",
     noteLabel: "Note",
     classSetLabel: "Class set",
     quotaLabel: "Quota",
     reserveLabel: "Reserved seats",
-    feeAdjustmentLabel: "Fee adjustment",
   },
 };
 
@@ -1884,9 +1882,7 @@ export default function Planner() {
           [t.revision, [detailCourse.revisionCode, detailCourse.versionYear].filter(Boolean).join(" · ")],
           [t.instructorLabel, detailCourse.instructor?.replace(/\n/g, " · ") || ""],
           [t.programLabel, detailCourse.program || ""],
-          [t.statusLabel, detailCourse.statusDescription || detailCourse.status || ""],
           [t.classSetLabel, detailCourse.classSetDescription || detailCourse.classSet || ""],
-          [t.feeAdjustmentLabel, detailCourse.feeAdjustment ? String(detailCourse.feeAdjustment) : ""],
         ].filter(([, value]) => Boolean(value)) as Array<[string, string]>;
 
         return (
@@ -1946,15 +1942,6 @@ export default function Planner() {
                   <p className={styles.detailProse}>{detailCourse.note}</p>
                 </section>}
 
-                {isDetailPickerOpen && <section>
-                  <h4>{t.chooseSection}</h4>
-                  {sections.length ? <div className={styles.sectionPicker} role="group" aria-label={`${t.chooseSection}: ${detailCourse.code}`}>
-                    {sections.map((section) => <button className={section.id === detailCourse.id ? styles.activeSectionOption : ""} disabled={section.id === detailCourse.id} key={section.id} onClick={() => { switchSection(detailCourse, section); setIsDetailPickerOpen(false); }} type="button">
-                      <strong>{t.section} {section.section}{sectionProgramLabel(section, language) ? ` · ${sectionProgramLabel(section, language)}` : ""}</strong>
-                      <span>{section.studyTime ? section.studyTime.replace(/\n/g, " · ") : t.noClassTime}</span>
-                    </button>)}
-                  </div> : <p className={styles.detailEmpty}>{t.noSections}</p>}
-                </section>}
               </div>
 
               <div className={`${styles.modalFooter} ${styles.confirmModalFooter}`}>
@@ -1963,6 +1950,30 @@ export default function Planner() {
                   <Repeat2 size={15} />{t.changeSection}
                 </button>
               </div>
+
+            {isDetailPickerOpen && <div className={styles.sectionPickerOverlay} onClick={() => setIsDetailPickerOpen(false)}>
+              <div aria-labelledby="section-picker-title" aria-modal="true" className={styles.sectionPickerDialog} onClick={(event) => event.stopPropagation()} role="dialog">
+                <div className={styles.sectionPickerHeader}>
+                  <div>
+                    <span>{detailCourse.code}</span>
+                    <h3 id="section-picker-title">{t.chooseSection}</h3>
+                    <p>{t.section} {detailCourse.section} · {courseName(detailCourse, language)}</p>
+                  </div>
+                  <button aria-label={t.closeSectionPicker} className={styles.detailClose} onClick={() => setIsDetailPickerOpen(false)} type="button"><X size={18} /></button>
+                </div>
+                <div className={styles.sectionPickerPopupBody}>
+                  {sections.length ? <div className={styles.sectionPickerPopupList} role="group" aria-label={`${t.chooseSection}: ${detailCourse.code}`}>
+                    {sections.map((section) => <button className={section.id === detailCourse.id ? styles.activeSectionOption : ""} disabled={section.id === detailCourse.id} key={section.id} onClick={() => { switchSection(detailCourse, section); setIsDetailPickerOpen(false); }} type="button">
+                      <strong>{t.section} {section.section}{sectionProgramLabel(section, language) ? ` · ${sectionProgramLabel(section, language)}` : ""}</strong>
+                      <span>{section.studyTime ? section.studyTime.replace(/\n/g, " · ") : t.noClassTime}</span>
+                    </button>)}
+                  </div> : <p className={styles.detailEmpty}>{t.noSections}</p>}
+                </div>
+                <div className={styles.sectionPickerPopupFooter}>
+                  <button onClick={() => setIsDetailPickerOpen(false)} type="button">{t.cancel}</button>
+                </div>
+              </div>
+            </div>}
             </div>
           </div>
         );
