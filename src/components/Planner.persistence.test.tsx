@@ -263,6 +263,34 @@ describe("Planner local-first persistence", () => {
     expect(Number.parseFloat(lateClassBlock?.style.width ?? "")).toBeCloseTo((60 / 960) * 100, 4);
   });
 
+  // Which of these a block actually paints is decided by container queries
+  // against its own size, which jsdom does not evaluate. This pins the content
+  // and the title; the per-size behaviour is checked against a real browser.
+  it("carries the course identity, time, room and section on a class block", async () => {
+    const timetableCourse = {
+      ...fixtures.guestCourse,
+      nameTh: "โครงสร้างข้อมูล",
+      nameEn: "Data Structures",
+      section: "910042",
+      studyTime: "MON 17:00-18:30 SC101",
+    } as PlannedCourse;
+    seedLocal(undefined, [timetableCourse]);
+
+    await renderPlanner();
+    const block = screen.getByText("17:00–18:30").closest("div");
+
+    // seedLocal stores "en", so the block follows the English name.
+    expect(block).toHaveTextContent("GUEST101");
+    expect(block).toHaveTextContent("Data Structures");
+    expect(block).toHaveTextContent("SC101");
+    expect(block).toHaveTextContent("Section 910042");
+    // A block that drops lines still has to hand over everything on hover.
+    expect(block).toHaveAttribute(
+      "title",
+      "GUEST101 Data Structures · 17:00–18:30 · SC101 · Section 910042",
+    );
+  });
+
   it("saves guest schedule changes in the guest namespace", async () => {
     await renderPlanner();
 

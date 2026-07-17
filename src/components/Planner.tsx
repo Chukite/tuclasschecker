@@ -119,6 +119,10 @@ function sectionProgramLabel(course: Pick<Course, "levelName">, language: Langua
   return "";
 }
 
+function courseName(course: Pick<Course, "nameTh" | "nameEn">, language: Language) {
+  return (language === "th" ? course.nameTh : course.nameEn) || course.nameTh || course.nameEn || "";
+}
+
 function courseSectionKey(course: Pick<Course, "code" | "academicYear" | "semester">) {
   return `${course.code}:${course.academicYear}:${course.semester}`;
 }
@@ -1659,8 +1663,23 @@ export default function Planner() {
                       const overlapping = dayMeetings.filter((other) => meeting.start < other.end && other.start < meeting.end);
                       const slot = overlapping.findIndex((other) => other.courseId === meeting.courseId && other.start === meeting.start);
                       const laneHeight = 100 / overlapping.length;
-                      return <div className={`${styles.classBlock} ${conflictingCodes.has(meeting.courseCode) ? styles.blockConflict : ""}`} key={`${meeting.courseId}-${meeting.day}-${meeting.start}`} style={{ "--course-color": COURSE_COLORS[courseIndex % COURSE_COLORS.length], left: `${Math.max(0, left)}%`, width: `${Math.max(3, blockWidth)}%`, top: `calc(${slot * laneHeight}% + 3px)`, height: `calc(${laneHeight}% - 6px)` } as React.CSSProperties}>
-                        <strong>{meeting.courseCode}</strong><span>{meeting.startLabel}–{meeting.endLabel}</span><small><MapPin size={11} />{meeting.room}</small><em>{t.section} {course.section}</em>
+                      // A small block drops its lower-priority lines, so the full
+                      // details stay reachable on hover.
+                      const blockTitle = [
+                        `${meeting.courseCode} ${courseName(course, language)}`.trim(),
+                        `${meeting.startLabel}–${meeting.endLabel}`,
+                        meeting.room,
+                        `${t.section} ${course.section}`,
+                      ].filter(Boolean).join(" · ");
+                      return <div className={`${styles.classBlock} ${conflictingCodes.has(meeting.courseCode) ? styles.blockConflict : ""}`} key={`${meeting.courseId}-${meeting.day}-${meeting.start}`} title={blockTitle} style={{ "--course-color": COURSE_COLORS[courseIndex % COURSE_COLORS.length], left: `${Math.max(0, left)}%`, width: `${Math.max(3, blockWidth)}%`, top: `calc(${slot * laneHeight}% + 3px)`, height: `calc(${laneHeight}% - 6px)` } as React.CSSProperties}>
+                        <strong>{meeting.courseCode}</strong>
+                        <span className={styles.blockName}>{courseName(course, language)}</span>
+                        <span className={styles.blockTime}>
+                          <span className={styles.blockTimeFull}>{meeting.startLabel}–{meeting.endLabel}</span>
+                          <span className={styles.blockTimeShort}>{meeting.startLabel}</span>
+                        </span>
+                        <small className={styles.blockRoom}><MapPin size={9} /><span>{meeting.room}</span></small>
+                        <em className={styles.blockSection}>{t.section} {course.section}</em>
                       </div>;
                     })}
                       </div>

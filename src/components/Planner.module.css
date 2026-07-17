@@ -377,12 +377,47 @@
 .weekScrollPeriod .dayLabel small { display: none; }
 .weekScrollPeriod .dayLabel strong { color: #383b3a; font-size: 14px; font-weight: 850; text-transform: uppercase; }
 .weekScrollPeriod .dayTrack { min-height: 64px; }
-.classBlock { position: absolute; z-index: 2; overflow: hidden; min-height: 28px; padding: 6px 7px 5px 9px; border: 1px solid color-mix(in srgb, var(--course-color) 45%, white); border-left: 4px solid var(--course-color); border-radius: 7px; display: flex; flex-direction: column; background: color-mix(in srgb, var(--course-color) 11%, white); color: #26302c; box-shadow: 0 2px 5px rgba(21,31,27,.06); }
-.classBlock strong { color: var(--course-color); font: 850 11px ui-monospace, monospace; }
-.classBlock > span { margin-top: 2px; font: 700 9px ui-monospace, monospace; }
-.classBlock small { margin-top: 4px; display: flex; gap: 3px; align-items: center; color: #606c67; font-size: 8px; }
-.classBlock em { margin-top: auto; color: #74807a; font-size: 7px; font-style: normal; }
+/* container-type: size lets each block's own box drive what it shows. A block's
+   height depends on the row and how many classes overlap in it, so the content
+   has to answer to the box rather than assume a fixed number of lines. */
+.classBlock { position: absolute; z-index: 2; overflow: hidden; container-type: size; min-height: 28px; padding: 4px 7px 4px 9px; border: 1px solid color-mix(in srgb, var(--course-color) 45%, white); border-left: 4px solid var(--course-color); border-radius: 7px; display: flex; flex-direction: column; gap: 2px; background: color-mix(in srgb, var(--course-color) 11%, white); color: #26302c; box-shadow: 0 2px 5px rgba(21,31,27,.06); }
+/* Each line stays on one line and trails off rather than being cut mid-glyph. */
+.classBlock > * { flex: 0 0 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+/* Line heights are pinned rather than left to `normal`: the thresholds below
+   are a line budget, and a loose default silently blows it. */
+.classBlock strong { color: var(--course-color); font: 850 11px ui-monospace, monospace; line-height: 1.2; }
+.blockName { color: #55605a; font-size: 8px; font-weight: 700; line-height: 1.3; }
+.blockTime { font: 700 9px ui-monospace, monospace; line-height: 1.2; }
+.blockRoom { display: flex; gap: 3px; align-items: center; color: #606c67; font-size: 8px; line-height: 1.2; }
+.blockRoom svg { flex: 0 0 auto; }
+.blockRoom span { overflow: hidden; text-overflow: ellipsis; }
+.blockSection { color: #74807a; font-size: 7px; font-style: normal; line-height: 1.2; }
 .classBlock.blockConflict { outline: 3px solid #e14630; outline-offset: -2px; background: #fff0ec; box-shadow: 0 0 0 3px rgba(225,70,48,.13), 0 4px 10px rgba(143,42,27,.16); }
+
+/* Show only what fits. Anything below its threshold is dropped outright, which
+   reads as deliberate; a half-rendered line reads as a bug. The full details
+   stay on the block's title. NOTE: a size container queries its CONTENT box, so
+   these are ~21px narrower and ~12px shorter than the block's visible size. */
+.blockName, .blockTime, .blockRoom, .blockSection { display: none; }
+/* Each step is the height the previous lines need plus this one's. Even the
+   time has to earn its place: two classes overlapping in a period row leave a
+   28px sliver that fits the code alone. */
+@container (min-height: 27px) { .blockTime { display: block; } }
+@container (min-height: 40px) { .blockRoom { display: flex; } }
+/* The section needs room for the whole number: an ellipsised "กลุ่ม 9100…"
+   still looks like a section number, so a truncated one is worse than none. */
+@container (min-height: 53px) and (min-width: 70px) { .blockSection { display: block; } }
+@container (min-height: 67px) and (min-width: 70px) { .blockName { display: block; } }
+/* In a narrow block the pin costs more than it says: dropping it buys back
+   enough width for the room name itself. */
+@container (max-width: 70px) { .blockRoom svg { display: none; } }
+/* A sub-period block is too narrow for a full range, and "08:00–09…" would be
+   worse than no end time at all: the column it sits in already implies it. */
+.blockTimeShort { display: none; }
+@container (max-width: 64px) {
+  .blockTimeFull { display: none; }
+  .blockTimeShort { display: inline; }
+}
 .mobileAgenda { display: none; }
 .conflictList { margin-top: 12px; display: grid; gap: 7px; }
 .conflictList > div { padding: 12px 13px; border: 1px solid #e99b89; border-left: 5px solid #d7432e; border-radius: 10px; display: flex; align-items: flex-start; gap: 9px; color: #a13e2b; background: #fff3f0; }
@@ -1613,8 +1648,8 @@
   .weekScrollClassic .dayLabel strong,
   .weekScrollPeriod .dayLabel strong { font-size: 12px; }
   .weekScrollClassic .timeLabel { font-size: 10px; }
-  .classBlock > span { font-size: 10px; }
-  .classBlock small, .classBlock em { font-size: 9px; }
+  .blockTime { font-size: 10px; }
+  .blockName, .blockRoom, .blockSection { font-size: 9px; }
   .quotaNotice p, .recommendationHeading span, .recommendationList article span, .selectedGrid p, .noExam, .footer p { font-size: 11px; }
   .quotaCourses span, .recommendationList article small, .selectedCourseInfo { font-size: 10px; }
   .recommendationHeading strong, .selectedGrid h4 { font-size: 13px; }
