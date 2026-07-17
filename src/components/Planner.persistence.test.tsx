@@ -212,13 +212,13 @@ describe("Planner local-first persistence", () => {
     const { container } = await renderPlanner();
     const labelElements = Array.from(container.querySelectorAll<HTMLElement>('[class*="timeLabel"]'));
     const labels = labelElements.map((label) => label.textContent);
-    const seventeenLabel = labelElements.find((label) => label.textContent === "17:00");
-    const firstClassBlock = screen.getByText("17:00–18:30").closest("div");
+    const seventeenLabel = labelElements.find((label) => label.textContent === "17:00–18:30");
+    const firstClassBlock = screen.getAllByText("17:00–18:30").map((el) => el.closest("div")).find((el) => el?.className.includes("classBlock"));
     const secondClassBlock = screen.getByText("18:30–21:30").closest("div");
 
     expect(labels).toEqual([
-      "08:00", "09:30", "11:00", "12:30", "14:00",
-      "15:30", "17:00", "18:30", "20:00",
+      "08:00–09:30", "09:30–11:00", "11:00–12:30", "12:30–14:00", "14:00–15:30",
+      "15:30–17:00", "17:00–18:30", "18:30–20:00", "20:00–21:30",
     ]);
     // Each label is centered over its period column, 45 minutes past the period start.
     expect(Number.parseFloat(seventeenLabel?.style.left ?? "")).toBeCloseTo((585 / 810) * 100, 4);
