@@ -188,3 +188,49 @@
 @media (max-width: 650px) {
   .pageShell .topBar nav a { min-height: 36px; padding: 0; font-size: 0; }
 }
+
+:global(html[data-theme="dark"]) .pageShell { background: radial-gradient(circle at 86% 8%, rgba(224,91,124,.08), transparent 28%), var(--paper); }
+:global(html[data-theme="dark"]) .topBar { background: rgba(15,22,19,.9); }
+:global(html[data-theme="dark"]) .topBar nav a,
+:global(html[data-theme="dark"]) .topBar nav button,
+:global(html[data-theme="dark"]) .stateCard,
+:global(html[data-theme="dark"]) .manifestCard,
+:global(html[data-theme="dark"]) .category,
+:global(html[data-theme="dark"]) .errorActions a,
+:global(html[data-theme="dark"]) .errorActions button,
+:global(html[data-theme="dark"]) .destructiveConfirm button { border-color: var(--line); color: var(--ink); background: var(--surface); }
+:global(html[data-theme="dark"]) .topBar nav a:hover,
+:global(html[data-theme="dark"]) .topBar nav button:hover { border-color: var(--tu-red); color: var(--tu-red); background: var(--accent-soft); }
+:global(html[data-theme="dark"]) .routeCard { border-color: var(--line); border-left-color: var(--tu-red); background: var(--surface); box-shadow: 8px 9px 0 #080d0b; }
+:global(html[data-theme="dark"]) .routeCard > span { color: var(--ink); background: var(--soft); }
+:global(html[data-theme="dark"]) .routeCard > span:first-child { color: white; background: var(--tu-red); }
+:global(html[data-theme="dark"]) .summaryGrid > div,
+:global(html[data-theme="dark"]) .courseList article,
+:global(html[data-theme="dark"]) .modeOptions label { border-color: var(--line); background: var(--surface-muted); }
+:global(html[data-theme="dark"]) .summaryGrid span,
+:global(html[data-theme="dark"]) .category h3,
+:global(html[data-theme="dark"]) .conflictColumns h3,
+:global(html[data-theme="dark"]) .courseList article > span,
+:global(html[data-theme="dark"]) .courseIdentity small,
+:global(html[data-theme="dark"]) .sectionSwap,
+:global(html[data-theme="dark"]) .modeOptions svg,
+:global(html[data-theme="dark"]) .modeOptions b { color: var(--muted); }
+:global(html[data-theme="dark"]) .courseIdentity > span,
+:global(html[data-theme="dark"]) .sectionSwap b { color: var(--ink); }
+:global(html[data-theme="dark"]) .emptyCategory { color: var(--muted); background: var(--soft); }
+:global(html[data-theme="dark"]) .metadataList article > div:last-child span,
+:global(html[data-theme="dark"]) .existingConflictNote { border-color: #665629; color: #e9cf82; background: #2c2818; }
+:global(html[data-theme="dark"]) .conflictList article,
+:global(html[data-theme="dark"]) .destructiveConfirm { border-color: #713f36; color: #ffb2a1; background: #321d19; }
+:global(html[data-theme="dark"]) .conflictList article > div strong,
+:global(html[data-theme="dark"]) .conflictList footer b { color: #ff9b88; }
+:global(html[data-theme="dark"]) .conflictList p,
+:global(html[data-theme="dark"]) .conflictList footer span { color: #d7aaa1; }
+:global(html[data-theme="dark"]) .conflictList footer b { background: #47241e; }
+:global(html[data-theme="dark"]) .modeOptions .modeSelected { border-color: var(--tu-red); background: var(--accent-soft); }
+:global(html[data-theme="dark"]) .modeSelected b,
+:global(html[data-theme="dark"]) .sectionHeader > b { color: var(--tu-red); background: var(--accent-subtle); }
+:global(html[data-theme="dark"]) .cloudWarning { border-color: #665629; color: #e9cf82; background: #2c2818; }
+:global(html[data-theme="dark"]) .errorCard { border-color: #713f36; background: #241918; }
+:global(html[data-theme="dark"]) .successCard { border-color: #356d56; background: #17251e; }
+:global(html[data-theme="dark"]) .progressBlock progress::-webkit-progress-bar { background: var(--soft); }

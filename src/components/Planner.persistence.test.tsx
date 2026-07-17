@@ -355,7 +355,8 @@ describe("Planner local-first persistence", () => {
     const dialog = await screen.findByRole("dialog", { name: "Data Structures" });
     fireEvent.click(within(dialog).getByRole("button", { name: /Change section/ }));
 
-    const option = await within(dialog).findByRole("button", { name: /Section 910043/ });
+    const sectionDialog = await screen.findByRole("dialog", { name: "Choose a section" });
+    const option = await within(sectionDialog).findByRole("button", { name: /Section 910043/ });
     fireEvent.click(option);
 
     // Switching swaps in a row with a different id, so an id-keyed detail would

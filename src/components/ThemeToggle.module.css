@@ -1,0 +1,28 @@
+.toggle {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+  background: var(--surface);
+  box-shadow: none;
+  cursor: pointer;
+  transition: color .18s ease, border-color .18s ease, background-color .18s ease, transform .18s ease;
+}
+
+.toggle:hover {
+  border-color: color-mix(in srgb, var(--tu-red) 48%, var(--line));
+  color: var(--tu-red);
+  background: var(--accent-soft);
+  transform: translateY(-1px);
+}
+
+.toggle svg { pointer-events: none; }
+
+@media (max-width: 590px) {
+  .toggle { width: 32px; height: 32px; }
+}
+

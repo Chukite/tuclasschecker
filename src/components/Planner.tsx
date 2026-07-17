@@ -40,6 +40,7 @@ import FeedbackModal from "@/components/FeedbackModal";
 import HowToModal from "@/components/HowToModal";
 import { NotificationBanners, NotificationCenter, usePublicNotifications } from "@/components/PublicNotifications";
 import ScheduleSeedModal from "@/components/ScheduleSeedModal";
+import ThemeToggle from "@/components/ThemeToggle";
 import { DonorShoutouts } from "@/components/SupporterFeedback";
 import {
   DEFAULT_TIMETABLE_STYLE,
@@ -1338,6 +1339,7 @@ export default function Planner() {
         </a>
         <div className={styles.headerActions}>
           <NotificationCenter {...publicNotifications} language={language} />
+          <ThemeToggle language={language} />
           <AuthMenu
             campusId={campusPreference}
             isLoading={isAuthLoading}
@@ -1950,6 +1952,7 @@ export default function Planner() {
                   <Repeat2 size={15} />{t.changeSection}
                 </button>
               </div>
+            </div>
 
             {isDetailPickerOpen && <div className={styles.sectionPickerOverlay} onClick={() => setIsDetailPickerOpen(false)}>
               <div aria-labelledby="section-picker-title" aria-modal="true" className={styles.sectionPickerDialog} onClick={(event) => event.stopPropagation()} role="dialog">
@@ -1974,7 +1977,6 @@ export default function Planner() {
                 </div>
               </div>
             </div>}
-            </div>
           </div>
         );
       })()}
