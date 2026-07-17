@@ -8,6 +8,7 @@ const appwrite = vi.hoisted(() => ({
   loadCloudSchedule: vi.fn(),
   saveCloudSchedule: vi.fn(),
   readCampusPreference: vi.fn<() => CampusId | null>(() => null),
+  readTimetableStyle: vi.fn(() => "classic"),
 }));
 
 vi.mock("@/lib/appwrite", () => ({
@@ -15,6 +16,8 @@ vi.mock("@/lib/appwrite", () => ({
   loadCloudSchedule: appwrite.loadCloudSchedule,
   saveCloudSchedule: appwrite.saveCloudSchedule,
   readCampusPreference: appwrite.readCampusPreference,
+  readTimetableStyle: appwrite.readTimetableStyle,
+  DEFAULT_TIMETABLE_STYLE: "classic",
 }));
 
 vi.mock("@/components/AuthMenu", () => ({

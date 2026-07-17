@@ -19,6 +19,7 @@
 - บันทึกตารางไว้ใน `localStorage` โดยอัตโนมัติ
 - สมัคร/เข้าสู่ระบบด้วย Appwrite แบบไม่บังคับ และซิงก์ตารางส่วนตัวข้ามอุปกรณ์
 - ตั้งค่าศูนย์การศึกษาประจำบัญชีได้จากเมนูผู้ใช้ เพื่อให้ตัวกรองการค้นหาเลือกศูนย์นั้นให้อัตโนมัติ (ยังเปลี่ยนเป็นศูนย์อื่นได้ตลอด)
+- เลือกรูปแบบตารางเรียนได้จากเมนูผู้ใช้ ระหว่างแบบรายชั่วโมง (07:00–23:00 ค่าเริ่มต้น) และแบบคาบเรียน 90 นาทีของ มธ. (08:00–21:30)
 - ขออีเมลกู้คืนและตั้งรหัสผ่านใหม่ผ่าน Appwrite Authentication
 - เก็บ Appwrite API key ไว้ฝั่ง server เท่านั้น
 
@@ -54,7 +55,9 @@ NEXT_PUBLIC_APPWRITE_SCHEDULE_TABLE_ID=user_schedules
 
 API key ต้องมีสิทธิ์อ่าน TablesDB ตาราง `class_sections` โดยข้อมูลที่เว็บไซต์ใช้คือ `course_code`, `class_name_th`, `class_name_en`, `section`, `credits`, `study_time`, `test_time`, `campus_name`, `instructor`, `capacity`, `enrolled`, `available` และ `class_note`
 
-ศูนย์การศึกษาที่ผู้ใช้เลือกไว้เก็บเป็น `campusId` ใน Appwrite account preferences (`account.updatePrefs`) ไม่ได้อยู่ในตาราง `user_schedules` จึงไม่ต้องแก้ schema ของฐานข้อมูล
+การตั้งค่าส่วนตัว (`campusId` และ `timetableStyle`) เก็บใน Appwrite account preferences (`account.updatePrefs`) ไม่ได้อยู่ในตาราง `user_schedules` จึงไม่ต้องแก้ schema ของฐานข้อมูล
+
+หมายเหตุสำหรับผู้พัฒนา: `account.updatePrefs` จะ**แทนที่ object ทั้งก้อน** ฟังก์ชันบันทึกทุกตัวจึงประกอบค่าใหม่จาก `user.prefs` เสมอ และผู้เรียกต้องนำ user ที่ได้กลับมาใส่ state ด้วย มิฉะนั้นการบันทึกค่าถัดไปจะลบค่าก่อนหน้าทิ้ง
 
 ระบบ cache ข้อมูลรายวิชาเป็นหลายชั้นเพื่อลด database reads:
 

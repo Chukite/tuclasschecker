@@ -42,11 +42,14 @@ import { NotificationBanners, NotificationCenter, usePublicNotifications } from 
 import ScheduleSeedModal from "@/components/ScheduleSeedModal";
 import { DonorShoutouts } from "@/components/SupporterFeedback";
 import {
+  DEFAULT_TIMETABLE_STYLE,
   getCurrentUser,
   loadCloudSchedule,
   readCampusPreference,
+  readTimetableStyle,
   saveCloudSchedule,
   type AuthUser,
+  type TimetableStyle,
 } from "@/lib/appwrite";
 import { CAMPUSES, type CampusFilter, type CampusId } from "@/lib/campus";
 import { createICalendar } from "@/lib/ical";
@@ -85,6 +88,10 @@ const TIMETABLE_LABELS = Array.from(
   (_, index) => TIMETABLE_START_MINUTES + index * TIMETABLE_PERIOD_MINUTES,
 );
 const TIMETABLE_BOUNDARIES = [...TIMETABLE_LABELS, TIMETABLE_END_MINUTES];
+// The classic grid is one column per hour across the whole 07:00-23:00 span, so
+// it shows every class the planner can hold. The period grid trades that reach
+// for columns that line up with how TU actually schedules classes.
+const CLASSIC_HOURS = Array.from({ length: TIMELINE_HOURS }, (_, index) => index + START_MINUTES / 60);
 const START_TIME_OPTIONS = Array.from({ length: TIMELINE_HOURS }, (_, index) => START_MINUTES + index * 60);
 const END_TIME_OPTIONS = Array.from({ length: TIMELINE_HOURS }, (_, index) => START_MINUTES + (index + 1) * 60);
 
@@ -98,6 +105,10 @@ function formatTimelineTime(minutes: number) {
 
 function timetablePosition(minutes: number) {
   return ((minutes - TIMETABLE_START_MINUTES) / (TIMETABLE_END_MINUTES - TIMETABLE_START_MINUTES)) * 100;
+}
+
+function classicPosition(minutes: number) {
+  return ((minutes - START_MINUTES) / (END_MINUTES - START_MINUTES)) * 100;
 }
 
 function sectionProgramLabel(course: Pick<Course, "levelName">, language: Language) {
@@ -452,6 +463,7 @@ export default function Planner() {
   const [calendarEnd, setCalendarEnd] = useState("");
   const [calendarExportError, setCalendarExportError] = useState("");
   const [campusPreference, setCampusPreference] = useState<CampusId | null>(null);
+  const [timetableStyle, setTimetableStyle] = useState<TimetableStyle>(DEFAULT_TIMETABLE_STYLE);
   const [past, setPast] = useState<ScheduleSnapshot[]>([]);
   const [future, setFuture] = useState<ScheduleSnapshot[]>([]);
   const [searchDayFilters, setSearchDayFilters] = useState<number[]>([]);
@@ -476,6 +488,8 @@ export default function Planner() {
   // A signed-in user's saved campus becomes the resting value of the filter:
   // pre-selected on load and restored by "reset filters", but never enforced.
   const defaultCampusFilter: CampusFilter = campusPreference ?? "all";
+  const isClassicTimetable = timetableStyle === "classic";
+  const dayTimeLabel = language === "th" ? "วัน / เวลา" : "Day / time";
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
@@ -612,6 +626,7 @@ export default function Planner() {
       planTerm: accountLocal.activePlanTerm,
     });
     applyCampusPreference(readCampusPreference(nextUser));
+    setTimetableStyle(readTimetableStyle(nextUser));
     setSyncState("saving");
 
     try {
@@ -1285,6 +1300,9 @@ export default function Planner() {
             language={language}
             onAuthenticated={synchronizeUser}
             onCampusChange={applyCampusPreference}
+            onTimetableStyleChange={setTimetableStyle}
+            onUserUpdated={setUser}
+            timetableStyle={timetableStyle}
             onSignedOut={(signedOutUserId) => {
               setHasResolvedAcknowledgement(false);
               if (signedOutUserId) window.sessionStorage.removeItem(`${ACKNOWLEDGEMENT_SESSION_PREFIX}:${signedOutUserId}`);
@@ -1319,6 +1337,7 @@ export default function Planner() {
                 planTerm: guest.activePlanTerm,
               });
               applyCampusPreference(null);
+              setTimetableStyle(DEFAULT_TIMETABLE_STYLE);
               setUser(null);
               setHasCloudLoadSettled(false);
               setSyncState("local");
@@ -1605,12 +1624,18 @@ export default function Planner() {
             {activeCourses.length === 0 ? <div className={styles.emptySchedule}>
               <div className={styles.emptyCalendar}><CalendarDays size={34} /><span>+</span></div><strong>{t.emptyTitle}</strong><p>{t.emptyHint}</p>
             </div> : <>
-              <div className={styles.weekScroll} ref={scheduleRef}>
+              <div className={`${styles.weekScroll} ${isClassicTimetable ? styles.weekScrollClassic : styles.weekScrollPeriod}`} ref={scheduleRef}>
                 <div className={styles.timelineHeader}>
-                  <span className={styles.timelineCorner} aria-label={language === "th" ? "วัน / เวลา" : "Day / time"} />
+                  {isClassicTimetable
+                    ? <span className={styles.timelineCorner}>{dayTimeLabel}</span>
+                    : <span className={styles.timelineCorner} aria-label={dayTimeLabel} />}
                   <div className={styles.timeHeader}>
-                    {TIMETABLE_LABELS.map((minutes) => <span className={styles.timeLabel} key={minutes} style={{ left: `${timetablePosition(minutes + TIMETABLE_PERIOD_MINUTES / 2)}%` }}>{formatTimelineTime(minutes)}–{formatTimelineTime(minutes + TIMETABLE_PERIOD_MINUTES)}</span>)}
-                    {TIMETABLE_BOUNDARIES.slice(1, -1).map((minutes) => <span aria-hidden="true" className={styles.timeGridLine} key={`header-line-${minutes}`} style={{ left: `${timetablePosition(minutes)}%` }} />)}
+                    {isClassicTimetable
+                      ? CLASSIC_HOURS.map((hour) => <span className={styles.timeLabel} key={hour} style={{ left: `${classicPosition(hour * 60 + 30)}%` }}>{formatTime(hour * 60)}</span>)
+                      : <>
+                        {TIMETABLE_LABELS.map((minutes) => <span className={styles.timeLabel} key={minutes} style={{ left: `${timetablePosition(minutes + TIMETABLE_PERIOD_MINUTES / 2)}%` }}>{formatTimelineTime(minutes)}–{formatTimelineTime(minutes + TIMETABLE_PERIOD_MINUTES)}</span>)}
+                        {TIMETABLE_BOUNDARIES.slice(1, -1).map((minutes) => <span aria-hidden="true" className={styles.timeGridLine} key={`header-line-${minutes}`} style={{ left: `${timetablePosition(minutes)}%` }} />)}
+                      </>}
                   </div>
                 </div>
                 <div className={styles.timelineBody}>
@@ -1619,15 +1644,18 @@ export default function Planner() {
                     return <div className={styles.dayRow} key={day}>
                       <div className={styles.dayLabel}><small>{dayIndex + 1}</small><strong>{day}</strong></div>
                       <div className={styles.dayTrack}>
-                    {TIMETABLE_BOUNDARIES.slice(1, -1).map((minutes) => <span aria-hidden="true" className={styles.timeGridLine} key={`day-${dayIndex}-line-${minutes}`} style={{ left: `${timetablePosition(minutes)}%` }} />)}
+                    {!isClassicTimetable && TIMETABLE_BOUNDARIES.slice(1, -1).map((minutes) => <span aria-hidden="true" className={styles.timeGridLine} key={`day-${dayIndex}-line-${minutes}`} style={{ left: `${timetablePosition(minutes)}%` }} />)}
                     {dayMeetings.map((meeting) => {
                       const courseIndex = activeCourses.findIndex((course) => course.id === meeting.courseId);
                       const course = activeCourses[courseIndex];
-                      const visibleStart = Math.max(meeting.start, TIMETABLE_START_MINUTES);
-                      const visibleEnd = Math.min(meeting.end, TIMETABLE_END_MINUTES);
+                      // The classic grid spans the planner's whole 07:00-23:00 range, so
+                      // nothing needs clamping; the period grid stops at 21:30 and hides
+                      // anything that falls entirely outside it.
+                      const visibleStart = isClassicTimetable ? meeting.start : Math.max(meeting.start, TIMETABLE_START_MINUTES);
+                      const visibleEnd = isClassicTimetable ? meeting.end : Math.min(meeting.end, TIMETABLE_END_MINUTES);
                       if (visibleEnd <= visibleStart) return null;
-                      const left = timetablePosition(visibleStart);
-                      const blockWidth = timetablePosition(visibleEnd) - left;
+                      const left = isClassicTimetable ? classicPosition(visibleStart) : timetablePosition(visibleStart);
+                      const blockWidth = (isClassicTimetable ? classicPosition(visibleEnd) : timetablePosition(visibleEnd)) - left;
                       const overlapping = dayMeetings.filter((other) => meeting.start < other.end && other.start < meeting.end);
                       const slot = overlapping.findIndex((other) => other.courseId === meeting.courseId && other.start === meeting.start);
                       const laneHeight = 100 / overlapping.length;

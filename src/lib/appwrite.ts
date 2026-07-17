@@ -27,8 +27,15 @@ if (endpoint && projectId) {
 export const account = new Account(client);
 const tables = new TablesDB(client);
 
+export type TimetableStyle = "classic" | "period";
+
+// The hourly grid is what students are used to reading, so it stays the
+// default; the TU period grid is opt-in.
+export const DEFAULT_TIMETABLE_STYLE: TimetableStyle = "classic";
+
 export type UserPreferences = Models.Preferences & {
   campusId?: CampusId;
+  timetableStyle?: TimetableStyle;
 };
 
 export type AuthUser = Models.User<UserPreferences>;
@@ -88,15 +95,28 @@ export function readCampusPreference(user: AuthUser | null): CampusId | null {
   return parseCampusId(user?.prefs?.campusId);
 }
 
+export function readTimetableStyle(user: AuthUser | null): TimetableStyle {
+  return user?.prefs?.timetableStyle === "period" ? "period" : DEFAULT_TIMETABLE_STYLE;
+}
+
+// Appwrite stores prefs as-is and replaces the whole object, so both savers
+// carry the other keys over. That makes `user` load-bearing: it has to be the
+// freshest copy the app holds, or saving one setting silently drops another.
+// Callers must feed the returned user back into their state.
 export async function saveCampusPreference(user: AuthUser, campusId: CampusId | null) {
   requireConfiguration();
-  // Appwrite stores prefs as-is and replaces the whole object, so carry every
-  // other key over rather than sending the campus on its own.
   const prefs: UserPreferences = { ...user.prefs };
   if (campusId === null) delete prefs.campusId;
   else prefs.campusId = campusId;
 
   return account.updatePrefs<UserPreferences>({ prefs });
+}
+
+export async function saveTimetableStyle(user: AuthUser, timetableStyle: TimetableStyle) {
+  requireConfiguration();
+  return account.updatePrefs<UserPreferences>({
+    prefs: { ...user.prefs, timetableStyle },
+  });
 }
 
 export async function createAdminJwt() {

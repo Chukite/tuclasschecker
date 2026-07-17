@@ -40,6 +40,7 @@ const appwrite = vi.hoisted(() => ({
   loadCloudSchedule: vi.fn(),
   saveCloudSchedule: vi.fn(),
   readCampusPreference: vi.fn(() => null),
+  readTimetableStyle: vi.fn(() => "classic"),
 }));
 
 vi.mock("@/lib/appwrite", () => ({
@@ -47,6 +48,8 @@ vi.mock("@/lib/appwrite", () => ({
   loadCloudSchedule: appwrite.loadCloudSchedule,
   saveCloudSchedule: appwrite.saveCloudSchedule,
   readCampusPreference: appwrite.readCampusPreference,
+  readTimetableStyle: appwrite.readTimetableStyle,
+  DEFAULT_TIMETABLE_STYLE: "classic",
 }));
 
 vi.mock("@/components/AuthMenu", () => ({
@@ -204,14 +207,18 @@ describe("Planner local-first persistence", () => {
     expect(screen.getByTestId("seed-modal-mode")).toHaveTextContent("import");
   });
 
+  // The hourly grid is the default, so the period grid only appears for an
+  // account that has opted into it.
   it("aligns meetings against the 90-minute TU class-period scale", async () => {
     const timetableCourse = {
       ...fixtures.guestCourse,
       studyTime: "MON 17:00-18:30 SC101\nTUE 18:30-21:30 SC102",
     } as PlannedCourse;
-    seedLocal(undefined, [timetableCourse]);
+    seedLocal("account-a", [timetableCourse]);
+    appwrite.getCurrentUser.mockResolvedValue(fixtures.userA);
+    appwrite.readTimetableStyle.mockReturnValue("period");
 
-    const { container } = await renderPlanner();
+    const { container } = await renderPlanner("account-a");
     const labelElements = Array.from(container.querySelectorAll<HTMLElement>('[class*="timeLabel"]'));
     const labels = labelElements.map((label) => label.textContent);
     const seventeenLabel = labelElements.find((label) => label.textContent === "17:00–18:30");
@@ -228,6 +235,32 @@ describe("Planner local-first persistence", () => {
     expect(Number.parseFloat(firstClassBlock?.style.width ?? "")).toBeCloseTo((90 / 810) * 100, 4);
     expect(Number.parseFloat(secondClassBlock?.style.left ?? "")).toBeCloseTo((630 / 810) * 100, 4);
     expect(Number.parseFloat(secondClassBlock?.style.width ?? "")).toBeCloseTo((180 / 810) * 100, 4);
+  });
+
+  it("lays the timetable out in hourly columns by default", async () => {
+    const timetableCourse = {
+      ...fixtures.guestCourse,
+      // 21:30-22:30 falls outside the period grid entirely; the hourly grid
+      // runs to 23:00, so it has to survive here.
+      studyTime: "MON 17:00-18:30 SC101\nTUE 21:30-22:30 SC102",
+    } as PlannedCourse;
+    seedLocal(undefined, [timetableCourse]);
+
+    const { container } = await renderPlanner();
+    const labels = Array.from(container.querySelectorAll<HTMLElement>('[class*="timeLabel"]')).map((label) => label.textContent);
+    const firstClassBlock = screen.getByText("17:00–18:30").closest("div");
+    const lateClassBlock = screen.getByText("21:30–22:30").closest("div");
+
+    expect(labels).toEqual([
+      "07:00", "08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00",
+      "15:00", "16:00", "17:00", "18:00", "19:00", "20:00", "21:00", "22:00",
+    ]);
+    expect(container.querySelector('[class*="weekScrollClassic"]')).toBeInTheDocument();
+    // Positions run against the full 07:00-23:00 span, 960 minutes wide.
+    expect(Number.parseFloat(firstClassBlock?.style.left ?? "")).toBeCloseTo((600 / 960) * 100, 4);
+    expect(Number.parseFloat(firstClassBlock?.style.width ?? "")).toBeCloseTo((90 / 960) * 100, 4);
+    expect(Number.parseFloat(lateClassBlock?.style.left ?? "")).toBeCloseTo((870 / 960) * 100, 4);
+    expect(Number.parseFloat(lateClassBlock?.style.width ?? "")).toBeCloseTo((60 / 960) * 100, 4);
   });
 
   it("saves guest schedule changes in the guest namespace", async () => {
