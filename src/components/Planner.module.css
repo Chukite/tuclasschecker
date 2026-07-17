@@ -380,7 +380,9 @@
 /* container-type: size lets each block's own box drive what it shows. A block's
    height depends on the row and how many classes overlap in it, so the content
    has to answer to the box rather than assume a fixed number of lines. */
-.classBlock { position: absolute; z-index: 2; overflow: hidden; container-type: size; min-height: 28px; padding: 4px 7px 4px 9px; border: 1px solid color-mix(in srgb, var(--course-color) 45%, white); border-left: 4px solid var(--course-color); border-radius: 7px; display: flex; flex-direction: column; gap: 2px; background: color-mix(in srgb, var(--course-color) 11%, white); color: #26302c; box-shadow: 0 2px 5px rgba(21,31,27,.06); }
+.classBlock { position: absolute; z-index: 2; overflow: hidden; container-type: size; min-height: 28px; padding: 4px 7px 4px 9px; border: 1px solid color-mix(in srgb, var(--course-color) 45%, white); border-left: 4px solid var(--course-color); border-radius: 7px; display: flex; flex-direction: column; gap: 2px; background: color-mix(in srgb, var(--course-color) 11%, white); color: #26302c; box-shadow: 0 2px 5px rgba(21,31,27,.06); text-align: left; font: inherit; cursor: pointer; transition: box-shadow .15s, transform .15s; }
+.classBlock:hover { z-index: 3; transform: translateY(-1px); box-shadow: 0 5px 12px rgba(21,31,27,.16); }
+.classBlock:focus-visible { z-index: 3; outline: 2px solid var(--tu-red); outline-offset: 1px; }
 /* Each line stays on one line and trails off rather than being cut mid-glyph. */
 .classBlock > * { flex: 0 0 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 /* Line heights are pinned rather than left to `normal`: the thresholds below
@@ -1394,6 +1396,36 @@
     0 2px 6px rgba(166, 29, 63, 0.12),
     inset 0 -1px 0 rgba(0, 0, 0, 0.15);
 }
+
+/* Course detail modal: taller and left-aligned, unlike the centred confirm
+   modals, because it is a record to read rather than a question to answer. */
+.detailModal { max-width: 520px; max-height: min(84dvh, 720px); }
+.detailHeader { padding: 22px 24px 14px; display: flex; align-items: flex-start; gap: 12px; border-bottom: 1px solid var(--line); }
+.detailHeader > div { min-width: 0; flex: 1; }
+.detailCode { display: inline-block; margin-bottom: 6px; padding: 2px 8px; border-radius: 6px; color: var(--course-color, var(--tu-red)); background: color-mix(in srgb, var(--course-color, #a61d3f) 12%, white); font: 850 12px ui-monospace, monospace; }
+.detailHeader h3 { margin: 0; font-family: "Thammasat Bold", "Noto Sans Thai", sans-serif; font-size: 17px; font-weight: 700; color: var(--ink); line-height: 1.35; }
+.detailHeader p { margin: 5px 0 0; color: var(--muted); font-size: 11px; }
+.detailClose { width: 32px; height: 32px; flex: 0 0 auto; border: 0; border-radius: 9px; display: grid; place-items: center; color: var(--muted); background: transparent; cursor: pointer; }
+.detailClose:hover { color: var(--ink); background: var(--soft); }
+.detailBody { padding: 16px 24px; overflow-y: auto; display: grid; gap: 16px; text-align: left; }
+.detailBody section { display: grid; gap: 7px; }
+.detailBody h4 { margin: 0; color: #59635f; font-size: 10px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
+.detailTimes { margin: 0; padding: 0; list-style: none; display: grid; gap: 5px; }
+.detailTimes li { padding: 8px 10px; border: 1px solid var(--line); border-radius: 9px; background: var(--soft); display: flex; align-items: center; gap: 10px; font-size: 12px; }
+.detailTimes li strong { min-width: 52px; color: var(--ink); font-size: 12px; }
+.detailTimes li span { font: 700 12px ui-monospace, monospace; }
+.detailTimes li small { margin-left: auto; display: flex; align-items: center; gap: 3px; color: var(--muted); font-size: 11px; }
+.detailFacts { margin: 0; display: grid; gap: 7px; }
+.detailFacts > div { display: flex; align-items: baseline; gap: 10px; }
+.detailFacts dt { min-width: 104px; flex: 0 0 auto; color: var(--muted); font-size: 11px; }
+.detailFacts dd { margin: 0; color: var(--ink); font-size: 12px; line-height: 1.5; }
+.detailQuotaYes, .detailQuotaNo { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; }
+.detailQuotaYes { color: #9d5a16; }
+.detailQuotaNo { color: #2f7a58; }
+.detailProse { margin: 0; color: #47524d; font-size: 12px; line-height: 1.65; }
+.detailEmpty { margin: 0; color: var(--muted); font-size: 11px; }
+.detailModal .modalFooter { padding: 14px 24px 20px; border-top: 1px solid var(--line); }
+.detailModal .modalFooter button { display: flex; align-items: center; justify-content: center; gap: 6px; }
 
 .confirmModalFooter { gap: 10px; }
 .confirmModalFooter button { flex: 1; }
