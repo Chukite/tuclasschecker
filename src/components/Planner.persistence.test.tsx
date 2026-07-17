@@ -205,25 +205,25 @@ describe("Planner local-first persistence", () => {
   it("aligns meetings against the 90-minute TU class-period scale", async () => {
     const timetableCourse = {
       ...fixtures.guestCourse,
-      studyTime: "MON 16:30-18:30 SC101\nTUE 18:30-21:30 SC102",
+      studyTime: "MON 17:00-18:30 SC101\nTUE 18:30-21:30 SC102",
     } as PlannedCourse;
     seedLocal(undefined, [timetableCourse]);
 
     const { container } = await renderPlanner();
     const labelElements = Array.from(container.querySelectorAll<HTMLElement>('[class*="timeLabel"]'));
     const labels = labelElements.map((label) => label.textContent);
-    const sixteenThirtyLabel = labelElements.find((label) => label.textContent === "16:30");
-    const firstClassBlock = screen.getByText("16:30–18:30").closest("div");
+    const seventeenLabel = labelElements.find((label) => label.textContent === "17:00");
+    const firstClassBlock = screen.getByText("17:00–18:30").closest("div");
     const secondClassBlock = screen.getByText("18:30–21:30").closest("div");
 
     expect(labels).toEqual([
-      "08:00", "09:30", "11:00", "12:30", "13:30",
-      "15:00", "16:30", "18:00", "19:30", "21:00",
+      "08:00", "09:30", "11:00", "12:30", "14:00",
+      "15:30", "17:00", "18:30", "20:00", "21:30",
     ]);
-    expect(Number.parseFloat(firstClassBlock?.style.left ?? "")).toBeCloseTo(Number.parseFloat(sixteenThirtyLabel?.style.left ?? ""), 4);
-    expect(Number.parseFloat(firstClassBlock?.style.width ?? "")).toBeCloseTo((120 / 840) * 100, 4);
-    expect(Number.parseFloat(secondClassBlock?.style.left ?? "")).toBeCloseTo((630 / 840) * 100, 4);
-    expect(Number.parseFloat(secondClassBlock?.style.width ?? "")).toBeCloseTo((180 / 840) * 100, 4);
+    expect(Number.parseFloat(firstClassBlock?.style.left ?? "")).toBeCloseTo(Number.parseFloat(seventeenLabel?.style.left ?? ""), 4);
+    expect(Number.parseFloat(firstClassBlock?.style.width ?? "")).toBeCloseTo((90 / 810) * 100, 4);
+    expect(Number.parseFloat(secondClassBlock?.style.left ?? "")).toBeCloseTo((630 / 810) * 100, 4);
+    expect(Number.parseFloat(secondClassBlock?.style.width ?? "")).toBeCloseTo((180 / 810) * 100, 4);
   });
 
   it("saves guest schedule changes in the guest namespace", async () => {
