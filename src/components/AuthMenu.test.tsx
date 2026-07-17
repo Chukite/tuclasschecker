@@ -1,0 +1,162 @@
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { AuthUser, TimetableStyle } from "@/lib/appwrite";
+import type { CampusId } from "@/lib/campus";
+
+const appwrite = vi.hoisted(() => ({
+  saveCampusPreference: vi.fn(),
+  saveTimetableStyle: vi.fn(),
+  signIn: vi.fn(),
+  signOut: vi.fn(),
+  signUp: vi.fn(),
+  requestPasswordRecovery: vi.fn(),
+  getPasswordRecoveryErrorKind: vi.fn(() => "server"),
+}));
+
+vi.mock("@/lib/appwrite", () => ({
+  isAppwriteConfigured: true,
+  DEFAULT_TIMETABLE_STYLE: "classic",
+  saveCampusPreference: appwrite.saveCampusPreference,
+  saveTimetableStyle: appwrite.saveTimetableStyle,
+  signIn: appwrite.signIn,
+  signOut: appwrite.signOut,
+  signUp: appwrite.signUp,
+  requestPasswordRecovery: appwrite.requestPasswordRecovery,
+  getPasswordRecoveryErrorKind: appwrite.getPasswordRecoveryErrorKind,
+}));
+
+import AuthMenu from "@/components/AuthMenu";
+
+const user = { $id: "account-a", email: "a@example.test", prefs: { campusId: 2 } } as unknown as AuthUser;
+
+function renderMenu(campusId: CampusId | null = 2, timetableStyle: TimetableStyle = "classic") {
+  const onCampusChange = vi.fn<(campusId: CampusId | null) => void>();
+  const onTimetableStyleChange = vi.fn<(style: TimetableStyle) => void>();
+  const onUserUpdated = vi.fn<(updated: AuthUser) => void>();
+  const view = render(
+    <AuthMenu
+      campusId={campusId}
+      isLoading={false}
+      language="th"
+      onAuthenticated={vi.fn()}
+      onCampusChange={onCampusChange}
+      onSignedOut={vi.fn()}
+      onTimetableStyleChange={onTimetableStyleChange}
+      onUserUpdated={onUserUpdated}
+      timetableStyle={timetableStyle}
+      user={user}
+    />,
+  );
+  fireEvent.click(screen.getByRole("button", { name: /a@example.test/ }));
+  return { ...view, onCampusChange, onTimetableStyleChange, onUserUpdated };
+}
+
+function campusSelect() {
+  return screen.getByRole("combobox", { name: "ศูนย์การศึกษาของฉัน" });
+}
+
+function timetableSelect() {
+  return screen.getByRole("combobox", { name: "รูปแบบตารางเรียน" });
+}
+
+describe("AuthMenu account settings", () => {
+  beforeEach(() => {
+    appwrite.saveCampusPreference.mockReset().mockResolvedValue(user);
+    appwrite.saveTimetableStyle.mockReset().mockResolvedValue(user);
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("shows the saved campus for a signed-in user", () => {
+    renderMenu(2);
+
+    expect(campusSelect()).toHaveValue("2");
+  });
+
+  it("saves a newly picked campus and moves the planner filter with it", async () => {
+    const { onCampusChange } = renderMenu(2);
+
+    fireEvent.change(campusSelect(), { target: { value: "3" } });
+
+    expect(onCampusChange).toHaveBeenCalledWith(3);
+    await waitFor(() => expect(appwrite.saveCampusPreference).toHaveBeenCalledWith(user, 3));
+  });
+
+  it("clears the preference when the user picks no campus", async () => {
+    const { onCampusChange } = renderMenu(2);
+
+    fireEvent.change(campusSelect(), { target: { value: "all" } });
+
+    expect(onCampusChange).toHaveBeenCalledWith(null);
+    await waitFor(() => expect(appwrite.saveCampusPreference).toHaveBeenCalledWith(user, null));
+  });
+
+  it("puts the old campus back and explains when the save fails", async () => {
+    appwrite.saveCampusPreference.mockRejectedValue(new Error("offline"));
+    const { onCampusChange } = renderMenu(2);
+
+    fireEvent.change(campusSelect(), { target: { value: "3" } });
+
+    expect(onCampusChange).toHaveBeenNthCalledWith(1, 3);
+    await waitFor(() => expect(onCampusChange).toHaveBeenNthCalledWith(2, 2));
+    expect(await screen.findByRole("alert")).toHaveTextContent("บันทึกการตั้งค่าไม่สำเร็จ");
+  });
+
+  it("defaults the timetable to the hourly layout and saves a switch to periods", async () => {
+    const { onTimetableStyleChange } = renderMenu(2);
+
+    expect(timetableSelect()).toHaveValue("classic");
+
+    fireEvent.change(timetableSelect(), { target: { value: "period" } });
+
+    expect(onTimetableStyleChange).toHaveBeenCalledWith("period");
+    await waitFor(() => expect(appwrite.saveTimetableStyle).toHaveBeenCalledWith(user, "period"));
+  });
+
+  it("puts the old timetable back and explains when the save fails", async () => {
+    appwrite.saveTimetableStyle.mockRejectedValue(new Error("offline"));
+    const { onTimetableStyleChange } = renderMenu(2);
+
+    fireEvent.change(timetableSelect(), { target: { value: "period" } });
+
+    expect(onTimetableStyleChange).toHaveBeenNthCalledWith(1, "period");
+    await waitFor(() => expect(onTimetableStyleChange).toHaveBeenNthCalledWith(2, "classic"));
+    expect(await screen.findByRole("alert")).toHaveTextContent("บันทึกการตั้งค่าไม่สำเร็จ");
+  });
+
+  // Every prefs write replaces the whole object and is rebuilt from user.prefs,
+  // so a stale user here would silently drop the setting saved just before.
+  it("hands the refreshed user back so one setting cannot clobber another", async () => {
+    const savedUser = { ...user, prefs: { campusId: 3 } } as unknown as AuthUser;
+    appwrite.saveCampusPreference.mockResolvedValue(savedUser);
+    const { onUserUpdated } = renderMenu(2);
+
+    fireEvent.change(campusSelect(), { target: { value: "3" } });
+
+    await waitFor(() => expect(onUserUpdated).toHaveBeenCalledWith(savedUser));
+  });
+
+  it("does not offer the settings before sign-in", () => {
+    render(
+      <AuthMenu
+        campusId={null}
+        isLoading={false}
+        language="th"
+        onAuthenticated={vi.fn()}
+        onCampusChange={vi.fn()}
+        onSignedOut={vi.fn()}
+        onTimetableStyleChange={vi.fn()}
+        onUserUpdated={vi.fn()}
+        timetableStyle="classic"
+        user={null}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "เข้าสู่ระบบ" }));
+
+    expect(screen.queryByRole("combobox", { name: "ศูนย์การศึกษาของฉัน" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("combobox", { name: "รูปแบบตารางเรียน" })).not.toBeInTheDocument();
+  });
+});

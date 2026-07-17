@@ -1,17 +1,23 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { CampusId } from "@/lib/campus";
 import type { Course } from "@/lib/types";
 
 const appwrite = vi.hoisted(() => ({
   getCurrentUser: vi.fn(),
   loadCloudSchedule: vi.fn(),
   saveCloudSchedule: vi.fn(),
+  readCampusPreference: vi.fn<() => CampusId | null>(() => null),
+  readTimetableStyle: vi.fn(() => "classic"),
 }));
 
 vi.mock("@/lib/appwrite", () => ({
   getCurrentUser: appwrite.getCurrentUser,
   loadCloudSchedule: appwrite.loadCloudSchedule,
   saveCloudSchedule: appwrite.saveCloudSchedule,
+  readCampusPreference: appwrite.readCampusPreference,
+  readTimetableStyle: appwrite.readTimetableStyle,
+  DEFAULT_TIMETABLE_STYLE: "classic",
 }));
 
 vi.mock("@/components/AuthMenu", () => ({
@@ -122,6 +128,7 @@ describe("Planner full-search cancellation", () => {
     appwrite.getCurrentUser.mockReset().mockResolvedValue(null);
     appwrite.loadCloudSchedule.mockReset().mockResolvedValue(null);
     appwrite.saveCloudSchedule.mockReset().mockResolvedValue({ $updatedAt: "2026-07-15T00:00:00.000Z" });
+    appwrite.readCampusPreference.mockReset().mockReturnValue(null);
     fetchMock.mockReset();
     vi.stubGlobal("fetch", fetchMock);
     vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => {
@@ -395,6 +402,63 @@ describe("Planner full-search cancellation", () => {
     expect(screen.getAllByText("ศูนย์ลำปาง").length).toBeGreaterThan(1);
     fireEvent.click(screen.getByText("ข้อมูลเพิ่มเติม"));
     expect(screen.getByText("Expanded course description")).toBeInTheDocument();
+  });
+
+  async function renderWithSavedCampus() {
+    appwrite.getCurrentUser.mockResolvedValue({ $id: "account-a", email: "a@example.test", prefs: { campusId: 3 } });
+    appwrite.readCampusPreference.mockReturnValue(3);
+    const view = await renderSearchPlanner();
+    await act(async () => { await Promise.resolve(); await Promise.resolve(); });
+    return view;
+  }
+
+  it("starts searches on the campus saved to the signed-in account", async () => {
+    const lampang = { ...course("AA", "lampang", "Lampang course"), campusId: 3, campus: "ศูนย์ลำปาง" };
+    fetchMock.mockResolvedValue(response([lampang]));
+    await renderWithSavedCampus();
+
+    expect(screen.getByRole("combobox", { name: "ศูนย์การศึกษา" })).toHaveValue("3");
+
+    startSearch("AA");
+    await waitFor(() => expect(fetchMock.mock.calls.some(([input]) => queryFrom(input).get("campusId") === "3")).toBe(true));
+    expect(await screen.findByText("Lampang course")).toBeInTheDocument();
+  });
+
+  it("still allows searching a campus other than the saved one", async () => {
+    const rangsit = course("AA", "rangsit", "Rangsit course");
+    fetchMock.mockResolvedValue(response([rangsit]));
+    await renderWithSavedCampus();
+
+    fireEvent.change(screen.getByRole("combobox", { name: "ศูนย์การศึกษา" }), { target: { value: "2" } });
+    startSearch("AA");
+
+    await waitFor(() => expect(fetchMock.mock.calls.some(([input]) => queryFrom(input).get("campusId") === "2")).toBe(true));
+    expect(await screen.findByText("Rangsit course")).toBeInTheDocument();
+  });
+
+  it("treats the saved campus as the resting state of the filter", async () => {
+    fetchMock.mockResolvedValue(response([]));
+    await renderWithSavedCampus();
+
+    // Sitting on the saved campus is not an override, so there is nothing to clear.
+    expect(screen.getByRole("button", { name: "ล้างตัวกรอง" })).toBeDisabled();
+
+    fireEvent.change(screen.getByRole("combobox", { name: "ศูนย์การศึกษา" }), { target: { value: "2" } });
+    expect(screen.getByRole("button", { name: "ล้างตัวกรอง" })).toBeEnabled();
+
+    fireEvent.click(screen.getByRole("button", { name: "ล้างตัวกรอง" }));
+    expect(screen.getByRole("combobox", { name: "ศูนย์การศึกษา" })).toHaveValue("3");
+  });
+
+  it("leaves the filter on every campus for guests", async () => {
+    fetchMock.mockResolvedValue(response([]));
+    await renderSearchPlanner();
+
+    expect(screen.getByRole("combobox", { name: "ศูนย์การศึกษา" })).toHaveValue("all");
+
+    startSearch("AA");
+    await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+    expect(fetchMock.mock.calls.every(([input]) => queryFrom(input).get("campusId") === null)).toBe(true);
   });
 
   it("allows more than seven courses while keeping the 22-credit cap", async () => {

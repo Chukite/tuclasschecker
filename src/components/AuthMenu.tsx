@@ -2,35 +2,63 @@
 
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Cloud, LoaderCircle, LogIn, LogOut, Mail, UserRound, X } from "lucide-react";
+import { CalendarRange, Cloud, LoaderCircle, LogIn, LogOut, Mail, MapPin, UserRound, X } from "lucide-react";
+import CustomSelect from "@/components/CustomSelect";
 import {
   getPasswordRecoveryErrorKind,
   isAppwriteConfigured,
   requestPasswordRecovery,
+  saveCampusPreference,
+  saveTimetableStyle,
   signIn,
   signOut,
   signUp,
   type AuthUser,
+  type TimetableStyle,
 } from "@/lib/appwrite";
+import { CAMPUSES, type CampusFilter, type CampusId } from "@/lib/campus";
 import type { Language } from "@/lib/types";
 import styles from "./Planner.module.css";
 
 type AuthMenuProps = {
   language: Language;
   user: AuthUser | null;
+  campusId: CampusId | null;
+  timetableStyle: TimetableStyle;
   isLoading: boolean;
   onAuthenticated: (user: AuthUser) => Promise<void>;
+  onCampusChange: (campusId: CampusId | null) => void;
+  onTimetableStyleChange: (style: TimetableStyle) => void;
+  /**
+   * Every prefs write replaces the whole object, so each saver rebuilds it from
+   * `user.prefs`. The freshest user has to travel back up or the next setting
+   * saved here would drop the one before it.
+   */
+  onUserUpdated: (user: AuthUser) => void;
   onSignedOut: (userId: string) => void;
 };
 
-export default function AuthMenu({ language, user, isLoading, onAuthenticated, onSignedOut }: AuthMenuProps) {
+export default function AuthMenu({
+  language,
+  user,
+  campusId,
+  timetableStyle,
+  isLoading,
+  onAuthenticated,
+  onCampusChange,
+  onTimetableStyleChange,
+  onUserUpdated,
+  onSignedOut,
+}: AuthMenuProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [mode, setMode] = useState<"login" | "recovery" | "signup">("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [settingError, setSettingError] = useState("");
   const [recoverySent, setRecoverySent] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSavingSetting, setIsSavingSetting] = useState(false);
   const dialogRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const wasOpenRef = useRef(false);
@@ -144,6 +172,50 @@ export default function AuthMenu({ language, user, isLoading, onAuthenticated, o
     }
   }
 
+  const saveFailedMessage = language === "th"
+    ? "บันทึกการตั้งค่าไม่สำเร็จ กรุณาลองอีกครั้ง"
+    : "Could not save your setting. Please try again.";
+
+  async function changeCampus(selection: CampusFilter) {
+    if (!user || isSavingSetting) return;
+    const nextCampusId = selection === "all" ? null : selection;
+    if (nextCampusId === campusId) return;
+
+    const previousCampusId = campusId;
+    setSettingError("");
+    setIsSavingSetting(true);
+    // Move the planner's filter straight away; the save is a background detail.
+    onCampusChange(nextCampusId);
+    try {
+      onUserUpdated(await saveCampusPreference(user, nextCampusId));
+    } catch (campusSaveError) {
+      console.error("Failed to save the campus preference:", campusSaveError);
+      onCampusChange(previousCampusId);
+      setSettingError(saveFailedMessage);
+    } finally {
+      setIsSavingSetting(false);
+    }
+  }
+
+  async function changeTimetableStyle(nextStyle: TimetableStyle) {
+    if (!user || isSavingSetting) return;
+    if (nextStyle === timetableStyle) return;
+
+    const previousStyle = timetableStyle;
+    setSettingError("");
+    setIsSavingSetting(true);
+    onTimetableStyleChange(nextStyle);
+    try {
+      onUserUpdated(await saveTimetableStyle(user, nextStyle));
+    } catch (styleSaveError) {
+      console.error("Failed to save the timetable style:", styleSaveError);
+      onTimetableStyleChange(previousStyle);
+      setSettingError(saveFailedMessage);
+    } finally {
+      setIsSavingSetting(false);
+    }
+  }
+
   function showLogin() {
     setMode("login");
     setError("");
@@ -196,6 +268,15 @@ export default function AuthMenu({ language, user, isLoading, onAuthenticated, o
     logout: "ออกจากระบบ",
     config: "ยังไม่ได้ตั้งค่า Appwrite สำหรับการเข้าสู่ระบบ",
     close: "ปิด",
+    settings: "การตั้งค่า",
+    campus: "ศูนย์การศึกษาของฉัน",
+    campusHint: "ระบบจะเลือกศูนย์นี้ให้อัตโนมัติเมื่อค้นหารายวิชา และคุณยังเปลี่ยนเป็นศูนย์อื่นได้ตลอด",
+    campusNone: "ไม่ได้ตั้งค่าไว้",
+    campusSaving: "กำลังบันทึก",
+    timetable: "รูปแบบตารางเรียน",
+    timetableHint: "เลือกว่าจะให้ตารางแบ่งคอลัมน์ตามชั่วโมง หรือตามคาบเรียน 90 นาทีของ มธ.",
+    timetableClassic: "แบบรายชั่วโมง",
+    timetablePeriod: "แบบคาบเรียน 90 นาที",
   } : {
     login: "Log in",
     signup: "Create account",
@@ -218,6 +299,15 @@ export default function AuthMenu({ language, user, isLoading, onAuthenticated, o
     logout: "Log out",
     config: "Appwrite login has not been configured yet",
     close: "Close",
+    settings: "Settings",
+    campus: "My campus",
+    campusHint: "Searches start on this campus. You can still switch to another campus at any time.",
+    campusNone: "Not set",
+    campusSaving: "Saving",
+    timetable: "Timetable layout",
+    timetableHint: "Choose whether the timetable splits into hourly columns or Thammasat's 90-minute periods.",
+    timetableClassic: "Hourly columns",
+    timetablePeriod: "90-minute periods",
   };
 
   return (
@@ -245,6 +335,51 @@ export default function AuthMenu({ language, user, isLoading, onAuthenticated, o
               <div className={styles.authAccount}>
                 <h2 id="auth-title">{labels.cloud}</h2>
                 <p>{user.email}</p>
+
+                <section aria-label={labels.settings} className={styles.authSettings}>
+                  <div className={styles.authSettingHeading}>
+                    <MapPin size={14} />
+                    <label htmlFor="account-campus">{labels.campus}</label>
+                    {isSavingSetting && <LoaderCircle aria-label={labels.campusSaving} className={styles.spinner} size={13} />}
+                  </div>
+                  <CustomSelect
+                    disabled={isSavingSetting}
+                    id="account-campus"
+                    onChange={(value) => void changeCampus(value)}
+                    options={[
+                      { value: "all" as CampusFilter, label: labels.campusNone },
+                      ...CAMPUSES.map((campus) => ({
+                        value: campus.id as CampusFilter,
+                        label: language === "th" ? campus.th : campus.en,
+                      })),
+                    ]}
+                    popupLayer="viewport"
+                    triggerClassName={styles.customSelectLargeTrigger}
+                    value={(campusId ?? "all") as CampusFilter}
+                  />
+                  <small>{labels.campusHint}</small>
+
+                  <div className={styles.authSettingHeading}>
+                    <CalendarRange size={14} />
+                    <label htmlFor="account-timetable">{labels.timetable}</label>
+                  </div>
+                  <CustomSelect
+                    disabled={isSavingSetting}
+                    id="account-timetable"
+                    onChange={(value) => void changeTimetableStyle(value)}
+                    options={[
+                      { value: "classic" as TimetableStyle, label: labels.timetableClassic },
+                      { value: "period" as TimetableStyle, label: labels.timetablePeriod },
+                    ]}
+                    popupLayer="viewport"
+                    triggerClassName={styles.customSelectLargeTrigger}
+                    value={timetableStyle}
+                  />
+                  <small>{labels.timetableHint}</small>
+
+                  {settingError && <div aria-live="assertive" className={styles.authError} role="alert">{settingError}</div>}
+                </section>
+
                 {error && <div aria-live="assertive" className={styles.authError} role="alert">{error}</div>}
                 <button disabled={isSubmitting} onClick={logout} type="button">
                   {isSubmitting ? <LoaderCircle className={styles.spinner} size={17} /> : <LogOut size={17} />}

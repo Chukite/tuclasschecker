@@ -55,6 +55,10 @@
 .authForm .authSwitch:hover { text-decoration: underline; }
 .authForgot { min-height: 34px; padding: 0 10px; border: 1px dashed #cbd1cd; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; color: #68726d; background: #f7f8f6; font-size: 10px; text-decoration: none; }
 .authForgot:hover { border-color: #d1a3ae; color: var(--tu-red); background: #fff8fa; }
+.authSettings { display: grid; gap: 8px; padding: 13px; border: 1px solid var(--line); border-radius: 11px; background: var(--soft); }
+.authSettingHeading { display: flex; align-items: center; gap: 6px; color: #59635f; }
+.authSettingHeading label { font-size: 11px; font-weight: 750; }
+.authSettings small { color: var(--muted); font-size: 10px; line-height: 1.55; }
 .authError { padding: 10px 11px; border: 1px solid #edc2b9; border-radius: 9px; color: #963d2c; background: #fff3f0; font-size: 10px; line-height: 1.45; }
 .authSuccess { padding: 12px; border: 1px solid #b9dbcc; border-radius: 9px; color: #225f49; background: #eff8f3; font-size: 10px; line-height: 1.55; }
 .recoveryCard .authSuccess { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 3px 8px; }
@@ -217,6 +221,7 @@
 .scheduleActions button:hover:not(:disabled) { border-color: #b8c0bb; background: var(--soft); }
 .scheduleActions button:disabled { opacity: .38; }
 .scheduleActions .iconButton { width: 36px; padding: 0; justify-content: center; color: #9d4333; }
+.scheduleActions .historyButton { width: 36px; padding: 0; justify-content: center; color: #4e5954; }
 .planControls { margin-top: 22px; padding: 10px; border: 1px solid var(--line); border-radius: 13px; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; background: #f7f8f6; }
 .yearTabs { display: grid; grid-template-columns: repeat(4, minmax(70px, 1fr)); gap: 7px; }
 .yearTabs button { min-height: 48px; padding: 6px 12px; border: 1px solid transparent; border-radius: 9px; display: flex; align-items: center; justify-content: center; gap: 7px; color: #68726d; background: transparent; }
@@ -334,20 +339,44 @@
 .emptySchedule > strong { margin-top: 24px; font-size: 15px; }
 .emptySchedule > p { max-width: 370px; margin: 7px 0 0; color: var(--muted); font-size: 11px; line-height: 1.6; }
 
-.weekScroll { --timeline-hour-width: 6.25%; margin-top: 18px; border: 1px solid var(--line); border-radius: 12px; overflow-x: auto; overflow-y: hidden; }
-.timelineHeader, .dayRow { min-width: 1120px; display: grid; grid-template-columns: 94px minmax(0, 1fr); }
-.timelineHeader { height: 52px; border-bottom: 1px solid var(--line); background: #f7f8f6; }
-.timelineCorner { display: grid; place-items: center; color: #6c7671; font-size: 10px; font-weight: 800; }
-.timeHeader { position: relative; margin: 0 12px; border-left: 1px solid #dfe4e1; border-right: 1px solid #dfe4e1; }
-.timeHeader::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(to right, transparent 0, transparent calc(var(--timeline-hour-width) - 1px), #dfe4e1 calc(var(--timeline-hour-width) - 1px), #dfe4e1 var(--timeline-hour-width)); pointer-events: none; }
-.timeHeader span { position: absolute; top: 17px; z-index: 1; color: #69736e; font: 650 9px ui-monospace, monospace; white-space: nowrap; }
+/* Timetable shell, shared by both layouts. Everything that differs between the
+   hourly (classic) and 90-minute (period) grids is scoped to the variant class
+   on .weekScroll below. */
+.weekScroll { margin-top: 18px; overflow-x: auto; overflow-y: hidden; }
+.timelineHeader, .dayRow { min-width: 1120px; display: grid; }
+.timeHeader { position: relative; }
+.timeGridLine { position: absolute; inset-block: 0; z-index: 0; width: 1px; background: #b9bfbc; pointer-events: none; }
 .timelineBody { min-width: 1120px; }
-.dayRow { min-height: 88px; border-top: 1px solid var(--line); }
 .dayRow:first-child { border-top: 0; }
-.dayLabel { padding: 0 10px; display: flex; align-items: center; gap: 8px; background: #fafbfa; }
-.dayLabel small { width: 21px; height: 21px; flex: 0 0 auto; border-radius: 6px; display: grid; place-items: center; color: #707a75; background: #e5e9e6; font: 700 9px ui-monospace, monospace; }
-.dayLabel strong { font-size: 11px; }
-.dayTrack { position: relative; min-height: 88px; margin: 0 12px; overflow: hidden; border-left: 1px solid #e0e4e2; border-right: 1px solid #e0e4e2; background: repeating-linear-gradient(to right, transparent 0, transparent calc(var(--timeline-hour-width) - 1px), #e7eae8 calc(var(--timeline-hour-width) - 1px), #e7eae8 var(--timeline-hour-width)); }
+.dayTrack { position: relative; overflow: hidden; }
+
+/* Classic: one column per hour across 07:00-23:00, hour lines painted as a
+   repeating gradient rather than elements. */
+.weekScrollClassic { --timeline-hour-width: 6.25%; border: 1px solid var(--line); border-radius: 12px; }
+.weekScrollClassic .timelineHeader, .weekScrollClassic .dayRow { grid-template-columns: 94px minmax(0, 1fr); }
+.weekScrollClassic .timelineHeader { height: 52px; border-bottom: 1px solid var(--line); background: #f7f8f6; }
+.weekScrollClassic .timelineCorner { display: grid; place-items: center; color: #6c7671; font-size: 10px; font-weight: 800; }
+.weekScrollClassic .timeHeader { margin: 0 12px; border-left: 1px solid #dfe4e1; border-right: 1px solid #dfe4e1; }
+.weekScrollClassic .timeHeader::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(to right, transparent 0, transparent calc(var(--timeline-hour-width) - 1px), #dfe4e1 calc(var(--timeline-hour-width) - 1px), #dfe4e1 var(--timeline-hour-width)); pointer-events: none; }
+.weekScrollClassic .timeLabel { position: absolute; top: 17px; z-index: 1; transform: translateX(-50%); color: #69736e; font: 650 9px ui-monospace, monospace; white-space: nowrap; }
+.weekScrollClassic .dayRow { min-height: 88px; border-top: 1px solid var(--line); }
+.weekScrollClassic .dayLabel { padding: 0 10px; display: flex; align-items: center; gap: 8px; background: #fafbfa; }
+.weekScrollClassic .dayLabel small { width: 21px; height: 21px; flex: 0 0 auto; border-radius: 6px; display: grid; place-items: center; color: #707a75; background: #e5e9e6; font: 700 9px ui-monospace, monospace; }
+.weekScrollClassic .dayLabel strong { font-size: 11px; }
+.weekScrollClassic .dayTrack { min-height: 88px; margin: 0 12px; border-left: 1px solid #e0e4e2; border-right: 1px solid #e0e4e2; background: repeating-linear-gradient(to right, transparent 0, transparent calc(var(--timeline-hour-width) - 1px), #e7eae8 calc(var(--timeline-hour-width) - 1px), #e7eae8 var(--timeline-hour-width)); }
+
+/* Period: one column per TU 90-minute period across 08:00-21:30, with the
+   boundaries drawn as .timeGridLine elements. */
+.weekScrollPeriod { border: 1px solid #b9bfbc; border-radius: 0; }
+.weekScrollPeriod .timelineHeader, .weekScrollPeriod .dayRow { grid-template-columns: 100px minmax(0, 1fr); }
+.weekScrollPeriod .timelineHeader { height: 48px; border-bottom: 1px solid #b9bfbc; background: #fff; }
+.weekScrollPeriod .timelineCorner { border-right: 1px solid #b9bfbc; }
+.weekScrollPeriod .timeLabel { position: absolute; top: 50%; z-index: 1; transform: translate(-50%, -50%); color: #383b3a; font-size: 14px; font-weight: 850; letter-spacing: -.04em; white-space: nowrap; }
+.weekScrollPeriod .dayRow { min-height: 64px; border-top: 1px solid #b9bfbc; }
+.weekScrollPeriod .dayLabel { display: grid; place-items: center; border-right: 1px solid #b9bfbc; background: #fff; }
+.weekScrollPeriod .dayLabel small { display: none; }
+.weekScrollPeriod .dayLabel strong { color: #383b3a; font-size: 14px; font-weight: 850; text-transform: uppercase; }
+.weekScrollPeriod .dayTrack { min-height: 64px; }
 .classBlock { position: absolute; z-index: 2; overflow: hidden; min-height: 28px; padding: 6px 7px 5px 9px; border: 1px solid color-mix(in srgb, var(--course-color) 45%, white); border-left: 4px solid var(--course-color); border-radius: 7px; display: flex; flex-direction: column; background: color-mix(in srgb, var(--course-color) 11%, white); color: #26302c; box-shadow: 0 2px 5px rgba(21,31,27,.06); }
 .classBlock strong { color: var(--course-color); font: 850 11px ui-monospace, monospace; }
 .classBlock > span { margin-top: 2px; font: 700 9px ui-monospace, monospace; }
@@ -1522,6 +1551,11 @@
   scrollbar-width: thin;
   scrollbar-color: #cbd5e1 transparent;
 }
+/* Pinned to the viewport from a portal, so it has to clear the modal overlay
+   (z-index 1200) it just escaped. */
+.customSelectPopupPinned {
+  z-index: 1300;
+}
 .customSelectPopup::-webkit-scrollbar {
   width: 5px;
 }
@@ -1574,8 +1608,12 @@
   .customSelectOption { min-height: 36px; font-size: 12px; }
   .courseTop > div span, .courseCurriculum { font-size: 12px; }
   .courseMeta, .courseFacts, .courseDetails { font-size: 12px; }
-  .timelineCorner, .dayLabel strong { font-size: 12px; }
-  .timeHeader span, .classBlock > span { font-size: 10px; }
+  /* Scoped to match the variant rules' specificity, or these would never win. */
+  .weekScrollClassic .timelineCorner,
+  .weekScrollClassic .dayLabel strong,
+  .weekScrollPeriod .dayLabel strong { font-size: 12px; }
+  .weekScrollClassic .timeLabel { font-size: 10px; }
+  .classBlock > span { font-size: 10px; }
   .classBlock small, .classBlock em { font-size: 9px; }
   .quotaNotice p, .recommendationHeading span, .recommendationList article span, .selectedGrid p, .noExam, .footer p { font-size: 11px; }
   .quotaCourses span, .recommendationList article small, .selectedCourseInfo { font-size: 10px; }
