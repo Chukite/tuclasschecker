@@ -1,0 +1,97 @@
+.shell { min-height: 100vh; }
+
+.bone { position: relative; overflow: hidden; border-radius: 8px; background: var(--soft); --shimmer: rgba(255, 255, 255, .55); }
+.bone::after { content: ""; position: absolute; inset: 0; transform: translateX(-100%); background: linear-gradient(90deg, transparent, var(--shimmer), transparent); animation: shimmer 1.6s ease-in-out infinite; }
+:global(html[data-theme="dark"]) .bone { --shimmer: rgba(255, 255, 255, .05); }
+
+@keyframes shimmer { to { transform: translateX(100%); } }
+
+.header {
+  height: 74px; padding: 0 clamp(20px, 4vw, 62px); display: flex; align-items: center; justify-content: space-between;
+  border-bottom: 1px solid var(--line); background: var(--surface); position: sticky; top: 0; z-index: 50;
+}
+.brand { display: flex; align-items: center; gap: 12px; }
+.brandMark { width: 42px; height: 42px; border-radius: 9px 9px 9px 2px; }
+.brandLines { display: grid; gap: 7px; }
+.brandTitle { width: 118px; height: 15px; }
+.brandSub { width: 84px; height: 10px; }
+.headerActions { display: flex; align-items: center; gap: 10px; }
+.pill { width: 92px; height: 36px; border-radius: 999px; }
+
+.hero {
+  max-width: 1500px; margin: 0 auto; padding: clamp(48px, 7vw, 92px) clamp(20px, 4vw, 62px) 44px;
+  display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: 60px; align-items: end;
+}
+.heroCopy { max-width: 820px; display: grid; gap: 16px; }
+.heroLineWide { width: min(640px, 92%); height: clamp(38px, 5vw, 66px); border-radius: 14px; }
+.heroLineNarrow { width: min(430px, 62%); height: clamp(38px, 5vw, 66px); border-radius: 14px; }
+.heroSub { width: min(560px, 86%); height: 15px; margin-top: 8px; }
+.heroCard { min-height: 118px; border-radius: 6px; transform: rotate(1.4deg); }
+
+.workspace { max-width: 1500px; margin: 0 auto; padding: 0 clamp(20px, 4vw, 62px) 80px; display: grid; grid-template-columns: 390px minmax(0, 1fr); gap: 18px; align-items: start; }
+.panel { border: 1px solid var(--line); border-radius: 18px; background: var(--surface); box-shadow: 0 12px 36px rgba(25, 35, 31, .05); }
+.searchPanel { padding: 24px; display: grid; gap: 16px; align-content: start; }
+.schedulePanel { padding: 26px; min-width: 0; }
+
+.stepRow { display: flex; align-items: center; gap: 11px; }
+.stepDot { width: 26px; height: 26px; border-radius: 999px; flex: 0 0 auto; }
+.titleLine { width: 150px; height: 18px; }
+.textLine { height: 11px; }
+.w85 { width: 85%; }
+.w60 { width: 60%; }
+.fieldRow { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.field { height: 48px; border-radius: 10px; }
+.input { height: 48px; border-radius: 12px; }
+.filterCard { padding: 14px; border: 1px solid var(--line); border-radius: 13px; display: grid; gap: 12px; }
+.chipRow { display: flex; flex-wrap: wrap; gap: 7px; }
+.chip { width: 54px; height: 30px; border-radius: 999px; }
+
+.scheduleHead { display: flex; justify-content: space-between; gap: 20px; }
+.scheduleTitle { display: grid; gap: 8px; }
+.actionRow { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.action { width: 108px; height: 38px; border-radius: 10px; }
+.planBar { margin-top: 22px; padding: 10px; border: 1px solid var(--line); border-radius: 13px; display: flex; gap: 10px; }
+.termBone { width: 220px; height: 48px; border-radius: 10px; flex: 0 0 auto; }
+.yearBone { height: 48px; border-radius: 9px; flex: 1; }
+.creditRow { margin-top: 10px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.creditCard { height: 64px; border-radius: 11px; }
+.statusCard { margin-top: 22px; height: 66px; border-radius: 13px; }
+
+.week { margin-top: 18px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.weekHeader { height: 52px; padding: 0 12px; display: grid; grid-template-columns: 94px minmax(0, 1fr); align-items: center; gap: 12px; border-bottom: 1px solid var(--line); background: var(--surface-muted); }
+.cornerBone { width: 58px; height: 11px; margin-left: 10px; }
+.timeRow { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; }
+.timeBone { width: 56px; height: 10px; justify-self: center; }
+.dayRow { min-height: 60px; padding-right: 12px; display: grid; grid-template-columns: 94px minmax(0, 1fr); align-items: center; gap: 12px; }
+.dayRow + .dayRow { border-top: 1px solid var(--line); }
+.dayLabel { width: 58px; height: 12px; margin-left: 10px; }
+.dayTrack { position: relative; height: 40px; }
+.block { position: absolute; top: 0; height: 40px; border-radius: 8px; }
+
+@media (max-width: 1120px) {
+  .workspace { grid-template-columns: 340px minmax(0, 1fr); }
+  .hero { grid-template-columns: 1fr 250px; }
+}
+@media (max-width: 860px) {
+  .hero { grid-template-columns: 1fr; padding-top: 48px; gap: 28px; }
+  .heroCard { max-width: 420px; }
+  .workspace { grid-template-columns: 1fr; }
+}
+@media (max-width: 590px) {
+  .workspace { padding: 0 12px 52px; }
+  .panel { border-radius: 14px; }
+  .searchPanel { order: 1; padding: 18px; }
+  .schedulePanel { padding: 18px; }
+  .pill { width: 64px; }
+  .pill:nth-child(n + 3) { display: none; }
+  .action { width: 86px; }
+  .weekHeader, .dayRow { grid-template-columns: 64px minmax(0, 1fr); }
+  .cornerBone, .dayLabel { width: 42px; }
+}
+@media (min-width: 1440px) {
+  .workspace { max-width: 1720px; grid-template-columns: 440px minmax(0, 1fr); gap: 24px; }
+}
+@media (min-width: 1800px) {
+  .workspace { max-width: 1840px; grid-template-columns: 470px minmax(0, 1fr); }
+  .hero { max-width: 1840px; }
+}
