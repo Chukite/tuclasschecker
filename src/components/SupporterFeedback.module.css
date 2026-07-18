@@ -62,9 +62,8 @@
   box-shadow: var(--glass-shadow);
   outline: 1px solid color-mix(in srgb, var(--glass-border) 62%, transparent);
   outline-offset: -3px;
-  backdrop-filter: blur(var(--glass-blur)) saturate(185%);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(185%);
 }
+:global(html[data-liquid-glass="on"]) .feedbackModal { backdrop-filter: blur(18px) saturate(155%) contrast(103%); }
 :global(html[data-liquid-glass="on"]) .supporterGrid article,
 :global(html[data-liquid-glass="on"]) .compactRail article,
 :global(html[data-liquid-glass="on"]) .categories label,
@@ -74,10 +73,8 @@
   border-color: color-mix(in srgb, var(--glass-border) 72%, var(--line));
   background: var(--glass-control-background);
   box-shadow: inset 0 2px 0 var(--glass-highlight), 0 8px 20px rgba(61,80,101,.08);
-  backdrop-filter: blur(16px) saturate(165%);
-  -webkit-backdrop-filter: blur(16px) saturate(165%);
 }
-:global(html[data-liquid-glass="on"]) .feedbackModalBackdrop { background: var(--overlay); backdrop-filter: blur(12px) saturate(140%); -webkit-backdrop-filter: blur(12px) saturate(140%); }
+:global(html[data-liquid-glass="on"]) .feedbackModalBackdrop { background: var(--overlay); backdrop-filter: blur(12px) saturate(140%); }
 
 :global(html[data-liquid-glass="on"]) .feedbackIntro > div {
   border: 1px solid rgba(255,215,131,.68);
@@ -85,8 +82,6 @@
   border-radius: 14px;
   background: var(--glass-warm-background);
   box-shadow: inset 0 1px 0 rgba(255,255,255,.92), 0 12px 26px rgba(133,92,27,.1);
-  backdrop-filter: blur(18px) saturate(175%);
-  -webkit-backdrop-filter: blur(18px) saturate(175%);
 }
 :global(html[data-liquid-glass="on"]) .categories .activeCategory {
   border-color: rgba(224,76,130,.58);

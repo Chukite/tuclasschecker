@@ -2002,29 +2002,12 @@
 :global(html[data-theme="dark"]) .dayFilterList .activeFilterDay { border-color: var(--tu-red); color: white; background: var(--tu-red); }
 :global(html[data-theme="dark"]) .authToggleIcon { color: #8bd8ec; background: #17303a; }
 
-/* Liquid Glass is deliberately opt-in. The TU crimson and timetable mint
-   become light wells behind the existing planner structure, while the actual
-   schedule keeps a stronger reading surface for dense course information. */
+/* Liquid Glass is deliberately opt-in and light-mode only. TU crimson and a
+   restrained champagne edge sit behind a pearl-white planner surface. */
 :global(html[data-liquid-glass="on"]) .appShell {
   position: relative;
   isolation: isolate;
   background: transparent;
-}
-
-:global(html[data-liquid-glass="on"]) .appShell::before {
-  content: "";
-  position: fixed;
-  z-index: -1;
-  inset: 7rem 3vw auto;
-  height: 72vh;
-  border-radius: 48%;
-  pointer-events: none;
-  background:
-    radial-gradient(circle at 12% 24%, rgba(237,74,139,.25), transparent 31%),
-    radial-gradient(circle at 88% 18%, rgba(76,178,227,.27), transparent 34%),
-    radial-gradient(circle at 64% 84%, rgba(71,194,157,.18), transparent 36%);
-  filter: blur(52px) saturate(125%);
-  opacity: .78;
 }
 
 :global(html[data-liquid-glass="on"]) .header {
@@ -2034,9 +2017,9 @@
   border-radius: 28px;
   border-color: var(--glass-border);
   background: var(--glass-panel-background);
+  isolation: isolate;
   box-shadow: 0 18px 48px rgba(57,79,105,.18), inset 0 2px 1px rgba(255,255,255,.98), inset 0 -2px 1px rgba(73,107,135,.13);
-  backdrop-filter: blur(var(--glass-blur)) saturate(185%);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(185%);
+  backdrop-filter: blur(18px) saturate(155%) contrast(103%);
 }
 
 :global(html[data-liquid-glass="on"]) .brandMark,
@@ -2059,11 +2042,39 @@
   border-color: var(--glass-border);
   border-radius: 30px;
   background: var(--glass-panel-background);
+  isolation: isolate;
   box-shadow: var(--glass-shadow);
   outline: 1px solid color-mix(in srgb, var(--glass-border) 62%, transparent);
   outline-offset: -3px;
-  backdrop-filter: blur(var(--glass-blur)) saturate(185%);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(185%);
+}
+
+:global(html[data-liquid-glass="on"]) .schedulePanel { position: relative; }
+
+:global(html[data-liquid-glass="on"]) .authDialog,
+:global(html[data-liquid-glass="on"]) .seedDialog,
+:global(html[data-liquid-glass="on"]) .calendarDialog,
+:global(html[data-liquid-glass="on"]) .howToDialog,
+:global(html[data-liquid-glass="on"]) .acknowledgementDialog,
+:global(html[data-liquid-glass="on"]) .modalContent,
+:global(html[data-liquid-glass="on"]) .sectionPickerDialog {
+  backdrop-filter: blur(18px) saturate(155%) contrast(103%);
+}
+
+/* Large planner panes use a cached, enlarged copy of the ambient scene rather
+   than a live full-height backdrop blur. This keeps the lens/refraction cue
+   while avoiding expensive repaints during scroll. */
+:global(html[data-liquid-glass="on"]) .searchPanel::before,
+:global(html[data-liquid-glass="on"]) .schedulePanel::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: var(--liquid-scene);
+  background-position: center;
+  background-size: 118% 118%;
+  opacity: .32;
 }
 
 :global(html[data-liquid-glass="on"]) .searchPanel { scrollbar-width: thin; scrollbar-color: rgba(98,117,132,.28) transparent; }
@@ -2078,15 +2089,13 @@
   border-radius: 30px 30px 30px 9px;
   background:
     radial-gradient(circle at 10% 10%, rgba(200, 63, 99, .3), transparent 44%),
-    radial-gradient(circle at 92% 88%, rgba(45, 161, 188, .28), transparent 47%),
+    radial-gradient(circle at 92% 88%, rgba(255, 202, 68, .025), transparent 32%),
     var(--glass-surface-strong);
   box-shadow: 0 24px 55px rgba(72,88,108,.16), inset 0 2px 0 rgba(255,255,255,.94), inset 0 -2px 0 rgba(101,121,140,.1);
   transform: rotate(.6deg);
-  backdrop-filter: blur(18px) saturate(160%);
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
 }
 
-:global(html[data-liquid-glass="on"]) .heroLine { background: linear-gradient(90deg, rgba(166,29,63,.62), rgba(45,161,188,.62)); }
+:global(html[data-liquid-glass="on"]) .heroLine { background: linear-gradient(90deg, rgba(166,29,63,.62), rgba(214,169,55,.1)); }
 
 :global(html[data-liquid-glass="on"]) .creditLink,
 :global(html[data-liquid-glass="on"]) .helpButton,
@@ -2106,8 +2115,6 @@
   border-radius: 14px;
   background: var(--glass-control-background);
   box-shadow: 0 8px 22px rgba(67,82,100,.09), inset 0 2px 0 rgba(255,255,255,.9), inset 0 -1px 0 rgba(99,117,132,.1);
-  backdrop-filter: blur(18px) saturate(170%);
-  -webkit-backdrop-filter: blur(18px) saturate(170%);
 }
 
 :global(html[data-liquid-glass="on"]) .searchInputWrap,
@@ -2122,8 +2129,6 @@
   border-color: color-mix(in srgb, var(--glass-border) 70%, var(--line));
   background: var(--glass-control-background);
   box-shadow: 0 7px 18px rgba(67,82,100,.08), inset 0 2px 0 rgba(255,255,255,.88), inset 0 -1px 0 rgba(99,117,132,.1);
-  backdrop-filter: blur(16px) saturate(165%);
-  -webkit-backdrop-filter: blur(16px) saturate(165%);
 }
 
 :global(html[data-liquid-glass="on"]) .searchButton,
@@ -2145,14 +2150,31 @@
   border-color: var(--glass-border);
   background: var(--glass-surface-strong);
   box-shadow: var(--glass-shadow);
-  backdrop-filter: blur(20px) saturate(160%);
-  -webkit-backdrop-filter: blur(20px) saturate(160%);
 }
 
 :global(html[data-liquid-glass="on"]) .suggestionBox > button { background: transparent; }
 :global(html[data-liquid-glass="on"]) .suggestionBox > button:hover,
 :global(html[data-liquid-glass="on"]) .suggestionBox > button:focus-visible,
-:global(html[data-liquid-glass="on"]) .customSelectOption:hover { background: var(--glass-control); }
+:global(html[data-liquid-glass="on"]) .customSelectOption:not(.customSelectOptionActive):hover,
+:global(html[data-liquid-glass="on"]) .customSelectOption:not(.customSelectOptionActive):focus-visible { background: rgba(255,255,255,.46); }
+
+:global(html[data-liquid-glass="on"]) .customSelectOptionActive,
+:global(html[data-liquid-glass="on"]) .customSelectOptionActive:hover,
+:global(html[data-liquid-glass="on"]) .customSelectOptionActive:focus-visible {
+  color: var(--tu-red);
+  background: rgba(255,226,235,.7);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :global(html[data-liquid-glass="on"]) .creditLink:hover,
+  :global(html[data-liquid-glass="on"]) .helpButton:hover,
+  :global(html[data-liquid-glass="on"]) .authTrigger:hover:not(:disabled),
+  :global(html[data-liquid-glass="on"]) .languageToggle:hover,
+  :global(html[data-liquid-glass="on"]) .scheduleActions button:hover:not(:disabled),
+  :global(html[data-liquid-glass="on"]) .customSelectTrigger:hover:not(:disabled) {
+    transform: translateY(-1px) scale(1.012);
+  }
+}
 
 :global(html[data-liquid-glass="on"]) .planControls,
 :global(html[data-liquid-glass="on"]) .searchFilters,
@@ -2162,8 +2184,6 @@
   border-radius: 18px;
   background: var(--glass-control-background);
   box-shadow: inset 0 2px 0 rgba(255,255,255,.82), inset 0 -1px 0 rgba(99,117,132,.09), 0 9px 22px rgba(67,82,100,.06);
-  backdrop-filter: blur(18px) saturate(165%);
-  -webkit-backdrop-filter: blur(18px) saturate(165%);
 }
 
 :global(html[data-liquid-glass="on"]) .authToggleRow { border-color: color-mix(in srgb, var(--glass-border) 56%, var(--line)); }
@@ -2184,9 +2204,8 @@
 
 :global(html[data-liquid-glass="on"]) .footer { border-color: color-mix(in srgb, var(--glass-border) 58%, var(--line)); }
 
-/* Secondary states use tinted glass instead of flat semantic fills. Keeping
-   the hue communicates warning/success while the common rim preserves the
-   same material across every box in the planner. */
+/* Secondary states stay pearl-white with restrained red or champagne cues so
+   the Liquid Glass palette remains monochrome without losing state meaning. */
 :global(html[data-liquid-glass="on"]) .filterReset,
 :global(html[data-liquid-glass="on"]) .emptyCalendar,
 :global(html[data-liquid-glass="on"]) .noExam,
@@ -2200,31 +2219,29 @@
   border-color: color-mix(in srgb, var(--glass-border) 72%, var(--line));
   background: var(--glass-control-background);
   box-shadow: inset 0 1px 0 var(--glass-highlight), 0 7px 18px rgba(57,78,99,.08);
-  backdrop-filter: blur(16px) saturate(165%);
-  -webkit-backdrop-filter: blur(16px) saturate(165%);
 }
 
 :global(html[data-liquid-glass="on"]) .previousYearNotice,
 :global(html[data-liquid-glass="on"]) .quotaNotice,
 :global(html[data-liquid-glass="on"]) .howToTip {
-  border-color: rgba(255,218,137,.7);
-  border-left-color: rgba(180,128,28,.72);
+  border-color: rgba(225,202,151,.38);
+  border-left-color: rgba(180,128,28,.44);
   border-radius: 14px;
   background: var(--glass-warm-background);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.88), 0 10px 24px rgba(137,101,38,.09);
-  backdrop-filter: blur(18px) saturate(170%);
-  -webkit-backdrop-filter: blur(18px) saturate(170%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.88), 0 10px 24px rgba(111,83,45,.045);
 }
 
 :global(html[data-liquid-glass="on"]) .statusCard,
 :global(html[data-liquid-glass="on"]) .authSuccess,
 :global(html[data-liquid-glass="on"]) .seedMessage {
-  border-color: rgba(130,211,179,.66);
+  border-color: rgba(222,145,171,.42);
+  color: var(--tu-red-dark);
   background: var(--glass-success-background);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 11px 26px rgba(38,120,88,.1);
-  backdrop-filter: blur(18px) saturate(170%);
-  -webkit-backdrop-filter: blur(18px) saturate(170%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 11px 26px rgba(147,45,72,.055);
 }
+
+:global(html[data-liquid-glass="on"]) .statusCard div span,
+:global(html[data-liquid-glass="on"]) .recoveryCard .authSuccess span { color: var(--muted); }
 
 :global(html[data-liquid-glass="on"]) .statusConflict,
 :global(html[data-liquid-glass="on"]) .authError,
@@ -2235,8 +2252,6 @@
   border-color: rgba(234,132,145,.7);
   background: var(--glass-danger-background);
   box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 11px 26px rgba(147,45,72,.1);
-  backdrop-filter: blur(18px) saturate(170%);
-  -webkit-backdrop-filter: blur(18px) saturate(170%);
 }
 
 :global(html[data-liquid-glass="on"]) .calendarDialogHeader,
@@ -2251,50 +2266,13 @@
   background: var(--glass-control-background);
 }
 
-:global(html[data-theme="dark"][data-liquid-glass="on"]) .heroNote {
-  color: var(--muted);
-  border-color: var(--glass-border);
-  background:
-    radial-gradient(circle at 10% 10%, rgba(219, 69, 108, .26), transparent 44%),
-    radial-gradient(circle at 92% 88%, rgba(45, 143, 174, .22), transparent 47%),
-    var(--glass-surface-strong);
-  box-shadow: var(--glass-shadow);
-}
-
-:global(html[data-theme="dark"][data-liquid-glass="on"]) .header,
-:global(html[data-theme="dark"][data-liquid-glass="on"]) .creditLink,
-:global(html[data-theme="dark"][data-liquid-glass="on"]) .helpButton,
-:global(html[data-theme="dark"][data-liquid-glass="on"]) .authTrigger,
-:global(html[data-theme="dark"][data-liquid-glass="on"]) .languageToggle,
-:global(html[data-theme="dark"][data-liquid-glass="on"]) .scheduleActions button,
-:global(html[data-theme="dark"][data-liquid-glass="on"]) .suggestions button,
-:global(html[data-theme="dark"][data-liquid-glass="on"]) .dayFilterList button,
-:global(html[data-theme="dark"][data-liquid-glass="on"]) .termTabs,
-:global(html[data-theme="dark"][data-liquid-glass="on"]) .creditSummary > div,
-:global(html[data-theme="dark"][data-liquid-glass="on"]) .courseResult,
-:global(html[data-theme="dark"][data-liquid-glass="on"]) .customSelectPopup {
-  box-shadow: 0 12px 30px rgba(0,0,0,.24), inset 0 1px 0 rgba(255,255,255,.13), inset 0 -1px 0 rgba(0,0,0,.22);
-}
-
-:global(html[data-theme="dark"][data-liquid-glass="on"]) .searchInputWrap,
-:global(html[data-theme="dark"][data-liquid-glass="on"]) .searchForm select,
-:global(html[data-theme="dark"][data-liquid-glass="on"]) .campusFilterSelect,
-:global(html[data-theme="dark"][data-liquid-glass="on"]) .levelFilterSelect,
-:global(html[data-theme="dark"][data-liquid-glass="on"]) .timeFilterInputs select,
-:global(html[data-theme="dark"][data-liquid-glass="on"]) .customSelectTrigger,
-:global(html[data-theme="dark"][data-liquid-glass="on"]) .authForm input,
-:global(html[data-theme="dark"][data-liquid-glass="on"]) .calendarDateFields input,
-:global(html[data-theme="dark"][data-liquid-glass="on"]) .seedPanel textarea {
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.11), 0 7px 18px rgba(0,0,0,.12);
-}
-
 @media (max-width: 590px) {
   :global(html[data-liquid-glass="on"]) .header { width: calc(100% - 20px); height: 62px; margin: 10px 10px 0; padding-inline: 10px; top: 10px; border-radius: 22px; }
   :global(html[data-liquid-glass="on"]) .searchPanel,
   :global(html[data-liquid-glass="on"]) .schedulePanel { border-radius: 24px; }
 }
 
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+@supports not (backdrop-filter: blur(1px)) {
   :global(html[data-liquid-glass="on"]) .header,
   :global(html[data-liquid-glass="on"]) .searchPanel,
   :global(html[data-liquid-glass="on"]) .schedulePanel,
@@ -2317,5 +2295,5 @@
   :global(html[data-liquid-glass="on"]) .howToDialog,
   :global(html[data-liquid-glass="on"]) .acknowledgementDialog,
   :global(html[data-liquid-glass="on"]) .modalContent,
-  :global(html[data-liquid-glass="on"]) .sectionPickerDialog { background: var(--glass-fallback); backdrop-filter: none; -webkit-backdrop-filter: none; }
+  :global(html[data-liquid-glass="on"]) .sectionPickerDialog { background: var(--glass-fallback); backdrop-filter: none; }
 }

@@ -65,9 +65,21 @@ export default function AuthMenu({
   const [recoverySent, setRecoverySent] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSavingSetting, setIsSavingSetting] = useState(false);
+  const [isDarkTheme, setIsDarkTheme] = useState(() =>
+    typeof document !== "undefined" && document.documentElement.dataset.theme === "dark"
+  );
   const dialogRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const wasOpenRef = useRef(false);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    const syncTheme = () => setIsDarkTheme(root.dataset.theme === "dark");
+    syncTheme();
+    const observer = new MutationObserver(syncTheme);
+    observer.observe(root, { attributes: true, attributeFilter: ["data-theme"] });
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get("admin") !== "login") return;
@@ -232,7 +244,7 @@ export default function AuthMenu({
   }
 
   async function changeLiquidGlass() {
-    if (!user || isSavingSetting) return;
+    if (!user || isSavingSetting || isDarkTheme) return;
 
     const nextLiquidGlass = !liquidGlass;
     setSettingError("");
@@ -312,7 +324,8 @@ export default function AuthMenu({
     timetableClassic: "แบบรายชั่วโมง",
     timetablePeriod: "แบบคาบเรียน 90 นาที",
     liquidGlass: "Liquid Glass",
-    liquidGlassHint: "ใช้พื้นผิวกระจกใส แสงสี และขอบนูนแบบภาพตัวอย่าง โดยตารางเรียนยังอ่านชัดเจน",
+    liquidGlassHint: "ซูมและเบลอแสงด้านหลังให้เหมือนเลนส์กระจก ใช้ได้เฉพาะโหมดสว่าง",
+    liquidGlassDarkHint: "ใช้ได้เฉพาะโหมดสว่าง เปลี่ยนเป็นโหมดสว่างเพื่อเปิด Liquid Glass",
     liquidGlassBadge: "Beta",
   } : {
     login: "Log in",
@@ -346,7 +359,8 @@ export default function AuthMenu({
     timetableClassic: "Hourly columns",
     timetablePeriod: "90-minute periods",
     liquidGlass: "Liquid Glass",
-    liquidGlassHint: "Use translucent, sculpted glass surfaces and colored light while keeping the timetable readable.",
+    liquidGlassHint: "Zoom and blur the light behind each glass lens. Available in light mode only.",
+    liquidGlassDarkHint: "Light mode only. Switch to light mode to enable Liquid Glass.",
     liquidGlassBadge: "Beta",
   };
 
@@ -424,13 +438,14 @@ export default function AuthMenu({
                         <strong id="account-liquid-glass">{labels.liquidGlass}</strong>
                         <b>{labels.liquidGlassBadge}</b>
                       </span>
-                      <small>{labels.liquidGlassHint}</small>
+                      <small id="account-liquid-glass-hint">{isDarkTheme ? labels.liquidGlassDarkHint : labels.liquidGlassHint}</small>
                     </div>
                     <button
-                      aria-checked={liquidGlass}
+                      aria-checked={liquidGlass && !isDarkTheme}
+                      aria-describedby="account-liquid-glass-hint"
                       aria-labelledby="account-liquid-glass"
-                      className={`${styles.authSwitchControl} ${liquidGlass ? styles.authSwitchControlOn : ""}`}
-                      disabled={isSavingSetting}
+                      className={`${styles.authSwitchControl} ${liquidGlass && !isDarkTheme ? styles.authSwitchControlOn : ""}`}
+                      disabled={isSavingSetting || isDarkTheme}
                       onClick={() => void changeLiquidGlass()}
                       role="switch"
                       type="button"

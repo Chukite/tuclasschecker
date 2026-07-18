@@ -339,8 +339,7 @@
   border-color: var(--glass-border);
   background: var(--glass-panel-background);
   box-shadow: inset 0 2px 0 var(--glass-highlight), inset 0 -1px 0 rgba(72,104,128,.12), 0 9px 22px rgba(54,74,96,.08);
-  backdrop-filter: blur(var(--glass-blur)) saturate(185%);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(185%);
+  backdrop-filter: blur(24px) saturate(165%) contrast(104%);
 }
 :global(html[data-liquid-glass="on"]) .card { outline: 1px solid color-mix(in srgb, var(--glass-border) 62%, transparent); outline-offset: -3px; box-shadow: var(--glass-shadow); }
 :global(html[data-liquid-glass="on"]) .backButton,
@@ -362,5 +361,5 @@
 @media (prefers-reduced-transparency: reduce) {
   :global(html[data-liquid-glass="on"]) .card,
   :global(html[data-liquid-glass="on"]) .backButton,
-  :global(html[data-liquid-glass="on"]) .languageToggle { background: var(--glass-fallback); backdrop-filter: none; -webkit-backdrop-filter: none; }
+  :global(html[data-liquid-glass="on"]) .languageToggle { background: var(--glass-fallback); backdrop-filter: none; }
 }

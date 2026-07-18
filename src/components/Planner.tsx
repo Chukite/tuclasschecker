@@ -523,7 +523,8 @@ export default function Planner() {
 
   function applyLiquidGlassPreference(enabled: boolean) {
     setLiquidGlass(enabled);
-    document.documentElement.dataset.liquidGlass = enabled ? "on" : "off";
+    const isLightTheme = document.documentElement.dataset.theme !== "dark";
+    document.documentElement.dataset.liquidGlass = enabled && isLightTheme ? "on" : "off";
     try {
       window.localStorage.setItem(LIQUID_GLASS_STORAGE_KEY, enabled ? "on" : "off");
     } catch {}

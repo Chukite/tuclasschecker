@@ -66,6 +66,7 @@ function timetableSelect() {
 
 describe("AuthMenu account settings", () => {
   beforeEach(() => {
+    document.documentElement.dataset.theme = "light";
     appwrite.saveCampusPreference.mockReset().mockResolvedValue(user);
     appwrite.saveLiquidGlassPreference.mockReset().mockResolvedValue(user);
     appwrite.saveTimetableStyle.mockReset().mockResolvedValue(user);
@@ -143,6 +144,18 @@ describe("AuthMenu account settings", () => {
 
     expect(onLiquidGlassChange).toHaveBeenCalledWith(true);
     await waitFor(() => expect(appwrite.saveLiquidGlassPreference).toHaveBeenCalledWith(user, true));
+  });
+
+  it("disables Liquid Glass in dark mode and explains that it is light-mode only", () => {
+    document.documentElement.dataset.theme = "dark";
+    const { onLiquidGlassChange } = renderMenu(2, "classic", true);
+    const liquidGlassSwitch = screen.getByRole("switch", { name: "Liquid Glass" });
+
+    expect(liquidGlassSwitch).toBeDisabled();
+    expect(liquidGlassSwitch).not.toBeChecked();
+    expect(liquidGlassSwitch).toHaveAccessibleDescription("ใช้ได้เฉพาะโหมดสว่าง เปลี่ยนเป็นโหมดสว่างเพื่อเปิด Liquid Glass");
+    fireEvent.click(liquidGlassSwitch);
+    expect(onLiquidGlassChange).not.toHaveBeenCalled();
   });
 
   it("puts the old Liquid Glass setting back when the preference save fails", async () => {

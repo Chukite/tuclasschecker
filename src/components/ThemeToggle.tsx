@@ -32,6 +32,9 @@ export default function ThemeToggle({ language = "th" }: { language?: "th" | "en
       onClick={() => {
         const next = currentTheme() === "dark" ? "light" : "dark";
         document.documentElement.dataset.theme = next;
+        let liquidGlassEnabled = false;
+        try { liquidGlassEnabled = window.localStorage.getItem("tu-class-check-liquid-glass") === "on"; } catch {}
+        document.documentElement.dataset.liquidGlass = next === "light" && liquidGlassEnabled ? "on" : "off";
         document.documentElement.style.colorScheme = next;
         try { window.localStorage.setItem(THEME_STORAGE_KEY, next); } catch {}
         setTheme(next);
@@ -43,4 +46,3 @@ export default function ThemeToggle({ language = "th" }: { language?: "th" | "en
     </button>
   );
 }
-

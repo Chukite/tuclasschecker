@@ -105,8 +105,6 @@
   border-radius: 28px;
   background: var(--glass-panel-background);
   box-shadow: 0 18px 48px rgba(57,79,105,.18), inset 0 2px 1px rgba(255,255,255,.96);
-  backdrop-filter: blur(var(--glass-blur)) saturate(185%);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(185%);
 }
 :global(html[data-liquid-glass="on"]) .panel,
 :global(html[data-liquid-glass="on"]) .heroCard {
@@ -114,8 +112,6 @@
   border-radius: 30px;
   background: var(--glass-panel-background);
   box-shadow: var(--glass-shadow);
-  backdrop-filter: blur(var(--glass-blur)) saturate(185%);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(185%);
 }
 :global(html[data-liquid-glass="on"]) .filterCard,
 :global(html[data-liquid-glass="on"]) .planBar,
