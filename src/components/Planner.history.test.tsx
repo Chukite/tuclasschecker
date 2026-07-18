@@ -114,8 +114,8 @@ describe("Planner undo and redo", () => {
   beforeEach(() => {
     localStorage.clear();
     sessionStorage.clear();
-    sessionStorage.setItem("tu-class-check-acknowledged:guest", "true");
-    sessionStorage.setItem("tu-class-check-acknowledged:account-a", "true");
+    localStorage.setItem("tu-class-check-acknowledged:guest", "true");
+    localStorage.setItem("tu-class-check-acknowledged:account-a", "true");
     localStorage.setItem("tu-class-check-hide-how-to", "true");
     appwrite.getCurrentUser.mockReset().mockResolvedValue(null);
     appwrite.loadCloudSchedule.mockReset().mockResolvedValue(null);

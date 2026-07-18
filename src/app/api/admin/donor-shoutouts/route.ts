@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { adminApiError, validateAdminMutationRequest } from "@/lib/admin-api";
+import { adminApiError, parseAdminJson } from "@/lib/admin-api";
 import { requireAdmin } from "@/lib/admin-auth";
 import { createDonorShoutout, listAdminDonorShoutouts } from "@/lib/content-store";
 import { validateDonorShoutoutInput } from "@/lib/content-validation";
@@ -16,8 +16,7 @@ export async function GET() {
 export async function POST(request: Request) {
   try {
     const admin = await requireAdmin();
-    validateAdminMutationRequest(request);
-    const input = validateDonorShoutoutInput(await request.json());
+    const input = validateDonorShoutoutInput(await parseAdminJson(request));
     return NextResponse.json({ shoutout: await createDonorShoutout(input, admin.$id) }, { status: 201 });
   } catch (error) {
     return adminApiError(error);

@@ -34,7 +34,7 @@ describe("admin notification API authorization", () => {
     const response = await POST(new Request("http://localhost/api/admin/notifications", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email: "vy155692@gmail.com", emailVerification: true, titleTh: "ประกาศ" }),
+      body: JSON.stringify({ email: "admin@example.com", emailVerification: true, titleTh: "ประกาศ" }),
     }));
     expect(response.status).toBe(404);
     expect(mocks.createNotification).not.toHaveBeenCalled();

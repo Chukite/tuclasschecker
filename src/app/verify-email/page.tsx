@@ -3,26 +3,52 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { BadgeCheck, CircleAlert, LoaderCircle, MailCheck } from "lucide-react";
-import { confirmEmailVerification, sendEmailVerification } from "@/lib/appwrite";
+import { confirmEmailVerification, getCurrentUser, sendEmailVerification } from "@/lib/appwrite";
+import { consumeAuthCallbackFragment, type AuthCallbackCredentials } from "@/lib/auth-callback";
 import styles from "./verify-email.module.css";
 
 export default function VerifyEmailPage() {
-  const [state, setState] = useState<"checking" | "success" | "error" | "resent">("checking");
+  const [state, setState] = useState<"checking" | "ready" | "success" | "error" | "resent">("checking");
+  const [credentials, setCredentials] = useState<AuthCallbackCredentials | null>(null);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const userId = params.get("userId");
-    const secret = params.get("secret");
-    if (!userId || !secret) {
+    let active = true;
+    const callback = consumeAuthCallbackFragment();
+    if (!callback) {
       queueMicrotask(() => setState("error"));
-      return;
+      return () => { active = false; };
     }
-    confirmEmailVerification(userId, secret).then(
-      () => setState("success"),
-      () => setState("error"),
+
+    getCurrentUser().then(
+      (user) => {
+        if (!active) return;
+        if (!user || user.$id !== callback.userId) {
+          setState("error");
+          return;
+        }
+        setCredentials(callback);
+        setState("ready");
+      },
+      () => { if (active) setState("error"); },
     );
+    return () => { active = false; };
   }, []);
+
+  async function confirm() {
+    if (busy || !credentials) return;
+    setBusy(true);
+    try {
+      await confirmEmailVerification(credentials.userId, credentials.secret);
+      setCredentials(null);
+      setState("success");
+    } catch {
+      setCredentials(null);
+      setState("error");
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function resend() {
     if (busy) return;
@@ -41,11 +67,12 @@ export default function VerifyEmailPage() {
     <main className={styles.shell}>
       <section className={styles.card}>
         <span className={styles.mark}>TU</span>
-        {state === "checking" ? <LoaderCircle className={styles.spinner} size={32} /> : state === "success" ? <BadgeCheck size={34} /> : state === "resent" ? <MailCheck size={34} /> : <CircleAlert size={34} />}
-        <h1>{state === "checking" ? "กำลังยืนยันอีเมล" : state === "success" ? "ยืนยันอีเมลแล้ว" : state === "resent" ? "ส่งอีเมลอีกครั้งแล้ว" : "ไม่สามารถยืนยันอีเมลได้"}</h1>
-        <p>{state === "checking" ? "Please keep this page open." : state === "success" ? "Email verified. You can safely return to TU Class Check." : state === "resent" ? "Check your inbox and spam folder for a fresh verification link." : "The link may be invalid or expired. Sign in, then request a new link."}</p>
+        {state === "checking" ? <LoaderCircle className={styles.spinner} size={32} /> : state === "success" ? <BadgeCheck size={34} /> : state === "resent" ? <MailCheck size={34} /> : state === "ready" ? <MailCheck size={34} /> : <CircleAlert size={34} />}
+        <h1>{state === "checking" ? "กำลังตรวจสอบลิงก์" : state === "ready" ? "ยืนยันว่าเป็นอีเมลของคุณ" : state === "success" ? "ยืนยันอีเมลแล้ว" : state === "resent" ? "ส่งอีเมลอีกครั้งแล้ว" : "ไม่สามารถยืนยันอีเมลได้"}</h1>
+        <p>{state === "checking" ? "Please keep this page open." : state === "ready" ? "For your security, verification only continues after you confirm this action." : state === "success" ? "Email verified. You can safely return to TU Class Check." : state === "resent" ? "Check your inbox and spam folder for a fresh verification link." : "The link may be invalid, expired, or opened without the matching signed-in account."}</p>
         <div className={styles.actions}>
           <Link href="/">กลับไป TU Class Check</Link>
+          {state === "ready" && <button disabled={busy} onClick={confirm} type="button">{busy ? "กำลังยืนยัน…" : "ยืนยันอีเมล"}</button>}
           {(state === "error" || state === "resent") && <button disabled={busy} onClick={resend} type="button">{busy ? "กำลังส่ง…" : "ส่งลิงก์ใหม่"}</button>}
         </div>
       </section>

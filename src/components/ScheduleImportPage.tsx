@@ -35,6 +35,7 @@ import {
 import { readScheduleSeedFromFragment, ScheduleSeedError } from "@/lib/schedule-seed";
 import type { Language, PlannedCourse } from "@/lib/types";
 import styles from "./ScheduleImportPage.module.css";
+import ThemeToggle from "@/components/ThemeToggle";
 
 type PagePhase = "loading" | "preview" | "saving" | "success" | "error";
 type ImportErrorCode = "invalid" | "unsupported" | "too-large" | "empty" | "resolution" | "storage";
@@ -346,6 +347,7 @@ export default function ScheduleImportPage() {
       <header className={styles.topBar}>
         <Link className={styles.brand} href="/"><span>TU</span><div><strong>TU class check</strong><small>{language === "th" ? "ตรวจแผนที่แชร์" : "Shared plan review"}</small></div></Link>
         <nav aria-label={language === "th" ? "การนำทาง" : "Navigation"}>
+          <ThemeToggle language={language} />
           <Link href="/"><ArrowLeft size={16} />{t.back}</Link>
           <button onClick={() => setLanguage(language === "th" ? "en" : "th")} type="button"><Languages size={16} />{language === "th" ? "EN" : "ไทย"}</button>
         </nav>

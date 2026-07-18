@@ -40,6 +40,7 @@ import FeedbackModal from "@/components/FeedbackModal";
 import HowToModal from "@/components/HowToModal";
 import { NotificationBanners, NotificationCenter, usePublicNotifications } from "@/components/PublicNotifications";
 import ScheduleSeedModal from "@/components/ScheduleSeedModal";
+import ThemeToggle from "@/components/ThemeToggle";
 import { DonorShoutouts } from "@/components/SupporterFeedback";
 import {
   DEFAULT_TIMETABLE_STYLE,
@@ -76,7 +77,7 @@ const SUGGESTION_MIN_LENGTH = 4;
 const CLOUD_SAVE_DEBOUNCE_MS = 2_500;
 const HISTORY_LIMIT = 20;
 const HOW_TO_STORAGE_KEY = "tu-class-check-hide-how-to";
-const ACKNOWLEDGEMENT_SESSION_PREFIX = "tu-class-check-acknowledged";
+const ACKNOWLEDGEMENT_STORAGE_PREFIX = "tu-class-check-acknowledged";
 const TIMELINE_HOURS = (END_MINUTES - START_MINUTES) / 60;
 const TIMETABLE_START_MINUTES = 8 * 60;
 const TIMETABLE_END_MINUTES = 21 * 60 + 30;
@@ -117,6 +118,10 @@ function sectionProgramLabel(course: Pick<Course, "levelName">, language: Langua
   if (level.includes("พิเศษ") || level.includes("special")) return language === "th" ? "โครงการพิเศษ" : "Special";
   if (level.includes("ปกติ") || level.includes("regular")) return language === "th" ? "โครงการปกติ" : "Regular";
   return "";
+}
+
+function courseName(course: Pick<Course, "nameTh" | "nameEn">, language: Language) {
+  return (language === "th" ? course.nameTh : course.nameEn) || course.nameTh || course.nameEn || "";
 }
 
 function courseSectionKey(course: Pick<Course, "code" | "academicYear" | "semester">) {
@@ -226,17 +231,24 @@ const copy = {
     filterEmpty: "ไม่พบวิชาในวันหรือช่วงเวลาที่เลือก",
     filterEmptyHint: "ลองล้างตัวกรองแล้วค้นหาอีกครั้ง",
     moreInfo: "ข้อมูลเพิ่มเติม",
+    courseDetailTitle: "ข้อมูลรายวิชา",
+    courseDetailHint: "แตะรายวิชาในตารางเพื่อดูข้อมูลทั้งหมด",
+    classTimeLabel: "เวลาเรียน",
+    campusLabel: "ศูนย์การศึกษา",
+    creditsLabel: "หน่วยกิต",
+    closeDetail: "ปิดหน้าต่างข้อมูลรายวิชา",
+    done: "ปิด",
+    noSections: "ยังไม่พบกลุ่มเรียนอื่นของวิชานี้",
+    closeSectionPicker: "ปิดหน้าต่างเลือกกลุ่ม",
     level: "ระดับการศึกษา",
     revision: "หลักสูตร",
     instructorLabel: "ผู้สอน",
-    statusLabel: "สถานะ",
     courseDetailsLabel: "คำอธิบายรายวิชา",
     programLabel: "โครงการ",
     noteLabel: "หมายเหตุ",
     classSetLabel: "กลุ่มชุดวิชา",
     quotaLabel: "โควตา",
     reserveLabel: "ที่นั่งสำรอง",
-    feeAdjustmentLabel: "ค่าธรรมเนียมเพิ่มเติม",
     ready: "ตารางลงตัว",
     readyHint: "ยังไม่พบเวลาเรียนหรือเวลาสอบชนกัน",
     conflict: "พบเวลาชนกัน",
@@ -411,17 +423,24 @@ const copy = {
     filterEmpty: "No classes match this day and time window.",
     filterEmptyHint: "Reset the filters to see all search results again.",
     moreInfo: "More information",
+    courseDetailTitle: "Course details",
+    courseDetailHint: "Tap a course in the timetable to see everything",
+    classTimeLabel: "Class time",
+    campusLabel: "Campus",
+    creditsLabel: "Credits",
+    closeDetail: "Close course details",
+    done: "Close",
+    noSections: "No other sections found for this course",
+    closeSectionPicker: "Close section selector",
     level: "Study level",
     revision: "Curriculum",
     instructorLabel: "Instructor",
-    statusLabel: "Status",
     courseDetailsLabel: "Course description",
     programLabel: "Program",
     noteLabel: "Note",
     classSetLabel: "Class set",
     quotaLabel: "Quota",
     reserveLabel: "Reserved seats",
-    feeAdjustmentLabel: "Fee adjustment",
   },
 };
 
@@ -447,6 +466,10 @@ export default function Planner() {
   const [isResultsExpanded, setIsResultsExpanded] = useState(false);
   const [sectionsByCourse, setSectionsByCourse] = useState<Record<string, Course[]>>({});
   const [sectionPickerCourse, setSectionPickerCourse] = useState<string | null>(null);
+  // Keyed rather than held by object or id: switching section swaps the course
+  // for a different row with a new id, and the open detail has to survive that.
+  const [detailCourseKey, setDetailCourseKey] = useState<string | null>(null);
+  const [isDetailPickerOpen, setIsDetailPickerOpen] = useState(false);
   const [user, setUser] = useState<AuthUser | null>(null);
   const [isAuthLoading, setIsAuthLoading] = useState(true);
   const [hasCloudLoadSettled, setHasCloudLoadSettled] = useState(false);
@@ -490,6 +513,9 @@ export default function Planner() {
   const defaultCampusFilter: CampusFilter = campusPreference ?? "all";
   const isClassicTimetable = timetableStyle === "classic";
   const dayTimeLabel = language === "th" ? "วัน / เวลา" : "Day / time";
+  const detailCourse = detailCourseKey
+    ? selected.find((course) => plannedCourseKey(course) === detailCourseKey) ?? null
+    : null;
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
@@ -544,10 +570,10 @@ export default function Planner() {
     if (!hasLoaded || isAuthLoading) return;
     const owner = user?.$id || "guest";
     if (acknowledgementOwner.current === owner) return;
-    const key = `${ACKNOWLEDGEMENT_SESSION_PREFIX}:${owner}`;
+    const key = `${ACKNOWLEDGEMENT_STORAGE_PREFIX}:${owner}`;
     acknowledgementOwner.current = owner;
     const frame = window.requestAnimationFrame(() => {
-      if (window.sessionStorage.getItem(key) === "true") {
+      if (window.localStorage.getItem(key) === "true") {
         setShowAcknowledgementModal(false);
         setShowHowToModal(!window.localStorage.getItem(HOW_TO_STORAGE_KEY));
       } else {
@@ -569,6 +595,15 @@ export default function Planner() {
     document.addEventListener("keydown", closeOnEscape);
     return () => document.removeEventListener("keydown", closeOnEscape);
   }, [showCalendarModal]);
+
+  useEffect(() => {
+    if (!detailCourseKey) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") closeCourseDetail();
+    };
+    document.addEventListener("keydown", closeOnEscape);
+    return () => document.removeEventListener("keydown", closeOnEscape);
+  }, [detailCourseKey]);
 
   useEffect(() => () => {
     activeSearchId.current += 1;
@@ -1078,6 +1113,16 @@ export default function Planner() {
     setPendingConfirmAction(null);
   }
 
+  function openCourseDetail(course: PlannedCourse) {
+    setDetailCourseKey(plannedCourseKey(course));
+    setIsDetailPickerOpen(false);
+  }
+
+  function closeCourseDetail() {
+    setDetailCourseKey(null);
+    setIsDetailPickerOpen(false);
+  }
+
   function applySnapshot(snapshot: ScheduleSnapshot) {
     previousSnapshot.current = snapshot;
     setSelected(snapshot.courses);
@@ -1294,6 +1339,7 @@ export default function Planner() {
         </a>
         <div className={styles.headerActions}>
           <NotificationCenter {...publicNotifications} language={language} />
+          <ThemeToggle language={language} />
           <AuthMenu
             campusId={campusPreference}
             isLoading={isAuthLoading}
@@ -1305,7 +1351,7 @@ export default function Planner() {
             timetableStyle={timetableStyle}
             onSignedOut={(signedOutUserId) => {
               setHasResolvedAcknowledgement(false);
-              if (signedOutUserId) window.sessionStorage.removeItem(`${ACKNOWLEDGEMENT_SESSION_PREFIX}:${signedOutUserId}`);
+              if (signedOutUserId) window.localStorage.removeItem(`${ACKNOWLEDGEMENT_STORAGE_PREFIX}:${signedOutUserId}`);
               syncGeneration.current += 1;
               cloudOwner.current = null;
               lastCloudSnapshot.current = null;
@@ -1659,9 +1705,24 @@ export default function Planner() {
                       const overlapping = dayMeetings.filter((other) => meeting.start < other.end && other.start < meeting.end);
                       const slot = overlapping.findIndex((other) => other.courseId === meeting.courseId && other.start === meeting.start);
                       const laneHeight = 100 / overlapping.length;
-                      return <div className={`${styles.classBlock} ${conflictingCodes.has(meeting.courseCode) ? styles.blockConflict : ""}`} key={`${meeting.courseId}-${meeting.day}-${meeting.start}`} style={{ "--course-color": COURSE_COLORS[courseIndex % COURSE_COLORS.length], left: `${Math.max(0, left)}%`, width: `${Math.max(3, blockWidth)}%`, top: `calc(${slot * laneHeight}% + 3px)`, height: `calc(${laneHeight}% - 6px)` } as React.CSSProperties}>
-                        <strong>{meeting.courseCode}</strong><span>{meeting.startLabel}–{meeting.endLabel}</span><small><MapPin size={11} />{meeting.room}</small><em>{t.section} {course.section}</em>
-                      </div>;
+                      // A small block drops its lower-priority lines, so the full
+                      // details stay reachable on hover.
+                      const blockTitle = [
+                        `${meeting.courseCode} ${courseName(course, language)}`.trim(),
+                        `${meeting.startLabel}–${meeting.endLabel}`,
+                        meeting.room,
+                        `${t.section} ${course.section}`,
+                      ].filter(Boolean).join(" · ");
+                      return <button aria-label={`${t.courseDetailTitle}: ${blockTitle}`} className={`${styles.classBlock} ${conflictingCodes.has(meeting.courseCode) ? styles.blockConflict : ""}`} key={`${meeting.courseId}-${meeting.day}-${meeting.start}`} onClick={() => openCourseDetail(course)} title={blockTitle} type="button" style={{ "--course-color": COURSE_COLORS[courseIndex % COURSE_COLORS.length], left: `${Math.max(0, left)}%`, width: `${Math.max(3, blockWidth)}%`, top: `calc(${slot * laneHeight}% + 3px)`, height: `calc(${laneHeight}% - 6px)` } as React.CSSProperties}>
+                        <strong>{meeting.courseCode}</strong>
+                        <span className={styles.blockName}>{courseName(course, language)}</span>
+                        <span className={styles.blockTime}>
+                          <span className={styles.blockTimeFull}>{meeting.startLabel}–{meeting.endLabel}</span>
+                          <span className={styles.blockTimeShort}>{meeting.startLabel}</span>
+                        </span>
+                        <small className={styles.blockRoom}><MapPin size={9} /><span>{meeting.room}</span></small>
+                        <em className={styles.blockSection}>{t.section} {course.section}</em>
+                      </button>;
                     })}
                       </div>
                     </div>;})}
@@ -1757,7 +1818,7 @@ export default function Planner() {
         language={language}
         onAccept={() => {
           const owner = user?.$id || "guest";
-          window.sessionStorage.setItem(`${ACKNOWLEDGEMENT_SESSION_PREFIX}:${owner}`, "true");
+          window.localStorage.setItem(`${ACKNOWLEDGEMENT_STORAGE_PREFIX}:${owner}`, "true");
           setShowAcknowledgementModal(false);
           if (!dontShowHowToAgain) setShowHowToModal(true);
         }}
@@ -1809,6 +1870,116 @@ export default function Planner() {
           </div>
         </div>
       )}
+
+      {detailCourse && (() => {
+        const sections = sectionsByCourse[courseSectionKey(detailCourse)] || [];
+        const meetingList = parseMeetings(detailCourse);
+        const examList = parseExams(detailCourse);
+        const program = sectionProgramLabel(detailCourse, language);
+        // Seats are deliberately absent: capacity/enrolled/available/reserve go
+        // stale the moment REG moves, and a stale seat count invites a bad call.
+        const facts: Array<[string, string]> = [
+          [t.campusLabel, detailCourse.campus],
+          [t.level, detailCourse.levelName || ""],
+          [t.revision, [detailCourse.revisionCode, detailCourse.versionYear].filter(Boolean).join(" · ")],
+          [t.instructorLabel, detailCourse.instructor?.replace(/\n/g, " · ") || ""],
+          [t.programLabel, detailCourse.program || ""],
+          [t.classSetLabel, detailCourse.classSetDescription || detailCourse.classSet || ""],
+        ].filter(([, value]) => Boolean(value)) as Array<[string, string]>;
+
+        return (
+          <div className={styles.modalOverlay} onClick={closeCourseDetail}>
+            <div aria-labelledby="course-detail-title" aria-modal="true" className={`${styles.modalContent} ${styles.detailModal}`} onClick={(event) => event.stopPropagation()} role="dialog">
+              <div className={styles.detailHeader}>
+                <div>
+                  <span className={styles.detailCode} style={{ "--course-color": COURSE_COLORS[activeCourses.findIndex((item) => item.id === detailCourse.id) % COURSE_COLORS.length] } as React.CSSProperties}>{detailCourse.code}</span>
+                  <h3 id="course-detail-title">{courseName(detailCourse, language)}</h3>
+                  <p>{t.section} {detailCourse.section}{program ? ` · ${program}` : ""} · {detailCourse.credits} {t.credit}</p>
+                </div>
+                <button aria-label={t.closeDetail} className={styles.detailClose} onClick={closeCourseDetail} type="button"><X size={18} /></button>
+              </div>
+
+              <div className={styles.detailBody}>
+                <section>
+                  <h4>{t.classTimeLabel}</h4>
+                  {meetingList.length ? <ul className={styles.detailTimes}>
+                    {meetingList.map((meeting) => <li key={`${meeting.day}-${meeting.start}`}>
+                      <strong>{days[meeting.day]}</strong>
+                      <span>{meeting.startLabel}–{meeting.endLabel}</span>
+                      <small><MapPin size={12} />{meeting.room || "—"}</small>
+                    </li>)}
+                  </ul> : <p className={styles.detailEmpty}>{t.noClassTime}</p>}
+                </section>
+
+                <section>
+                  <h4>{t.examPlan}</h4>
+                  {examList.length ? <ul className={styles.detailTimes}>
+                    {examList.map((exam) => <li key={exam.type}>
+                      <strong>{exam.type === "MIDTERM" ? t.midterm : t.final}</strong>
+                      <span>{exam.date} · {exam.timeLabel}</span>
+                      <small><MapPin size={12} />{exam.room || "—"}</small>
+                    </li>)}
+                  </ul> : <p className={styles.detailEmpty}>{t.noExam}</p>}
+                </section>
+
+                {facts.length > 0 && <section>
+                  <dl className={styles.detailFacts}>
+                    {facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+                    {detailCourse.quotaFlag && <div>
+                      <dt>{t.quotaLabel}</dt>
+                      <dd>{detailCourse.quotaFlag.trim().toUpperCase() === "Y"
+                        ? <span className={styles.detailQuotaYes}><Check size={13} strokeWidth={3} />{language === "th" ? "ต้องขอโควตา" : "Quota required"}</span>
+                        : <span className={styles.detailQuotaNo}><X size={13} strokeWidth={3} />{language === "th" ? "ไม่ต้องขอโควตา" : "No quota needed"}</span>}</dd>
+                    </div>}
+                  </dl>
+                </section>}
+
+                {detailCourse.courseDetails && <section>
+                  <h4>{t.courseDetailsLabel}</h4>
+                  <p className={styles.detailProse}>{detailCourse.courseDetails}</p>
+                </section>}
+
+                {detailCourse.note && <section>
+                  <h4>{t.noteLabel}</h4>
+                  <p className={styles.detailProse}>{detailCourse.note}</p>
+                </section>}
+
+              </div>
+
+              <div className={`${styles.modalFooter} ${styles.confirmModalFooter}`}>
+                <button className={styles.modalCancelButton} onClick={closeCourseDetail} type="button">{t.done}</button>
+                <button aria-expanded={isDetailPickerOpen} onClick={() => setIsDetailPickerOpen(!isDetailPickerOpen)} type="button">
+                  <Repeat2 size={15} />{t.changeSection}
+                </button>
+              </div>
+            </div>
+
+            {isDetailPickerOpen && <div className={styles.sectionPickerOverlay} onClick={() => setIsDetailPickerOpen(false)}>
+              <div aria-labelledby="section-picker-title" aria-modal="true" className={styles.sectionPickerDialog} onClick={(event) => event.stopPropagation()} role="dialog">
+                <div className={styles.sectionPickerHeader}>
+                  <div>
+                    <span>{detailCourse.code}</span>
+                    <h3 id="section-picker-title">{t.chooseSection}</h3>
+                    <p>{t.section} {detailCourse.section} · {courseName(detailCourse, language)}</p>
+                  </div>
+                  <button aria-label={t.closeSectionPicker} className={styles.detailClose} onClick={() => setIsDetailPickerOpen(false)} type="button"><X size={18} /></button>
+                </div>
+                <div className={styles.sectionPickerPopupBody}>
+                  {sections.length ? <div className={styles.sectionPickerPopupList} role="group" aria-label={`${t.chooseSection}: ${detailCourse.code}`}>
+                    {sections.map((section) => <button className={section.id === detailCourse.id ? styles.activeSectionOption : ""} disabled={section.id === detailCourse.id} key={section.id} onClick={() => { switchSection(detailCourse, section); setIsDetailPickerOpen(false); }} type="button">
+                      <strong>{t.section} {section.section}{sectionProgramLabel(section, language) ? ` · ${sectionProgramLabel(section, language)}` : ""}</strong>
+                      <span>{section.studyTime ? section.studyTime.replace(/\n/g, " · ") : t.noClassTime}</span>
+                    </button>)}
+                  </div> : <p className={styles.detailEmpty}>{t.noSections}</p>}
+                </div>
+                <div className={styles.sectionPickerPopupFooter}>
+                  <button onClick={() => setIsDetailPickerOpen(false)} type="button">{t.cancel}</button>
+                </div>
+              </div>
+            </div>}
+          </div>
+        );
+      })()}
 
       {showLimitModal && (
         <div className={styles.modalOverlay} onClick={() => setShowLimitModal(false)}>

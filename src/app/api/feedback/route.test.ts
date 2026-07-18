@@ -72,7 +72,23 @@ describe("Discord feedback relay", () => {
     }
     const limited = await POST(request({ contact: "" }));
     expect(limited.status).toBe(429);
+    expect(limited.headers.get("Retry-After")).toBe("600");
     expect(fetch).toHaveBeenCalledTimes(5);
+  });
+
+  it("rejects cross-site browser submissions", async () => {
+    const crossSite = new Request("https://tucc.test/api/feedback", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Origin: "https://attacker.test",
+        "Sec-Fetch-Site": "cross-site",
+      },
+      body: JSON.stringify({}),
+    });
+
+    expect((await POST(crossSite)).status).toBe(403);
+    expect(fetch).not.toHaveBeenCalled();
   });
 
   it("returns a safe error for Discord failure without leaking details", async () => {

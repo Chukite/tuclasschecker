@@ -18,3 +18,37 @@
 .feedbackModalClose:hover { color: #8b1736; border-color: #d9adb9; }
 @media (max-width: 820px) { .supporterGrid { grid-template-columns: repeat(2, minmax(0,1fr)); }.feedback { grid-template-columns: 1fr; gap: 24px; } }
 @media (max-width: 520px) { .supporters, .feedback { padding: 22px 17px; }.supporters > header { flex-direction: column; }.supporters h2, .feedback h2 { font-size: 21px; }.supporterGrid { grid-template-columns: 1fr; }.categories { grid-template-columns: repeat(2, 1fr); }.supportersCompact { min-height: 52px; padding: 7px 8px; gap: 8px; }.compactLead { min-width: auto; }.compactLead > span { width: 28px; height: 28px; }.compactLead div { display: none; }.compactRail { padding-left: 8px; }.compactRail article { height: 35px; }.feedbackModalBackdrop { padding: 8px; }.feedbackModal { max-height: calc(100vh - 16px); }.feedbackModal .feedback { padding-top: 52px; } }
+
+:global(html[data-theme="dark"]) .supporters,
+:global(html[data-theme="dark"]) .feedback,
+:global(html[data-theme="dark"]) .supportersCompact { border-color: var(--line); background: rgba(10,10,10,.96); box-shadow: 0 18px 45px var(--shadow-color); }
+:global(html[data-theme="dark"]) .supporters h2,
+:global(html[data-theme="dark"]) .feedback h2,
+:global(html[data-theme="dark"]) .supporterGrid strong,
+:global(html[data-theme="dark"]) .compactLead strong,
+:global(html[data-theme="dark"]) .compactRail strong { color: var(--ink); }
+:global(html[data-theme="dark"]) .supporters header p,
+:global(html[data-theme="dark"]) .feedbackIntro > p,
+:global(html[data-theme="dark"]) .supporterGrid p,
+:global(html[data-theme="dark"]) .compactRail span,
+:global(html[data-theme="dark"]) .feedbackStatus { color: var(--muted); }
+:global(html[data-theme="dark"]) .supporterGrid article,
+:global(html[data-theme="dark"]) .compactRail article { border-color: #54333d; background: #24191d; }
+:global(html[data-theme="dark"]) .supporterGrid span,
+:global(html[data-theme="dark"]) .compactRail b { color: #f29ab0; background: #42222f; }
+:global(html[data-theme="dark"]) .feedbackIntro > div { color: #e8c98c; background: #302719; }
+:global(html[data-theme="dark"]) .feedback legend,
+:global(html[data-theme="dark"]) .feedback form > label { color: var(--ink); }
+:global(html[data-theme="dark"]) .categories label,
+:global(html[data-theme="dark"]) .feedback textarea,
+:global(html[data-theme="dark"]) .feedback input { border-color: var(--line); color: var(--ink); background: var(--input-bg); }
+:global(html[data-theme="dark"]) .categories .activeCategory { color: var(--tu-red); background: var(--accent-soft); }
+:global(html[data-theme="dark"]) .feedbackModal { background: var(--paper); box-shadow: 0 28px 90px rgba(0,0,0,.45); }
+:global(html[data-theme="dark"]) .feedbackModalClose { border-color: var(--line); color: var(--muted); background: var(--surface-raised); }
+:global(html[data-theme="dark"]) .compactRail { border-color: var(--line); }
+:global(html[data-theme="dark"]) .statusSuccess { color: #b9e6d1; background: #182a22; }
+:global(html[data-theme="dark"]) .statusError { color: #ffad9d; background: #321d19; }
+:global(html[data-theme="dark"]) .supporters header small,
+:global(html[data-theme="dark"]) .feedbackIntro > small,
+:global(html[data-theme="dark"]) .compactLead small { color: var(--tu-red); }
+:global(html[data-theme="dark"]) .feedbackModalClose:hover { border-color: var(--tu-red); color: var(--tu-red); }

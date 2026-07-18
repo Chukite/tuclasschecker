@@ -20,3 +20,27 @@
 @keyframes notificationEnter { from { opacity: 0; transform: translateY(18px) scale(.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
 @media (max-width: 590px) { .centerTrigger { width: 32px; height: 32px; }.centerPanel { position: fixed; top: 62px; right: 8px; }.notificationOverlay { padding: 12px; }.notificationDialog { border-radius: 16px; }.notificationDialog header { padding: 16px; grid-template-columns: 38px minmax(0, 1fr) 34px; }.severityIcon { width: 38px; height: 38px; }.notificationDialog header strong { font-size: 16px; }.notificationDialog > p { padding: 18px; font-size: 13px; }.notificationDialog footer { padding: 0 18px 18px; }.notificationDialog footer button { width: 100%; } }
 @media (min-width: 861px) { .centerPanel header small { font-size: 10px; }.centerPanel header strong { font-size: 17px; }.centerItem strong { font-size: 14px; }.centerItem p, .emptyCenter { font-size: 12px; } }
+
+:global(html[data-theme="dark"]) .centerPanel,
+:global(html[data-theme="dark"]) .notificationDialog { border-color: var(--line); color: var(--ink); background: var(--surface-raised); box-shadow: 0 20px 55px var(--shadow-color); }
+:global(html[data-theme="dark"]) .centerPanel header { background: var(--surface-muted); }
+:global(html[data-theme="dark"]) .centerItem { border-color: var(--line); }
+:global(html[data-theme="dark"]) .centerIcon { color: #8dd4f0; background: #17303a; }
+:global(html[data-theme="dark"]) .centerIcon.success { color: #83d5ac; background: #183026; }
+:global(html[data-theme="dark"]) .centerIcon.warning { color: #efc474; background: #332817; }
+:global(html[data-theme="dark"]) .centerIcon.critical { color: #ff91ac; background: #391d28; }
+:global(html[data-theme="dark"]) .notificationOverlay { background: var(--overlay); }
+:global(html[data-theme="dark"]) .notificationDialog header { border-color: var(--line); background: #17272e; }
+:global(html[data-theme="dark"]) .notificationDialog header small,
+:global(html[data-theme="dark"]) .notificationDialog header strong { color: #9bd3e8; }
+:global(html[data-theme="dark"]) .notificationDialog header > button { background: rgba(255,255,255,.06); }
+:global(html[data-theme="dark"]) .notificationDialog > p { color: var(--muted); }
+:global(html[data-theme="dark"]) .notificationDialog.success header { border-color: #315a48; background: #172a22; }
+:global(html[data-theme="dark"]) .notificationDialog.success header small,
+:global(html[data-theme="dark"]) .notificationDialog.success header strong { color: #94d7b5; }
+:global(html[data-theme="dark"]) .notificationDialog.warning header { border-color: #665029; background: #2e2618; }
+:global(html[data-theme="dark"]) .notificationDialog.warning header small,
+:global(html[data-theme="dark"]) .notificationDialog.warning header strong { color: #efc980; }
+:global(html[data-theme="dark"]) .notificationDialog.critical header { border-color: #754050; background: #351d27; }
+:global(html[data-theme="dark"]) .notificationDialog.critical header small,
+:global(html[data-theme="dark"]) .notificationDialog.critical header strong { color: #ffabc0; }

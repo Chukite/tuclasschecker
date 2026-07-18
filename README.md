@@ -125,4 +125,6 @@ pnpm start     # production server
 
 The app includes public active-notification and published-supporter APIs, a verified-Appwrite-user admin desk, email verification, and a server-only Discord feedback relay. Configuration, exact Appwrite schemas/permissions, secrets, rate-limit limitations, and deployment checks are documented in [`docs/admin-content-setup.md`](docs/admin-content-setup.md).
 
+The application-wide threat model, sensitive callback handling, security headers, production controls, and release checklist are documented in [`docs/security.md`](docs/security.md).
+
 The protected admin page is intentionally absent from public navigation. Use `/admin/login` to establish the short-lived server-validated admin session; unauthorized requests to `/admin` receive the normal 404 page.

@@ -377,12 +377,49 @@
 .weekScrollPeriod .dayLabel small { display: none; }
 .weekScrollPeriod .dayLabel strong { color: #383b3a; font-size: 14px; font-weight: 850; text-transform: uppercase; }
 .weekScrollPeriod .dayTrack { min-height: 64px; }
-.classBlock { position: absolute; z-index: 2; overflow: hidden; min-height: 28px; padding: 6px 7px 5px 9px; border: 1px solid color-mix(in srgb, var(--course-color) 45%, white); border-left: 4px solid var(--course-color); border-radius: 7px; display: flex; flex-direction: column; background: color-mix(in srgb, var(--course-color) 11%, white); color: #26302c; box-shadow: 0 2px 5px rgba(21,31,27,.06); }
-.classBlock strong { color: var(--course-color); font: 850 11px ui-monospace, monospace; }
-.classBlock > span { margin-top: 2px; font: 700 9px ui-monospace, monospace; }
-.classBlock small { margin-top: 4px; display: flex; gap: 3px; align-items: center; color: #606c67; font-size: 8px; }
-.classBlock em { margin-top: auto; color: #74807a; font-size: 7px; font-style: normal; }
+/* container-type: size lets each block's own box drive what it shows. A block's
+   height depends on the row and how many classes overlap in it, so the content
+   has to answer to the box rather than assume a fixed number of lines. */
+.classBlock { position: absolute; z-index: 2; overflow: hidden; container-type: size; min-height: 28px; padding: 4px 7px 4px 9px; border: 1px solid color-mix(in srgb, var(--course-color) 45%, white); border-left: 4px solid var(--course-color); border-radius: 7px; display: flex; flex-direction: column; gap: 2px; background: color-mix(in srgb, var(--course-color) 11%, white); color: #26302c; box-shadow: 0 2px 5px rgba(21,31,27,.06); text-align: left; font: inherit; cursor: pointer; transition: box-shadow .15s, transform .15s; }
+.classBlock:hover { z-index: 3; transform: translateY(-1px); box-shadow: 0 5px 12px rgba(21,31,27,.16); }
+.classBlock:focus-visible { z-index: 3; outline: 2px solid var(--tu-red); outline-offset: 1px; }
+/* Each line stays on one line and trails off rather than being cut mid-glyph. */
+.classBlock > * { flex: 0 0 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+/* Line heights are pinned rather than left to `normal`: the thresholds below
+   are a line budget, and a loose default silently blows it. */
+.classBlock strong { color: var(--course-color); font: 850 11px ui-monospace, monospace; line-height: 1.2; }
+.blockName { color: #55605a; font-size: 8px; font-weight: 700; line-height: 1.3; }
+.blockTime { font: 700 9px ui-monospace, monospace; line-height: 1.2; }
+.blockRoom { display: flex; gap: 3px; align-items: center; color: #606c67; font-size: 8px; line-height: 1.2; }
+.blockRoom svg { flex: 0 0 auto; }
+.blockRoom span { overflow: hidden; text-overflow: ellipsis; }
+.blockSection { color: #74807a; font-size: 7px; font-style: normal; line-height: 1.2; }
 .classBlock.blockConflict { outline: 3px solid #e14630; outline-offset: -2px; background: #fff0ec; box-shadow: 0 0 0 3px rgba(225,70,48,.13), 0 4px 10px rgba(143,42,27,.16); }
+
+/* Show only what fits. Anything below its threshold is dropped outright, which
+   reads as deliberate; a half-rendered line reads as a bug. The full details
+   stay on the block's title. NOTE: a size container queries its CONTENT box, so
+   these are ~21px narrower and ~12px shorter than the block's visible size. */
+.blockName, .blockTime, .blockRoom, .blockSection { display: none; }
+/* Each step is the height the previous lines need plus this one's. Even the
+   time has to earn its place: two classes overlapping in a period row leave a
+   28px sliver that fits the code alone. */
+@container (min-height: 27px) { .blockTime { display: block; } }
+@container (min-height: 40px) { .blockRoom { display: flex; } }
+/* The section needs room for the whole number: an ellipsised "กลุ่ม 9100…"
+   still looks like a section number, so a truncated one is worse than none. */
+@container (min-height: 53px) and (min-width: 70px) { .blockSection { display: block; } }
+@container (min-height: 67px) and (min-width: 70px) { .blockName { display: block; } }
+/* In a narrow block the pin costs more than it says: dropping it buys back
+   enough width for the room name itself. */
+@container (max-width: 70px) { .blockRoom svg { display: none; } }
+/* A sub-period block is too narrow for a full range, and "08:00–09…" would be
+   worse than no end time at all: the column it sits in already implies it. */
+.blockTimeShort { display: none; }
+@container (max-width: 64px) {
+  .blockTimeFull { display: none; }
+  .blockTimeShort { display: inline; }
+}
 .mobileAgenda { display: none; }
 .conflictList { margin-top: 12px; display: grid; gap: 7px; }
 .conflictList > div { padding: 12px 13px; border: 1px solid #e99b89; border-left: 5px solid #d7432e; border-radius: 10px; display: flex; align-items: flex-start; gap: 9px; color: #a13e2b; background: #fff3f0; }
@@ -531,6 +568,9 @@
   .header { position: relative; }
   .dataBadge { display: none; }
   .hero { grid-template-columns: 1fr; padding-top: 48px; gap: 28px; }
+  /* Scale the hero title with the viewport so its two lines (split on the
+     newline in the copy) never wrap to a third line on smaller screens. */
+  .hero h1 { font-size: clamp(30px, 5.2vw, 42px); }
   .heroNote { max-width: 340px; }
   .workspace { grid-template-columns: 1fr; }
   .searchPanel { position: static; max-height: none; }
@@ -556,7 +596,7 @@
   .seedHeading > span { width: 42px; height: 42px; }
   .seedHeading h2 { font-size: 18px; }
   .hero { padding: 40px 18px 32px; }
-  .hero h1 { font-size: 32px; letter-spacing: -1px; }
+  .hero h1 { font-size: clamp(22px, 6.6vw, 34px); letter-spacing: -1px; }
   .heroNote { display: none; }
   .workspace { padding: 0 12px 52px; }
   .searchPanel, .schedulePanel { border-radius: 14px; padding: 18px; }
@@ -965,7 +1005,7 @@
   background: transparent;
 }
 
-.howToClose:hover { color: var(--ink); background: rgba(255, 255, 255, .8); }
+.howToClose:hover { color: var(--ink); background: var(--soft); }
 
 .howToProgress {
   padding: 10px 25px;
@@ -1003,7 +1043,7 @@
   font: 800 8px ui-monospace, monospace;
 }
 
-.howToProgress button:hover { color: var(--ink); background: #f1f3f1; }
+.howToProgress button:hover { color: var(--ink); background: var(--soft); }
 
 .howToProgress .howToProgressActive {
   border-color: #e3c3cb;
@@ -1360,6 +1400,103 @@
     inset 0 -1px 0 rgba(0, 0, 0, 0.15);
 }
 
+/* Course detail modal: taller and left-aligned, unlike the centred confirm
+   modals, because it is a record to read rather than a question to answer. */
+.detailModal { max-width: 520px; max-height: min(84dvh, 720px); }
+.detailHeader { padding: 22px 24px 14px; display: flex; align-items: flex-start; gap: 12px; border-bottom: 1px solid var(--line); }
+.detailHeader > div { min-width: 0; flex: 1; }
+.detailCode { display: inline-block; margin-bottom: 6px; padding: 2px 8px; border-radius: 6px; color: var(--course-color, var(--tu-red)); background: color-mix(in srgb, var(--course-color, #a61d3f) 12%, white); font: 850 12px ui-monospace, monospace; }
+.detailHeader h3 { margin: 0; font-family: "Thammasat Bold", "Noto Sans Thai", sans-serif; font-size: 17px; font-weight: 700; color: var(--ink); line-height: 1.35; }
+.detailHeader p { margin: 5px 0 0; color: var(--muted); font-size: 11px; }
+.detailClose { width: 32px; height: 32px; flex: 0 0 auto; border: 0; border-radius: 9px; display: grid; place-items: center; color: var(--muted); background: transparent; cursor: pointer; }
+.detailClose:hover { color: var(--ink); background: var(--soft); }
+.detailBody { padding: 16px 24px; overflow-y: auto; display: grid; gap: 16px; text-align: left; }
+.detailBody section { display: grid; gap: 7px; }
+.detailBody h4 { margin: 0; color: #59635f; font-size: 10px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
+.detailTimes { margin: 0; padding: 0; list-style: none; display: grid; gap: 5px; }
+.detailTimes li { padding: 8px 10px; border: 1px solid var(--line); border-radius: 9px; background: var(--soft); display: flex; align-items: center; gap: 10px; font-size: 12px; }
+.detailTimes li strong { min-width: 52px; color: var(--ink); font-size: 12px; }
+.detailTimes li span { font: 700 12px ui-monospace, monospace; }
+.detailTimes li small { margin-left: auto; display: flex; align-items: center; gap: 3px; color: var(--muted); font-size: 11px; }
+.detailFacts { margin: 0; display: grid; gap: 7px; }
+.detailFacts > div { display: flex; align-items: baseline; gap: 10px; }
+.detailFacts dt { min-width: 104px; flex: 0 0 auto; color: var(--muted); font-size: 11px; }
+.detailFacts dd { margin: 0; color: var(--ink); font-size: 12px; line-height: 1.5; }
+.detailQuotaYes, .detailQuotaNo { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; }
+.detailQuotaYes { color: #9d5a16; }
+.detailQuotaNo { color: #2f7a58; }
+.detailProse { margin: 0; color: #47524d; font-size: 12px; line-height: 1.65; }
+.detailEmpty { margin: 0; color: var(--muted); font-size: 11px; }
+.detailModal .modalFooter { padding: 14px 24px 20px; border-top: 1px solid var(--line); }
+.detailModal .modalFooter button { display: flex; align-items: center; justify-content: center; gap: 6px; }
+
+.sectionPickerOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1010;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(15, 23, 20, .26);
+  backdrop-filter: blur(3px);
+  animation: fadeIn .16s ease-out;
+}
+.sectionPickerDialog {
+  width: min(100%, 420px);
+  max-height: min(78dvh, 620px);
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, .82);
+  border-radius: 16px;
+  background: white;
+  box-shadow: 0 24px 70px rgba(19, 27, 23, .24);
+  animation: slideUp .2s ease-out;
+}
+.sectionPickerHeader {
+  padding: 18px 20px 14px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  border-bottom: 1px solid var(--line);
+  background: linear-gradient(135deg, #fff8fa 0%, #f6f8f6 100%);
+}
+.sectionPickerHeader > div { min-width: 0; flex: 1; }
+.sectionPickerHeader > div > span { color: var(--tu-red); font: 850 11px ui-monospace, monospace; }
+.sectionPickerHeader h3 { margin: 4px 0 3px; color: var(--ink); font-size: 17px; }
+.sectionPickerHeader p { margin: 0; overflow: hidden; color: var(--muted); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+.sectionPickerPopupBody { max-height: min(56dvh, 430px); padding: 12px; overflow-y: auto; }
+.sectionPickerPopupList { display: grid; gap: 6px; }
+.sectionPickerPopupList button {
+  width: 100%;
+  min-height: 58px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  display: grid;
+  gap: 4px;
+  color: var(--ink);
+  background: white;
+  text-align: left;
+  cursor: pointer;
+}
+.sectionPickerPopupList button strong { color: var(--tu-red); font: 800 12px ui-monospace, monospace; }
+.sectionPickerPopupList button span { color: var(--muted); font-size: 11px; line-height: 1.45; }
+.sectionPickerPopupList button:hover:not(:disabled), .sectionPickerPopupList button:focus-visible { border-color: #d8a8b5; background: #fff8fa; }
+.sectionPickerPopupList button:disabled { cursor: default; }
+.sectionPickerPopupList button:disabled.activeSectionOption { border-color: #e7bdc8; color: var(--tu-red); background: #fff1f4; opacity: 1; }
+.sectionPickerPopupFooter { padding: 0 12px 12px; }
+.sectionPickerPopupFooter button {
+  width: 100%;
+  min-height: 40px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  color: var(--ink);
+  background: white;
+  font-size: 11px;
+  font-weight: 750;
+}
+.sectionPickerPopupFooter button:hover { background: var(--soft); }
+
 .confirmModalFooter { gap: 10px; }
 .confirmModalFooter button { flex: 1; }
 .confirmModalFooter .modalCancelButton {
@@ -1613,8 +1750,8 @@
   .weekScrollClassic .dayLabel strong,
   .weekScrollPeriod .dayLabel strong { font-size: 12px; }
   .weekScrollClassic .timeLabel { font-size: 10px; }
-  .classBlock > span { font-size: 10px; }
-  .classBlock small, .classBlock em { font-size: 9px; }
+  .blockTime { font-size: 10px; }
+  .blockName, .blockRoom, .blockSection { font-size: 9px; }
   .quotaNotice p, .recommendationHeading span, .recommendationList article span, .selectedGrid p, .noExam, .footer p { font-size: 11px; }
   .quotaCourses span, .recommendationList article small, .selectedCourseInfo { font-size: 10px; }
   .recommendationHeading strong, .selectedGrid h4 { font-size: 13px; }
@@ -1624,3 +1761,229 @@
   .timeRangeVisual > div:last-child { font-size: 9px; }
   .timeRangeVisual b { font-size: 10px; }
 }
+
+/* Night mode keeps the planner's paper-and-ink character while lowering the
+   surrounding luminance. The timetable remains the visual reading surface. */
+:global(html[data-theme="dark"]) .appShell { background: var(--paper); }
+:global(html[data-theme="dark"]) .header { border-color: var(--line); background: rgba(0, 0, 0, .92); }
+:global(html[data-theme="dark"]) .searchPanel,
+:global(html[data-theme="dark"]) .schedulePanel,
+:global(html[data-theme="dark"]) .authDialog,
+:global(html[data-theme="dark"]) .seedDialog,
+:global(html[data-theme="dark"]) .calendarDialog,
+:global(html[data-theme="dark"]) .howToDialog,
+:global(html[data-theme="dark"]) .acknowledgementDialog,
+:global(html[data-theme="dark"]) .modalContent,
+:global(html[data-theme="dark"]) .sectionPickerDialog { border-color: var(--line); background: var(--surface); box-shadow: 0 24px 70px var(--shadow-color); }
+
+:global(html[data-theme="dark"]) .creditLink:hover,
+:global(html[data-theme="dark"]) .helpButton:hover,
+:global(html[data-theme="dark"]) .authTrigger:hover:not(:disabled),
+:global(html[data-theme="dark"]) .recoveryLanguage:hover,
+:global(html[data-theme="dark"]) .seedSecondary:hover:not(:disabled),
+:global(html[data-theme="dark"]) .suggestionBox > button:hover,
+:global(html[data-theme="dark"]) .suggestionBox > button:focus-visible,
+:global(html[data-theme="dark"]) .filterReset,
+:global(html[data-theme="dark"]) .creditSummary > div:first-child,
+:global(html[data-theme="dark"]) .termTabs .activeTermTab,
+:global(html[data-theme="dark"]) .selectedGrid .sectionSwitchButton[aria-expanded="true"],
+:global(html[data-theme="dark"]) .howToProgress .howToProgressActive,
+:global(html[data-theme="dark"]) .customSelectOptionActive,
+:global(html[data-theme="dark"]) .customSelectOptionActive:hover { background: var(--accent-soft); }
+
+:global(html[data-theme="dark"]) .authForm input,
+:global(html[data-theme="dark"]) .seedPanel textarea,
+:global(html[data-theme="dark"]) .searchForm select,
+:global(html[data-theme="dark"]) .campusFilterSelect,
+:global(html[data-theme="dark"]) .levelFilterSelect,
+:global(html[data-theme="dark"]) .timeFilterInputs select,
+:global(html[data-theme="dark"]) .searchInputWrap,
+:global(html[data-theme="dark"]) .calendarDateFields input,
+:global(html[data-theme="dark"]) .customSelectTrigger { border-color: var(--line); color: var(--ink); background-color: var(--input-bg); }
+:global(html[data-theme="dark"]) .customSelectTrigger:disabled { background-color: var(--soft); }
+
+:global(html[data-theme="dark"]) .suggestionBox,
+:global(html[data-theme="dark"]) .suggestionBox > button,
+:global(html[data-theme="dark"]) .suggestions button,
+:global(html[data-theme="dark"]) .courseResult,
+:global(html[data-theme="dark"]) .scheduleActions button,
+:global(html[data-theme="dark"]) .yearTabs button:hover,
+:global(html[data-theme="dark"]) .termTabs,
+:global(html[data-theme="dark"]) .creditSummary > div,
+:global(html[data-theme="dark"]) .dayFilterList button,
+:global(html[data-theme="dark"]) .selectedGrid .sectionSwitchButton,
+:global(html[data-theme="dark"]) .sectionPicker,
+:global(html[data-theme="dark"]) .recommendationList article,
+:global(html[data-theme="dark"]) .calendarDialogActions button:first-child,
+:global(html[data-theme="dark"]) .howToActions > button,
+:global(html[data-theme="dark"]) .sectionPickerPopupList button,
+:global(html[data-theme="dark"]) .sectionPickerPopupFooter button,
+:global(html[data-theme="dark"]) .customSelectPopup { border-color: var(--line); color: var(--ink); background: var(--surface-raised); }
+
+:global(html[data-theme="dark"]) .courseResult.resultSelected { border-color: #3c8063; background: #172a21; }
+:global(html[data-theme="dark"]) .planControls,
+:global(html[data-theme="dark"]) .searchFilters,
+:global(html[data-theme="dark"]) .selectedGrid article,
+:global(html[data-theme="dark"]) .howToProgress { background: var(--surface-muted); }
+:global(html[data-theme="dark"]) .heroNote { color: var(--ink); border-color: var(--line); border-left-color: var(--tu-red); background: var(--soft); box-shadow: 8px 10px 0 #000; }
+:global(html[data-theme="dark"]) .emptyCalendar { box-shadow: 8px 8px 0 #000; }
+
+:global(html[data-theme="dark"]) .searchForm label,
+:global(html[data-theme="dark"]) .seedPanel label,
+:global(html[data-theme="dark"]) .authForm label,
+:global(html[data-theme="dark"]) .authSettingHeading,
+:global(html[data-theme="dark"]) .calendarDateFields label,
+:global(html[data-theme="dark"]) .detailBody h4,
+:global(html[data-theme="dark"]) .detailProse,
+:global(html[data-theme="dark"]) .howToStepCopy li,
+:global(html[data-theme="dark"]) .howToPreference,
+:global(html[data-theme="dark"]) .acknowledgementBody p { color: var(--ink); }
+
+:global(html[data-theme="dark"]) .courseCurriculum,
+:global(html[data-theme="dark"]) .courseFacts,
+:global(html[data-theme="dark"]) .filterLabel,
+:global(html[data-theme="dark"]) .timeFilterInputs label,
+:global(html[data-theme="dark"]) .selectedCourseInfo,
+:global(html[data-theme="dark"]) .calendarTermContext span,
+:global(html[data-theme="dark"]) .calendarTimezone,
+:global(html[data-theme="dark"]) .howToProgress button,
+:global(html[data-theme="dark"]) .howToVisual figcaption,
+:global(html[data-theme="dark"]) .howToNote,
+:global(html[data-theme="dark"]) .acknowledgementFooter > span,
+:global(html[data-theme="dark"]) .customSelectChevron { color: var(--muted); }
+
+:global(html[data-theme="dark"]) .inlineError,
+:global(html[data-theme="dark"]) .calendarExportError,
+:global(html[data-theme="dark"]) .authError,
+:global(html[data-theme="dark"]) .seedMessageError { border-color: #713f36; color: #ffb2a1; background: #321d19; }
+:global(html[data-theme="dark"]) .previousYearNotice,
+:global(html[data-theme="dark"]) .quotaNotice,
+:global(html[data-theme="dark"]) .howToTip { border-color: #665629; color: #e9cf82; background: #2c2818; }
+:global(html[data-theme="dark"]) .quotaNotice strong,
+:global(html[data-theme="dark"]) .quotaCourses b { color: #f0d37d; }
+:global(html[data-theme="dark"]) .quotaCourses span { border-color: #665629; color: #ddca91; background: rgba(255,255,255,.04); }
+:global(html[data-theme="dark"]) .authSuccess,
+:global(html[data-theme="dark"]) .seedPreviewHint,
+:global(html[data-theme="dark"]) .seedMessage,
+:global(html[data-theme="dark"]) .statusCard { border-color: #356d56; color: #b9e6d1; background: #182a22; }
+:global(html[data-theme="dark"]) .statusCard div span { color: #a9beb4; }
+:global(html[data-theme="dark"]) .statusCount { background: var(--surface-raised); }
+:global(html[data-theme="dark"]) .statusConflict,
+:global(html[data-theme="dark"]) .conflictList > div { border-color: #8a4638; color: #ffad9d; background: #321d19; }
+:global(html[data-theme="dark"]) .statusConflict strong,
+:global(html[data-theme="dark"]) .conflictList strong { color: #ff9b88; }
+:global(html[data-theme="dark"]) .statusConflict div span,
+:global(html[data-theme="dark"]) .conflictList small { color: #d7aaa1; }
+:global(html[data-theme="dark"]) .recommendationBox { border-color: #3d6874; background: #18272c; }
+:global(html[data-theme="dark"]) .recommendationHeading,
+:global(html[data-theme="dark"]) .recommendationList article strong,
+:global(html[data-theme="dark"]) .recommendationList article button { color: #86ccdf; }
+:global(html[data-theme="dark"]) .recommendationHeading span,
+:global(html[data-theme="dark"]) .recommendationList article span { color: #a9c1c8; }
+:global(html[data-theme="dark"]) .recommendationList article button { border-color: #477987; background: #1c3036; }
+
+:global(html[data-theme="dark"]) .weekScrollClassic .timelineHeader,
+:global(html[data-theme="dark"]) .weekScrollClassic .dayLabel,
+:global(html[data-theme="dark"]) .weekScrollPeriod .timelineHeader,
+:global(html[data-theme="dark"]) .weekScrollPeriod .dayLabel { background: var(--surface-muted); }
+:global(html[data-theme="dark"]) .weekScrollClassic .timeHeader,
+:global(html[data-theme="dark"]) .weekScrollClassic .dayTrack,
+:global(html[data-theme="dark"]) .weekScrollPeriod,
+:global(html[data-theme="dark"]) .weekScrollPeriod .timelineHeader,
+:global(html[data-theme="dark"]) .weekScrollPeriod .timelineCorner,
+:global(html[data-theme="dark"]) .weekScrollPeriod .dayRow,
+:global(html[data-theme="dark"]) .weekScrollPeriod .dayLabel { border-color: var(--line); }
+:global(html[data-theme="dark"]) .weekScrollClassic .dayTrack { background: repeating-linear-gradient(to right, transparent 0, transparent calc(var(--timeline-hour-width) - 1px), var(--line) calc(var(--timeline-hour-width) - 1px), var(--line) var(--timeline-hour-width)); }
+:global(html[data-theme="dark"]) .weekScrollPeriod .timeLabel,
+:global(html[data-theme="dark"]) .weekScrollPeriod .dayLabel strong { color: var(--ink); }
+:global(html[data-theme="dark"]) .weekScrollClassic .dayLabel small { color: var(--ink); background: var(--soft); }
+
+:global(html[data-theme="dark"]) .calendarDialogHeader,
+:global(html[data-theme="dark"]) .sectionPickerHeader,
+:global(html[data-theme="dark"]) .howToHeader,
+:global(html[data-theme="dark"]) .acknowledgementHeader { border-color: var(--line); background: linear-gradient(135deg, var(--accent-soft), var(--surface-muted)); }
+:global(html[data-theme="dark"]) .calendarTermContext,
+:global(html[data-theme="dark"]) .howToProgress .howToProgressActive,
+:global(html[data-theme="dark"]) .acknowledgementBody p:last-child { color: var(--ink); background: var(--accent-soft); }
+:global(html[data-theme="dark"]) .howToVisual { border-color: var(--line); background: linear-gradient(90deg, rgba(224,91,124,.05) 1px, transparent 1px), linear-gradient(rgba(224,91,124,.05) 1px, transparent 1px), var(--surface-muted); background-size: 20px 20px; }
+:global(html[data-theme="dark"]) .acknowledgementFooter { background: var(--surface-muted); }
+:global(html[data-theme="dark"]) .sectionPickerPopupList button:hover:not(:disabled),
+:global(html[data-theme="dark"]) .sectionPickerPopupList button:focus-visible,
+:global(html[data-theme="dark"]) .customSelectOption:hover { color: var(--ink); background: var(--soft); }
+:global(html[data-theme="dark"]) .customSelectOption { color: var(--ink); }
+:global(html[data-theme="dark"]) .sectionPickerPopupList button:disabled.activeSectionOption,
+:global(html[data-theme="dark"]) .selectedGrid .sectionPicker button:disabled.activeSectionOption,
+:global(html[data-theme="dark"]) .selectedGrid .sectionPicker .activeSectionOption { background: var(--accent-soft); }
+:global(html[data-theme="dark"]) .confirmModalFooter .modalCancelButton {
+  border-color: var(--line);
+  color: var(--ink);
+  background: var(--surface-raised);
+}
+:global(html[data-theme="dark"]) .confirmModalFooter .modalCancelButton:hover {
+  color: var(--ink);
+  background: var(--soft);
+}
+:global(html[data-theme="dark"]) .selectedGrid .sectionPicker button strong,
+:global(html[data-theme="dark"]) .selectedGrid .sectionPicker button { color: var(--ink); }
+:global(html[data-theme="dark"]) .selectedGrid .sectionPicker button span { color: var(--muted); }
+:global(html[data-theme="dark"]) .modalOverlay,
+:global(html[data-theme="dark"]) .sectionPickerOverlay,
+:global(html[data-theme="dark"]) .authOverlay,
+:global(html[data-theme="dark"]) .seedOverlay,
+:global(html[data-theme="dark"]) .howToOverlay,
+:global(html[data-theme="dark"]) .acknowledgementOverlay { background: var(--overlay); }
+
+/* Dark-mode contrast fixes: elements whose base light background or dark
+   text would otherwise be unreadable / a light "island" on the dark surface. */
+:global(html[data-theme="dark"]) .authForgot { border-color: var(--line); color: var(--muted); background: var(--surface-raised); }
+:global(html[data-theme="dark"]) .authForgot:hover { border-color: var(--tu-red); color: var(--tu-red); background: var(--accent-soft); }
+
+:global(html[data-theme="dark"]) .seedSecondary { border-color: var(--line); color: var(--ink); background: var(--surface-raised); }
+
+:global(html[data-theme="dark"]) .seedTabs { background: var(--surface-muted); }
+:global(html[data-theme="dark"]) .seedTabs button { color: var(--muted); }
+:global(html[data-theme="dark"]) .seedTabs .seedTabActive { color: var(--tu-red); background: var(--surface-raised); }
+
+:global(html[data-theme="dark"]) .timeRangeRail::before { background: var(--line); }
+:global(html[data-theme="dark"]) .timeRangeVisual > div:last-child { color: var(--muted); }
+:global(html[data-theme="dark"]) .timeRangeVisual b { color: var(--ink); }
+
+:global(html[data-theme="dark"]) .saveError { color: #ffad9d; }
+
+:global(html[data-theme="dark"]) .removeCourseButton:hover { color: var(--tu-red); background: var(--accent-soft); }
+
+:global(html[data-theme="dark"]) .modalIcon { color: var(--tu-red); background: var(--accent-subtle); box-shadow: 0 4px 12px rgba(0, 0, 0, .4); }
+
+:global(html[data-theme="dark"]) .expandButton { border-color: var(--line); color: var(--muted); background: var(--surface-raised); }
+:global(html[data-theme="dark"]) .expandButton:hover { border-color: var(--tu-red); color: var(--ink); background: var(--soft); }
+
+:global(html[data-theme="dark"]) .detailQuotaYes { color: #e9cf82; }
+:global(html[data-theme="dark"]) .detailQuotaNo { color: var(--success); }
+
+/* The add / "already selected" course button and other nested elements
+   whose own light background or dark text the parent overrides didn't reach. */
+:global(html[data-theme="dark"]) .courseResult > button { border-color: var(--line); color: var(--ink); background: var(--soft); }
+:global(html[data-theme="dark"]) .courseResult > button:disabled { border-color: #356d56; color: #b9e6d1; background: #182a22; }
+
+:global(html[data-theme="dark"]) .searchForm select:disabled { color: var(--muted); background-color: var(--soft); }
+:global(html[data-theme="dark"]) .suggestionBox small { color: var(--muted); }
+
+:global(html[data-theme="dark"]) .yearTabs button:not(.activePlanTab),
+:global(html[data-theme="dark"]) .termTabs button:not(.activeTermTab) { color: var(--muted); }
+:global(html[data-theme="dark"]) .scheduleActions .iconButton { color: #ff9b88; }
+:global(html[data-theme="dark"]) .filterReset:hover:not(:disabled) { background: var(--accent-subtle); }
+
+:global(html[data-theme="dark"]) .timeGridLine { background: var(--line); }
+:global(html[data-theme="dark"]) .weekScrollClassic .timeLabel { color: var(--muted); }
+
+:global(html[data-theme="dark"]) .selectedGrid .sectionPicker button:hover:not(:disabled) { color: var(--ink); background: var(--soft); }
+:global(html[data-theme="dark"]) .howToProgress button > span { background: var(--soft); }
+:global(html[data-theme="dark"]) .acknowledgementFooter button:disabled { background: var(--soft); }
+:global(html[data-theme="dark"]) .recoveryCard .authSuccess span { color: #a9beb4; }
+
+:global(html[data-theme="dark"]) .sectionPicker::-webkit-scrollbar-thumb,
+:global(html[data-theme="dark"]) .customSelectPopup::-webkit-scrollbar-thumb { background-color: #3f3f3f; }
+
+/* The generic dark ".dayFilterList button" rule is more specific than the
+   base active rule, so restore the selected day's highlight in dark mode. */
+:global(html[data-theme="dark"]) .dayFilterList .activeFilterDay { border-color: var(--tu-red); color: white; background: var(--tu-red); }

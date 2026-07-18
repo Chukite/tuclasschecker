@@ -6,11 +6,11 @@ vi.mock("next/headers", () => ({ cookies: headerMocks.cookies }));
 
 import { AdminAuthorizationError, authorizeAdminUser, requireAdmin } from "./admin-auth";
 
-const allowedUser = { $id: "admin-user-id", email: " VY155692@GMAIL.COM ", emailVerification: true };
+const allowedUser = { $id: "admin-user-id", email: " ADMIN@EXAMPLE.COM ", emailVerification: true };
 
 describe("administrator authorization", () => {
   beforeEach(() => {
-    process.env.ADMIN_EMAIL = "vy155692@gmail.com";
+    process.env.ADMIN_EMAIL = "admin@example.com";
     delete process.env.ADMIN_USER_ID;
     vi.restoreAllMocks();
   });

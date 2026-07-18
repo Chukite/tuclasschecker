@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Check, Copy, Heart, Languages, QrCode } from "lucide-react";
 import { DonorShoutouts } from "@/components/SupporterFeedback";
+import ThemeToggle from "@/components/ThemeToggle";
 import { readActiveLocalOwner, scopedStorageKey } from "@/lib/schedule-storage";
 import styles from "./credit.module.css";
 
@@ -109,20 +110,23 @@ export default function CreditPage() {
           <ArrowLeft size={16} />
           <span>{t.back}</span>
         </Link>
-        <button
-          className={styles.languageToggle}
-          onClick={() => {
-            const nextLang = language === "th" ? "en" : "th";
-            setLanguage(nextLang);
-            try {
-              localStorage.setItem(scopedStorageKey("language", readActiveLocalOwner()), nextLang);
-            } catch {}
-          }}
-          type="button"
-        >
-          <Languages size={16} />
-          <span>{language === "th" ? "EN" : "ไทย"}</span>
-        </button>
+        <div className={styles.headerActions}>
+          <ThemeToggle language={language} />
+          <button
+            className={styles.languageToggle}
+            onClick={() => {
+              const nextLang = language === "th" ? "en" : "th";
+              setLanguage(nextLang);
+              try {
+                localStorage.setItem(scopedStorageKey("language", readActiveLocalOwner()), nextLang);
+              } catch {}
+            }}
+            type="button"
+          >
+            <Languages size={16} />
+            <span>{language === "th" ? "EN" : "ไทย"}</span>
+          </button>
+        </div>
       </header>
 
       <main className={styles.main}>

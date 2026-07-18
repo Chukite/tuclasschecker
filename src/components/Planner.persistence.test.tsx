@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AuthUser, CloudSchedule } from "@/lib/appwrite";
 import type { PlannedCourse } from "@/lib/types";
@@ -150,9 +150,9 @@ describe("Planner local-first persistence", () => {
   beforeEach(() => {
     localStorage.clear();
     sessionStorage.clear();
-    sessionStorage.setItem("tu-class-check-acknowledged:guest", "true");
-    sessionStorage.setItem("tu-class-check-acknowledged:account-a", "true");
-    sessionStorage.setItem("tu-class-check-acknowledged:account-b", "true");
+    localStorage.setItem("tu-class-check-acknowledged:guest", "true");
+    localStorage.setItem("tu-class-check-acknowledged:account-a", "true");
+    localStorage.setItem("tu-class-check-acknowledged:account-b", "true");
     appwrite.getCurrentUser.mockReset().mockResolvedValue(null);
     appwrite.loadCloudSchedule.mockReset().mockResolvedValue(null);
     appwrite.saveCloudSchedule.mockReset().mockResolvedValue({ $updatedAt: "2026-07-15T00:00:00.000Z" });
@@ -222,8 +222,8 @@ describe("Planner local-first persistence", () => {
     const labelElements = Array.from(container.querySelectorAll<HTMLElement>('[class*="timeLabel"]'));
     const labels = labelElements.map((label) => label.textContent);
     const seventeenLabel = labelElements.find((label) => label.textContent === "17:00–18:30");
-    const firstClassBlock = screen.getAllByText("17:00–18:30").map((el) => el.closest("div")).find((el) => el?.className.includes("classBlock"));
-    const secondClassBlock = screen.getByText("18:30–21:30").closest("div");
+    const firstClassBlock = screen.getAllByText("17:00–18:30").map((el) => el.closest("button")).find((el) => el?.className.includes("classBlock"));
+    const secondClassBlock = screen.getByText("18:30–21:30").closest("button");
 
     expect(labels).toEqual([
       "08:00–09:30", "09:30–11:00", "11:00–12:30", "12:30–14:00", "14:00–15:30",
@@ -248,8 +248,8 @@ describe("Planner local-first persistence", () => {
 
     const { container } = await renderPlanner();
     const labels = Array.from(container.querySelectorAll<HTMLElement>('[class*="timeLabel"]')).map((label) => label.textContent);
-    const firstClassBlock = screen.getByText("17:00–18:30").closest("div");
-    const lateClassBlock = screen.getByText("21:30–22:30").closest("div");
+    const firstClassBlock = screen.getByText("17:00–18:30").closest("button");
+    const lateClassBlock = screen.getByText("21:30–22:30").closest("button");
 
     expect(labels).toEqual([
       "07:00", "08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00",
@@ -261,6 +261,110 @@ describe("Planner local-first persistence", () => {
     expect(Number.parseFloat(firstClassBlock?.style.width ?? "")).toBeCloseTo((90 / 960) * 100, 4);
     expect(Number.parseFloat(lateClassBlock?.style.left ?? "")).toBeCloseTo((870 / 960) * 100, 4);
     expect(Number.parseFloat(lateClassBlock?.style.width ?? "")).toBeCloseTo((60 / 960) * 100, 4);
+  });
+
+  // Which of these a block actually paints is decided by container queries
+  // against its own size, which jsdom does not evaluate. This pins the content
+  // and the title; the per-size behaviour is checked against a real browser.
+  it("carries the course identity, time, room and section on a class block", async () => {
+    const timetableCourse = {
+      ...fixtures.guestCourse,
+      nameTh: "โครงสร้างข้อมูล",
+      nameEn: "Data Structures",
+      section: "910042",
+      studyTime: "MON 17:00-18:30 SC101",
+    } as PlannedCourse;
+    seedLocal(undefined, [timetableCourse]);
+
+    await renderPlanner();
+    const block = screen.getByText("17:00–18:30").closest("button");
+
+    // seedLocal stores "en", so the block follows the English name.
+    expect(block).toHaveTextContent("GUEST101");
+    expect(block).toHaveTextContent("Data Structures");
+    expect(block).toHaveTextContent("SC101");
+    expect(block).toHaveTextContent("Section 910042");
+    // A block that drops lines still has to hand over everything on hover.
+    expect(block).toHaveAttribute(
+      "title",
+      "GUEST101 Data Structures · 17:00–18:30 · SC101 · Section 910042",
+    );
+  });
+
+  const detailedCourse = {
+    ...fixtures.guestCourse,
+    nameEn: "Data Structures",
+    nameTh: "โครงสร้างข้อมูล",
+    section: "910042",
+    credits: "3",
+    studyTime: "MON 17:00-18:30 SC101",
+    testTime: "MIDTERM 5/10/2569 09:00-12:00 SC1058",
+    campus: "Rangsit Campus",
+    levelName: "Undergraduate",
+    revisionCode: "6601",
+    instructor: "Dr. Somchai",
+    program: "Regular",
+    statusDescription: "Open",
+    courseDetails: "Lists, stacks, queues and graphs.",
+    note: "Requires CS111 first",
+    // Seat fields exist on every course; the detail must never surface them.
+    capacity: 120,
+    enrolled: 118,
+    available: 2,
+  } as PlannedCourse;
+
+  it("opens a course detail from a class block without exposing seats", async () => {
+    seedLocal(undefined, [detailedCourse]);
+    await renderPlanner();
+
+    fireEvent.click(screen.getByRole("button", { name: /^Course details:/ }));
+    const dialog = await screen.findByRole("dialog", { name: "Data Structures" });
+
+    expect(within(dialog).getByText("GUEST101")).toBeInTheDocument();
+    expect(dialog).toHaveTextContent("Section 910042");
+    expect(dialog).toHaveTextContent("17:00–18:30");
+    expect(dialog).toHaveTextContent("SC101");
+    expect(dialog).toHaveTextContent("SC1058");
+    expect(dialog).toHaveTextContent("Rangsit Campus");
+    expect(dialog).toHaveTextContent("Undergraduate");
+    expect(dialog).toHaveTextContent("Dr. Somchai");
+    expect(dialog).toHaveTextContent("Lists, stacks, queues and graphs.");
+    expect(dialog).toHaveTextContent("Requires CS111 first");
+
+    expect(dialog).not.toHaveTextContent("120");
+    expect(dialog).not.toHaveTextContent("118");
+    expect(within(dialog).queryByText(/seat/i)).not.toBeInTheDocument();
+  });
+
+  it("follows the course onto its new section without closing the detail", async () => {
+    const otherSection = {
+      ...detailedCourse,
+      id: "other-section",
+      section: "910043",
+      studyTime: "TUE 09:30-11:00 BC201",
+      instructor: "Dr. Somsri",
+    };
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ courses: [detailedCourse, otherSection] }),
+    }));
+    seedLocal(undefined, [detailedCourse]);
+    await renderPlanner();
+
+    fireEvent.click(screen.getByRole("button", { name: /^Course details:/ }));
+    const dialog = await screen.findByRole("dialog", { name: "Data Structures" });
+    fireEvent.click(within(dialog).getByRole("button", { name: /Change section/ }));
+
+    const sectionDialog = await screen.findByRole("dialog", { name: "Choose a section" });
+    const option = await within(sectionDialog).findByRole("button", { name: /Section 910043/ });
+    fireEvent.click(option);
+
+    // Switching swaps in a row with a different id, so an id-keyed detail would
+    // vanish here instead of following the course.
+    const updated = await screen.findByRole("dialog", { name: "Data Structures" });
+    expect(updated).toHaveTextContent("Section 910043");
+    expect(updated).toHaveTextContent("Dr. Somsri");
+    expect(readLocalCourses().map((course) => course.section)).toEqual(["910043"]);
   });
 
   it("saves guest schedule changes in the guest namespace", async () => {
