@@ -1983,3 +1983,7 @@
 
 :global(html[data-theme="dark"]) .sectionPicker::-webkit-scrollbar-thumb,
 :global(html[data-theme="dark"]) .customSelectPopup::-webkit-scrollbar-thumb { background-color: #3f3f3f; }
+
+/* The generic dark ".dayFilterList button" rule is more specific than the
+   base active rule, so restore the selected day's highlight in dark mode. */
+:global(html[data-theme="dark"]) .dayFilterList .activeFilterDay { border-color: var(--tu-red); color: white; background: var(--tu-red); }
