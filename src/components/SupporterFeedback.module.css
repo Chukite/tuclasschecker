@@ -48,3 +48,7 @@
 :global(html[data-theme="dark"]) .compactRail { border-color: var(--line); }
 :global(html[data-theme="dark"]) .statusSuccess { color: #b9e6d1; background: #182a22; }
 :global(html[data-theme="dark"]) .statusError { color: #ffad9d; background: #321d19; }
+:global(html[data-theme="dark"]) .supporters header small,
+:global(html[data-theme="dark"]) .feedbackIntro > small,
+:global(html[data-theme="dark"]) .compactLead small { color: var(--tu-red); }
+:global(html[data-theme="dark"]) .feedbackModalClose:hover { border-color: var(--tu-red); color: var(--tu-red); }

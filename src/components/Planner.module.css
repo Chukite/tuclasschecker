@@ -568,6 +568,9 @@
   .header { position: relative; }
   .dataBadge { display: none; }
   .hero { grid-template-columns: 1fr; padding-top: 48px; gap: 28px; }
+  /* Scale the hero title with the viewport so its two lines (split on the
+     newline in the copy) never wrap to a third line on smaller screens. */
+  .hero h1 { font-size: clamp(30px, 5.2vw, 42px); }
   .heroNote { max-width: 340px; }
   .workspace { grid-template-columns: 1fr; }
   .searchPanel { position: static; max-height: none; }
@@ -593,7 +596,7 @@
   .seedHeading > span { width: 42px; height: 42px; }
   .seedHeading h2 { font-size: 18px; }
   .hero { padding: 40px 18px 32px; }
-  .hero h1 { font-size: 32px; letter-spacing: -1px; }
+  .hero h1 { font-size: clamp(22px, 6.6vw, 34px); letter-spacing: -1px; }
   .heroNote { display: none; }
   .workspace { padding: 0 12px 52px; }
   .searchPanel, .schedulePanel { border-radius: 14px; padding: 18px; }
@@ -1956,3 +1959,27 @@
 
 :global(html[data-theme="dark"]) .detailQuotaYes { color: #e9cf82; }
 :global(html[data-theme="dark"]) .detailQuotaNo { color: var(--success); }
+
+/* The add / "already selected" course button and other nested elements
+   whose own light background or dark text the parent overrides didn't reach. */
+:global(html[data-theme="dark"]) .courseResult > button { border-color: var(--line); color: var(--ink); background: var(--soft); }
+:global(html[data-theme="dark"]) .courseResult > button:disabled { border-color: #356d56; color: #b9e6d1; background: #182a22; }
+
+:global(html[data-theme="dark"]) .searchForm select:disabled { color: var(--muted); background-color: var(--soft); }
+:global(html[data-theme="dark"]) .suggestionBox small { color: var(--muted); }
+
+:global(html[data-theme="dark"]) .yearTabs button:not(.activePlanTab),
+:global(html[data-theme="dark"]) .termTabs button:not(.activeTermTab) { color: var(--muted); }
+:global(html[data-theme="dark"]) .scheduleActions .iconButton { color: #ff9b88; }
+:global(html[data-theme="dark"]) .filterReset:hover:not(:disabled) { background: var(--accent-subtle); }
+
+:global(html[data-theme="dark"]) .timeGridLine { background: var(--line); }
+:global(html[data-theme="dark"]) .weekScrollClassic .timeLabel { color: var(--muted); }
+
+:global(html[data-theme="dark"]) .selectedGrid .sectionPicker button:hover:not(:disabled) { color: var(--ink); background: var(--soft); }
+:global(html[data-theme="dark"]) .howToProgress button > span { background: var(--soft); }
+:global(html[data-theme="dark"]) .acknowledgementFooter button:disabled { background: var(--soft); }
+:global(html[data-theme="dark"]) .recoveryCard .authSuccess span { color: #a9beb4; }
+
+:global(html[data-theme="dark"]) .sectionPicker::-webkit-scrollbar-thumb,
+:global(html[data-theme="dark"]) .customSelectPopup::-webkit-scrollbar-thumb { background-color: #3f3f3f; }

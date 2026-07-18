@@ -95,3 +95,5 @@ button:disabled { opacity: .55; }
 :global(html[data-theme="dark"]) .recordMeta span { color: var(--muted); }
 :global(html[data-theme="dark"]) .recordMeta .statusTag { color: var(--tu-red); background: var(--accent-soft); }
 :global(html[data-theme="dark"]) .recordActions .dangerButton { color: #ff9b88; }
+:global(html[data-theme="dark"]) .currentSession span { color: #a9beb4; }
+:global(html[data-theme="dark"]) .donorPreview span { color: var(--tu-red); background: var(--accent-soft); }
