@@ -58,10 +58,12 @@
 :global(html[data-liquid-glass="on"]) .supportersCompact,
 :global(html[data-liquid-glass="on"]) .feedbackModal {
   border-color: var(--glass-border);
-  background: linear-gradient(135deg, var(--glass-highlight), transparent 32%), var(--glass-surface);
+  background: var(--glass-panel-background);
   box-shadow: var(--glass-shadow);
-  backdrop-filter: blur(var(--glass-blur)) saturate(160%);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+  outline: 1px solid color-mix(in srgb, var(--glass-border) 62%, transparent);
+  outline-offset: -3px;
+  backdrop-filter: blur(var(--glass-blur)) saturate(185%);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(185%);
 }
 :global(html[data-liquid-glass="on"]) .supporterGrid article,
 :global(html[data-liquid-glass="on"]) .compactRail article,
@@ -70,7 +72,45 @@
 :global(html[data-liquid-glass="on"]) .feedback input,
 :global(html[data-liquid-glass="on"]) .feedbackModalClose {
   border-color: color-mix(in srgb, var(--glass-border) 72%, var(--line));
-  background: var(--glass-control);
-  box-shadow: inset 0 1px 0 var(--glass-highlight);
+  background: var(--glass-control-background);
+  box-shadow: inset 0 2px 0 var(--glass-highlight), 0 8px 20px rgba(61,80,101,.08);
+  backdrop-filter: blur(16px) saturate(165%);
+  -webkit-backdrop-filter: blur(16px) saturate(165%);
 }
 :global(html[data-liquid-glass="on"]) .feedbackModalBackdrop { background: var(--overlay); backdrop-filter: blur(12px) saturate(140%); -webkit-backdrop-filter: blur(12px) saturate(140%); }
+
+:global(html[data-liquid-glass="on"]) .feedbackIntro > div {
+  border: 1px solid rgba(255,215,131,.68);
+  border-left: 4px solid rgba(188,126,25,.78);
+  border-radius: 14px;
+  background: var(--glass-warm-background);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.92), 0 12px 26px rgba(133,92,27,.1);
+  backdrop-filter: blur(18px) saturate(175%);
+  -webkit-backdrop-filter: blur(18px) saturate(175%);
+}
+:global(html[data-liquid-glass="on"]) .categories .activeCategory {
+  border-color: rgba(224,76,130,.58);
+  background: var(--glass-danger-background);
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.9), 0 9px 22px rgba(189,40,94,.12);
+}
+:global(html[data-liquid-glass="on"]) .statusSuccess {
+  border: 1px solid rgba(130,211,179,.62);
+  background: var(--glass-success-background);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.9);
+}
+:global(html[data-liquid-glass="on"]) .statusError {
+  border: 1px solid rgba(234,132,145,.66);
+  background: var(--glass-danger-background);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.9);
+}
+:global(html[data-liquid-glass="on"]) .feedback form > button {
+  border: 1px solid rgba(255,255,255,.72);
+  background: linear-gradient(180deg, #f35b91, var(--tu-red) 58%, #9e0f42);
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.42), inset 0 -3px 0 rgba(78,0,28,.2), 0 12px 26px rgba(200,20,85,.22);
+}
+:global(html[data-liquid-glass="on"]) .supporterGrid span,
+:global(html[data-liquid-glass="on"]) .compactRail b {
+  border: 1px solid rgba(255,255,255,.58);
+  background: var(--glass-danger-background);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.84);
+}

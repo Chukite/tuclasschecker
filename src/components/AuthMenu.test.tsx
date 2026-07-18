@@ -138,6 +138,7 @@ describe("AuthMenu account settings", () => {
     const liquidGlassSwitch = screen.getByRole("switch", { name: "Liquid Glass" });
 
     expect(liquidGlassSwitch).not.toBeChecked();
+    expect(screen.getByText("Beta")).toBeInTheDocument();
     fireEvent.click(liquidGlassSwitch);
 
     expect(onLiquidGlassChange).toHaveBeenCalledWith(true);

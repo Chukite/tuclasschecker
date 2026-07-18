@@ -313,8 +313,7 @@ export default function AuthMenu({
     timetablePeriod: "แบบคาบเรียน 90 นาที",
     liquidGlass: "Liquid Glass",
     liquidGlassHint: "ใช้พื้นผิวกระจกใส แสงสี และขอบนูนแบบภาพตัวอย่าง โดยตารางเรียนยังอ่านชัดเจน",
-    liquidGlassOn: "เปิด",
-    liquidGlassOff: "ปิด",
+    liquidGlassBadge: "Beta",
   } : {
     login: "Log in",
     signup: "Create account",
@@ -348,8 +347,7 @@ export default function AuthMenu({
     timetablePeriod: "90-minute periods",
     liquidGlass: "Liquid Glass",
     liquidGlassHint: "Use translucent, sculpted glass surfaces and colored light while keeping the timetable readable.",
-    liquidGlassOn: "On",
-    liquidGlassOff: "Off",
+    liquidGlassBadge: "Beta",
   };
 
   return (
@@ -424,7 +422,7 @@ export default function AuthMenu({
                     <div>
                       <span className={styles.authToggleTitle}>
                         <strong id="account-liquid-glass">{labels.liquidGlass}</strong>
-                        <b>{liquidGlass ? labels.liquidGlassOn : labels.liquidGlassOff}</b>
+                        <b>{labels.liquidGlassBadge}</b>
                       </span>
                       <small>{labels.liquidGlassHint}</small>
                     </div>

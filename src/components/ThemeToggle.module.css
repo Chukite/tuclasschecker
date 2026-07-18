@@ -24,10 +24,10 @@
 
 :global(html[data-liquid-glass="on"]) .toggle {
   border-color: var(--glass-border);
-  background: linear-gradient(135deg, var(--glass-highlight), transparent 40%), var(--glass-control);
+  background: var(--glass-control-background);
   box-shadow: 0 8px 22px rgba(50,68,77,.13), inset 0 1px 0 rgba(255,255,255,.82), inset 0 -1px 0 rgba(79,97,108,.12);
-  backdrop-filter: blur(14px) saturate(165%);
-  -webkit-backdrop-filter: blur(14px) saturate(165%);
+  backdrop-filter: blur(18px) saturate(175%);
+  -webkit-backdrop-filter: blur(18px) saturate(175%);
 }
 
 :global(html[data-theme="dark"][data-liquid-glass="on"]) .toggle {
