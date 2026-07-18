@@ -39,6 +39,7 @@ import CustomSelect from "@/components/CustomSelect";
 import FeedbackModal from "@/components/FeedbackModal";
 import HowToModal from "@/components/HowToModal";
 import { NotificationBanners, NotificationCenter, usePublicNotifications } from "@/components/PublicNotifications";
+import { ScheduleSkeleton } from "@/components/PlannerSkeleton";
 import ScheduleSeedModal from "@/components/ScheduleSeedModal";
 import ThemeToggle from "@/components/ThemeToggle";
 import { DonorShoutouts } from "@/components/SupporterFeedback";
@@ -1667,7 +1668,7 @@ export default function Planner() {
               <span className={styles.statusCount}>{conflicts.length || activeCourses.length}</span>
             </div>
 
-            {activeCourses.length === 0 ? <div className={styles.emptySchedule}>
+            {!hasLoaded ? <ScheduleSkeleton /> : activeCourses.length === 0 ? <div className={styles.emptySchedule}>
               <div className={styles.emptyCalendar}><CalendarDays size={34} /><span>+</span></div><strong>{t.emptyTitle}</strong><p>{t.emptyHint}</p>
             </div> : <>
               <div className={`${styles.weekScroll} ${isClassicTimetable ? styles.weekScrollClassic : styles.weekScrollPeriod}`} ref={scheduleRef}>
