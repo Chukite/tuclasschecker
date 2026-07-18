@@ -36,6 +36,7 @@ export const DEFAULT_TIMETABLE_STYLE: TimetableStyle = "classic";
 
 export type UserPreferences = Models.Preferences & {
   campusId?: CampusId;
+  liquidGlass?: boolean;
   timetableStyle?: TimetableStyle;
 };
 
@@ -103,6 +104,10 @@ export function readTimetableStyle(user: AuthUser | null): TimetableStyle {
   return user?.prefs?.timetableStyle === "period" ? "period" : DEFAULT_TIMETABLE_STYLE;
 }
 
+export function readLiquidGlassPreference(user: AuthUser | null) {
+  return user?.prefs?.liquidGlass === true;
+}
+
 // Appwrite stores prefs as-is and replaces the whole object, so both savers
 // carry the other keys over. That makes `user` load-bearing: it has to be the
 // freshest copy the app holds, or saving one setting silently drops another.
@@ -120,6 +125,13 @@ export async function saveTimetableStyle(user: AuthUser, timetableStyle: Timetab
   requireConfiguration();
   return account.updatePrefs<UserPreferences>({
     prefs: { ...user.prefs, timetableStyle },
+  });
+}
+
+export async function saveLiquidGlassPreference(user: AuthUser, liquidGlass: boolean) {
+  requireConfiguration();
+  return account.updatePrefs<UserPreferences>({
+    prefs: { ...user.prefs, liquidGlass },
   });
 }
 

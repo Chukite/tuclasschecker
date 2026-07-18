@@ -57,6 +57,15 @@
   --input-bg: #fbfcfb;
   --shadow-color: rgba(25, 35, 31, .12);
   --overlay: rgba(15, 23, 20, .52);
+  --glass-surface: rgba(255, 255, 255, .64);
+  --glass-surface-strong: rgba(255, 255, 255, .78);
+  --glass-control: rgba(255, 255, 255, .56);
+  --glass-reading-surface: rgba(255, 255, 255, .9);
+  --glass-border: rgba(255, 255, 255, .72);
+  --glass-highlight: rgba(255, 255, 255, .58);
+  --glass-shadow: 0 22px 60px rgba(58, 76, 84, .14), inset 0 1px 0 rgba(255, 255, 255, .72);
+  --glass-blur: 22px;
+  --glass-fallback: #f7fafb;
 }
 
 :root[data-theme="dark"] {
@@ -78,6 +87,57 @@
   --input-bg: #0d0d0d;
   --shadow-color: rgba(0, 0, 0, .7);
   --overlay: rgba(0, 0, 0, .82);
+  --glass-surface: rgba(13, 17, 24, .66);
+  --glass-surface-strong: rgba(14, 18, 25, .8);
+  --glass-control: rgba(31, 37, 47, .62);
+  --glass-reading-surface: rgba(10, 13, 18, .9);
+  --glass-border: rgba(255, 255, 255, .14);
+  --glass-highlight: rgba(255, 255, 255, .09);
+  --glass-shadow: 0 24px 70px rgba(0, 0, 0, .48), inset 0 1px 0 rgba(255, 255, 255, .12);
+  --glass-fallback: #11151c;
+}
+
+:root[data-liquid-glass="on"] {
+  --tu-red: #c81455;
+  --tu-red-dark: #96103f;
+  --paper: #e9f0f4;
+  --surface: rgba(255, 255, 255, .58);
+  --line: rgba(92, 111, 121, .2);
+  --soft: rgba(240, 245, 247, .68);
+  --surface-muted: rgba(244, 248, 249, .62);
+  --surface-raised: rgba(255, 255, 255, .74);
+  --input-bg: rgba(255, 255, 255, .58);
+  --shadow-color: rgba(50, 68, 77, .18);
+  --glass-surface: rgba(255, 255, 255, .5);
+  --glass-surface-strong: rgba(255, 255, 255, .67);
+  --glass-control: rgba(255, 255, 255, .48);
+  --glass-reading-surface: rgba(255, 255, 255, .84);
+  --glass-border: rgba(255, 255, 255, .86);
+  --glass-highlight: rgba(255, 255, 255, .76);
+  --glass-shadow: 0 22px 55px rgba(67, 82, 100, .16), 0 5px 14px rgba(80, 94, 113, .08), inset 0 2px 0 rgba(255,255,255,.9), inset 0 -2px 0 rgba(112, 130, 145, .1);
+  --glass-blur: 28px;
+  --glass-fallback: #f5f7fa;
+}
+
+:root[data-theme="dark"][data-liquid-glass="on"] {
+  --tu-red: #f15a88;
+  --tu-red-dark: #ff78a0;
+  --paper: #080c12;
+  --surface: rgba(14, 18, 25, .72);
+  --line: rgba(255, 255, 255, .14);
+  --soft: rgba(31, 37, 47, .62);
+  --surface-muted: rgba(25, 30, 39, .68);
+  --surface-raised: rgba(16, 20, 28, .82);
+  --input-bg: rgba(20, 25, 34, .72);
+  --shadow-color: rgba(0, 0, 0, .68);
+  --glass-surface: rgba(13, 17, 24, .68);
+  --glass-surface-strong: rgba(14, 18, 25, .82);
+  --glass-control: rgba(31, 37, 47, .68);
+  --glass-reading-surface: rgba(10, 13, 18, .92);
+  --glass-border: rgba(255, 255, 255, .18);
+  --glass-highlight: rgba(255, 255, 255, .1);
+  --glass-shadow: 0 24px 70px rgba(0, 0, 0, .5), inset 0 2px 0 rgba(255, 255, 255, .14), inset 0 -2px 0 rgba(0, 0, 0, .22);
+  --glass-fallback: #11151c;
 }
 
 * { box-sizing: border-box; }
@@ -89,6 +149,22 @@ body {
   font-family: "Noto Sans Thai", Tahoma, Arial, sans-serif;
   font-weight: 400;
   -webkit-font-smoothing: antialiased;
+}
+html[data-liquid-glass="on"] body {
+  min-height: 100dvh;
+  background:
+    radial-gradient(circle at 7% 12%, rgba(220, 67, 123, .15), transparent 27rem),
+    radial-gradient(circle at 88% 10%, rgba(91, 157, 221, .18), transparent 31rem),
+    radial-gradient(circle at 68% 68%, rgba(102, 190, 163, .12), transparent 35rem),
+    linear-gradient(145deg, #f8f7fa 0%, #eef3f8 48%, #fff7fa 100%);
+  background-attachment: fixed;
+}
+html[data-theme="dark"][data-liquid-glass="on"] body {
+  background:
+    radial-gradient(circle at 10% 14%, rgba(197, 43, 82, .26), transparent 30rem),
+    radial-gradient(circle at 88% 12%, rgba(33, 131, 164, .22), transparent 32rem),
+    radial-gradient(circle at 68% 72%, rgba(49, 120, 91, .14), transparent 34rem),
+    linear-gradient(145deg, #080c12 0%, #0d141d 48%, #160d13 100%);
 }
 html[data-theme="dark"] { background: var(--paper); }
 html[data-theme="dark"] body { color-scheme: dark; }
@@ -104,4 +180,12 @@ a { color: inherit; text-decoration: none; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root[data-liquid-glass="on"] {
+    --glass-surface: var(--glass-fallback);
+    --glass-surface-strong: var(--glass-fallback);
+    --glass-control: var(--surface-muted);
+  }
 }

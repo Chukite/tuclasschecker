@@ -12,3 +12,13 @@
 
 :global(html[data-theme="dark"]) .card { background: var(--surface); box-shadow: 0 18px 52px var(--shadow-color); }
 :global(html[data-theme="dark"]) .actions button { color: var(--tu-red); background: var(--surface); }
+
+:global(html[data-liquid-glass="on"]) .shell { background: transparent; }
+:global(html[data-liquid-glass="on"]) .card {
+  border-color: var(--glass-border);
+  background: linear-gradient(135deg, var(--glass-highlight), transparent 32%), var(--glass-surface);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+}
+:global(html[data-liquid-glass="on"]) .actions button { border-color: var(--glass-border); background: var(--glass-control); }

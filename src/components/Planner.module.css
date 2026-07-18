@@ -59,6 +59,18 @@
 .authSettingHeading { display: flex; align-items: center; gap: 6px; color: #59635f; }
 .authSettingHeading label { font-size: 11px; font-weight: 750; }
 .authSettings small { color: var(--muted); font-size: 10px; line-height: 1.55; }
+.authToggleRow { margin-top: 4px; padding-top: 12px; border-top: 1px solid var(--line); display: grid; grid-template-columns: 34px minmax(0, 1fr) 54px; align-items: center; gap: 9px; }
+.authToggleIcon { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; color: #176b86; background: #e4f5fa; }
+.authToggleRow > div { min-width: 0; display: grid; gap: 3px; }
+.authToggleTitle { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.authToggleTitle strong { color: var(--ink); font-size: 11px; }
+.authToggleTitle b { padding: 2px 6px; border-radius: 99px; color: var(--muted); background: var(--surface-raised); font-size: 8px; }
+.authSwitchControl { width: 54px; height: 44px; padding: 6px 4px; position: relative; border: 0; border-radius: 999px; display: flex; align-items: center; background: transparent; }
+.authSwitchControl::before { content: ""; width: 46px; height: 28px; position: absolute; border: 1px solid color-mix(in srgb, var(--muted) 35%, transparent); border-radius: 999px; background: color-mix(in srgb, var(--muted) 24%, var(--surface-raised)); transition: border-color .2s ease, background-color .2s ease, box-shadow .2s ease; }
+.authSwitchControl > span { width: 22px; height: 22px; position: relative; z-index: 1; border-radius: 50%; background: white; box-shadow: 0 2px 7px rgba(18,28,24,.2); transform: translateX(0); transition: transform .22s cubic-bezier(.16,1,.3,1); }
+.authSwitchControlOn::before { border-color: var(--tu-red); background: var(--tu-red); box-shadow: 0 4px 15px rgba(166,29,63,.22); }
+.authSwitchControlOn > span { transform: translateX(18px); }
+.authSwitchControl:disabled { opacity: .55; }
 .authError { padding: 10px 11px; border: 1px solid #edc2b9; border-radius: 9px; color: #963d2c; background: #fff3f0; font-size: 10px; line-height: 1.45; }
 .authSuccess { padding: 12px; border: 1px solid #b9dbcc; border-radius: 9px; color: #225f49; background: #eff8f3; font-size: 10px; line-height: 1.55; }
 .recoveryCard .authSuccess { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 3px 8px; }
@@ -1832,6 +1844,7 @@
 :global(html[data-theme="dark"]) .seedPanel label,
 :global(html[data-theme="dark"]) .authForm label,
 :global(html[data-theme="dark"]) .authSettingHeading,
+:global(html[data-theme="dark"]) .authToggleTitle strong,
 :global(html[data-theme="dark"]) .calendarDateFields label,
 :global(html[data-theme="dark"]) .detailBody h4,
 :global(html[data-theme="dark"]) .detailProse,
@@ -1987,3 +2000,233 @@
 /* The generic dark ".dayFilterList button" rule is more specific than the
    base active rule, so restore the selected day's highlight in dark mode. */
 :global(html[data-theme="dark"]) .dayFilterList .activeFilterDay { border-color: var(--tu-red); color: white; background: var(--tu-red); }
+:global(html[data-theme="dark"]) .authToggleIcon { color: #8bd8ec; background: #17303a; }
+
+/* Liquid Glass is deliberately opt-in. The TU crimson and timetable mint
+   become light wells behind the existing planner structure, while the actual
+   schedule keeps a stronger reading surface for dense course information. */
+:global(html[data-liquid-glass="on"]) .appShell {
+  position: relative;
+  isolation: isolate;
+  background: transparent;
+}
+
+:global(html[data-liquid-glass="on"]) .header {
+  width: calc(100% - 32px);
+  margin: 12px 16px 0;
+  top: 12px;
+  border-radius: 28px;
+  border-color: var(--glass-border);
+  background: linear-gradient(105deg, var(--glass-highlight), transparent 35%), var(--glass-surface-strong);
+  box-shadow: 0 14px 36px rgba(65,82,101,.13), inset 0 2px 0 rgba(255,255,255,.92), inset 0 -2px 0 rgba(98,117,132,.09);
+  backdrop-filter: blur(28px) saturate(165%);
+  -webkit-backdrop-filter: blur(28px) saturate(165%);
+}
+
+:global(html[data-liquid-glass="on"]) .brandMark,
+:global(html[data-liquid-glass="on"]) .step,
+:global(html[data-liquid-glass="on"]) .searchFilterHeading > span,
+:global(html[data-liquid-glass="on"]) .footerMark {
+  background: linear-gradient(160deg, #ec3b7a, var(--tu-red) 62%, #910d3d);
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.38), inset 0 -3px 0 rgba(75,0,28,.2), 0 8px 18px rgba(200,20,85,.22);
+}
+
+:global(html[data-liquid-glass="on"]) .searchPanel,
+:global(html[data-liquid-glass="on"]) .schedulePanel,
+:global(html[data-liquid-glass="on"]) .authDialog,
+:global(html[data-liquid-glass="on"]) .seedDialog,
+:global(html[data-liquid-glass="on"]) .calendarDialog,
+:global(html[data-liquid-glass="on"]) .howToDialog,
+:global(html[data-liquid-glass="on"]) .acknowledgementDialog,
+:global(html[data-liquid-glass="on"]) .modalContent,
+:global(html[data-liquid-glass="on"]) .sectionPickerDialog {
+  border-color: var(--glass-border);
+  border-radius: 30px;
+  background: linear-gradient(135deg, var(--glass-highlight), transparent 31%), var(--glass-surface);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+}
+
+:global(html[data-liquid-glass="on"]) .searchPanel { scrollbar-width: thin; scrollbar-color: rgba(98,117,132,.28) transparent; }
+:global(html[data-liquid-glass="on"]) .searchPanel::-webkit-scrollbar { width: 7px; }
+:global(html[data-liquid-glass="on"]) .searchPanel::-webkit-scrollbar-track { background: transparent; }
+:global(html[data-liquid-glass="on"]) .searchPanel::-webkit-scrollbar-thumb { border: 2px solid transparent; border-radius: 99px; background: rgba(98,117,132,.28); background-clip: padding-box; }
+
+:global(html[data-liquid-glass="on"]) .heroNote {
+  overflow: hidden;
+  border: 1px solid var(--glass-border);
+  border-left: 1px solid var(--glass-border);
+  border-radius: 30px 30px 30px 9px;
+  background:
+    radial-gradient(circle at 10% 10%, rgba(200, 63, 99, .3), transparent 44%),
+    radial-gradient(circle at 92% 88%, rgba(45, 161, 188, .28), transparent 47%),
+    var(--glass-surface-strong);
+  box-shadow: 0 24px 55px rgba(72,88,108,.16), inset 0 2px 0 rgba(255,255,255,.94), inset 0 -2px 0 rgba(101,121,140,.1);
+  transform: rotate(.6deg);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+}
+
+:global(html[data-liquid-glass="on"]) .heroLine { background: linear-gradient(90deg, rgba(166,29,63,.62), rgba(45,161,188,.62)); }
+
+:global(html[data-liquid-glass="on"]) .creditLink,
+:global(html[data-liquid-glass="on"]) .helpButton,
+:global(html[data-liquid-glass="on"]) .authTrigger,
+:global(html[data-liquid-glass="on"]) .languageToggle,
+:global(html[data-liquid-glass="on"]) .scheduleActions button,
+:global(html[data-liquid-glass="on"]) .suggestions button,
+:global(html[data-liquid-glass="on"]) .dayFilterList button,
+:global(html[data-liquid-glass="on"]) .termTabs,
+:global(html[data-liquid-glass="on"]) .creditSummary > div,
+:global(html[data-liquid-glass="on"]) .courseResult,
+:global(html[data-liquid-glass="on"]) .recommendationList article,
+:global(html[data-liquid-glass="on"]) .selectedGrid article,
+:global(html[data-liquid-glass="on"]) .sectionPicker,
+:global(html[data-liquid-glass="on"]) .customSelectPopup {
+  border-color: var(--glass-border);
+  border-radius: 14px;
+  background: var(--glass-control);
+  box-shadow: 0 8px 22px rgba(67,82,100,.09), inset 0 2px 0 rgba(255,255,255,.9), inset 0 -1px 0 rgba(99,117,132,.1);
+  backdrop-filter: blur(14px) saturate(145%);
+  -webkit-backdrop-filter: blur(14px) saturate(145%);
+}
+
+:global(html[data-liquid-glass="on"]) .searchInputWrap,
+:global(html[data-liquid-glass="on"]) .searchForm select,
+:global(html[data-liquid-glass="on"]) .campusFilterSelect,
+:global(html[data-liquid-glass="on"]) .levelFilterSelect,
+:global(html[data-liquid-glass="on"]) .timeFilterInputs select,
+:global(html[data-liquid-glass="on"]) .customSelectTrigger,
+:global(html[data-liquid-glass="on"]) .authForm input,
+:global(html[data-liquid-glass="on"]) .calendarDateFields input,
+:global(html[data-liquid-glass="on"]) .seedPanel textarea {
+  border-color: color-mix(in srgb, var(--glass-border) 70%, var(--line));
+  background-color: var(--glass-control);
+  box-shadow: 0 7px 18px rgba(67,82,100,.08), inset 0 2px 0 rgba(255,255,255,.88), inset 0 -1px 0 rgba(99,117,132,.1);
+}
+
+:global(html[data-liquid-glass="on"]) .searchButton,
+:global(html[data-liquid-glass="on"]) .yearTabs .activePlanTab,
+:global(html[data-liquid-glass="on"]) .dayFilterList .activeFilterDay {
+  border-color: rgba(255,255,255,.72);
+  background: linear-gradient(180deg, #ef4a86, var(--tu-red) 58%, #a90e47);
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.42), inset 0 -3px 0 rgba(78,0,28,.22), 0 9px 20px rgba(200,20,85,.24);
+}
+
+:global(html[data-liquid-glass="on"]) .termTabs .activeTermTab {
+  color: var(--tu-red);
+  background: rgba(255,229,239,.62);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 6px 15px rgba(200,20,85,.12);
+}
+
+:global(html[data-liquid-glass="on"]) .suggestionBox,
+:global(html[data-liquid-glass="on"]) .centerPanel {
+  border-color: var(--glass-border);
+  background: var(--glass-surface-strong);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+}
+
+:global(html[data-liquid-glass="on"]) .suggestionBox > button { background: transparent; }
+:global(html[data-liquid-glass="on"]) .suggestionBox > button:hover,
+:global(html[data-liquid-glass="on"]) .suggestionBox > button:focus-visible,
+:global(html[data-liquid-glass="on"]) .customSelectOption:hover { background: var(--glass-control); }
+
+:global(html[data-liquid-glass="on"]) .planControls,
+:global(html[data-liquid-glass="on"]) .searchFilters,
+:global(html[data-liquid-glass="on"]) .authSettings,
+:global(html[data-liquid-glass="on"]) .howToProgress {
+  border-color: color-mix(in srgb, var(--glass-border) 72%, var(--line));
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--glass-control) 82%, transparent);
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.82), inset 0 -1px 0 rgba(99,117,132,.09), 0 9px 22px rgba(67,82,100,.06);
+}
+
+:global(html[data-liquid-glass="on"]) .authToggleRow { border-color: color-mix(in srgb, var(--glass-border) 56%, var(--line)); }
+:global(html[data-liquid-glass="on"]) .authToggleIcon,
+:global(html[data-liquid-glass="on"]) .authToggleTitle b { box-shadow: inset 0 1px 0 var(--glass-highlight), 0 6px 16px rgba(50,68,77,.08); }
+
+:global(html[data-liquid-glass="on"]) .weekScrollClassic,
+:global(html[data-liquid-glass="on"]) .weekScrollPeriod {
+  border-color: color-mix(in srgb, var(--glass-border) 56%, var(--line));
+  background: var(--glass-reading-surface);
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
+}
+
+:global(html[data-liquid-glass="on"]) .weekScrollClassic .timelineHeader,
+:global(html[data-liquid-glass="on"]) .weekScrollClassic .dayLabel,
+:global(html[data-liquid-glass="on"]) .weekScrollPeriod .timelineHeader,
+:global(html[data-liquid-glass="on"]) .weekScrollPeriod .dayLabel { background: color-mix(in srgb, var(--glass-reading-surface) 88%, var(--soft)); }
+
+:global(html[data-liquid-glass="on"]) .footer { border-color: color-mix(in srgb, var(--glass-border) 58%, var(--line)); }
+
+:global(html[data-theme="dark"][data-liquid-glass="on"]) .heroNote {
+  color: var(--muted);
+  border-color: var(--glass-border);
+  background:
+    radial-gradient(circle at 10% 10%, rgba(219, 69, 108, .26), transparent 44%),
+    radial-gradient(circle at 92% 88%, rgba(45, 143, 174, .22), transparent 47%),
+    var(--glass-surface-strong);
+  box-shadow: var(--glass-shadow);
+}
+
+:global(html[data-theme="dark"][data-liquid-glass="on"]) .header,
+:global(html[data-theme="dark"][data-liquid-glass="on"]) .creditLink,
+:global(html[data-theme="dark"][data-liquid-glass="on"]) .helpButton,
+:global(html[data-theme="dark"][data-liquid-glass="on"]) .authTrigger,
+:global(html[data-theme="dark"][data-liquid-glass="on"]) .languageToggle,
+:global(html[data-theme="dark"][data-liquid-glass="on"]) .scheduleActions button,
+:global(html[data-theme="dark"][data-liquid-glass="on"]) .suggestions button,
+:global(html[data-theme="dark"][data-liquid-glass="on"]) .dayFilterList button,
+:global(html[data-theme="dark"][data-liquid-glass="on"]) .termTabs,
+:global(html[data-theme="dark"][data-liquid-glass="on"]) .creditSummary > div,
+:global(html[data-theme="dark"][data-liquid-glass="on"]) .courseResult,
+:global(html[data-theme="dark"][data-liquid-glass="on"]) .customSelectPopup {
+  box-shadow: 0 12px 30px rgba(0,0,0,.24), inset 0 1px 0 rgba(255,255,255,.13), inset 0 -1px 0 rgba(0,0,0,.22);
+}
+
+:global(html[data-theme="dark"][data-liquid-glass="on"]) .searchInputWrap,
+:global(html[data-theme="dark"][data-liquid-glass="on"]) .searchForm select,
+:global(html[data-theme="dark"][data-liquid-glass="on"]) .campusFilterSelect,
+:global(html[data-theme="dark"][data-liquid-glass="on"]) .levelFilterSelect,
+:global(html[data-theme="dark"][data-liquid-glass="on"]) .timeFilterInputs select,
+:global(html[data-theme="dark"][data-liquid-glass="on"]) .customSelectTrigger,
+:global(html[data-theme="dark"][data-liquid-glass="on"]) .authForm input,
+:global(html[data-theme="dark"][data-liquid-glass="on"]) .calendarDateFields input,
+:global(html[data-theme="dark"][data-liquid-glass="on"]) .seedPanel textarea {
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.11), 0 7px 18px rgba(0,0,0,.12);
+}
+
+@media (max-width: 590px) {
+  :global(html[data-liquid-glass="on"]) .header { width: calc(100% - 20px); height: 62px; margin: 10px 10px 0; padding-inline: 10px; top: 10px; border-radius: 22px; }
+  :global(html[data-liquid-glass="on"]) .searchPanel,
+  :global(html[data-liquid-glass="on"]) .schedulePanel { border-radius: 24px; }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :global(html[data-liquid-glass="on"]) .header,
+  :global(html[data-liquid-glass="on"]) .searchPanel,
+  :global(html[data-liquid-glass="on"]) .schedulePanel,
+  :global(html[data-liquid-glass="on"]) .authDialog,
+  :global(html[data-liquid-glass="on"]) .seedDialog,
+  :global(html[data-liquid-glass="on"]) .calendarDialog,
+  :global(html[data-liquid-glass="on"]) .howToDialog,
+  :global(html[data-liquid-glass="on"]) .acknowledgementDialog,
+  :global(html[data-liquid-glass="on"]) .modalContent,
+  :global(html[data-liquid-glass="on"]) .sectionPickerDialog { background: var(--glass-fallback); }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :global(html[data-liquid-glass="on"]) .header,
+  :global(html[data-liquid-glass="on"]) .searchPanel,
+  :global(html[data-liquid-glass="on"]) .schedulePanel,
+  :global(html[data-liquid-glass="on"]) .authDialog,
+  :global(html[data-liquid-glass="on"]) .seedDialog,
+  :global(html[data-liquid-glass="on"]) .calendarDialog,
+  :global(html[data-liquid-glass="on"]) .howToDialog,
+  :global(html[data-liquid-glass="on"]) .acknowledgementDialog,
+  :global(html[data-liquid-glass="on"]) .modalContent,
+  :global(html[data-liquid-glass="on"]) .sectionPickerDialog { background: var(--glass-fallback); backdrop-filter: none; -webkit-backdrop-filter: none; }
+}

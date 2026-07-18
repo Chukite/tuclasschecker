@@ -2,7 +2,7 @@
 
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { CalendarRange, Cloud, LoaderCircle, LogIn, LogOut, Mail, MapPin, UserRound, X } from "lucide-react";
+import { CalendarRange, Cloud, LoaderCircle, LogIn, LogOut, Mail, MapPin, Sparkles, UserRound, X } from "lucide-react";
 import CustomSelect from "@/components/CustomSelect";
 import {
   getPasswordRecoveryErrorKind,
@@ -10,6 +10,7 @@ import {
   MIN_PASSWORD_LENGTH,
   requestPasswordRecovery,
   saveCampusPreference,
+  saveLiquidGlassPreference,
   saveTimetableStyle,
   signIn,
   signOut,
@@ -25,10 +26,12 @@ type AuthMenuProps = {
   language: Language;
   user: AuthUser | null;
   campusId: CampusId | null;
+  liquidGlass: boolean;
   timetableStyle: TimetableStyle;
   isLoading: boolean;
   onAuthenticated: (user: AuthUser) => Promise<void>;
   onCampusChange: (campusId: CampusId | null) => void;
+  onLiquidGlassChange: (enabled: boolean) => void;
   onTimetableStyleChange: (style: TimetableStyle) => void;
   /**
    * Every prefs write replaces the whole object, so each saver rebuilds it from
@@ -43,10 +46,12 @@ export default function AuthMenu({
   language,
   user,
   campusId,
+  liquidGlass,
   timetableStyle,
   isLoading,
   onAuthenticated,
   onCampusChange,
+  onLiquidGlassChange,
   onTimetableStyleChange,
   onUserUpdated,
   onSignedOut,
@@ -226,6 +231,24 @@ export default function AuthMenu({
     }
   }
 
+  async function changeLiquidGlass() {
+    if (!user || isSavingSetting) return;
+
+    const nextLiquidGlass = !liquidGlass;
+    setSettingError("");
+    setIsSavingSetting(true);
+    onLiquidGlassChange(nextLiquidGlass);
+    try {
+      onUserUpdated(await saveLiquidGlassPreference(user, nextLiquidGlass));
+    } catch (appearanceSaveError) {
+      console.error("Failed to save the Liquid Glass preference:", appearanceSaveError);
+      onLiquidGlassChange(liquidGlass);
+      setSettingError(saveFailedMessage);
+    } finally {
+      setIsSavingSetting(false);
+    }
+  }
+
   function showLogin() {
     setMode("login");
     setError("");
@@ -288,6 +311,10 @@ export default function AuthMenu({
     timetableHint: "เลือกว่าจะให้ตารางแบ่งคอลัมน์ตามชั่วโมง หรือตามคาบเรียน 90 นาทีของ มธ.",
     timetableClassic: "แบบรายชั่วโมง",
     timetablePeriod: "แบบคาบเรียน 90 นาที",
+    liquidGlass: "Liquid Glass",
+    liquidGlassHint: "ใช้พื้นผิวกระจกใส แสงสี และขอบนูนแบบภาพตัวอย่าง โดยตารางเรียนยังอ่านชัดเจน",
+    liquidGlassOn: "เปิด",
+    liquidGlassOff: "ปิด",
   } : {
     login: "Log in",
     signup: "Create account",
@@ -319,6 +346,10 @@ export default function AuthMenu({
     timetableHint: "Choose whether the timetable splits into hourly columns or Thammasat's 90-minute periods.",
     timetableClassic: "Hourly columns",
     timetablePeriod: "90-minute periods",
+    liquidGlass: "Liquid Glass",
+    liquidGlassHint: "Use translucent, sculpted glass surfaces and colored light while keeping the timetable readable.",
+    liquidGlassOn: "On",
+    liquidGlassOff: "Off",
   };
 
   return (
@@ -387,6 +418,28 @@ export default function AuthMenu({
                     value={timetableStyle}
                   />
                   <small>{labels.timetableHint}</small>
+
+                  <div className={styles.authToggleRow}>
+                    <span className={styles.authToggleIcon}><Sparkles size={15} /></span>
+                    <div>
+                      <span className={styles.authToggleTitle}>
+                        <strong id="account-liquid-glass">{labels.liquidGlass}</strong>
+                        <b>{liquidGlass ? labels.liquidGlassOn : labels.liquidGlassOff}</b>
+                      </span>
+                      <small>{labels.liquidGlassHint}</small>
+                    </div>
+                    <button
+                      aria-checked={liquidGlass}
+                      aria-labelledby="account-liquid-glass"
+                      className={`${styles.authSwitchControl} ${liquidGlass ? styles.authSwitchControlOn : ""}`}
+                      disabled={isSavingSetting}
+                      onClick={() => void changeLiquidGlass()}
+                      role="switch"
+                      type="button"
+                    >
+                      <span aria-hidden="true" />
+                    </button>
+                  </div>
 
                   {settingError && <div aria-live="assertive" className={styles.authError} role="alert">{settingError}</div>}
                 </section>

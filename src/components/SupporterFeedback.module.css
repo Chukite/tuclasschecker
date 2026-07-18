@@ -52,3 +52,25 @@
 :global(html[data-theme="dark"]) .feedbackIntro > small,
 :global(html[data-theme="dark"]) .compactLead small { color: var(--tu-red); }
 :global(html[data-theme="dark"]) .feedbackModalClose:hover { border-color: var(--tu-red); color: var(--tu-red); }
+
+:global(html[data-liquid-glass="on"]) .supporters,
+:global(html[data-liquid-glass="on"]) .feedback,
+:global(html[data-liquid-glass="on"]) .supportersCompact,
+:global(html[data-liquid-glass="on"]) .feedbackModal {
+  border-color: var(--glass-border);
+  background: linear-gradient(135deg, var(--glass-highlight), transparent 32%), var(--glass-surface);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+}
+:global(html[data-liquid-glass="on"]) .supporterGrid article,
+:global(html[data-liquid-glass="on"]) .compactRail article,
+:global(html[data-liquid-glass="on"]) .categories label,
+:global(html[data-liquid-glass="on"]) .feedback textarea,
+:global(html[data-liquid-glass="on"]) .feedback input,
+:global(html[data-liquid-glass="on"]) .feedbackModalClose {
+  border-color: color-mix(in srgb, var(--glass-border) 72%, var(--line));
+  background: var(--glass-control);
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
+}
+:global(html[data-liquid-glass="on"]) .feedbackModalBackdrop { background: var(--overlay); backdrop-filter: blur(12px) saturate(140%); -webkit-backdrop-filter: blur(12px) saturate(140%); }

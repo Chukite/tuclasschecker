@@ -219,3 +219,14 @@
 :global(html[data-theme="dark"]) .card { border-color: var(--line); background: rgba(10,10,10,.96); box-shadow: 12px 14px 0 #000, 0 24px 70px var(--shadow-color); }
 :global(html[data-theme="dark"]) .routeCode { border-color: var(--line); color: var(--muted); }
 :global(html[data-theme="dark"]) .card p { color: var(--muted); }
+
+:global(html[data-liquid-glass="on"]) .page { background: transparent; }
+:global(html[data-liquid-glass="on"]) .card {
+  border-color: var(--glass-border);
+  border-radius: 28px 28px 28px 9px;
+  background: linear-gradient(135deg, var(--glass-highlight), transparent 32%), var(--glass-surface);
+  box-shadow: var(--glass-shadow);
+  transform: rotate(-.2deg);
+  backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+}
