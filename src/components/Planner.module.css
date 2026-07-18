@@ -1791,10 +1791,13 @@
 :global(html[data-theme="dark"]) .authForm input,
 :global(html[data-theme="dark"]) .seedPanel textarea,
 :global(html[data-theme="dark"]) .searchForm select,
+:global(html[data-theme="dark"]) .campusFilterSelect,
+:global(html[data-theme="dark"]) .levelFilterSelect,
+:global(html[data-theme="dark"]) .timeFilterInputs select,
 :global(html[data-theme="dark"]) .searchInputWrap,
 :global(html[data-theme="dark"]) .calendarDateFields input,
-:global(html[data-theme="dark"]) .customSelectTrigger { border-color: var(--line); color: var(--ink); background: var(--input-bg); }
-:global(html[data-theme="dark"]) .customSelectTrigger:disabled { background: var(--soft); }
+:global(html[data-theme="dark"]) .customSelectTrigger { border-color: var(--line); color: var(--ink); background-color: var(--input-bg); }
+:global(html[data-theme="dark"]) .customSelectTrigger:disabled { background-color: var(--soft); }
 
 :global(html[data-theme="dark"]) .suggestionBox,
 :global(html[data-theme="dark"]) .suggestionBox > button,
@@ -1926,3 +1929,30 @@
 :global(html[data-theme="dark"]) .seedOverlay,
 :global(html[data-theme="dark"]) .howToOverlay,
 :global(html[data-theme="dark"]) .acknowledgementOverlay { background: var(--overlay); }
+
+/* Dark-mode contrast fixes: elements whose base light background or dark
+   text would otherwise be unreadable / a light "island" on the dark surface. */
+:global(html[data-theme="dark"]) .authForgot { border-color: var(--line); color: var(--muted); background: var(--surface-raised); }
+:global(html[data-theme="dark"]) .authForgot:hover { border-color: var(--tu-red); color: var(--tu-red); background: var(--accent-soft); }
+
+:global(html[data-theme="dark"]) .seedSecondary { border-color: var(--line); color: var(--ink); background: var(--surface-raised); }
+
+:global(html[data-theme="dark"]) .seedTabs { background: var(--surface-muted); }
+:global(html[data-theme="dark"]) .seedTabs button { color: var(--muted); }
+:global(html[data-theme="dark"]) .seedTabs .seedTabActive { color: var(--tu-red); background: var(--surface-raised); }
+
+:global(html[data-theme="dark"]) .timeRangeRail::before { background: var(--line); }
+:global(html[data-theme="dark"]) .timeRangeVisual > div:last-child { color: var(--muted); }
+:global(html[data-theme="dark"]) .timeRangeVisual b { color: var(--ink); }
+
+:global(html[data-theme="dark"]) .saveError { color: #ffad9d; }
+
+:global(html[data-theme="dark"]) .removeCourseButton:hover { color: var(--tu-red); background: var(--accent-soft); }
+
+:global(html[data-theme="dark"]) .modalIcon { color: var(--tu-red); background: var(--accent-subtle); box-shadow: 0 4px 12px rgba(0, 0, 0, .4); }
+
+:global(html[data-theme="dark"]) .expandButton { border-color: var(--line); color: var(--muted); background: var(--surface-raised); }
+:global(html[data-theme="dark"]) .expandButton:hover { border-color: var(--tu-red); color: var(--ink); background: var(--soft); }
+
+:global(html[data-theme="dark"]) .detailQuotaYes { color: #e9cf82; }
+:global(html[data-theme="dark"]) .detailQuotaNo { color: var(--success); }

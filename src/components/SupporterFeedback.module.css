@@ -46,3 +46,5 @@
 :global(html[data-theme="dark"]) .feedbackModal { background: var(--paper); box-shadow: 0 28px 90px rgba(0,0,0,.45); }
 :global(html[data-theme="dark"]) .feedbackModalClose { border-color: var(--line); color: var(--muted); background: var(--surface-raised); }
 :global(html[data-theme="dark"]) .compactRail { border-color: var(--line); }
+:global(html[data-theme="dark"]) .statusSuccess { color: #b9e6d1; background: #182a22; }
+:global(html[data-theme="dark"]) .statusError { color: #ffad9d; background: #321d19; }

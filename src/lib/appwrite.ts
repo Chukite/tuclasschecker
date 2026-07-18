@@ -19,7 +19,7 @@ const scheduleTableId = process.env.NEXT_PUBLIC_APPWRITE_SCHEDULE_TABLE_ID || "u
 const client = new Client();
 
 export const isAppwriteConfigured = Boolean(endpoint && projectId);
-export const MIN_PASSWORD_LENGTH = 12;
+export const MIN_PASSWORD_LENGTH = 8;
 
 if (endpoint && projectId) {
   client.setEndpoint(endpoint).setProject(projectId);

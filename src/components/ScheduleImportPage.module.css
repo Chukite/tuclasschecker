@@ -234,3 +234,4 @@
 :global(html[data-theme="dark"]) .errorCard { border-color: #713f36; background: #241918; }
 :global(html[data-theme="dark"]) .successCard { border-color: #356d56; background: #17251e; }
 :global(html[data-theme="dark"]) .progressBlock progress::-webkit-progress-bar { background: var(--soft); }
+:global(html[data-theme="dark"]) .progressBlock span { color: var(--muted); }

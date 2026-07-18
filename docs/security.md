@@ -37,7 +37,7 @@ The application also sends MIME-sniffing, clickjacking, referrer, HSTS, opener-i
 - Use only HTTPS callback and site URLs registered as Appwrite Web platforms.
 - Set `ADMIN_USER_ID` as well as `ADMIN_EMAIL` for the administrator.
 - Set a random `FEEDBACK_RATE_LIMIT_SECRET`; do not reuse the Appwrite project ID.
-- Keep Appwrite password minimum length at 12 or higher and enable password dictionary, password history, and personal-data checks in Auth security settings.
+- Keep Appwrite password minimum length at 8 or higher (the app enforces `MIN_PASSWORD_LENGTH`) and enable password dictionary, password history, and personal-data checks in Auth security settings.
 - Give the Appwrite server API key only the scopes required by the course/content tables.
 - Keep Cloudflare or the deployment proxy rate limits on authentication, feedback, and course-search paths. The in-process feedback limiter is defense in depth, not a distributed global quota.
 - Rotate the Discord webhook and Appwrite API key immediately if either appears in logs, source control, or browser bundles.
