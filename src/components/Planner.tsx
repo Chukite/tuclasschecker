@@ -77,7 +77,7 @@ const SUGGESTION_MIN_LENGTH = 4;
 const CLOUD_SAVE_DEBOUNCE_MS = 2_500;
 const HISTORY_LIMIT = 20;
 const HOW_TO_STORAGE_KEY = "tu-class-check-hide-how-to";
-const ACKNOWLEDGEMENT_SESSION_PREFIX = "tu-class-check-acknowledged";
+const ACKNOWLEDGEMENT_STORAGE_PREFIX = "tu-class-check-acknowledged";
 const TIMELINE_HOURS = (END_MINUTES - START_MINUTES) / 60;
 const TIMETABLE_START_MINUTES = 8 * 60;
 const TIMETABLE_END_MINUTES = 21 * 60 + 30;
@@ -570,10 +570,10 @@ export default function Planner() {
     if (!hasLoaded || isAuthLoading) return;
     const owner = user?.$id || "guest";
     if (acknowledgementOwner.current === owner) return;
-    const key = `${ACKNOWLEDGEMENT_SESSION_PREFIX}:${owner}`;
+    const key = `${ACKNOWLEDGEMENT_STORAGE_PREFIX}:${owner}`;
     acknowledgementOwner.current = owner;
     const frame = window.requestAnimationFrame(() => {
-      if (window.sessionStorage.getItem(key) === "true") {
+      if (window.localStorage.getItem(key) === "true") {
         setShowAcknowledgementModal(false);
         setShowHowToModal(!window.localStorage.getItem(HOW_TO_STORAGE_KEY));
       } else {
@@ -1351,7 +1351,7 @@ export default function Planner() {
             timetableStyle={timetableStyle}
             onSignedOut={(signedOutUserId) => {
               setHasResolvedAcknowledgement(false);
-              if (signedOutUserId) window.sessionStorage.removeItem(`${ACKNOWLEDGEMENT_SESSION_PREFIX}:${signedOutUserId}`);
+              if (signedOutUserId) window.localStorage.removeItem(`${ACKNOWLEDGEMENT_STORAGE_PREFIX}:${signedOutUserId}`);
               syncGeneration.current += 1;
               cloudOwner.current = null;
               lastCloudSnapshot.current = null;
@@ -1818,7 +1818,7 @@ export default function Planner() {
         language={language}
         onAccept={() => {
           const owner = user?.$id || "guest";
-          window.sessionStorage.setItem(`${ACKNOWLEDGEMENT_SESSION_PREFIX}:${owner}`, "true");
+          window.localStorage.setItem(`${ACKNOWLEDGEMENT_STORAGE_PREFIX}:${owner}`, "true");
           setShowAcknowledgementModal(false);
           if (!dontShowHowToAgain) setShowHowToModal(true);
         }}

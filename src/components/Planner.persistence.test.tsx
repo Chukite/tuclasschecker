@@ -150,9 +150,9 @@ describe("Planner local-first persistence", () => {
   beforeEach(() => {
     localStorage.clear();
     sessionStorage.clear();
-    sessionStorage.setItem("tu-class-check-acknowledged:guest", "true");
-    sessionStorage.setItem("tu-class-check-acknowledged:account-a", "true");
-    sessionStorage.setItem("tu-class-check-acknowledged:account-b", "true");
+    localStorage.setItem("tu-class-check-acknowledged:guest", "true");
+    localStorage.setItem("tu-class-check-acknowledged:account-a", "true");
+    localStorage.setItem("tu-class-check-acknowledged:account-b", "true");
     appwrite.getCurrentUser.mockReset().mockResolvedValue(null);
     appwrite.loadCloudSchedule.mockReset().mockResolvedValue(null);
     appwrite.saveCloudSchedule.mockReset().mockResolvedValue({ $updatedAt: "2026-07-15T00:00:00.000Z" });
