@@ -128,6 +128,7 @@
   --glass-shadow: 0 26px 66px rgba(55, 76, 101, .2), 0 7px 18px rgba(75, 94, 119, .1), inset 0 2px 1px rgba(255,255,255,.96), inset 0 -2px 1px rgba(84, 113, 137, .13);
   --glass-blur: 24px;
   --glass-fallback: #f8f7f5;
+  --glass-modal-overlay: rgba(31, 37, 38, .3);
   --liquid-scene:
     radial-gradient(ellipse at 2% 9%, rgba(218, 35, 92, .24) 0 3rem, transparent 29rem),
     radial-gradient(ellipse at 98% 6%, rgba(255, 210, 83, .025) 0 1rem, transparent 14rem),
@@ -141,6 +142,13 @@
   --glass-control-background:
     linear-gradient(135deg, rgba(255,255,255,.9), rgba(255,255,255,.2) 52%, rgba(225,72,125,.035)),
     var(--glass-control);
+  --glass-dialog-background:
+    linear-gradient(126deg, rgba(255,255,255,.98) 0%, rgba(255,255,255,.46) 30%, rgba(255,255,255,.08) 58%),
+    radial-gradient(circle at 7% 9%, rgba(225,50,106,.1), transparent 34%),
+    rgba(250,250,251,.88);
+  --glass-dialog-control-background:
+    linear-gradient(135deg, rgba(255,255,255,.94), rgba(255,255,255,.32) 54%, rgba(225,72,125,.025)),
+    rgba(255,255,255,.7);
   --glass-warm-background:
     linear-gradient(135deg, rgba(255,255,255,.9), rgba(255,242,208,.08) 54%, rgba(255,219,192,.04)),
     rgba(255,255,255,.26);

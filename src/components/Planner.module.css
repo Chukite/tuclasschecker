@@ -2057,7 +2057,30 @@
 :global(html[data-liquid-glass="on"]) .acknowledgementDialog,
 :global(html[data-liquid-glass="on"]) .modalContent,
 :global(html[data-liquid-glass="on"]) .sectionPickerDialog {
+  background: var(--glass-dialog-background);
+}
+
+:global(html[data-liquid-glass="on"]) .authDialog,
+:global(html[data-liquid-glass="on"]) .seedDialog,
+:global(html[data-liquid-glass="on"]) .calendarDialog,
+:global(html[data-liquid-glass="on"]) .howToDialog,
+:global(html[data-liquid-glass="on"]) .acknowledgementDialog,
+:global(html[data-liquid-glass="on"]) .modalContent,
+:global(html[data-liquid-glass="on"]) .sectionPickerDialog {
   backdrop-filter: blur(18px) saturate(155%) contrast(103%);
+}
+
+/* A dialog is already the active glass lens. Keeping the dimmer translucent
+   but unfiltered prevents a second full-screen blur pass and avoids sampling
+   a muddy gray layer into the popup itself. */
+:global(html[data-liquid-glass="on"]) .modalOverlay,
+:global(html[data-liquid-glass="on"]) .sectionPickerOverlay,
+:global(html[data-liquid-glass="on"]) .authOverlay,
+:global(html[data-liquid-glass="on"]) .seedOverlay,
+:global(html[data-liquid-glass="on"]) .howToOverlay,
+:global(html[data-liquid-glass="on"]) .acknowledgementOverlay {
+  background: var(--glass-modal-overlay);
+  backdrop-filter: none;
 }
 
 /* Large planner panes use a cached, enlarged copy of the ambient scene rather
@@ -2263,7 +2286,7 @@
 :global(html[data-liquid-glass="on"]) .modalFooter,
 :global(html[data-liquid-glass="on"]) .sectionPickerHeader {
   border-color: color-mix(in srgb, var(--glass-border) 62%, var(--line));
-  background: var(--glass-control-background);
+  background: var(--glass-dialog-control-background);
 }
 
 @media (max-width: 590px) {

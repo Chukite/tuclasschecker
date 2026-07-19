@@ -54,10 +54,12 @@
   outline: 1px solid color-mix(in srgb, var(--glass-border) 62%, transparent);
   outline-offset: -3px;
 }
+:global(html[data-liquid-glass="on"]) .notificationDialog { background: var(--glass-dialog-background); }
+:global(html[data-liquid-glass="on"]) .notificationOverlay { background: var(--glass-modal-overlay); backdrop-filter: none; }
 :global(html[data-liquid-glass="on"]) .centerPanel,
 :global(html[data-liquid-glass="on"]) .notificationDialog { backdrop-filter: blur(18px) saturate(155%) contrast(103%); }
 :global(html[data-liquid-glass="on"]) .centerPanel header,
-:global(html[data-liquid-glass="on"]) .notificationDialog header { background: var(--glass-control-background); }
+:global(html[data-liquid-glass="on"]) .notificationDialog header { background: var(--glass-dialog-control-background); }
 :global(html[data-liquid-glass="on"]) .centerItem { border-color: color-mix(in srgb, var(--glass-border) 55%, var(--line)); background: color-mix(in srgb, var(--glass-control) 54%, transparent); }
 :global(html[data-liquid-glass="on"]) .notificationDialog.success header { background: var(--glass-success-background); }
 :global(html[data-liquid-glass="on"]) .notificationDialog.warning header { background: var(--glass-warm-background); }
