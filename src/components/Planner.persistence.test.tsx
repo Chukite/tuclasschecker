@@ -41,6 +41,7 @@ const appwrite = vi.hoisted(() => ({
   saveCloudSchedule: vi.fn(),
   readCampusPreference: vi.fn(() => null),
   readTimetableStyle: vi.fn(() => "classic"),
+  readLiquidGlassPreference: vi.fn(() => false),
 }));
 
 vi.mock("@/lib/appwrite", () => ({
@@ -49,6 +50,7 @@ vi.mock("@/lib/appwrite", () => ({
   saveCloudSchedule: appwrite.saveCloudSchedule,
   readCampusPreference: appwrite.readCampusPreference,
   readTimetableStyle: appwrite.readTimetableStyle,
+  readLiquidGlassPreference: appwrite.readLiquidGlassPreference,
   DEFAULT_TIMETABLE_STYLE: "classic",
 }));
 
@@ -156,6 +158,9 @@ describe("Planner local-first persistence", () => {
     appwrite.getCurrentUser.mockReset().mockResolvedValue(null);
     appwrite.loadCloudSchedule.mockReset().mockResolvedValue(null);
     appwrite.saveCloudSchedule.mockReset().mockResolvedValue({ $updatedAt: "2026-07-15T00:00:00.000Z" });
+    appwrite.readCampusPreference.mockReset().mockReturnValue(null);
+    appwrite.readTimetableStyle.mockReset().mockReturnValue("classic");
+    appwrite.readLiquidGlassPreference.mockReset().mockReturnValue(false);
     vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => {
       callback(0);
       return 1;

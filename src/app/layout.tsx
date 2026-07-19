@@ -9,10 +9,13 @@ const themeInitScript = `(() => {
     const theme = saved === "light" || saved === "dark"
       ? saved
       : matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    const liquidGlass = localStorage.getItem("tu-class-check-liquid-glass") === "on";
     document.documentElement.dataset.theme = theme;
+    document.documentElement.dataset.liquidGlass = theme === "light" && liquidGlass ? "on" : "off";
     document.documentElement.style.colorScheme = theme;
   } catch {
     document.documentElement.dataset.theme = "light";
+    document.documentElement.dataset.liquidGlass = "off";
   }
 })();`;
 

@@ -48,6 +48,7 @@ import {
   getCurrentUser,
   loadCloudSchedule,
   readCampusPreference,
+  readLiquidGlassPreference,
   readTimetableStyle,
   saveCloudSchedule,
   type AuthUser,
@@ -78,6 +79,7 @@ const SUGGESTION_MIN_LENGTH = 4;
 const CLOUD_SAVE_DEBOUNCE_MS = 2_500;
 const HISTORY_LIMIT = 20;
 const HOW_TO_STORAGE_KEY = "tu-class-check-hide-how-to";
+const LIQUID_GLASS_STORAGE_KEY = "tu-class-check-liquid-glass";
 const ACKNOWLEDGEMENT_STORAGE_PREFIX = "tu-class-check-acknowledged";
 const TIMELINE_HOURS = (END_MINUTES - START_MINUTES) / 60;
 const TIMETABLE_START_MINUTES = 8 * 60;
@@ -487,6 +489,7 @@ export default function Planner() {
   const [calendarEnd, setCalendarEnd] = useState("");
   const [calendarExportError, setCalendarExportError] = useState("");
   const [campusPreference, setCampusPreference] = useState<CampusId | null>(null);
+  const [liquidGlass, setLiquidGlass] = useState(false);
   const [timetableStyle, setTimetableStyle] = useState<TimetableStyle>(DEFAULT_TIMETABLE_STYLE);
   const [past, setPast] = useState<ScheduleSnapshot[]>([]);
   const [future, setFuture] = useState<ScheduleSnapshot[]>([]);
@@ -517,6 +520,15 @@ export default function Planner() {
   const detailCourse = detailCourseKey
     ? selected.find((course) => plannedCourseKey(course) === detailCourseKey) ?? null
     : null;
+
+  function applyLiquidGlassPreference(enabled: boolean) {
+    setLiquidGlass(enabled);
+    const isLightTheme = document.documentElement.dataset.theme !== "dark";
+    document.documentElement.dataset.liquidGlass = enabled && isLightTheme ? "on" : "off";
+    try {
+      window.localStorage.setItem(LIQUID_GLASS_STORAGE_KEY, enabled ? "on" : "off");
+    } catch {}
+  }
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
@@ -662,6 +674,7 @@ export default function Planner() {
       planTerm: accountLocal.activePlanTerm,
     });
     applyCampusPreference(readCampusPreference(nextUser));
+    applyLiquidGlassPreference(readLiquidGlassPreference(nextUser));
     setTimetableStyle(readTimetableStyle(nextUser));
     setSyncState("saving");
 
@@ -753,10 +766,12 @@ export default function Planner() {
       if (cancelled) return;
       if (currentUser) return synchronizeUser(currentUser);
       setActiveLocalOwner();
+      applyLiquidGlassPreference(false);
       setIsAuthLoading(false);
     }).catch((authError) => {
       console.error("Unable to check the Appwrite session:", authError);
       if (!cancelled) {
+        applyLiquidGlassPreference(false);
         setSyncState("error");
         setIsAuthLoading(false);
       }
@@ -1345,8 +1360,10 @@ export default function Planner() {
             campusId={campusPreference}
             isLoading={isAuthLoading}
             language={language}
+            liquidGlass={liquidGlass}
             onAuthenticated={synchronizeUser}
             onCampusChange={applyCampusPreference}
+            onLiquidGlassChange={applyLiquidGlassPreference}
             onTimetableStyleChange={setTimetableStyle}
             onUserUpdated={setUser}
             timetableStyle={timetableStyle}
@@ -1384,6 +1401,7 @@ export default function Planner() {
                 planTerm: guest.activePlanTerm,
               });
               applyCampusPreference(null);
+              applyLiquidGlassPreference(false);
               setTimetableStyle(DEFAULT_TIMETABLE_STYLE);
               setUser(null);
               setHasCloudLoadSettled(false);

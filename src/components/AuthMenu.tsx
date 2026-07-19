@@ -2,7 +2,7 @@
 
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { CalendarRange, Cloud, LoaderCircle, LogIn, LogOut, Mail, MapPin, UserRound, X } from "lucide-react";
+import { CalendarRange, Cloud, LoaderCircle, LogIn, LogOut, Mail, MapPin, Sparkles, UserRound, X } from "lucide-react";
 import CustomSelect from "@/components/CustomSelect";
 import {
   getPasswordRecoveryErrorKind,
@@ -10,6 +10,7 @@ import {
   MIN_PASSWORD_LENGTH,
   requestPasswordRecovery,
   saveCampusPreference,
+  saveLiquidGlassPreference,
   saveTimetableStyle,
   signIn,
   signOut,
@@ -25,10 +26,12 @@ type AuthMenuProps = {
   language: Language;
   user: AuthUser | null;
   campusId: CampusId | null;
+  liquidGlass: boolean;
   timetableStyle: TimetableStyle;
   isLoading: boolean;
   onAuthenticated: (user: AuthUser) => Promise<void>;
   onCampusChange: (campusId: CampusId | null) => void;
+  onLiquidGlassChange: (enabled: boolean) => void;
   onTimetableStyleChange: (style: TimetableStyle) => void;
   /**
    * Every prefs write replaces the whole object, so each saver rebuilds it from
@@ -43,10 +46,12 @@ export default function AuthMenu({
   language,
   user,
   campusId,
+  liquidGlass,
   timetableStyle,
   isLoading,
   onAuthenticated,
   onCampusChange,
+  onLiquidGlassChange,
   onTimetableStyleChange,
   onUserUpdated,
   onSignedOut,
@@ -60,9 +65,21 @@ export default function AuthMenu({
   const [recoverySent, setRecoverySent] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSavingSetting, setIsSavingSetting] = useState(false);
+  const [isDarkTheme, setIsDarkTheme] = useState(() =>
+    typeof document !== "undefined" && document.documentElement.dataset.theme === "dark"
+  );
   const dialogRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const wasOpenRef = useRef(false);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    const syncTheme = () => setIsDarkTheme(root.dataset.theme === "dark");
+    syncTheme();
+    const observer = new MutationObserver(syncTheme);
+    observer.observe(root, { attributes: true, attributeFilter: ["data-theme"] });
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get("admin") !== "login") return;
@@ -226,6 +243,24 @@ export default function AuthMenu({
     }
   }
 
+  async function changeLiquidGlass() {
+    if (!user || isSavingSetting || isDarkTheme) return;
+
+    const nextLiquidGlass = !liquidGlass;
+    setSettingError("");
+    setIsSavingSetting(true);
+    onLiquidGlassChange(nextLiquidGlass);
+    try {
+      onUserUpdated(await saveLiquidGlassPreference(user, nextLiquidGlass));
+    } catch (appearanceSaveError) {
+      console.error("Failed to save the Liquid Glass preference:", appearanceSaveError);
+      onLiquidGlassChange(liquidGlass);
+      setSettingError(saveFailedMessage);
+    } finally {
+      setIsSavingSetting(false);
+    }
+  }
+
   function showLogin() {
     setMode("login");
     setError("");
@@ -288,6 +323,10 @@ export default function AuthMenu({
     timetableHint: "เลือกว่าจะให้ตารางแบ่งคอลัมน์ตามชั่วโมง หรือตามคาบเรียน 90 นาทีของ มธ.",
     timetableClassic: "แบบรายชั่วโมง",
     timetablePeriod: "แบบคาบเรียน 90 นาที",
+    liquidGlass: "Liquid Glass",
+    liquidGlassHint: "ซูมและเบลอแสงด้านหลังให้เหมือนเลนส์กระจก ใช้ได้เฉพาะโหมดสว่าง",
+    liquidGlassDarkHint: "ใช้ได้เฉพาะโหมดสว่าง เปลี่ยนเป็นโหมดสว่างเพื่อเปิด Liquid Glass",
+    liquidGlassBadge: "Beta",
   } : {
     login: "Log in",
     signup: "Create account",
@@ -319,6 +358,10 @@ export default function AuthMenu({
     timetableHint: "Choose whether the timetable splits into hourly columns or Thammasat's 90-minute periods.",
     timetableClassic: "Hourly columns",
     timetablePeriod: "90-minute periods",
+    liquidGlass: "Liquid Glass",
+    liquidGlassHint: "Zoom and blur the light behind each glass lens. Available in light mode only.",
+    liquidGlassDarkHint: "Light mode only. Switch to light mode to enable Liquid Glass.",
+    liquidGlassBadge: "Beta",
   };
 
   return (
@@ -387,6 +430,29 @@ export default function AuthMenu({
                     value={timetableStyle}
                   />
                   <small>{labels.timetableHint}</small>
+
+                  <div className={styles.authToggleRow}>
+                    <span className={styles.authToggleIcon}><Sparkles size={15} /></span>
+                    <div>
+                      <span className={styles.authToggleTitle}>
+                        <strong id="account-liquid-glass">{labels.liquidGlass}</strong>
+                        <b>{labels.liquidGlassBadge}</b>
+                      </span>
+                      <small id="account-liquid-glass-hint">{isDarkTheme ? labels.liquidGlassDarkHint : labels.liquidGlassHint}</small>
+                    </div>
+                    <button
+                      aria-checked={liquidGlass && !isDarkTheme}
+                      aria-describedby="account-liquid-glass-hint"
+                      aria-labelledby="account-liquid-glass"
+                      className={`${styles.authSwitchControl} ${liquidGlass && !isDarkTheme ? styles.authSwitchControlOn : ""}`}
+                      disabled={isSavingSetting || isDarkTheme}
+                      onClick={() => void changeLiquidGlass()}
+                      role="switch"
+                      type="button"
+                    >
+                      <span aria-hidden="true" />
+                    </button>
+                  </div>
 
                   {settingError && <div aria-live="assertive" className={styles.authError} role="alert">{settingError}</div>}
                 </section>

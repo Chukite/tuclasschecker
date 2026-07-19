@@ -5,6 +5,7 @@ import type { CampusId } from "@/lib/campus";
 
 const appwrite = vi.hoisted(() => ({
   saveCampusPreference: vi.fn(),
+  saveLiquidGlassPreference: vi.fn(),
   saveTimetableStyle: vi.fn(),
   signIn: vi.fn(),
   signOut: vi.fn(),
@@ -17,6 +18,7 @@ vi.mock("@/lib/appwrite", () => ({
   isAppwriteConfigured: true,
   DEFAULT_TIMETABLE_STYLE: "classic",
   saveCampusPreference: appwrite.saveCampusPreference,
+  saveLiquidGlassPreference: appwrite.saveLiquidGlassPreference,
   saveTimetableStyle: appwrite.saveTimetableStyle,
   signIn: appwrite.signIn,
   signOut: appwrite.signOut,
@@ -29,8 +31,9 @@ import AuthMenu from "@/components/AuthMenu";
 
 const user = { $id: "account-a", email: "a@example.test", prefs: { campusId: 2 } } as unknown as AuthUser;
 
-function renderMenu(campusId: CampusId | null = 2, timetableStyle: TimetableStyle = "classic") {
+function renderMenu(campusId: CampusId | null = 2, timetableStyle: TimetableStyle = "classic", liquidGlass = false) {
   const onCampusChange = vi.fn<(campusId: CampusId | null) => void>();
+  const onLiquidGlassChange = vi.fn<(enabled: boolean) => void>();
   const onTimetableStyleChange = vi.fn<(style: TimetableStyle) => void>();
   const onUserUpdated = vi.fn<(updated: AuthUser) => void>();
   const view = render(
@@ -38,8 +41,10 @@ function renderMenu(campusId: CampusId | null = 2, timetableStyle: TimetableStyl
       campusId={campusId}
       isLoading={false}
       language="th"
+      liquidGlass={liquidGlass}
       onAuthenticated={vi.fn()}
       onCampusChange={onCampusChange}
+      onLiquidGlassChange={onLiquidGlassChange}
       onSignedOut={vi.fn()}
       onTimetableStyleChange={onTimetableStyleChange}
       onUserUpdated={onUserUpdated}
@@ -48,7 +53,7 @@ function renderMenu(campusId: CampusId | null = 2, timetableStyle: TimetableStyl
     />,
   );
   fireEvent.click(screen.getByRole("button", { name: /a@example.test/ }));
-  return { ...view, onCampusChange, onTimetableStyleChange, onUserUpdated };
+  return { ...view, onCampusChange, onLiquidGlassChange, onTimetableStyleChange, onUserUpdated };
 }
 
 function campusSelect() {
@@ -61,7 +66,9 @@ function timetableSelect() {
 
 describe("AuthMenu account settings", () => {
   beforeEach(() => {
+    document.documentElement.dataset.theme = "light";
     appwrite.saveCampusPreference.mockReset().mockResolvedValue(user);
+    appwrite.saveLiquidGlassPreference.mockReset().mockResolvedValue(user);
     appwrite.saveTimetableStyle.mockReset().mockResolvedValue(user);
     vi.spyOn(console, "error").mockImplementation(() => undefined);
   });
@@ -127,6 +134,41 @@ describe("AuthMenu account settings", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("บันทึกการตั้งค่าไม่สำเร็จ");
   });
 
+  it("keeps Liquid Glass off by default and saves it from the existing user settings", async () => {
+    const { onLiquidGlassChange } = renderMenu();
+    const liquidGlassSwitch = screen.getByRole("switch", { name: "Liquid Glass" });
+
+    expect(liquidGlassSwitch).not.toBeChecked();
+    expect(screen.getByText("Beta")).toBeInTheDocument();
+    fireEvent.click(liquidGlassSwitch);
+
+    expect(onLiquidGlassChange).toHaveBeenCalledWith(true);
+    await waitFor(() => expect(appwrite.saveLiquidGlassPreference).toHaveBeenCalledWith(user, true));
+  });
+
+  it("disables Liquid Glass in dark mode and explains that it is light-mode only", () => {
+    document.documentElement.dataset.theme = "dark";
+    const { onLiquidGlassChange } = renderMenu(2, "classic", true);
+    const liquidGlassSwitch = screen.getByRole("switch", { name: "Liquid Glass" });
+
+    expect(liquidGlassSwitch).toBeDisabled();
+    expect(liquidGlassSwitch).not.toBeChecked();
+    expect(liquidGlassSwitch).toHaveAccessibleDescription("ใช้ได้เฉพาะโหมดสว่าง เปลี่ยนเป็นโหมดสว่างเพื่อเปิด Liquid Glass");
+    fireEvent.click(liquidGlassSwitch);
+    expect(onLiquidGlassChange).not.toHaveBeenCalled();
+  });
+
+  it("puts the old Liquid Glass setting back when the preference save fails", async () => {
+    appwrite.saveLiquidGlassPreference.mockRejectedValue(new Error("offline"));
+    const { onLiquidGlassChange } = renderMenu(2, "classic", false);
+
+    fireEvent.click(screen.getByRole("switch", { name: "Liquid Glass" }));
+
+    expect(onLiquidGlassChange).toHaveBeenNthCalledWith(1, true);
+    await waitFor(() => expect(onLiquidGlassChange).toHaveBeenNthCalledWith(2, false));
+    expect(await screen.findByRole("alert")).toHaveTextContent("บันทึกการตั้งค่าไม่สำเร็จ");
+  });
+
   // Every prefs write replaces the whole object and is rebuilt from user.prefs,
   // so a stale user here would silently drop the setting saved just before.
   it("hands the refreshed user back so one setting cannot clobber another", async () => {
@@ -145,8 +187,10 @@ describe("AuthMenu account settings", () => {
         campusId={null}
         isLoading={false}
         language="th"
+        liquidGlass={false}
         onAuthenticated={vi.fn()}
         onCampusChange={vi.fn()}
+        onLiquidGlassChange={vi.fn()}
         onSignedOut={vi.fn()}
         onTimetableStyleChange={vi.fn()}
         onUserUpdated={vi.fn()}

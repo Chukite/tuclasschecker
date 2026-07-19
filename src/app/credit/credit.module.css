@@ -131,7 +131,7 @@
   color: var(--wine-deep);
   font-size: clamp(31px, 3vw, 42px);
   font-weight: 800;
-  letter-spacing: -.03em;
+  letter-spacing: -.02em;
   line-height: 1;
 }
 .subtitle { max-width: 590px; margin: 0; color: #59655f; font-size: 15px; line-height: 1.75; }
@@ -260,7 +260,7 @@
   color: var(--blue);
   font-size: 13px;
   font-weight: 750;
-  letter-spacing: -0.2px;
+  letter-spacing: -0.05px;
 }
 .thaiQrLogo { width: auto; height: 42px; object-fit: contain; }
 .qrWrapper { width: min(100%, 245px); aspect-ratio: 1; display: grid; place-items: center; position: relative; background: white; }
@@ -329,3 +329,37 @@
 :global(html[data-theme="dark"]) .rightColumn { background: #050505; }
 :global(html[data-theme="dark"]) .footerSection { border-color: var(--line); background: var(--surface-muted); }
 :global(html[data-theme="dark"]) .thankYouMessage { color: #7fd1aa; }
+
+:global(html[data-liquid-glass="on"]) .container { background: transparent; }
+:global(html[data-liquid-glass="on"]) .backButton,
+:global(html[data-liquid-glass="on"]) .languageToggle,
+:global(html[data-liquid-glass="on"]) .card,
+:global(html[data-liquid-glass="on"]) .copyContainer,
+:global(html[data-liquid-glass="on"]) .inputWrapper {
+  border-color: var(--glass-border);
+  background: var(--glass-panel-background);
+  box-shadow: inset 0 2px 0 var(--glass-highlight), inset 0 -1px 0 rgba(72,104,128,.12), 0 9px 22px rgba(54,74,96,.08);
+  backdrop-filter: blur(24px) saturate(165%) contrast(104%);
+}
+:global(html[data-liquid-glass="on"]) .card { outline: 1px solid color-mix(in srgb, var(--glass-border) 62%, transparent); outline-offset: -3px; box-shadow: var(--glass-shadow); }
+:global(html[data-liquid-glass="on"]) .backButton,
+:global(html[data-liquid-glass="on"]) .languageToggle,
+:global(html[data-liquid-glass="on"]) .copyContainer,
+:global(html[data-liquid-glass="on"]) .inputWrapper { background: var(--glass-control-background); }
+:global(html[data-liquid-glass="on"]) .devCard,
+:global(html[data-liquid-glass="on"]) .footerSection { border-color: var(--glass-border); background: var(--glass-control-background); box-shadow: inset 0 1px 0 var(--glass-highlight); }
+:global(html[data-liquid-glass="on"]) .rightColumn {
+  background:
+    radial-gradient(circle at 22% 16%, rgba(255,255,255,.16), transparent 24rem),
+    radial-gradient(circle at 84% 82%, rgba(51,165,190,.25), transparent 25rem),
+    linear-gradient(145deg, color-mix(in srgb, var(--wine) 88%, #263d55), color-mix(in srgb, var(--wine) 72%, #071924));
+}
+/* QR contrast is functional; its white reading card intentionally stays
+   opaque even when the surrounding donation surface becomes glass. */
+:global(html[data-liquid-glass="on"]) .qrCard { box-shadow: 0 22px 55px rgba(20,18,24,.28), inset 0 1px 0 rgba(255,255,255,.9); }
+
+@media (prefers-reduced-transparency: reduce) {
+  :global(html[data-liquid-glass="on"]) .card,
+  :global(html[data-liquid-glass="on"]) .backButton,
+  :global(html[data-liquid-glass="on"]) .languageToggle { background: var(--glass-fallback); backdrop-filter: none; }
+}
