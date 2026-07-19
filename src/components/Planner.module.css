@@ -2244,6 +2244,21 @@
   box-shadow: inset 0 1px 0 var(--glass-highlight), 0 7px 18px rgba(57,78,99,.08);
 }
 
+/* Keep the guide's forward action crimson after the shared glass-control rule
+   styles the other secondary buttons in the footer. */
+:global(html[data-liquid-glass="on"]) .howToActions > .howToPrimary {
+  border-color: rgba(255,255,255,.72);
+  color: #fff;
+  background: linear-gradient(180deg, #ef4a86, var(--tu-red) 58%, #a90e47);
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.42), inset 0 -3px 0 rgba(78,0,28,.22), 0 9px 20px rgba(200,20,85,.24);
+}
+
+:global(html[data-liquid-glass="on"]) .howToActions > .howToPrimary:hover:not(:disabled) {
+  color: #fff;
+  background: linear-gradient(180deg, #f45b92, var(--tu-red-dark) 62%, #850b37);
+  transform: translateY(-1px);
+}
+
 :global(html[data-liquid-glass="on"]) .previousYearNotice,
 :global(html[data-liquid-glass="on"]) .quotaNotice,
 :global(html[data-liquid-glass="on"]) .howToTip {
