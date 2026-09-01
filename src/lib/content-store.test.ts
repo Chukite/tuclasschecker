@@ -1,7 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const appwrite = vi.hoisted(() => ({ fetch: vi.fn() }));
+const cache = vi.hoisted(() => ({ revalidateTag: vi.fn() }));
 vi.mock("server-only", () => ({}));
+vi.mock("next/cache", () => ({ revalidateTag: cache.revalidateTag }));
 vi.mock("./appwrite-server", () => ({
   appwriteQuery: (method: string, attribute?: string, values: unknown[] = []) => JSON.stringify({ method, attribute, values }),
   appwriteServerFetch: appwrite.fetch,
@@ -46,7 +48,11 @@ const donor = (id: string, order: number, overrides = {}) => ({
 });
 
 describe("public content filtering", () => {
-  beforeEach(() => appwrite.fetch.mockReset());
+  beforeEach(() => {
+    appwrite.fetch.mockReset();
+    cache.revalidateTag.mockReset();
+    delete process.env.PUBLIC_CONTENT_CACHE_TTL_SECONDS;
+  });
 
   it("returns only active published notifications and excludes audit fields", async () => {
     appwrite.fetch.mockResolvedValue({ rows: [
@@ -60,6 +66,10 @@ describe("public content filtering", () => {
     expect(result[0]).not.toHaveProperty("createdBy");
     expect(result[0]).not.toHaveProperty("updatedBy");
     expect(result[0].titleTh).toContain("<script>");
+    const [path, init] = appwrite.fetch.mock.calls[0];
+    const queries = new URL(String(path), "https://local.test").searchParams.getAll("queries[]").map((query) => JSON.parse(query));
+    expect(queries).toContainEqual(expect.objectContaining({ method: "select" }));
+    expect(init).toMatchObject({ cache: "force-cache", next: { revalidate: 60, tags: ["public-notifications"] } });
   });
 
   it("hides drafts, sorts supporters, and suppresses anonymous identity and message", async () => {
@@ -81,7 +91,7 @@ describe("public content filtering", () => {
       if (init?.method === "PATCH") {
         const id = path.split("/").at(-1);
         rows = rows.map((row) => row.$id === id ? { ...row, display_order: init.body?.data?.display_order ?? row.display_order } : row);
-        return {};
+        return rows.find((row) => row.$id === id);
       }
       return { rows };
     });
@@ -90,5 +100,17 @@ describe("public content filtering", () => {
     const patches = appwrite.fetch.mock.calls.filter(([, init]) => init?.method === "PATCH");
     expect(patches).toHaveLength(2);
     expect(patches[0][1].body.data.updated_by).toBe("admin-id");
+    expect(appwrite.fetch).toHaveBeenCalledTimes(3);
+    expect(cache.revalidateTag).toHaveBeenCalledWith("public-donor-shoutouts", { expire: 0 });
+  });
+
+  it("does not write rows whose order is already current", async () => {
+    appwrite.fetch.mockResolvedValue({ rows: [donor("first", 0), donor("second", 1)] });
+
+    const result = await reorderDonorShoutouts(["first", "second"], "admin-id");
+
+    expect(result.map((item) => item.id)).toEqual(["first", "second"]);
+    expect(appwrite.fetch).toHaveBeenCalledTimes(1);
+    expect(cache.revalidateTag).not.toHaveBeenCalled();
   });
 });

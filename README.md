@@ -47,6 +47,7 @@ APPWRITE_DATABASE_ID=tu_classes
 APPWRITE_TABLE_ID=class_sections
 APPWRITE_COURSE_CACHE_TTL_SECONDS=86400
 COURSE_API_CACHE_TTL_SECONDS=604800
+PUBLIC_CONTENT_CACHE_TTL_SECONDS=60
 NEXT_PUBLIC_APPWRITE_ENDPOINT=https://sgp.cloud.appwrite.io/v1
 NEXT_PUBLIC_APPWRITE_PROJECT_ID=...
 NEXT_PUBLIC_APPWRITE_DATABASE_ID=tu_classes
@@ -63,6 +64,7 @@ API key ต้องมีสิทธิ์อ่าน TablesDB ตารา�
 
 - `APPWRITE_COURSE_CACHE_TTL_SECONDS` คือ cache ของ Appwrite โดยตรง (60–86400 วินาที, ค่าเริ่มต้น 86400 หรือ 24 ชั่วโมง ซึ่งเป็นค่าสูงสุดที่ Appwrite รองรับ)
 - `COURSE_API_CACHE_TTL_SECONDS` คือ cache ของ Next.js และ CDN ที่ใช้ร่วมกันระหว่างผู้ใช้ (300–31536000 วินาที, ค่าเริ่มต้น 604800 หรือ 7 วัน)
+- `PUBLIC_CONTENT_CACHE_TTL_SECONDS` cache ประกาศและรายชื่อผู้สนับสนุนแบบ public ที่ Next.js, browser และ CDN (15–3600 วินาที, ค่าเริ่มต้น 60 วินาที); การแก้ข้อมูลจาก admin จะล้าง Next.js data cache ทันที
 - browser เก็บผลค้นหาเดิมไว้สูงสุด 24 ชั่วโมง และ CDN สามารถส่งข้อมูลเก่าชั่วคราวหาก Appwrite ใช้งานไม่ได้
 
 ข้อมูล cache เป็นเฉพาะ catalog รายวิชาสาธารณะเท่านั้น ไม่รวม session, บัญชี หรือแผนการเรียนของผู้ใช้ หากมีการ import ข้อมูลรายวิชาใหม่และต้องการให้แสดงทันที ให้ deploy ใหม่หรือปรับ `COURSE_API_CACHE_TTL_SECONDS` ลงชั่วคราว
@@ -70,10 +72,12 @@ API key ต้องมีสิทธิ์อ่าน TablesDB ตารา�
 ### Database usage controls
 
 - คำค้นหาที่เหมือนกันถูก cache ฝั่ง Next.js และ Appwrite เพื่อลดการอ่านซ้ำข้ามผู้ใช้
-- autocomplete เริ่มเมื่อพิมพ์อย่างน้อย 4 ตัวอักษร, debounce 520ms และอ่านสูงสุด 20 rows
+- autocomplete เริ่มเมื่อพิมพ์อย่างน้อย 4 ตัวอักษร, debounce 520ms และใช้ prefix query เดียวที่อ่านสูงสุด 20 rows
 - การค้นหาแบบกว้างอ่านสูงสุด 80 rows; การค้นหารหัสวิชาแบบตรงยังคืนทุกกลุ่มที่จำเป็น (สูงสุด 500)
 - Seed import ค้นหาด้วย `course_code + section + year + semester` จึงอ่านเฉพาะ row ที่ต้องใช้
 - การซิงก์ตารางรอให้ผู้ใช้หยุดแก้ไข 2.5 วินาที และไม่เขียนซ้ำเมื่อข้อมูลเหมือน cloud snapshot ล่าสุด
+- public notices/supporters เลือกเฉพาะ columns ที่ส่งออก, cache ผลสำเร็จร่วมกัน และไม่ cache fallback เมื่อ Appwrite ล้มเหลว
+- admin dashboard โหลดข้อมูลสองชุดผ่าน request ที่ authorize เพียงครั้งเดียว; การ reorder เขียนเฉพาะ rows ที่ลำดับเปลี่ยนและไม่อ่านซ้ำหลังเขียน
 
 ### Optional account and schedule sync
 
@@ -120,6 +124,12 @@ pnpm lint      # ESLint
 pnpm build     # production build
 pnpm start     # production server
 ```
+
+Vercel deployments are pinned to Singapore (`sin1`) in `vercel.json` so the
+Node.js functions run beside the Singapore Appwrite project instead of the
+default US region. Fluid compute is enabled to reuse I/O-bound function
+instances concurrently and reduce cold starts/resource duplication. Static
+assets and cacheable API responses remain served through Vercel's CDN.
 
 ## Announcements, donor acknowledgements, admin, and feedback
 

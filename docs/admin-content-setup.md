@@ -19,6 +19,7 @@ FEEDBACK_RATE_LIMIT_SECRET=generate-a-long-random-value
 APPWRITE_ENDPOINT=https://sgp.cloud.appwrite.io/v1
 APPWRITE_PROJECT_ID=...
 APPWRITE_API_KEY=...
+PUBLIC_CONTENT_CACHE_TTL_SECONDS=60
 APPWRITE_DATABASE_ID=tu_classes
 APPWRITE_NOTIFICATIONS_TABLE_ID=site_notifications
 APPWRITE_DONOR_SHOUTOUTS_TABLE_ID=donor_shoutouts
@@ -83,8 +84,10 @@ Add a key index on `is_published`. Sorting by `display_order` is completed on th
 - Leave both content tables without client table permissions. Rows are created with an explicit empty permission list.
 - Grant the server API key only the database/table/row scopes needed to read, create, update, and delete rows in the configured database. Do not grant user-management or unrelated project scopes.
 - Public users read sanitized DTOs only through `/api/public/notifications` and `/api/public/donor-shoutouts`.
+- Successful public reads use a short shared cache (60 seconds by default, configurable from 15 to 3600 seconds) and select only public columns. Admin mutations expire the matching Next.js data-cache tag immediately; upstream-error fallbacks remain `no-store`.
 - Admin reads and mutations use `/api/admin/*`; every handler calls `requireAdmin()` independently before touching Appwrite.
 - Audit values are Appwrite user IDs and are removed from public responses.
+- The dashboard's combined `/api/admin/content` read authorizes once and loads notifications and supporters in parallel. Reordering writes only records whose `display_order` changed.
 
 ## Discord webhook and rate limiting
 

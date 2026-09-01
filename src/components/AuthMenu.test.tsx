@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AuthUser, TimetableStyle } from "@/lib/appwrite";
 import type { CampusId } from "@/lib/campus";
@@ -11,12 +11,14 @@ const appwrite = vi.hoisted(() => ({
   signOut: vi.fn(),
   signUp: vi.fn(),
   requestPasswordRecovery: vi.fn(),
+  getAuthenticationErrorKind: vi.fn(() => "server"),
   getPasswordRecoveryErrorKind: vi.fn(() => "server"),
 }));
 
 vi.mock("@/lib/appwrite", () => ({
   isAppwriteConfigured: true,
   DEFAULT_TIMETABLE_STYLE: "classic",
+  MIN_PASSWORD_LENGTH: 8,
   saveCampusPreference: appwrite.saveCampusPreference,
   saveLiquidGlassPreference: appwrite.saveLiquidGlassPreference,
   saveTimetableStyle: appwrite.saveTimetableStyle,
@@ -24,6 +26,7 @@ vi.mock("@/lib/appwrite", () => ({
   signOut: appwrite.signOut,
   signUp: appwrite.signUp,
   requestPasswordRecovery: appwrite.requestPasswordRecovery,
+  getAuthenticationErrorKind: appwrite.getAuthenticationErrorKind,
   getPasswordRecoveryErrorKind: appwrite.getPasswordRecoveryErrorKind,
 }));
 
@@ -56,6 +59,28 @@ function renderMenu(campusId: CampusId | null = 2, timetableStyle: TimetableStyl
   return { ...view, onCampusChange, onLiquidGlassChange, onTimetableStyleChange, onUserUpdated };
 }
 
+function renderLoggedOut(language: "en" | "th" = "th") {
+  const onAuthenticated = vi.fn();
+  render(
+    <AuthMenu
+      campusId={null}
+      isLoading={false}
+      language={language}
+      liquidGlass={false}
+      onAuthenticated={onAuthenticated}
+      onCampusChange={vi.fn()}
+      onLiquidGlassChange={vi.fn()}
+      onSignedOut={vi.fn()}
+      onTimetableStyleChange={vi.fn()}
+      onUserUpdated={vi.fn()}
+      timetableStyle="classic"
+      user={null}
+    />,
+  );
+  fireEvent.click(screen.getByRole("button", { name: language === "th" ? "เข้าสู่ระบบ" : "Log in" }));
+  return { dialog: within(screen.getByRole("dialog")), onAuthenticated };
+}
+
 function campusSelect() {
   return screen.getByRole("combobox", { name: "ศูนย์การศึกษาของฉัน" });
 }
@@ -70,7 +95,12 @@ describe("AuthMenu account settings", () => {
     appwrite.saveCampusPreference.mockReset().mockResolvedValue(user);
     appwrite.saveLiquidGlassPreference.mockReset().mockResolvedValue(user);
     appwrite.saveTimetableStyle.mockReset().mockResolvedValue(user);
+    appwrite.signIn.mockReset();
+    appwrite.signOut.mockReset();
+    appwrite.signUp.mockReset();
+    appwrite.getAuthenticationErrorKind.mockReset().mockReturnValue("server");
     vi.spyOn(console, "error").mockImplementation(() => undefined);
+    vi.spyOn(console, "warn").mockImplementation(() => undefined);
   });
 
   afterEach(() => {
@@ -202,5 +232,33 @@ describe("AuthMenu account settings", () => {
 
     expect(screen.queryByRole("combobox", { name: "ศูนย์การศึกษาของฉัน" })).not.toBeInTheDocument();
     expect(screen.queryByRole("combobox", { name: "รูปแบบตารางเรียน" })).not.toBeInTheDocument();
+  });
+
+  it("shows invalid credentials as a normal form error without a console error", async () => {
+    appwrite.signIn.mockRejectedValueOnce(new Error("invalid credentials"));
+    appwrite.getAuthenticationErrorKind.mockReturnValueOnce("invalid-credentials");
+    const { dialog } = renderLoggedOut();
+
+    fireEvent.change(dialog.getByLabelText("อีเมล"), { target: { value: "student@example.test" } });
+    fireEvent.change(dialog.getByLabelText("รหัสผ่าน"), { target: { value: "wrong-password" } });
+    fireEvent.click(dialog.getByRole("button", { name: "เข้าสู่ระบบ" }));
+
+    expect(await dialog.findByRole("alert")).toHaveTextContent("อีเมลหรือรหัสผ่านไม่ถูกต้อง");
+    expect(console.error).not.toHaveBeenCalled();
+    expect(console.warn).not.toHaveBeenCalled();
+  });
+
+  it("explains when signup uses an email that already has an account", async () => {
+    appwrite.signUp.mockRejectedValueOnce(new Error("account exists"));
+    appwrite.getAuthenticationErrorKind.mockReturnValueOnce("already-exists");
+    const { dialog } = renderLoggedOut("en");
+    fireEvent.click(dialog.getByRole("button", { name: "New here? Create an account" }));
+
+    fireEvent.change(dialog.getByLabelText("Email"), { target: { value: "student@example.test" } });
+    fireEvent.change(dialog.getByLabelText("Password"), { target: { value: "valid-password" } });
+    fireEvent.click(dialog.getByRole("button", { name: "Create account" }));
+
+    expect(await dialog.findByRole("alert")).toHaveTextContent("An account already uses this email");
+    expect(console.error).not.toHaveBeenCalled();
   });
 });

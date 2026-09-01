@@ -102,7 +102,10 @@ function ResetPasswordContent() {
   const t = copy[language];
 
   useEffect(() => {
-    setCredentials(consumeAuthCallbackFragment());
+    const frame = window.requestAnimationFrame(() => {
+      setCredentials(consumeAuthCallbackFragment());
+    });
+    return () => window.cancelAnimationFrame(frame);
   }, []);
 
   useEffect(() => {

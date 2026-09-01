@@ -35,7 +35,10 @@ export async function appwriteServerFetch<T>(path: string, init: AppwriteRequest
   const response = await fetch(`${config.endpoint}${path}`, {
     ...init,
     body: init.body === undefined ? undefined : JSON.stringify(init.body),
-    cache: "no-store",
+    // Mutations and authenticated admin reads stay uncached by default. Public
+    // callers can opt into Next's shared data cache without needing a second
+    // Appwrite client or bypassing this server-only credential boundary.
+    cache: init.cache ?? "no-store",
     headers: {
       "Content-Type": "application/json",
       "X-Appwrite-Project": config.projectId,

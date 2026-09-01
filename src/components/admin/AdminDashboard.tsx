@@ -96,13 +96,23 @@ async function api<T>(url: string, init?: RequestInit): Promise<T> {
   return body as T;
 }
 
-export default function AdminDashboard() {
+type AdminDashboardProps = {
+  initialDonors?: AdminDonorShoutout[];
+  initialError?: string;
+  initialNotifications?: AdminSiteNotification[];
+};
+
+export default function AdminDashboard({
+  initialDonors = [],
+  initialError = "",
+  initialNotifications = [],
+}: AdminDashboardProps) {
   const [section, setSection] = useState<Section>("dashboard");
-  const [notifications, setNotifications] = useState<AdminSiteNotification[]>([]);
-  const [donors, setDonors] = useState<AdminDonorShoutout[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [notifications, setNotifications] = useState<AdminSiteNotification[]>(initialNotifications);
+  const [donors, setDonors] = useState<AdminDonorShoutout[]>(initialDonors);
+  const [loading, setLoading] = useState(false);
   const [busy, setBusy] = useState("");
-  const [error, setError] = useState("");
+  const [error, setError] = useState(initialError);
   const [success, setSuccess] = useState("");
   const [notificationFilter, setNotificationFilter] = useState<NotificationFilter>("active");
   const [editingNotification, setEditingNotification] = useState<string | "new" | null>(null);
@@ -114,12 +124,12 @@ export default function AdminDashboard() {
     setLoading(true);
     setError("");
     try {
-      const [notificationResult, donorResult] = await Promise.all([
-        api<{ notifications: AdminSiteNotification[] }>("/api/admin/notifications"),
-        api<{ shoutouts: AdminDonorShoutout[] }>("/api/admin/donor-shoutouts"),
-      ]);
-      setNotifications(notificationResult.notifications);
-      setDonors(donorResult.shoutouts);
+      const result = await api<{
+        notifications: AdminSiteNotification[];
+        shoutouts: AdminDonorShoutout[];
+      }>("/api/admin/content");
+      setNotifications(result.notifications);
+      setDonors(result.shoutouts);
     } catch (loadError) {
       setError(loadError instanceof Error ? loadError.message : "Unable to load content.");
     } finally {
@@ -127,10 +137,6 @@ export default function AdminDashboard() {
     }
   }, []);
 
-  useEffect(() => {
-    const frame = window.requestAnimationFrame(() => void load());
-    return () => window.cancelAnimationFrame(frame);
-  }, [load]);
   useEffect(() => {
     const refresh = async () => {
       try {
