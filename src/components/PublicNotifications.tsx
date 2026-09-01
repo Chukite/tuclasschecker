@@ -26,7 +26,7 @@ export function usePublicNotifications(fetcher: PublicFetch = defaultPublicFetch
     function load() {
       if (Date.now() - lastLoadedAt < 1_000) return;
       lastLoadedAt = Date.now();
-      fetcher("/api/public/notifications", { cache: "no-store", signal: controller.signal })
+      fetcher("/api/public/notifications", { signal: controller.signal })
         .then((response) => response.ok ? response.json() : Promise.reject(new Error("Unavailable")))
         .then((body: { notifications?: SiteNotification[]; shoutouts?: DonorShoutout[] }) => {
           const next = Array.isArray(body.notifications) ? body.notifications : [];

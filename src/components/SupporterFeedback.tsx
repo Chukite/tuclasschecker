@@ -12,7 +12,7 @@ export function DonorShoutouts({ language, compact = false, shoutouts: suppliedS
   useEffect(() => {
     if (suppliedShoutouts) return;
     const controller = new AbortController();
-    fetch("/api/public/donor-shoutouts", { cache: "no-store", signal: controller.signal })
+    fetch("/api/public/donor-shoutouts", { signal: controller.signal })
       .then((response) => response.ok ? response.json() : Promise.reject(new Error("Unavailable")))
       .then((body: { shoutouts?: DonorShoutout[] }) => setLoadedShoutouts(Array.isArray(body.shoutouts) ? body.shoutouts : []))
       .catch(() => undefined);

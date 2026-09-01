@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { CalendarRange, Cloud, LoaderCircle, LogIn, LogOut, Mail, MapPin, Sparkles, UserRound, X } from "lucide-react";
 import CustomSelect from "@/components/CustomSelect";
 import {
+  getAuthenticationErrorKind,
   getPasswordRecoveryErrorKind,
   isAppwriteConfigured,
   MIN_PASSWORD_LENGTH,
@@ -16,6 +17,7 @@ import {
   signOut,
   signUp,
   type AuthUser,
+  type AuthenticationErrorKind,
   type TimetableStyle,
 } from "@/lib/appwrite";
 import { CAMPUSES, type CampusFilter, type CampusId } from "@/lib/campus";
@@ -41,6 +43,44 @@ type AuthMenuProps = {
   onUserUpdated: (user: AuthUser) => void;
   onSignedOut: (userId: string) => void;
 };
+
+function authenticationErrorMessage(
+  kind: AuthenticationErrorKind,
+  mode: "login" | "signup",
+  language: Language,
+) {
+  const thai = {
+    "already-exists": "อีเมลนี้มีบัญชีอยู่แล้ว กรุณาเข้าสู่ระบบหรือใช้เมนูลืมรหัสผ่าน",
+    blocked: "บัญชีนี้ถูกระงับชั่วคราว กรุณาติดต่อผู้ดูแลระบบ",
+    capacity: "ระบบยังไม่สามารถสร้างบัญชีเพิ่มได้ในขณะนี้ กรุณาติดต่อผู้ดูแลระบบ",
+    configuration: "การเข้าสู่ระบบยังไม่พร้อมสำหรับโดเมนนี้ กรุณาติดต่อผู้ดูแลระบบ",
+    "invalid-credentials": "อีเมลหรือรหัสผ่านไม่ถูกต้อง กรุณาลองอีกครั้ง",
+    network: "เชื่อมต่อบริการบัญชีไม่ได้ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองอีกครั้ง",
+    "password-reset-required": "บัญชีนี้ต้องตั้งรหัสผ่านใหม่ กรุณาใช้เมนูลืมรหัสผ่าน",
+    "rate-limit": "ลองเข้าสู่ระบบถี่เกินไป กรุณารอสักครู่แล้วลองอีกครั้ง",
+    server: "บริการบัญชีขัดข้องชั่วคราว กรุณาลองอีกครั้งภายหลัง",
+    "session-conflict": "มีเซสชันเข้าสู่ระบบอยู่แล้ว กรุณารีเฟรชหน้าแล้วลองอีกครั้ง",
+    validation: mode === "signup"
+      ? "รูปแบบอีเมลหรือรหัสผ่านไม่ผ่านเงื่อนไข กรุณาตรวจสอบแล้วลองอีกครั้ง"
+      : "อีเมลหรือรหัสผ่านไม่ถูกต้อง กรุณาลองอีกครั้ง",
+  } satisfies Record<AuthenticationErrorKind, string>;
+  const english = {
+    "already-exists": "An account already uses this email. Log in or reset your password instead.",
+    blocked: "This account is temporarily suspended. Contact the site administrator.",
+    capacity: "The service cannot create another account right now. Contact the site administrator.",
+    configuration: "Account access is not configured for this site domain. Contact the site administrator.",
+    "invalid-credentials": "The email or password is incorrect. Please try again.",
+    network: "Unable to reach the account service. Check your connection and try again.",
+    "password-reset-required": "This account requires a password reset. Use Forgot password to continue.",
+    "rate-limit": "Too many attempts. Wait a little before trying again.",
+    server: "The account service is temporarily unavailable. Please try again later.",
+    "session-conflict": "A login session is already active. Refresh the page and try again.",
+    validation: mode === "signup"
+      ? "The email or password does not meet the account requirements. Check it and try again."
+      : "The email or password is incorrect. Please try again.",
+  } satisfies Record<AuthenticationErrorKind, string>;
+  return (language === "th" ? thai : english)[kind];
+}
 
 export default function AuthMenu({
   language,
@@ -140,7 +180,8 @@ export default function AuthMenu({
   async function submit(event: FormEvent) {
     event.preventDefault();
     setError("");
-    if (mode === "signup" && password.length < MIN_PASSWORD_LENGTH) {
+    const authMode = mode === "signup" ? "signup" : "login";
+    if (authMode === "signup" && password.length < MIN_PASSWORD_LENGTH) {
       setError(language === "th"
         ? `รหัสผ่านต้องมีอย่างน้อย ${MIN_PASSWORD_LENGTH} ตัวอักษร`
         : `Password must contain at least ${MIN_PASSWORD_LENGTH} characters.`);
@@ -148,7 +189,7 @@ export default function AuthMenu({
     }
     setIsSubmitting(true);
     try {
-      const nextUser = mode === "login"
+      const nextUser = authMode === "login"
         ? await signIn(email.trim(), password)
         : await signUp(email.trim(), password);
       await onAuthenticated(nextUser);
@@ -158,10 +199,14 @@ export default function AuthMenu({
         window.location.assign("/admin");
       }
     } catch (submitError) {
-      console.error("Authentication request failed", submitError instanceof Error ? submitError.name : "UnknownError");
-      setError(language === "th"
-        ? "ไม่สามารถเข้าสู่ระบบหรือสร้างบัญชีได้ กรุณาตรวจสอบข้อมูลแล้วลองอีกครั้ง"
-        : "Unable to log in or create the account. Check your details and try again.");
+      const errorKind = getAuthenticationErrorKind(submitError);
+      // Invalid credentials and validation failures are normal user-facing
+      // outcomes, not console errors. Keep unexpected diagnostics sanitized so
+      // secrets or Appwrite internals never reach the browser log.
+      if (errorKind === "configuration" || errorKind === "server") {
+        console.warn("Authentication request did not complete", errorKind);
+      }
+      setError(authenticationErrorMessage(errorKind, authMode, language));
     } finally {
       setIsSubmitting(false);
     }

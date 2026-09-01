@@ -6,28 +6,43 @@ export interface FeedbackRateLimiter {
 
 const WINDOW_MS = 10 * 60 * 1_000;
 const MAX_SUBMISSIONS = 5;
+const MAX_IDENTIFIERS = 10_000;
+const SWEEP_INTERVAL_MS = 60_000;
+
+type AttemptWindow = {
+  timestamps: number[];
+  expiresAt: number;
+};
 
 class InMemoryFeedbackRateLimiter implements FeedbackRateLimiter {
-  private attempts = new Map<string, number[]>();
+  private attempts = new Map<string, AttemptWindow>();
+  private nextSweepAt = 0;
+
+  private sweepExpired(now: number) {
+    for (const [key, entry] of this.attempts) {
+      if (entry.expiresAt <= now) this.attempts.delete(key);
+    }
+    this.nextSweepAt = now + SWEEP_INTERVAL_MS;
+  }
 
   async consume(identifier: string, now = Date.now()) {
-    const recent = (this.attempts.get(identifier) || []).filter((timestamp) => now - timestamp < WINDOW_MS);
+    if (now >= this.nextSweepAt) this.sweepExpired(now);
+    const current = this.attempts.get(identifier);
+    if (!current && this.attempts.size >= MAX_IDENTIFIERS) return false;
+
+    const recent = (current?.timestamps || []).filter((timestamp) => now - timestamp < WINDOW_MS);
     if (recent.length >= MAX_SUBMISSIONS) {
-      this.attempts.set(identifier, recent);
+      this.attempts.set(identifier, { timestamps: recent, expiresAt: recent.at(-1)! + WINDOW_MS });
       return false;
     }
     recent.push(now);
-    this.attempts.set(identifier, recent);
-    if (this.attempts.size > 2_000) {
-      for (const [key, attempts] of this.attempts) {
-        if (!attempts.some((timestamp) => now - timestamp < WINDOW_MS)) this.attempts.delete(key);
-      }
-    }
+    this.attempts.set(identifier, { timestamps: recent, expiresAt: now + WINDOW_MS });
     return true;
   }
 
   reset() {
     this.attempts.clear();
+    this.nextSweepAt = 0;
   }
 }
 

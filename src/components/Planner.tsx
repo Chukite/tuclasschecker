@@ -79,6 +79,8 @@ const SUGGESTION_MIN_LENGTH = 4;
 const CLOUD_SAVE_DEBOUNCE_MS = 2_500;
 const HISTORY_LIMIT = 20;
 const HOW_TO_STORAGE_KEY = "tu-class-check-hide-how-to";
+
+type CourseSuggestion = Pick<Course, "id" | "academicYear" | "semester" | "code" | "nameTh" | "nameEn" | "section" | "studyTime">;
 const LIQUID_GLASS_STORAGE_KEY = "tu-class-check-liquid-glass";
 const ACKNOWLEDGEMENT_STORAGE_PREFIX = "tu-class-check-acknowledged";
 const TIMELINE_HOURS = (END_MINUTES - START_MINUTES) / 60;
@@ -456,7 +458,7 @@ export default function Planner() {
   const [searchTerm, setSearchTerm] = useState("");
   const [results, setResults] = useState<Course[]>([]);
   const [resultsYear, setResultsYear] = useState<number | null>(null);
-  const [courseSuggestions, setCourseSuggestions] = useState<Course[]>([]);
+  const [courseSuggestions, setCourseSuggestions] = useState<CourseSuggestion[]>([]);
   const [selected, setSelected] = useState<PlannedCourse[]>([]);
   const [isSearching, setIsSearching] = useState(false);
   const [isSuggesting, setIsSuggesting] = useState(false);
@@ -779,6 +781,9 @@ export default function Planner() {
 
     return () => { cancelled = true; };
     // Authentication is checked once, after local state has been restored.
+    // synchronizeUser intentionally captures the state from that one-time
+    // bootstrap; making it a dependency would repeat account/cloud reads.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hasLoaded]);
 
   useEffect(() => {
@@ -835,7 +840,7 @@ export default function Planner() {
         const response = await fetch(`/api/courses?q=${encodeURIComponent(code)}&year=${year}&semester=${semester}&suggest=1`, { signal: controller.signal });
         const payload = await response.json();
         if (!response.ok) throw new Error(payload.error || "Suggestion search failed");
-        const courses = (payload.courses || []) as Course[];
+        const courses = (payload.courses || []) as CourseSuggestion[];
         const unique = Array.from(new Map(courses.map((course) => [searchBySection ? course.id : course.code, course])).values()).slice(0, 3);
         setCourseSuggestions(unique);
       } catch (suggestionError) {

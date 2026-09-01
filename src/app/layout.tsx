@@ -51,8 +51,18 @@ export default async function RootLayout({
   const nonce = (await headers()).get("x-nonce") ?? undefined;
 
   return (
-    <html lang="th" suppressHydrationWarning>
-      <head><script nonce={nonce} dangerouslySetInnerHTML={{ __html: themeInitScript }} /></head>
+    <html data-scroll-behavior="smooth" lang="th" suppressHydrationWarning>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{ __html: themeInitScript }}
+          nonce={nonce}
+          // Browsers intentionally hide the nonce content attribute after
+          // parsing while retaining its secure IDL value. React therefore
+          // sees an empty DOM attribute during hydration even though CSP used
+          // the correct nonce; suppress only that expected attribute mismatch.
+          suppressHydrationWarning
+        />
+      </head>
       <body>{children}</body>
     </html>
   );

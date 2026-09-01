@@ -96,6 +96,32 @@ describe("course API caching", () => {
     });
   });
 
+  it("uses one prefix lookup for typeahead suggestions instead of exact-then-prefix reads", async () => {
+    const response = await GET(new NextRequest("https://tucc.test/api/courses?q=CS&year=2569&semester=1&suggest=1"));
+    const [url] = vi.mocked(fetch).mock.calls[0];
+    const queries = new URL(String(url)).searchParams.getAll("queries[]").map((query) => JSON.parse(query));
+    const payload = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(queries).toContainEqual({ method: "startsWith", attribute: "course_code", values: ["CS"] });
+    expect(queries).not.toContainEqual({ method: "equal", attribute: "course_code", values: ["CS"] });
+    expect(queries).toContainEqual({ method: "limit", values: [20] });
+    expect(queries.find((query) => query.method === "select").values).toHaveLength(8);
+    expect(payload.courses[0]).toMatchObject({ code: "CS101", section: "100001" });
+    expect(payload.courses[0]).not.toHaveProperty("capacity");
+  });
+
+  it("uses one prefix lookup for alphabetic department searches", async () => {
+    await GET(new NextRequest("https://tucc.test/api/courses?q=CS&year=2569&semester=1"));
+    const [url] = vi.mocked(fetch).mock.calls[0];
+    const queries = new URL(String(url)).searchParams.getAll("queries[]").map((query) => JSON.parse(query));
+
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(queries).toContainEqual({ method: "startsWith", attribute: "course_code", values: ["CS"] });
+    expect(queries).toContainEqual({ method: "limit", values: [80] });
+  });
+
   it.each([
     "year=not-a-year&semester=1",
     "year=2400&semester=1",

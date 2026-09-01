@@ -1,6 +1,7 @@
 import "server-only";
 
 import { randomUUID } from "node:crypto";
+import { revalidateTag } from "next/cache";
 import {
   appwriteQuery,
   appwriteServerFetch,
@@ -24,6 +25,71 @@ type AppwriteRow = Record<string, unknown> & {
 };
 
 type RowList = { rows: AppwriteRow[] };
+
+const PUBLIC_NOTIFICATIONS_CACHE_TAG = "public-notifications";
+const PUBLIC_DONORS_CACHE_TAG = "public-donor-shoutouts";
+const DEFAULT_PUBLIC_CONTENT_CACHE_SECONDS = 60;
+const MIN_PUBLIC_CONTENT_CACHE_SECONDS = 15;
+const MAX_PUBLIC_CONTENT_CACHE_SECONDS = 3_600;
+const REORDER_WRITE_CONCURRENCY = 16;
+
+const PUBLIC_NOTIFICATION_FIELDS = [
+  "title_th",
+  "title_en",
+  "body_th",
+  "body_en",
+  "severity",
+  "placement",
+  "show_in_banner",
+  "show_in_notification_center",
+  "is_published",
+  "is_dismissible",
+  "starts_at",
+  "ends_at",
+];
+
+const PUBLIC_DONOR_FIELDS = [
+  "display_name",
+  "message",
+  "donation_label",
+  "donation_amount",
+  "donated_at",
+  "is_anonymous",
+  "is_published",
+  "display_order",
+];
+
+function publicContentCacheSeconds() {
+  const configured = Number(process.env.PUBLIC_CONTENT_CACHE_TTL_SECONDS);
+  return Number.isFinite(configured)
+    ? Math.min(MAX_PUBLIC_CONTENT_CACHE_SECONDS, Math.max(MIN_PUBLIC_CONTENT_CACHE_SECONDS, Math.trunc(configured)))
+    : DEFAULT_PUBLIC_CONTENT_CACHE_SECONDS;
+}
+
+export function publicContentCacheHeaders() {
+  const sharedTtl = publicContentCacheSeconds();
+  const staleTtl = Math.max(300, sharedTtl * 5);
+  const sharedPolicy = `public, max-age=${sharedTtl}, stale-while-revalidate=${staleTtl}, stale-if-error=${staleTtl}`;
+  return {
+    "Cache-Control": sharedPolicy,
+    "CDN-Cache-Control": sharedPolicy,
+    "Vercel-CDN-Cache-Control": sharedPolicy,
+  };
+}
+
+function publicReadInit(cacheTag: string): RequestInit {
+  return {
+    cache: "force-cache",
+    next: {
+      revalidate: publicContentCacheSeconds(),
+      tags: [cacheTag],
+    },
+  };
+}
+
+function invalidatePublicContent(cacheTag: string) {
+  revalidateTag(cacheTag, { expire: 0 });
+}
 
 function optionalText(value: unknown, maxLength: number) {
   const result = sanitizePlainText(value, maxLength);
@@ -120,8 +186,8 @@ function queryUrl(tableId: string, queries: string[]) {
   return `${url.pathname}${url.search}`;
 }
 
-async function listRows(tableId: string, queries: string[]) {
-  const result = await appwriteServerFetch<RowList>(queryUrl(tableId, queries));
+async function listRows(tableId: string, queries: string[], init?: RequestInit) {
+  const result = await appwriteServerFetch<RowList>(queryUrl(tableId, queries), init);
   return Array.isArray(result.rows) ? result.rows : [];
 }
 
@@ -138,7 +204,8 @@ export async function listPublicNotifications(now = new Date()) {
   const rows = await listRows(notificationsTableId, [
     appwriteQuery("equal", "is_published", [true]),
     appwriteQuery("limit", undefined, [100]),
-  ]);
+    appwriteQuery("select", undefined, PUBLIC_NOTIFICATION_FIELDS),
+  ], publicReadInit(PUBLIC_NOTIFICATIONS_CACHE_TAG));
   return rows
     .map(notificationFromRow)
     .filter((record) => isNotificationActive(record, now))
@@ -175,6 +242,7 @@ export async function createNotification(input: NotificationInput, adminUserId: 
       permissions: [],
     },
   });
+  invalidatePublicContent(PUBLIC_NOTIFICATIONS_CACHE_TAG);
   return notificationFromRow(row);
 }
 
@@ -184,12 +252,14 @@ export async function updateNotification(id: string, input: NotificationInput, a
     method: "PATCH",
     body: { data: notificationData(input, adminUserId) },
   });
+  invalidatePublicContent(PUBLIC_NOTIFICATIONS_CACHE_TAG);
   return notificationFromRow(row);
 }
 
 export async function deleteNotification(id: string) {
   const { notificationsTableId } = getAppwriteServerConfig();
   await appwriteServerFetch<void>(tableRowsPath(notificationsTableId, id), { method: "DELETE" });
+  invalidatePublicContent(PUBLIC_NOTIFICATIONS_CACHE_TAG);
 }
 
 export async function listAdminDonorShoutouts() {
@@ -205,7 +275,8 @@ export async function listPublicDonorShoutouts() {
   const rows = await listRows(donorShoutoutsTableId, [
     appwriteQuery("equal", "is_published", [true]),
     appwriteQuery("limit", undefined, [200]),
-  ]);
+    appwriteQuery("select", undefined, PUBLIC_DONOR_FIELDS),
+  ], publicReadInit(PUBLIC_DONORS_CACHE_TAG));
   return rows.map(donorFromRow).filter((record) => record.isPublished).sort((a, b) => a.displayOrder - b.displayOrder).map(publicDonor);
 }
 
@@ -234,6 +305,7 @@ export async function createDonorShoutout(input: DonorShoutoutInput, adminUserId
       permissions: [],
     },
   });
+  invalidatePublicContent(PUBLIC_DONORS_CACHE_TAG);
   return donorFromRow(row);
 }
 
@@ -243,12 +315,14 @@ export async function updateDonorShoutout(id: string, input: DonorShoutoutInput,
     method: "PATCH",
     body: { data: donorData(input, adminUserId) },
   });
+  invalidatePublicContent(PUBLIC_DONORS_CACHE_TAG);
   return donorFromRow(row);
 }
 
 export async function deleteDonorShoutout(id: string) {
   const { donorShoutoutsTableId } = getAppwriteServerConfig();
   await appwriteServerFetch<void>(tableRowsPath(donorShoutoutsTableId, id), { method: "DELETE" });
+  invalidatePublicContent(PUBLIC_DONORS_CACHE_TAG);
 }
 
 export async function reorderDonorShoutouts(orderedIds: string[], adminUserId: string) {
@@ -256,13 +330,28 @@ export async function reorderDonorShoutouts(orderedIds: string[], adminUserId: s
     throw new Error("Invalid reorder request");
   }
   const existing = await listAdminDonorShoutouts();
-  if (existing.length !== orderedIds.length || existing.some((record) => !orderedIds.includes(record.id))) {
+  const requestedIds = new Set(orderedIds);
+  if (existing.length !== orderedIds.length || existing.some((record) => !requestedIds.has(record.id))) {
     throw new Error("Stale reorder request");
   }
+  const existingById = new Map(existing.map((record) => [record.id, record]));
+  const changes = orderedIds.flatMap((id, displayOrder) => (
+    existingById.get(id)?.displayOrder === displayOrder ? [] : [{ id, displayOrder }]
+  ));
+  if (changes.length === 0) return orderedIds.map((id) => existingById.get(id)!);
+
   const { donorShoutoutsTableId } = getAppwriteServerConfig();
-  await Promise.all(orderedIds.map((id, displayOrder) => appwriteServerFetch(
-    tableRowsPath(donorShoutoutsTableId, id),
-    { method: "PATCH", body: { data: { display_order: displayOrder, updated_by: adminUserId } } },
-  )));
-  return listAdminDonorShoutouts();
+  const updated: AdminDonorShoutout[] = [];
+  for (let offset = 0; offset < changes.length; offset += REORDER_WRITE_CONCURRENCY) {
+    const batch = await Promise.all(changes.slice(offset, offset + REORDER_WRITE_CONCURRENCY).map(({ id, displayOrder }) => (
+      appwriteServerFetch<AppwriteRow>(
+        tableRowsPath(donorShoutoutsTableId, id),
+        { method: "PATCH", body: { data: { display_order: displayOrder, updated_by: adminUserId } } },
+      ).then(donorFromRow)
+    )));
+    updated.push(...batch);
+  }
+  const updatedById = new Map(updated.map((record) => [record.id, record]));
+  invalidatePublicContent(PUBLIC_DONORS_CACHE_TAG);
+  return orderedIds.map((id) => updatedById.get(id) ?? existingById.get(id)!);
 }

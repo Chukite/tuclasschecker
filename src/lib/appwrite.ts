@@ -96,6 +96,72 @@ export async function signOut() {
   await account.deleteSession({ sessionId: "current" });
 }
 
+export type AuthenticationErrorKind =
+  | "already-exists"
+  | "blocked"
+  | "capacity"
+  | "configuration"
+  | "invalid-credentials"
+  | "network"
+  | "password-reset-required"
+  | "rate-limit"
+  | "server"
+  | "session-conflict"
+  | "validation";
+
+const AUTH_CONFIGURATION_ERROR_TYPES = new Set([
+  "general_service_disabled",
+  "general_unknown_origin",
+  "platform_not_found",
+  "project_not_found",
+  "project_unknown",
+  "router_host_not_found",
+  "user_auth_method_unsupported",
+]);
+
+export function getAuthenticationErrorKind(error: unknown): AuthenticationErrorKind {
+  if (error instanceof Error && error.message === "Appwrite client configuration is missing.") {
+    return "configuration";
+  }
+
+  if (error instanceof AppwriteException) {
+    if (AUTH_CONFIGURATION_ERROR_TYPES.has(error.type)) return "configuration";
+    if (error.type === "general_rate_limit_exceeded" || error.code === 429) return "rate-limit";
+    if (error.type === "user_blocked") return "blocked";
+    if (error.type === "user_count_exceeded") return "capacity";
+    if (error.type === "user_password_reset_required") return "password-reset-required";
+    if (error.type === "user_session_already_exists") return "session-conflict";
+    if (
+      error.type === "user_already_exists"
+      || error.type === "user_email_already_exists"
+      || error.type === "user_phone_already_exists"
+    ) {
+      return "already-exists";
+    }
+    if (
+      error.type === "user_invalid_credentials"
+      || error.type === "user_not_found"
+      || error.type === "user_password_mismatch"
+      || error.code === 401
+    ) {
+      return "invalid-credentials";
+    }
+    if (error.type === "general_argument_invalid" || error.type.startsWith("password_")) {
+      return "validation";
+    }
+    if (error.code === 0 || error.code === 408 || error.code === 502 || error.code === 503 || error.code === 504) {
+      return "network";
+    }
+    return "server";
+  }
+
+  if (error instanceof TypeError) return "network";
+  if (error instanceof Error && error.message === "Password does not meet the minimum length requirement.") {
+    return "validation";
+  }
+  return "server";
+}
+
 export function readCampusPreference(user: AuthUser | null): CampusId | null {
   return parseCampusId(user?.prefs?.campusId);
 }
