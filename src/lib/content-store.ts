@@ -3,6 +3,7 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import { revalidateTag } from "next/cache";
 import {
+  AppwriteServerError,
   appwriteQuery,
   appwriteServerFetch,
   getAppwriteServerConfig,
@@ -12,11 +13,13 @@ import {
   isNotificationActive,
   sanitizePlainText,
   type AdminDonorShoutout,
+  type AdminMaintenanceMode,
   type AdminSiteNotification,
   type DonorShoutout,
+  type MaintenanceMode,
   type SiteNotification,
 } from "./content-types";
-import type { DonorShoutoutInput, NotificationInput } from "./content-validation";
+import type { DonorShoutoutInput, MaintenanceModeInput, NotificationInput } from "./content-validation";
 
 type AppwriteRow = Record<string, unknown> & {
   $id: string;
@@ -28,6 +31,8 @@ type RowList = { rows: AppwriteRow[] };
 
 const PUBLIC_NOTIFICATIONS_CACHE_TAG = "public-notifications";
 const PUBLIC_DONORS_CACHE_TAG = "public-donor-shoutouts";
+const PUBLIC_MAINTENANCE_CACHE_TAG = "public-maintenance-mode-v1";
+const MAINTENANCE_ROW_ID = "maintenance";
 const DEFAULT_PUBLIC_CONTENT_CACHE_SECONDS = 60;
 const MIN_PUBLIC_CONTENT_CACHE_SECONDS = 15;
 const MAX_PUBLIC_CONTENT_CACHE_SECONDS = 3_600;
@@ -244,6 +249,86 @@ export async function createNotification(input: NotificationInput, adminUserId: 
   });
   invalidatePublicContent(PUBLIC_NOTIFICATIONS_CACHE_TAG);
   return notificationFromRow(row);
+}
+
+function maintenanceModeFromRow(row: AppwriteRow): AdminMaintenanceMode {
+  return {
+    enabled: row.enabled === true,
+    updatedAt: optionalIsoDate(row.$updatedAt) || row.$updatedAt,
+    updatedBy: optionalText(row.updated_by, 64),
+  };
+}
+
+function maintenanceModeOff(): MaintenanceMode {
+  return { enabled: false };
+}
+
+export async function getAdminMaintenanceMode(): Promise<AdminMaintenanceMode> {
+  const { siteSettingsTableId } = getAppwriteServerConfig();
+  try {
+    const row = await appwriteServerFetch<AppwriteRow>(tableRowsPath(siteSettingsTableId, MAINTENANCE_ROW_ID));
+    return maintenanceModeFromRow(row);
+  } catch (error) {
+    if (error instanceof AppwriteServerError && error.status === 404) return maintenanceModeOff();
+    throw error;
+  }
+}
+
+export async function getPublicMaintenanceMode(): Promise<MaintenanceMode> {
+  const { siteSettingsTableId } = getAppwriteServerConfig();
+  try {
+    const row = await appwriteServerFetch<AppwriteRow>(
+      tableRowsPath(siteSettingsTableId, MAINTENANCE_ROW_ID),
+      publicReadInit(PUBLIC_MAINTENANCE_CACHE_TAG),
+    );
+    const mode = maintenanceModeFromRow(row);
+    return { enabled: mode.enabled, updatedAt: mode.updatedAt };
+  } catch (error) {
+    // A deployment remains usable before the optional settings table is
+    // provisioned. Only an explicit, successfully stored switch can close it.
+    if (!(error instanceof AppwriteServerError && error.status === 404)) {
+      console.error("Update mode read failed", error instanceof Error ? error.name : "UnknownError");
+    }
+    return maintenanceModeOff();
+  }
+}
+
+export async function updateMaintenanceMode(input: MaintenanceModeInput, adminUserId: string) {
+  const { siteSettingsTableId } = getAppwriteServerConfig();
+  const rowPath = tableRowsPath(siteSettingsTableId, MAINTENANCE_ROW_ID);
+  let row: AppwriteRow;
+  try {
+    row = await appwriteServerFetch<AppwriteRow>(rowPath, {
+      method: "PATCH",
+      body: { data: { enabled: input.enabled, updated_by: adminUserId } },
+    });
+  } catch (error) {
+    if (!(error instanceof AppwriteServerError) || error.status !== 404) throw error;
+    try {
+      row = await appwriteServerFetch<AppwriteRow>(tableRowsPath(siteSettingsTableId), {
+        method: "POST",
+        body: {
+          rowId: MAINTENANCE_ROW_ID,
+          data: {
+            enabled: input.enabled,
+            created_by: adminUserId,
+            updated_by: adminUserId,
+          },
+          permissions: [],
+        },
+      });
+    } catch (createError) {
+      // If two administrators initialize the singleton at the same time, the
+      // winner creates it and the second request safely applies its final value.
+      if (!(createError instanceof AppwriteServerError) || createError.status !== 409) throw createError;
+      row = await appwriteServerFetch<AppwriteRow>(rowPath, {
+        method: "PATCH",
+        body: { data: { enabled: input.enabled, updated_by: adminUserId } },
+      });
+    }
+  }
+  invalidatePublicContent(PUBLIC_MAINTENANCE_CACHE_TAG);
+  return maintenanceModeFromRow(row);
 }
 
 export async function updateNotification(id: string, input: NotificationInput, adminUserId: string) {

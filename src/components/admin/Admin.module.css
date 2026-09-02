@@ -35,6 +35,20 @@
 .errorBanner { color: #8e3028; background: #fff0ee; }.successBanner { color: #176443; background: #e8f6ee; }
 .loadingState { min-height: 360px; display: grid; place-items: center; align-content: center; gap: 12px; color: var(--muted); font-size: 12px; }
 .dashboardGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.maintenancePanel { grid-column: 1 / -1; min-height: 148px; padding: 23px; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 18px; border: 1px solid #cfd6d2; border-radius: 13px; background: white; transition: border-color .2s ease, background .2s ease, box-shadow .2s ease; }
+.maintenancePanelActive { border-color: #c86a83; background: linear-gradient(120deg, #fff 0%, #fff5f7 100%); box-shadow: inset 5px 0 0 var(--tu-red); }
+.maintenanceIcon { width: 46px; height: 46px; display: grid; place-items: center; border-radius: 11px 11px 11px 3px; color: var(--tu-red); background: var(--accent-subtle); }
+.maintenancePanelActive .maintenanceIcon { color: white; background: var(--tu-red); }
+.maintenanceCopy { min-width: 0; }
+.maintenanceCopy small { display: block; margin-bottom: 4px; color: var(--tu-red); font: 800 9px ui-monospace, monospace; letter-spacing: .1em; }
+.maintenanceCopy h2 { margin: 0; font-size: 19px; }
+.maintenanceCopy p { max-width: 650px; margin: 5px 0 0; color: var(--muted); font-size: 11px; line-height: 1.55; }
+.maintenanceCopy time { margin-top: 7px; display: block; color: #89938e; font-size: 9px; }
+.maintenanceActions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+.maintenanceActions a, .maintenanceActions button { min-height: 40px; padding: 0 13px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; border: 1px solid var(--line); border-radius: 8px; background: white; font-size: 11px; font-weight: 800; white-space: nowrap; }
+.maintenanceActions a { color: #4d5a54; }
+.maintenanceActions .maintenanceOnButton { border-color: var(--tu-red); color: white; background: var(--tu-red); }
+.maintenanceActions .maintenanceOffButton { border-color: #2f3c36; color: white; background: #26332d; }
 .summaryPanel, .statusPanel, .securityPanel { min-height: 220px; padding: 24px; border: 1px solid var(--line); border-radius: 13px; background: white; }
 .summaryPanel > span { width: 36px; height: 36px; margin-bottom: 20px; display: grid; place-items: center; border-radius: 9px 9px 9px 3px; color: white; background: var(--tu-red); }
 .summaryPanel > small { display: block; color: var(--muted); font: 800 9px ui-monospace, monospace; letter-spacing: .09em; }.summaryPanel > strong { display: block; margin: 5px 0; color: var(--tu-red); font-size: 40px; line-height: 1; }
@@ -55,13 +69,14 @@
 .recordList { display: grid; gap: 9px; }.recordCard { min-height: 112px; display: flex; position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: 11px; background: white; }.severityBar { width: 5px; flex: 0 0 auto; border: 0; border-radius: 0; }.recordBody { min-width: 0; padding: 16px 15px; flex: 1; }.recordMeta { display: flex; flex-wrap: wrap; gap: 6px; }.recordMeta span { padding: 3px 6px; border-radius: 5px; color: #64706a; background: var(--soft); font-size: 8px; font-weight: 800; text-transform: uppercase; }.recordMeta .statusTag { color: var(--tu-red); background: #f9e8ec; }.recordBody h3 { margin: 8px 0 3px; font-size: 15px; }.recordBody p { max-width: 800px; margin: 0 0 7px; overflow: hidden; color: var(--muted); font-size: 11px; line-height: 1.5; white-space: pre-wrap; }.recordBody > small { color: #929a96; font-size: 8px; }.recordActions { padding: 12px; display: flex; align-items: center; gap: 5px; }.recordActions button, .orderControls button { width: 34px; height: 34px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 7px; color: #56615c; background: white; }.recordActions .dangerButton { color: #a23b32; }.orderControls { width: 48px; padding: 9px 6px; display: grid; place-items: center; align-content: center; gap: 3px; border-right: 1px solid var(--line); background: #f8f9f7; }.orderControls button { width: 27px; height: 25px; }.orderControls b { font: 800 9px ui-monospace, monospace; }.emptyState { min-height: 180px; display: grid; place-items: center; border: 1px dashed #cbd1cd; border-radius: 11px; color: var(--muted); background: rgba(255,255,255,.45); font-size: 12px; }
 button:disabled { opacity: .55; }
 
-@media (max-width: 800px) { .adminShell { grid-template-columns: 1fr; }.sidebar { min-height: auto; padding: 10px 12px; position: static; flex-direction: row; align-items: center; overflow-x: auto; }.sidebarBrand { padding: 0 10px 0 0; }.sidebarBrand div { display: none; }.sidebar nav { display: flex; }.sidebar nav button { white-space: nowrap; }.logoutButton { margin: 0 0 0 auto; width: auto; white-space: nowrap; }.adminMain { padding: 24px 15px 50px; }.dashboardGrid { grid-template-columns: 1fr; }.toolbar { align-items: stretch; flex-direction: column; }.toolbar .primaryButton { align-self: flex-start; }.recordActions { align-items: stretch; flex-direction: column; justify-content: center; } }
-@media (max-width: 520px) { .loginShell { padding: 18px; }.backLink { top: 18px; left: 18px; }.loginCard { padding: 28px 20px; }.sidebar nav button { width: 40px; padding: 0; justify-content: center; font-size: 0; }.sidebar nav button b { display: none; }.sidebar nav button svg { flex: 0 0 auto; }.logoutButton { width: 40px; padding: 0; font-size: 0; justify-content: center; }.adminHeader h1 { font-size: 24px; }.formGrid { grid-template-columns: 1fr; }.fullField { grid-column: auto; }.editor { padding: 17px; }.recordCard { flex-wrap: wrap; }.recordActions { width: 100%; padding-top: 0; flex-direction: row; justify-content: flex-end; }.orderControls { min-height: 112px; }.filterTabs { display: grid; grid-template-columns: repeat(2, 1fr); }.filterTabs button { justify-content: space-between; } }
+@media (max-width: 800px) { .adminShell { grid-template-columns: 1fr; }.sidebar { min-height: auto; padding: 10px 12px; position: static; flex-direction: row; align-items: center; overflow-x: auto; }.sidebarBrand { padding: 0 10px 0 0; }.sidebarBrand div { display: none; }.sidebar nav { display: flex; }.sidebar nav button { white-space: nowrap; }.logoutButton { margin: 0 0 0 auto; width: auto; white-space: nowrap; }.adminMain { padding: 24px 15px 50px; }.dashboardGrid { grid-template-columns: 1fr; }.maintenancePanel { grid-template-columns: auto minmax(0, 1fr); }.maintenanceActions { grid-column: 1 / -1; justify-content: flex-start; }.toolbar { align-items: stretch; flex-direction: column; }.toolbar .primaryButton { align-self: flex-start; }.recordActions { align-items: stretch; flex-direction: column; justify-content: center; } }
+@media (max-width: 520px) { .loginShell { padding: 18px; }.backLink { top: 18px; left: 18px; }.loginCard { padding: 28px 20px; }.sidebar nav button { width: 40px; padding: 0; justify-content: center; font-size: 0; }.sidebar nav button b { display: none; }.sidebar nav button svg { flex: 0 0 auto; }.logoutButton { width: 40px; padding: 0; font-size: 0; justify-content: center; }.adminHeader h1 { font-size: 24px; }.maintenancePanel { padding: 19px; grid-template-columns: 1fr; align-items: start; }.maintenanceActions { grid-column: auto; align-items: stretch; flex-direction: column; }.maintenanceActions a, .maintenanceActions button { width: 100%; }.formGrid { grid-template-columns: 1fr; }.fullField { grid-column: auto; }.editor { padding: 17px; }.recordCard { flex-wrap: wrap; }.recordActions { width: 100%; padding-top: 0; flex-direction: row; justify-content: flex-end; }.orderControls { min-height: 112px; }.filterTabs { display: grid; grid-template-columns: repeat(2, 1fr); }.filterTabs button { justify-content: space-between; } }
 
 :global(html[data-theme="dark"]) .loginCard,
 :global(html[data-theme="dark"]) .summaryPanel,
 :global(html[data-theme="dark"]) .statusPanel,
 :global(html[data-theme="dark"]) .securityPanel,
+:global(html[data-theme="dark"]) .maintenancePanel,
 :global(html[data-theme="dark"]) .editor,
 :global(html[data-theme="dark"]) .recordCard { background: var(--surface); box-shadow: 0 18px 52px var(--shadow-color); }
 :global(html[data-theme="dark"]) .adminShell { background: var(--paper); }
@@ -80,6 +95,8 @@ button:disabled { opacity: .55; }
 :global(html[data-theme="dark"]) .editorHeading > button,
 :global(html[data-theme="dark"]) .recordActions button,
 :global(html[data-theme="dark"]) .orderControls button { color: var(--ink); background: var(--input-bg); }
+:global(html[data-theme="dark"]) .maintenancePanelActive { border-color: #a83c5b; background: linear-gradient(120deg, var(--surface) 0%, var(--accent-soft) 100%); }
+:global(html[data-theme="dark"]) .maintenanceActions a { color: var(--ink); background: var(--input-bg); }
 :global(html[data-theme="dark"]) .currentSession,
 :global(html[data-theme="dark"]) .successBanner { border-color: #356d56; color: #9ce0bd; background: #182a22; }
 :global(html[data-theme="dark"]) .formError,

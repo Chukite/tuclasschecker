@@ -8,6 +8,7 @@ import {
   ArrowUp,
   BellRing,
   Check,
+  Construction,
   Eye,
   EyeOff,
   HeartHandshake,
@@ -16,13 +17,14 @@ import {
   LogOut,
   Pencil,
   Plus,
+  Power,
   RefreshCw,
   Save,
   Trash2,
   X,
 } from "lucide-react";
 import { createAdminJwt, signOut } from "@/lib/appwrite";
-import type { AdminDonorShoutout, AdminSiteNotification, NotificationPlacement, NotificationSeverity } from "@/lib/content-types";
+import type { AdminDonorShoutout, AdminMaintenanceMode, AdminSiteNotification, NotificationPlacement, NotificationSeverity } from "@/lib/content-types";
 import styles from "./Admin.module.css";
 
 type Section = "dashboard" | "notifications" | "donors";
@@ -99,17 +101,20 @@ async function api<T>(url: string, init?: RequestInit): Promise<T> {
 type AdminDashboardProps = {
   initialDonors?: AdminDonorShoutout[];
   initialError?: string;
+  initialMaintenance?: AdminMaintenanceMode;
   initialNotifications?: AdminSiteNotification[];
 };
 
 export default function AdminDashboard({
   initialDonors = [],
   initialError = "",
+  initialMaintenance = { enabled: false },
   initialNotifications = [],
 }: AdminDashboardProps) {
   const [section, setSection] = useState<Section>("dashboard");
   const [notifications, setNotifications] = useState<AdminSiteNotification[]>(initialNotifications);
   const [donors, setDonors] = useState<AdminDonorShoutout[]>(initialDonors);
+  const [maintenance, setMaintenance] = useState<AdminMaintenanceMode>(initialMaintenance);
   const [loading, setLoading] = useState(false);
   const [busy, setBusy] = useState("");
   const [error, setError] = useState(initialError);
@@ -125,9 +130,11 @@ export default function AdminDashboard({
     setError("");
     try {
       const result = await api<{
+        maintenance: AdminMaintenanceMode;
         notifications: AdminSiteNotification[];
         shoutouts: AdminDonorShoutout[];
       }>("/api/admin/content");
+      setMaintenance(result.maintenance);
       setNotifications(result.notifications);
       setDonors(result.shoutouts);
     } catch (loadError) {
@@ -262,6 +269,27 @@ export default function AdminDashboard({
     finally { setBusy(""); }
   }
 
+  async function toggleMaintenance() {
+    if (busy) return;
+    const enabled = !maintenance.enabled;
+    if (enabled && !window.confirm("Turn on update mode? Students will be sent to the under-update page and cannot use the planner until you turn it off.")) return;
+    setBusy("maintenance");
+    setError("");
+    try {
+      const result = await api<{ maintenance: AdminMaintenanceMode }>("/api/admin/maintenance", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ enabled }),
+      });
+      setMaintenance(result.maintenance);
+      announce(enabled ? "Update mode turned on." : "Update mode turned off. The planner is available again.");
+    } catch (toggleError) {
+      setError(toggleError instanceof Error ? toggleError.message : "Unable to change update mode.");
+    } finally {
+      setBusy("");
+    }
+  }
+
   async function logout() {
     if (busy) return;
     setBusy("logout");
@@ -291,6 +319,22 @@ export default function AdminDashboard({
 
         {loading ? <div className={styles.loadingState}><LoaderCircle className={styles.spinner} size={28} /><span>Loading protected content…</span></div> : section === "dashboard" ? (
           <div className={styles.dashboardGrid}>
+            <section className={`${styles.maintenancePanel} ${maintenance.enabled ? styles.maintenancePanelActive : ""}`}>
+              <div className={styles.maintenanceIcon}><Construction size={21} /></div>
+              <div className={styles.maintenanceCopy}>
+                <small>PUBLIC SERVICE ACCESS</small>
+                <h2>{maintenance.enabled ? "Update mode is on" : "Planner is available"}</h2>
+                <p>{maintenance.enabled ? "Student-facing planner and shared-plan import pages now show the under-update screen." : "Turn this on before maintenance to pause student access to the planner."}</p>
+                {maintenance.updatedAt && <time dateTime={maintenance.updatedAt}>Last changed {new Date(maintenance.updatedAt).toLocaleString()}</time>}
+              </div>
+              <div className={styles.maintenanceActions}>
+                {maintenance.enabled && <Link href="/under-update" target="_blank"><Eye size={15} />Preview public page</Link>}
+                <button aria-pressed={maintenance.enabled} className={maintenance.enabled ? styles.maintenanceOffButton : styles.maintenanceOnButton} disabled={Boolean(busy)} onClick={() => void toggleMaintenance()} type="button">
+                  {busy === "maintenance" ? <LoaderCircle className={styles.spinner} size={16} /> : <Power size={16} />}
+                  {maintenance.enabled ? "Turn off update mode" : "Turn on update mode"}
+                </button>
+              </div>
+            </section>
             <section className={styles.summaryPanel}><span><BellRing size={18} /></span><small>ACTIVE NOW</small><strong>{counts.active}</strong><p>Notifications currently visible to users</p><button onClick={() => { setSection("notifications"); setNotificationFilter("active"); }} type="button">Review active notices</button></section>
             <section className={styles.summaryPanel}><span><HeartHandshake size={18} /></span><small>PUBLISHED SUPPORTERS</small><strong>{counts.donorsPublished}</strong><p>Public acknowledgements on the credit page</p><button onClick={() => setSection("donors")} type="button">Manage supporters</button></section>
             <section className={styles.statusPanel}><h2>Publishing queue</h2><div><span>Scheduled notifications</span><b>{counts.scheduled}</b></div><div><span>Notification drafts</span><b>{counts.draft}</b></div><div><span>Expired notifications</span><b>{counts.expired}</b></div><div><span>Supporter drafts</span><b>{donors.length - counts.donorsPublished}</b></div></section>

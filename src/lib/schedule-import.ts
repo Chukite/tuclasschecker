@@ -12,7 +12,14 @@ type CourseApiResponse = {
 type CourseFetcher = (
   input: string,
   init?: RequestInit,
-) => Promise<{ ok: boolean; json: () => Promise<unknown> }>;
+) => Promise<{ ok: boolean; headers?: { get: (name: string) => string | null }; json: () => Promise<unknown> }>;
+
+export class MaintenanceModeError extends Error {
+  constructor() {
+    super("Service under maintenance");
+    this.name = "MaintenanceModeError";
+  }
+}
 
 export type MissingSeedCourse = {
   reference: SeedCourseReference;
@@ -151,6 +158,7 @@ export async function resolveSeedCourseReferences(
           { signal: options.signal },
         );
         requireNotAborted(options.signal);
+        if (response.headers?.get("X-TUCC-Maintenance") === "1") throw new MaintenanceModeError();
         if (!response.ok) {
           failed = true;
         } else {
@@ -165,6 +173,7 @@ export async function resolveSeedCourseReferences(
         }
       } catch (error) {
         if (options.signal?.aborted || (error instanceof Error && error.name === "AbortError")) throw abortError();
+        if (error instanceof MaintenanceModeError) throw error;
         failed = true;
       }
 

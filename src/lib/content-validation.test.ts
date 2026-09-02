@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ContentValidationError, validateDonorShoutoutInput, validateNotificationInput } from "./content-validation";
+import { ContentValidationError, validateDonorShoutoutInput, validateMaintenanceModeInput, validateNotificationInput } from "./content-validation";
 
 describe("admin content validation", () => {
   it("requires notification end time to follow start time", () => {
@@ -28,5 +28,10 @@ describe("admin content validation", () => {
       isPublished: false,
       displayOrder: 0,
     })).toMatchObject({ message: undefined, donationLabel: undefined, donationAmount: 250.5, donatedAt: undefined });
+  });
+
+  it("accepts only an explicit boolean for update mode", () => {
+    expect(validateMaintenanceModeInput({ enabled: true })).toEqual({ enabled: true });
+    expect(() => validateMaintenanceModeInput({ enabled: "true" })).toThrow(ContentValidationError);
   });
 });

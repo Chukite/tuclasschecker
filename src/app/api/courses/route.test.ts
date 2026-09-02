@@ -1,5 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
+
+const maintenance = vi.hoisted(() => ({ get: vi.fn() }));
+vi.mock("server-only", () => ({}));
+vi.mock("@/lib/content-store", () => ({ getPublicMaintenanceMode: maintenance.get }));
+
 import { GET } from "./route";
 
 const ORIGINAL_ENV = { ...process.env };
@@ -28,6 +33,7 @@ function appwriteResponse() {
 
 describe("course API caching", () => {
   beforeEach(() => {
+    maintenance.get.mockReset().mockResolvedValue({ enabled: false });
     process.env.APPWRITE_ENDPOINT = "https://example.appwrite.test/v1";
     process.env.APPWRITE_PROJECT_ID = "project";
     process.env.APPWRITE_API_KEY = "server-secret";
@@ -94,6 +100,18 @@ describe("course API caching", () => {
       levelName: "ปริญญาตรี โครงการปกติ",
       courseDetails: "Course details",
     });
+  });
+
+  it("blocks course data while update mode is on", async () => {
+    maintenance.get.mockResolvedValueOnce({ enabled: true });
+
+    const response = await GET(new NextRequest("https://tucc.test/api/courses?q=CS101&year=2569&semester=1"));
+
+    expect(response.status).toBe(503);
+    expect(response.headers.get("Cache-Control")).toBe("no-store");
+    expect(response.headers.get("X-TUCC-Maintenance")).toBe("1");
+    expect(await response.json()).toMatchObject({ code: "maintenance" });
+    expect(fetch).not.toHaveBeenCalled();
   });
 
   it("uses one prefix lookup for typeahead suggestions instead of exact-then-prefix reads", async () => {

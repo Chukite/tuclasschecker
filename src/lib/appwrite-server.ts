@@ -27,6 +27,7 @@ export function getAppwriteServerConfig() {
     databaseId,
     notificationsTableId: process.env.APPWRITE_NOTIFICATIONS_TABLE_ID || "site_notifications",
     donorShoutoutsTableId: process.env.APPWRITE_DONOR_SHOUTOUTS_TABLE_ID || "donor_shoutouts",
+    siteSettingsTableId: process.env.APPWRITE_SITE_SETTINGS_TABLE_ID || "site_settings",
   };
 }
 

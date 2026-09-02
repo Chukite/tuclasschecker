@@ -25,6 +25,7 @@ import {
 } from "@/lib/schedule-import-persistence";
 import {
   createScheduleImportPreview,
+  MaintenanceModeError,
   resolveSeedCourseReferences,
   type ImportMetadataChange,
   type ImportMode,
@@ -268,6 +269,10 @@ export default function ScheduleImportPage() {
         setPhase("preview");
       } catch (error) {
         if (!mounted || (error instanceof Error && error.name === "AbortError")) return;
+        if (error instanceof MaintenanceModeError) {
+          window.location.replace("/under-update");
+          return;
+        }
         if (error instanceof ScheduleSeedError) {
           setErrorCode(error.code === "unsupported" ? "unsupported" : error.code === "too-large" || error.code === "too-many-courses" ? "too-large" : "invalid");
         } else {

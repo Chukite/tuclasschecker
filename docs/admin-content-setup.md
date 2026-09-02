@@ -23,6 +23,7 @@ PUBLIC_CONTENT_CACHE_TTL_SECONDS=60
 APPWRITE_DATABASE_ID=tu_classes
 APPWRITE_NOTIFICATIONS_TABLE_ID=site_notifications
 APPWRITE_DONOR_SHOUTOUTS_TABLE_ID=donor_shoutouts
+APPWRITE_SITE_SETTINGS_TABLE_ID=site_settings
 ```
 
 `ADMIN_EMAIL`, `ADMIN_USER_ID`, `APPWRITE_API_KEY`, `DISCORD_FEEDBACK_WEBHOOK_URL`, and `FEEDBACK_RATE_LIMIT_SECRET` must never use a `NEXT_PUBLIC_` prefix. The endpoint and project ID are also used by the existing Appwrite browser client and are not credentials; the API key and webhook URL are secrets.
@@ -38,7 +39,7 @@ APPWRITE_DONOR_SHOUTOUTS_TABLE_ID=donor_shoutouts
 
 Appwrite JWTs are generated from an existing browser session, exchanged through `/api/admin/session`, and revalidated against `GET /account` on every protected page/API request. The admin dashboard refreshes the JWT periodically. Logging out or expiration invalidates access.
 
-The two content tables can be created idempotently from the schema below with `pnpm setup:content-tables`. The script reads server credentials from the environment or `.env.local`, never prints them, enforces row security with an empty client permission list, and waits for each schema resource to become available.
+The content and settings tables can be created idempotently from the schema below with `pnpm setup:content-tables`. The script reads server credentials from the environment or `.env.local`, never prints them, enforces row security with an empty client permission list, and waits for each schema resource to become available.
 
 ## `site_notifications` table
 
@@ -79,15 +80,27 @@ Create the table with **Row security enabled** and no table-level permissions fo
 
 Add a key index on `is_published`. Sorting by `display_order` is completed on the server after the filtered read.
 
+## `site_settings` table
+
+Create the table with **Row security enabled** and no table-level permissions. The update-mode API creates a singleton row with ID `maintenance` the first time an administrator uses the switch.
+
+| Column | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `enabled` | boolean | yes | When true, the planner and shared-plan import redirect to `/under-update` |
+| `created_by` | varchar(36) | yes | Appwrite user ID that first initialized the setting |
+| `updated_by` | varchar(36) | yes | Appwrite user ID that last changed the setting |
+
+No index is needed because the server reads the fixed row ID directly. The public status read exposes only `enabled` and the Appwrite update timestamp; audit IDs remain admin-only.
+
 ## Permissions and API key
 
-- Leave both content tables without client table permissions. Rows are created with an explicit empty permission list.
+- Leave all content and settings tables without client table permissions. Rows are created with an explicit empty permission list.
 - Grant the server API key only the database/table/row scopes needed to read, create, update, and delete rows in the configured database. Do not grant user-management or unrelated project scopes.
 - Public users read sanitized DTOs only through `/api/public/notifications` and `/api/public/donor-shoutouts`.
 - Successful public reads use a short shared cache (60 seconds by default, configurable from 15 to 3600 seconds) and select only public columns. Admin mutations expire the matching Next.js data-cache tag immediately; upstream-error fallbacks remain `no-store`.
 - Admin reads and mutations use `/api/admin/*`; every handler calls `requireAdmin()` independently before touching Appwrite.
 - Audit values are Appwrite user IDs and are removed from public responses.
-- The dashboard's combined `/api/admin/content` read authorizes once and loads notifications and supporters in parallel. Reordering writes only records whose `display_order` changed.
+- The dashboard's combined `/api/admin/content` read authorizes once and loads update mode, notifications, and supporters in parallel. Reordering writes only records whose `display_order` changed.
 
 ## Discord webhook and rate limiting
 
@@ -97,7 +110,7 @@ The default feedback limiter allows five accepted attempts per privacy-preservin
 
 ## Deployment checks
 
-1. Create both tables, columns, and indexes, then wait until every Appwrite column/index status is `available`.
+1. Create all three tables, columns, and indexes, then wait until every Appwrite column/index status is `available`.
 2. Configure production environment variables in the hosting provider; do not commit `.env.local`.
 3. Confirm the production and local hostnames exist as Appwrite Web platforms so verification, recovery, and browser sessions work.
 4. Verify the administrator email once, set the stable user ID allowlist, and sign in through `/admin/login`.
