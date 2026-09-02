@@ -5,6 +5,7 @@ const mocks = vi.hoisted(() => {
   return {
     AdminAuthorizationError,
     requireAdmin: vi.fn(),
+    getMaintenance: vi.fn(),
     listNotifications: vi.fn(),
     listDonors: vi.fn(),
   };
@@ -16,6 +17,7 @@ vi.mock("@/lib/admin-auth", () => ({
   requireAdmin: mocks.requireAdmin,
 }));
 vi.mock("@/lib/content-store", () => ({
+  getAdminMaintenanceMode: mocks.getMaintenance,
   listAdminNotifications: mocks.listNotifications,
   listAdminDonorShoutouts: mocks.listDonors,
 }));
@@ -25,6 +27,7 @@ import { GET } from "./route";
 describe("combined admin content API", () => {
   beforeEach(() => {
     mocks.requireAdmin.mockReset().mockResolvedValue({ $id: "admin" });
+    mocks.getMaintenance.mockReset().mockResolvedValue({ enabled: false });
     mocks.listNotifications.mockReset().mockResolvedValue([{ id: "notice" }]);
     mocks.listDonors.mockReset().mockResolvedValue([{ id: "supporter" }]);
   });
@@ -35,10 +38,12 @@ describe("combined admin content API", () => {
     expect(response.status).toBe(200);
     expect(response.headers.get("Cache-Control")).toBe("no-store");
     expect(await response.json()).toEqual({
+      maintenance: { enabled: false },
       notifications: [{ id: "notice" }],
       shoutouts: [{ id: "supporter" }],
     });
     expect(mocks.requireAdmin).toHaveBeenCalledTimes(1);
+    expect(mocks.getMaintenance).toHaveBeenCalledTimes(1);
     expect(mocks.listNotifications).toHaveBeenCalledTimes(1);
     expect(mocks.listDonors).toHaveBeenCalledTimes(1);
   });
@@ -51,5 +56,6 @@ describe("combined admin content API", () => {
     expect(response.status).toBe(404);
     expect(mocks.listNotifications).not.toHaveBeenCalled();
     expect(mocks.listDonors).not.toHaveBeenCalled();
+    expect(mocks.getMaintenance).not.toHaveBeenCalled();
   });
 });

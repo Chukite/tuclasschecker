@@ -45,6 +45,7 @@ APPWRITE_PROJECT_ID=...
 APPWRITE_API_KEY=...
 APPWRITE_DATABASE_ID=tu_classes
 APPWRITE_TABLE_ID=class_sections
+APPWRITE_SITE_SETTINGS_TABLE_ID=site_settings
 APPWRITE_COURSE_CACHE_TTL_SECONDS=86400
 COURSE_API_CACHE_TTL_SECONDS=604800
 PUBLIC_CONTENT_CACHE_TTL_SECONDS=60
@@ -77,7 +78,8 @@ API key ต้องมีสิทธิ์อ่าน TablesDB ตารา�
 - Seed import ค้นหาด้วย `course_code + section + year + semester` จึงอ่านเฉพาะ row ที่ต้องใช้
 - การซิงก์ตารางรอให้ผู้ใช้หยุดแก้ไข 2.5 วินาที และไม่เขียนซ้ำเมื่อข้อมูลเหมือน cloud snapshot ล่าสุด
 - public notices/supporters เลือกเฉพาะ columns ที่ส่งออก, cache ผลสำเร็จร่วมกัน และไม่ cache fallback เมื่อ Appwrite ล้มเหลว
-- admin dashboard โหลดข้อมูลสองชุดผ่าน request ที่ authorize เพียงครั้งเดียว; การ reorder เขียนเฉพาะ rows ที่ลำดับเปลี่ยนและไม่อ่านซ้ำหลังเขียน
+- admin dashboard โหลด update mode, notifications และ supporters ผ่าน request ที่ authorize เพียงครั้งเดียว; การ reorder เขียนเฉพาะ rows ที่ลำดับเปลี่ยนและไม่อ่านซ้ำหลังเขียน
+- update mode เก็บใน singleton row ฝั่ง server; เมื่อ admin เปิดใช้งาน หน้า planner และหน้า import จะเปลี่ยนเป็นหน้าแจ้งปรับปรุง และ course API จะหยุดตอบข้อมูลจนกว่าจะปิดโหมด
 
 ### Optional account and schedule sync
 

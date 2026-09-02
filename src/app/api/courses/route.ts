@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { parseCampusId } from "@/lib/campus";
+import { getPublicMaintenanceMode } from "@/lib/content-store";
 import type { Course } from "@/lib/types";
 
 type AppwriteRow = Record<string, unknown> & { $id: string };
@@ -230,6 +231,20 @@ function preferExactRows(rows: AppwriteRow[], attribute: "course_code" | "sectio
 }
 
 export async function GET(request: NextRequest) {
+  if ((await getPublicMaintenanceMode()).enabled) {
+    return NextResponse.json(
+      { code: "maintenance", error: "TU Class Check is temporarily under update." },
+      {
+        status: 503,
+        headers: {
+          "Cache-Control": "no-store",
+          "Retry-After": "60",
+          "X-TUCC-Maintenance": "1",
+        },
+      },
+    );
+  }
+
   const rawQuery = (request.nextUrl.searchParams.get("q") || "").trim().replace(/\s+/g, " ").slice(0, 128);
   const normalizedQuery = rawQuery.toUpperCase();
   const codeOrSection = normalizedQuery.replace(/[^A-Z0-9]/g, "").slice(0, 16);

@@ -48,6 +48,15 @@ export type AdminDonorShoutout = DonorShoutout & {
   updatedBy: string;
 };
 
+export type MaintenanceMode = {
+  enabled: boolean;
+  updatedAt?: string;
+};
+
+export type AdminMaintenanceMode = MaintenanceMode & {
+  updatedBy?: string;
+};
+
 export type FeedbackSubmission = {
   category: FeedbackCategory;
   message: string;

@@ -3,6 +3,7 @@ import {
   applyScheduleImport,
   createScheduleImportPreview,
   findPlanConflicts,
+  MaintenanceModeError,
   resolveSeedCourseReferences,
   type SeedResolutionResult,
 } from "./schedule-import";
@@ -179,5 +180,16 @@ describe("seed course resolution", () => {
 
     expect(result.missing).toHaveLength(9);
     expect(peak).toBeLessThanOrEqual(4);
+  });
+
+  it("propagates update mode so the import page can leave the service", async () => {
+    const fetcher = vi.fn(async () => ({
+      ok: false,
+      headers: { get: (name: string) => name.toLowerCase() === "x-tucc-maintenance" ? "1" : null },
+      json: async () => ({ code: "maintenance" }),
+    }));
+
+    await expect(resolveSeedCourseReferences([reference(course("PAUSE101"))], { fetcher }))
+      .rejects.toBeInstanceOf(MaintenanceModeError);
   });
 });

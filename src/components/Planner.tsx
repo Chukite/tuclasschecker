@@ -87,6 +87,12 @@ const TIMELINE_HOURS = (END_MINUTES - START_MINUTES) / 60;
 const TIMETABLE_START_MINUTES = 8 * 60;
 const TIMETABLE_END_MINUTES = 21 * 60 + 30;
 const TIMETABLE_PERIOD_MINUTES = 90;
+
+function redirectIfMaintenance(response: Response) {
+  if (response.status !== 503 || response.headers.get("X-TUCC-Maintenance") !== "1") return false;
+  window.location.assign("/under-update");
+  return true;
+}
 // TU periods run back-to-back in 90-minute blocks from 08:00 until 21:30. Each column is
 // labelled with its period's time range; the boundaries between periods carry the grid lines.
 const TIMETABLE_LABELS = Array.from(
@@ -838,6 +844,7 @@ export default function Planner() {
       setIsSuggesting(true);
       try {
         const response = await fetch(`/api/courses?q=${encodeURIComponent(code)}&year=${year}&semester=${semester}&suggest=1`, { signal: controller.signal });
+        if (redirectIfMaintenance(response)) return;
         const payload = await response.json();
         if (!response.ok) throw new Error(payload.error || "Suggestion search failed");
         const courses = (payload.courses || []) as CourseSuggestion[];
@@ -871,6 +878,7 @@ export default function Planner() {
         `/api/courses?q=${encodeURIComponent(course.code)}&year=${course.academicYear}&semester=${course.semester}`,
         { signal: controller.signal },
       );
+      if (redirectIfMaintenance(response)) return [courseSectionKey(course), []] as const;
       if (!response.ok) return [courseSectionKey(course), []] as const;
       const payload = await response.json();
       const sections = ((payload.courses || []) as Course[]).filter((item) => (
@@ -1027,6 +1035,7 @@ export default function Planner() {
           `/api/courses?q=${encodeURIComponent(cleanCode)}&year=${academicYear}&semester=${semester}${campusQuery}${sectionQuery}`,
           { signal: searchController.signal },
         );
+        if (redirectIfMaintenance(response)) throw new Error("Service under maintenance");
         requireCurrentSearch();
         const payload = await response.json();
         requireCurrentSearch();

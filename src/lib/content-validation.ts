@@ -50,6 +50,7 @@ function optionalMoney(value: unknown, label: string) {
 
 export type NotificationInput = Omit<AdminSiteNotification, "id" | "createdAt" | "updatedAt" | "createdBy" | "updatedBy">;
 export type DonorShoutoutInput = Omit<AdminDonorShoutout, "id" | "createdAt" | "updatedAt" | "createdBy" | "updatedBy">;
+export type MaintenanceModeInput = { enabled: boolean };
 
 export function validateNotificationInput(input: unknown): NotificationInput {
   if (!input || typeof input !== "object" || Array.isArray(input)) {
@@ -109,4 +110,12 @@ export function validateDonorShoutoutInput(input: unknown): DonorShoutoutInput {
     isPublished: requiredBoolean(value.isPublished, "Published"),
     displayOrder,
   };
+}
+
+export function validateMaintenanceModeInput(input: unknown): MaintenanceModeInput {
+  if (!input || typeof input !== "object" || Array.isArray(input)) {
+    throw new ContentValidationError("Invalid update mode data.");
+  }
+  const value = input as Record<string, unknown>;
+  return { enabled: requiredBoolean(value.enabled, "Update mode") };
 }

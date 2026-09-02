@@ -1,17 +1,27 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const appwrite = vi.hoisted(() => ({ fetch: vi.fn() }));
+const appwrite = vi.hoisted(() => {
+  class AppwriteServerError extends Error {
+    status: number;
+    constructor(status: number) {
+      super("Appwrite request failed");
+      this.status = status;
+    }
+  }
+  return { AppwriteServerError, fetch: vi.fn() };
+});
 const cache = vi.hoisted(() => ({ revalidateTag: vi.fn() }));
 vi.mock("server-only", () => ({}));
 vi.mock("next/cache", () => ({ revalidateTag: cache.revalidateTag }));
 vi.mock("./appwrite-server", () => ({
+  AppwriteServerError: appwrite.AppwriteServerError,
   appwriteQuery: (method: string, attribute?: string, values: unknown[] = []) => JSON.stringify({ method, attribute, values }),
   appwriteServerFetch: appwrite.fetch,
-  getAppwriteServerConfig: () => ({ databaseId: "db", notificationsTableId: "site_notifications", donorShoutoutsTableId: "donor_shoutouts" }),
+  getAppwriteServerConfig: () => ({ databaseId: "db", notificationsTableId: "site_notifications", donorShoutoutsTableId: "donor_shoutouts", siteSettingsTableId: "site_settings" }),
   tableRowsPath: (tableId: string, rowId?: string) => `/tables/${tableId}/rows${rowId ? `/${rowId}` : ""}`,
 }));
 
-import { listPublicDonorShoutouts, listPublicNotifications, reorderDonorShoutouts } from "./content-store";
+import { getPublicMaintenanceMode, listPublicDonorShoutouts, listPublicNotifications, reorderDonorShoutouts, updateMaintenanceMode } from "./content-store";
 
 const baseNotification = {
   $id: "active",
@@ -102,6 +112,49 @@ describe("public content filtering", () => {
     expect(patches[0][1].body.data.updated_by).toBe("admin-id");
     expect(appwrite.fetch).toHaveBeenCalledTimes(3);
     expect(cache.revalidateTag).toHaveBeenCalledWith("public-donor-shoutouts", { expire: 0 });
+  });
+
+  it("reads only the public update-mode state through the shared cache", async () => {
+    appwrite.fetch.mockResolvedValue({
+      $id: "maintenance",
+      $createdAt: "2026-09-02T00:00:00.000Z",
+      $updatedAt: "2026-09-02T01:00:00.000Z",
+      enabled: true,
+      created_by: "private-admin-id",
+      updated_by: "private-admin-id",
+    });
+
+    const result = await getPublicMaintenanceMode();
+
+    expect(result).toEqual({ enabled: true, updatedAt: "2026-09-02T01:00:00.000Z" });
+    expect(result).not.toHaveProperty("updatedBy");
+    expect(appwrite.fetch).toHaveBeenCalledWith(
+      "/tables/site_settings/rows/maintenance",
+      { cache: "force-cache", next: { revalidate: 60, tags: ["public-maintenance-mode-v1"] } },
+    );
+  });
+
+  it("initializes the singleton setting and expires the public cache", async () => {
+    appwrite.fetch
+      .mockRejectedValueOnce(new appwrite.AppwriteServerError(404))
+      .mockResolvedValueOnce({
+        $id: "maintenance",
+        $createdAt: "2026-09-02T00:00:00.000Z",
+        $updatedAt: "2026-09-02T00:00:00.000Z",
+        enabled: true,
+        created_by: "admin-id",
+        updated_by: "admin-id",
+      });
+
+    const result = await updateMaintenanceMode({ enabled: true }, "admin-id");
+
+    expect(result).toMatchObject({ enabled: true, updatedBy: "admin-id" });
+    expect(appwrite.fetch).toHaveBeenNthCalledWith(1, "/tables/site_settings/rows/maintenance", expect.objectContaining({ method: "PATCH" }));
+    expect(appwrite.fetch).toHaveBeenNthCalledWith(2, "/tables/site_settings/rows", expect.objectContaining({
+      method: "POST",
+      body: expect.objectContaining({ rowId: "maintenance", permissions: [] }),
+    }));
+    expect(cache.revalidateTag).toHaveBeenCalledWith("public-maintenance-mode-v1", { expire: 0 });
   });
 
   it("does not write rows whose order is already current", async () => {

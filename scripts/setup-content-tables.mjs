@@ -82,6 +82,9 @@ const tables = [
       ["varchar", { key: "created_by", size: 36, required: true, array: false, encrypt: false }],
       ["varchar", { key: "updated_by", size: 36, required: true, array: false, encrypt: false }],
     ],
+    indexes: [
+      { key: "published_lookup", type: "key", columns: ["is_published"] },
+    ],
   },
   {
     id: process.env.APPWRITE_DONOR_SHOUTOUTS_TABLE_ID || "donor_shoutouts",
@@ -98,6 +101,19 @@ const tables = [
       ["varchar", { key: "created_by", size: 36, required: true, array: false, encrypt: false }],
       ["varchar", { key: "updated_by", size: 36, required: true, array: false, encrypt: false }],
     ],
+    indexes: [
+      { key: "published_lookup", type: "key", columns: ["is_published"] },
+    ],
+  },
+  {
+    id: process.env.APPWRITE_SITE_SETTINGS_TABLE_ID || "site_settings",
+    name: "Site settings",
+    columns: [
+      ["boolean", { key: "enabled", required: true, array: false }],
+      ["varchar", { key: "created_by", size: 36, required: true, array: false, encrypt: false }],
+      ["varchar", { key: "updated_by", size: 36, required: true, array: false, encrypt: false }],
+    ],
+    indexes: [],
   },
 ];
 
@@ -128,17 +144,18 @@ for (const table of tables) {
     await waitForResource(columnPath, `${table.id}.${definition.key}`);
   }
 
-  const indexKey = "published_lookup";
-  const indexPath = `${tablePath}/indexes/${indexKey}`;
-  const existingIndex = await request(indexPath, {}, [404]);
-  if (existingIndex.status === 404) {
-    await request(`${tablePath}/indexes`, {
-      method: "POST",
-      body: { key: indexKey, type: "key", columns: ["is_published"] },
-    });
-    console.log(`Created ${table.id}.${indexKey} index.`);
+  for (const index of table.indexes) {
+    const indexPath = `${tablePath}/indexes/${encodeURIComponent(index.key)}`;
+    const existingIndex = await request(indexPath, {}, [404]);
+    if (existingIndex.status === 404) {
+      await request(`${tablePath}/indexes`, {
+        method: "POST",
+        body: index,
+      });
+      console.log(`Created ${table.id}.${index.key} index.`);
+    }
+    await waitForResource(indexPath, `${table.id}.${index.key}`);
   }
-  await waitForResource(indexPath, `${table.id}.${indexKey}`);
 }
 
-console.log("Appwrite content tables are ready with row security and no client permissions.");
+console.log("Appwrite content and site-settings tables are ready with row security and no client permissions.");
