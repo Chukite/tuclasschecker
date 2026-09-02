@@ -43,7 +43,7 @@ const legalDocuments: Record<LegalDocument, LegalCopy> = {
   terms: {
     documentCode: "TCC / TERMS / 01",
     eyebrow: {
-      th: "ข้อมูลก่อนใช้งาน",
+      th: "ก่อนที่คุณจะใช้ tuclasscheck",
       en: "BEFORE YOU USE THE PLANNER",
     },
     title: {
@@ -51,11 +51,11 @@ const legalDocuments: Record<LegalDocument, LegalCopy> = {
       en: "Terms of Service",
     },
     intro: {
-      th: "กติกาสั้น กระชับ และตรงไปตรงมาสำหรับการใช้ TU Class Check เพื่อค้นหารายวิชาและวางแผนตารางเรียน",
+      th: "ข้อกำหนดการใช้งานของเว็บไซต์ อ่านให้ละเอียดก่อนใช้งาน",
       en: "The clear, practical rules for using TU Class Check to find courses and plan a timetable.",
     },
     summary: {
-      th: "สรุป: TU Class Check เป็นเครื่องมือช่วยวางแผน ไม่ใช่ระบบลงทะเบียนหรือแหล่งข้อมูลอย่างเป็นทางการของมหาวิทยาลัยธรรมศาสตร์",
+      th: "สรุปสั้นๆ: TU Class Check เป็นเครื่องมือช่วยวางแผน ไม่ใช่ระบบลงทะเบียนหรือแหล่งข้อมูลอย่างเป็นทางการของมหาวิทยาลัยธรรมศาสตร์",
       en: "In short: TU Class Check is a planning aid, not Thammasat University’s official registration system or source of record.",
     },
     updated: {
@@ -63,7 +63,7 @@ const legalDocuments: Record<LegalDocument, LegalCopy> = {
       en: "Last updated 2 September 2026",
     },
     independent: {
-      th: "โครงการอิสระสำหรับนักศึกษา มธ.",
+      th: "โปรเจคอิสระสำหรับนักศึกษา มธ.",
       en: "An independent tool for TU students",
     },
     contents: {
@@ -71,8 +71,8 @@ const legalDocuments: Record<LegalDocument, LegalCopy> = {
       en: "In this document",
     },
     documentNavigation: {
-      th: "เอกสารทางกฎหมาย",
-      en: "Legal documents",
+      th: "เอกสาร",
+      en: "Documents",
     },
     returnHome: {
       th: "กลับไปจัดตารางเรียน",
@@ -111,12 +111,10 @@ const legalDocuments: Record<LegalDocument, LegalCopy> = {
         },
         paragraphs: {
           th: [
-            "TU Class Check เป็นโครงการอิสระที่สร้างขึ้นเพื่อช่วยค้นหารายวิชา เลือกกลุ่มเรียน ตรวจสอบความขัดแย้งของเวลา และวางแผนตารางเรียน เป็นเพียงเครื่องมือประกอบการตัดสินใจ ไม่ใช่ระบบของมหาวิทยาลัยธรรมศาสตร์",
-            "บริการอาจแสดงข้อมูลรายวิชา ตารางเรียน ตารางสอบ จำนวนที่นั่ง หรือข้อมูลประกอบอื่น ๆ เพื่อให้วางแผนได้สะดวกขึ้น",
+            "TU Class Check เป็นโครงการอิสระที่สร้างขึ้นเพื่อช่วยค้นหารายวิชา เลือกกลุ่มเรียน ตรวจสอบความขัดแย้งของเวลา และวางแผนตารางเรียน เป็นเพียงเครื่องมือประกอบการตัดสินใจ ไม่ใช่ระบบทางการของมหาวิทยาลัยธรรมศาสตร์",
           ],
           en: [
             "TU Class Check is an independent project that helps users find courses, choose sections, identify timetable conflicts, and plan a study schedule. It is a decision-support tool, not a Thammasat University system.",
-            "The service may show course, class, examination, seat, and related information to make planning easier.",
           ],
         },
       },
@@ -155,11 +153,11 @@ const legalDocuments: Record<LegalDocument, LegalCopy> = {
         },
         paragraphs: {
           th: [
-            "ข้อมูลรายวิชา กลุ่มเรียน ตารางสอบ ที่นั่งว่าง และเงื่อนไขการลงทะเบียนอาจเปลี่ยนแปลงได้โดยไม่แจ้งให้ทราบล่วงหน้า แม้ผู้พัฒนาจะพยายามดูแลข้อมูลให้ถูกต้อง แต่ไม่อาจรับประกันความถูกต้อง ความครบถ้วน หรือความเป็นปัจจุบันได้ตลอดเวลา",
+            "ข้อมูลรายวิชา กลุ่มเรียน ตารางสอบ และเงื่อนไขการลงทะเบียนอาจเปลี่ยนแปลงได้โดยไม่แจ้งให้ทราบล่วงหน้า แม้ผู้พัฒนาจะพยายามดูแลข้อมูลให้ถูกต้อง แต่ไม่อาจรับประกันความถูกต้อง ความครบถ้วน หรือความเป็นปัจจุบันได้ตลอดเวลา",
             "ก่อนลงทะเบียนหรือใช้ข้อมูลเพื่อตัดสินใจใด ๆ คุณต้องตรวจสอบกับระบบและประกาศอย่างเป็นทางการของมหาวิทยาลัยธรรมศาสตร์เสมอ",
           ],
           en: [
-            "Course, section, examination, seat, and registration information can change without notice. Although the developer works to keep it useful, accuracy, completeness, and timeliness cannot be guaranteed at all times.",
+            "Course, section, examination, and registration information can change without notice. Although the developer works to keep it useful, accuracy, completeness, and timeliness cannot be guaranteed at all times.",
             "Before registering or making any decision based on the information, always check Thammasat University’s official systems and announcements.",
           ],
         },
@@ -233,7 +231,7 @@ const legalDocuments: Record<LegalDocument, LegalCopy> = {
   privacy: {
     documentCode: "TCC / PRIVACY / 02",
     eyebrow: {
-      th: "ข้อมูลของคุณในบริการนี้",
+      th: "วิธีจัดเก็บข้อมูลของคุณในบริการนี้",
       en: "HOW YOUR INFORMATION MOVES",
     },
     title: {
@@ -241,28 +239,28 @@ const legalDocuments: Record<LegalDocument, LegalCopy> = {
       en: "Privacy Policy",
     },
     intro: {
-      th: "คำอธิบายแบบตรงไปตรงมาว่า TU Class Check ใช้ข้อมูลอะไร เพื่ออะไร และคุณเลือกควบคุมอะไรได้บ้าง",
-      en: "A plain-language explanation of what TU Class Check uses, why it uses it, and the choices you have.",
+      th: "คำอธิบายว่า TU Class Check ใช้ข้อมูลอะไร เพื่ออะไร และคุณเลือกควบคุมอะไรได้บ้าง",
+      en: "A explanation of what TU Class Check uses, why it uses it, and the choices you have.",
     },
     summary: {
-      th: "สรุป: ตารางเรียนจะอยู่ในเบราว์เซอร์เป็นค่าเริ่มต้น การซิงก์ขึ้นบัญชีเป็นตัวเลือก และข้อความ Feedback จะถูกส่งถึงผู้พัฒนาผ่าน Discord",
-      en: "In short: your timetable stays in your browser by default, account sync is optional, and Feedback reaches the developer through Discord.",
+      th: "กรุณาอ่านให้ชัดเจน",
+      en: "Please ensure you read this carefully",
     },
     updated: {
       th: "อัปเดตล่าสุด 2 กันยายน 2569",
       en: "Last updated 2 September 2026",
     },
     independent: {
-      th: "ออกแบบให้ใช้ได้โดยไม่ต้องสร้างบัญชี",
-      en: "Designed to work without an account",
+      th: "เราเคารพข้อมูลของคุณ",
+      en: "We respect your information.",
     },
     contents: {
       th: "หัวข้อในเอกสาร",
       en: "In this document",
     },
     documentNavigation: {
-      th: "เอกสารทางกฎหมาย",
-      en: "Legal documents",
+      th: "เอกสาร",
+      en: "Documents",
     },
     returnHome: {
       th: "กลับไปจัดตารางเรียน",
