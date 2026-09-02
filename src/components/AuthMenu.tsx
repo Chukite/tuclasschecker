@@ -2,9 +2,10 @@
 
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { CalendarRange, Cloud, LoaderCircle, LogIn, LogOut, Mail, MapPin, Sparkles, UserRound, X } from "lucide-react";
+import { BadgeCheck, CalendarRange, Cloud, Link2, LoaderCircle, LogIn, LogOut, Mail, MapPin, Sparkles, UserRound, X } from "lucide-react";
 import CustomSelect from "@/components/CustomSelect";
 import {
+  getLinkedGoogleIdentity,
   getAuthenticationErrorKind,
   getPasswordRecoveryErrorKind,
   isAppwriteConfigured,
@@ -16,11 +17,14 @@ import {
   signIn,
   signOut,
   signUp,
+  startGoogleOAuth,
   type AuthUser,
   type AuthenticationErrorKind,
+  type LinkedGoogleIdentity,
   type TimetableStyle,
 } from "@/lib/appwrite";
 import { CAMPUSES, type CampusFilter, type CampusId } from "@/lib/campus";
+import { consumeGoogleOAuthResult, type GoogleOAuthResult } from "@/lib/oauth-callback";
 import type { Language } from "@/lib/types";
 import styles from "./Planner.module.css";
 
@@ -43,6 +47,17 @@ type AuthMenuProps = {
   onUserUpdated: (user: AuthUser) => void;
   onSignedOut: (userId: string) => void;
 };
+
+function GoogleMark() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24">
+      <path d="M21.6 12.23c0-.71-.06-1.23-.2-1.78H12v3.4h5.52a4.72 4.72 0 0 1-2.05 3.09l2.91 2.26c1.7-1.57 3.22-3.88 3.22-6.97Z" fill="#4285F4" />
+      <path d="M12 22c2.7 0 4.97-.89 6.63-2.42l-3.16-2.64c-.88.59-2 1-3.47 1a6.1 6.1 0 0 1-5.73-4.22l-3 .02v2.74A10 10 0 0 0 12 22Z" fill="#34A853" />
+      <path d="M6.27 13.72A6.02 6.02 0 0 1 5.95 12c0-.6.11-1.18.3-1.72V7.54h-3A10 10 0 0 0 2 12c0 1.61.39 3.14 1.08 4.48l3.19-2.76Z" fill="#FBBC05" />
+      <path d="M12 6.06c1.61 0 3.05.55 4.19 1.63l3.14-3.14A10.53 10.53 0 0 0 12 2a10 10 0 0 0-8.73 5.54l3 2.74A6.1 6.1 0 0 1 12 6.06Z" fill="#EA4335" />
+    </svg>
+  );
+}
 
 function authenticationErrorMessage(
   kind: AuthenticationErrorKind,
@@ -105,6 +120,10 @@ export default function AuthMenu({
   const [recoverySent, setRecoverySent] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSavingSetting, setIsSavingSetting] = useState(false);
+  const [googleIdentity, setGoogleIdentity] = useState<LinkedGoogleIdentity | null>(null);
+  const [googleIdentityState, setGoogleIdentityState] = useState<"error" | "idle" | "linked" | "loading" | "unlinked">("idle");
+  const [googleIdentityOwner, setGoogleIdentityOwner] = useState<string | null>(null);
+  const [oauthResult, setOauthResult] = useState<GoogleOAuthResult | null>(null);
   const [isDarkTheme, setIsDarkTheme] = useState(() =>
     typeof document !== "undefined" && document.documentElement.dataset.theme === "dark"
   );
@@ -128,11 +147,43 @@ export default function AuthMenu({
   }, []);
 
   useEffect(() => {
-    if (!isOpen) return;
+    const result = consumeGoogleOAuthResult();
+    if (!result) return;
+    const frame = window.requestAnimationFrame(() => setOauthResult(result));
+    return () => window.cancelAnimationFrame(frame);
+  }, []);
+
+  const isDialogOpen = isOpen
+    || Boolean(oauthResult && !isLoading);
+
+  const signedInUserId = user?.$id ?? null;
+  useEffect(() => {
+    if (!isDialogOpen || !signedInUserId) return;
+
+    let active = true;
+    getLinkedGoogleIdentity().then((identity) => {
+      if (!active) return;
+      setGoogleIdentityOwner(signedInUserId);
+      setGoogleIdentity(identity);
+      setGoogleIdentityState(identity ? "linked" : "unlinked");
+    }).catch((identityError) => {
+      if (!active) return;
+      console.warn("Unable to check linked sign-in providers", getAuthenticationErrorKind(identityError));
+      setGoogleIdentityOwner(signedInUserId);
+      setGoogleIdentity(null);
+      setGoogleIdentityState("error");
+    });
+
+    return () => { active = false; };
+  }, [isDialogOpen, signedInUserId]);
+
+  useEffect(() => {
+    if (!isDialogOpen) return;
     const handleDialogKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape" && !isSubmitting) {
         setIsOpen(false);
         setError("");
+        setOauthResult(null);
         if (mode === "recovery") {
           setMode("login");
           setRecoverySent(false);
@@ -158,24 +209,24 @@ export default function AuthMenu({
     };
     document.addEventListener("keydown", handleDialogKeyDown);
     return () => document.removeEventListener("keydown", handleDialogKeyDown);
-  }, [isOpen, isSubmitting, mode]);
+  }, [isDialogOpen, isSubmitting, mode]);
 
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isDialogOpen) return;
     const frame = window.requestAnimationFrame(() => {
       dialogRef.current?.querySelector<HTMLElement>("[data-auth-autofocus]")?.focus();
     });
     return () => window.cancelAnimationFrame(frame);
-  }, [isOpen, mode, recoverySent]);
+  }, [isDialogOpen, mode, recoverySent]);
 
   useEffect(() => {
-    if (isOpen) {
+    if (isDialogOpen) {
       wasOpenRef.current = true;
     } else if (wasOpenRef.current) {
       wasOpenRef.current = false;
       triggerRef.current?.focus();
     }
-  }, [isOpen]);
+  }, [isDialogOpen]);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -195,6 +246,7 @@ export default function AuthMenu({
       await onAuthenticated(nextUser);
       setPassword("");
       setIsOpen(false);
+      setOauthResult(null);
       if (new URLSearchParams(window.location.search).get("admin") === "login") {
         window.location.assign("/admin");
       }
@@ -240,6 +292,25 @@ export default function AuthMenu({
           : "We could not send a password reset link right now. Please try again later.");
       }
     } finally {
+      setIsSubmitting(false);
+    }
+  }
+
+  function beginGoogleOAuth() {
+    if (isSubmitting || !isAppwriteConfigured) return;
+
+    setError("");
+    setIsSubmitting(true);
+    try {
+      const intent = user ? "link" : "login";
+      const adminLogin = new URLSearchParams(window.location.search).get("admin") === "login";
+      startGoogleOAuth(intent, adminLogin);
+    } catch (oauthError) {
+      const errorKind = getAuthenticationErrorKind(oauthError);
+      if (errorKind === "configuration" || errorKind === "server") {
+        console.warn("Google authentication could not start", errorKind);
+      }
+      setError(authenticationErrorMessage(errorKind, "login", language));
       setIsSubmitting(false);
     }
   }
@@ -316,6 +387,7 @@ export default function AuthMenu({
     if (isSubmitting) return;
     setIsOpen(false);
     setError("");
+    setOauthResult(null);
     if (mode === "recovery") {
       setMode("login");
       setRecoverySent(false);
@@ -329,6 +401,7 @@ export default function AuthMenu({
       await signOut();
       onSignedOut(user?.$id || "");
       setIsOpen(false);
+      setOauthResult(null);
     } catch (logoutError) {
       console.error("Sign-out request failed", logoutError instanceof Error ? logoutError.name : "UnknownError");
       setError(language === "th" ? "ออกจากระบบไม่สำเร็จ กรุณาลองอีกครั้ง" : "Sign out failed. Please try again.");
@@ -372,6 +445,20 @@ export default function AuthMenu({
     liquidGlassHint: "ซูมและเบลอแสงด้านหลังให้เหมือนเลนส์กระจก ใช้ได้เฉพาะโหมดสว่าง",
     liquidGlassDarkHint: "ใช้ได้เฉพาะโหมดสว่าง เปลี่ยนเป็นโหมดสว่างเพื่อเปิด Liquid Glass",
     liquidGlassBadge: "Beta",
+    continueWithGoogle: "ดำเนินการต่อด้วย Google",
+    orWithEmail: "หรือใช้อีเมล",
+    googleAutoLink: "ถ้าอีเมล Google ตรงกับบัญชีเดิม ระบบจะเชื่อมและซิงก์ข้อมูลบัญชีนั้นให้อัตโนมัติ",
+    connectedAccounts: "บัญชีที่เชื่อมต่อ",
+    googleAccount: "บัญชี Google",
+    googleConnected: "เชื่อมแล้ว",
+    googleLinkedAs: "เชื่อมด้วย",
+    googleLink: "เชื่อมบัญชี Google",
+    googleLinkHint: "เข้าสู่ระบบ Google เพื่อเพิ่มวิธีเข้าใช้บัญชีนี้ โดยข้อมูลและตารางเดิมจะยังอยู่ในบัญชีเดิม",
+    googleChecking: "กำลังตรวจสอบการเชื่อมต่อ Google",
+    googleCheckFailed: "ตรวจสอบสถานะ Google ไม่สำเร็จ คุณยังลองเชื่อมบัญชีได้",
+    googleLoginSuccess: "เข้าสู่ระบบด้วย Google และซิงก์บัญชีเรียบร้อยแล้ว",
+    googleLinkSuccess: "เชื่อมบัญชี Google กับบัญชีนี้เรียบร้อยแล้ว",
+    googleFailure: "เข้าสู่ระบบหรือเชื่อม Google ไม่สำเร็จ กรุณาลองอีกครั้ง",
   } : {
     login: "Log in",
     signup: "Create account",
@@ -407,7 +494,31 @@ export default function AuthMenu({
     liquidGlassHint: "Zoom and blur the light behind each glass lens. Available in light mode only.",
     liquidGlassDarkHint: "Light mode only. Switch to light mode to enable Liquid Glass.",
     liquidGlassBadge: "Beta",
+    continueWithGoogle: "Continue with Google",
+    orWithEmail: "or use email",
+    googleAutoLink: "If the Google email matches an existing account, it will be linked and that account's data will sync automatically.",
+    connectedAccounts: "Connected accounts",
+    googleAccount: "Google account",
+    googleConnected: "Connected",
+    googleLinkedAs: "Connected as",
+    googleLink: "Link Google account",
+    googleLinkHint: "Sign in with Google to add it as another way into this account. Your existing data and schedule stay on the same account.",
+    googleChecking: "Checking the Google connection",
+    googleCheckFailed: "We could not check the Google connection. You can still try linking it.",
+    googleLoginSuccess: "Signed in with Google and synced your account.",
+    googleLinkSuccess: "Google has been linked to this account.",
+    googleFailure: "Google sign-in or linking did not complete. Please try again.",
   };
+
+  const oauthSucceeded = oauthResult?.endsWith("-success") === true && Boolean(user);
+  const oauthNotice = oauthResult
+    ? oauthSucceeded
+      ? oauthResult === "google-link-success" ? labels.googleLinkSuccess : labels.googleLoginSuccess
+      : labels.googleFailure
+    : "";
+  const displayedGoogleIdentityState = googleIdentityOwner === signedInUserId
+    ? googleIdentityState
+    : "loading";
 
   return (
     <>
@@ -422,7 +533,7 @@ export default function AuthMenu({
         <span>{user ? user.email : labels.login}</span>
       </button>
 
-      {isOpen && typeof document !== "undefined" && createPortal(
+      {isDialogOpen && typeof document !== "undefined" && createPortal(
         <div className={styles.authOverlay} onMouseDown={(event) => {
           if (event.target === event.currentTarget) closeDialog();
         }}>
@@ -434,6 +545,38 @@ export default function AuthMenu({
               <div className={styles.authAccount}>
                 <h2 id="auth-title">{labels.cloud}</h2>
                 <p>{user.email}</p>
+
+                {oauthNotice && (
+                  <div aria-live={oauthSucceeded ? "polite" : "assertive"} className={oauthSucceeded ? styles.authSuccess : styles.authError} role={oauthSucceeded ? "status" : "alert"}>
+                    {oauthNotice}
+                  </div>
+                )}
+
+                <section aria-label={labels.connectedAccounts} className={styles.authProviderCard}>
+                  <span className={styles.googleMark}><GoogleMark /></span>
+                  <div className={styles.authProviderDetails}>
+                    <strong>{labels.googleAccount}</strong>
+                    {displayedGoogleIdentityState === "linked" && googleIdentity ? (
+                      <small>{labels.googleLinkedAs} {googleIdentity.email}</small>
+                    ) : displayedGoogleIdentityState === "error" ? (
+                      <small>{labels.googleCheckFailed}</small>
+                    ) : displayedGoogleIdentityState === "idle" || displayedGoogleIdentityState === "loading" ? (
+                      <small>{labels.googleChecking}</small>
+                    ) : (
+                      <small>{labels.googleLinkHint}</small>
+                    )}
+                  </div>
+                  {displayedGoogleIdentityState === "linked" ? (
+                    <span className={styles.authProviderBadge}><BadgeCheck size={14} />{labels.googleConnected}</span>
+                  ) : displayedGoogleIdentityState === "idle" || displayedGoogleIdentityState === "loading" ? (
+                    <LoaderCircle aria-label={labels.googleChecking} className={styles.spinner} size={16} />
+                  ) : (
+                    <button className={styles.authProviderLink} disabled={isSubmitting || !isAppwriteConfigured} onClick={beginGoogleOAuth} type="button">
+                      <Link2 size={14} />
+                      {labels.googleLink}
+                    </button>
+                  )}
+                </section>
 
                 <section aria-label={labels.settings} className={styles.authSettings}>
                   <div className={styles.authSettingHeading}>
@@ -539,8 +682,15 @@ export default function AuthMenu({
                 <h2 id="auth-title">{mode === "login" ? labels.titleLogin : labels.titleSignup}</h2>
                 <p>{labels.hint}</p>
                 {!isAppwriteConfigured && <div aria-live="assertive" className={styles.authError} role="alert">{labels.config}</div>}
+                {oauthNotice && <div aria-live="assertive" className={styles.authError} role="alert">{oauthNotice}</div>}
                 {error && <div aria-live="assertive" className={styles.authError} role="alert">{error}</div>}
-                <label htmlFor="auth-email">{labels.email}<input autoComplete="email" data-auth-autofocus id="auth-email" onChange={(event) => setEmail(event.target.value)} required type="email" value={email} /></label>
+                <button className={styles.googleAuthButton} data-auth-autofocus disabled={isSubmitting || !isAppwriteConfigured} onClick={beginGoogleOAuth} type="button">
+                  {isSubmitting ? <LoaderCircle className={styles.spinner} size={18} /> : <span className={styles.googleMark}><GoogleMark /></span>}
+                  {labels.continueWithGoogle}
+                </button>
+                <small className={styles.googleAutoLinkHint}>{labels.googleAutoLink}</small>
+                <div aria-hidden="true" className={styles.authDivider}><span>{labels.orWithEmail}</span></div>
+                <label htmlFor="auth-email">{labels.email}<input autoComplete="email" id="auth-email" onChange={(event) => setEmail(event.target.value)} required type="email" value={email} /></label>
                 <label htmlFor="auth-password">{labels.password}<input autoComplete={mode === "login" ? "current-password" : "new-password"} id="auth-password" minLength={mode === "signup" ? MIN_PASSWORD_LENGTH : undefined} onChange={(event) => setPassword(event.target.value)} required type="password" value={password} /></label>
                 <button disabled={isSubmitting || !isAppwriteConfigured} type="submit">
                   {isSubmitting ? <LoaderCircle className={styles.spinner} size={17} /> : <LogIn size={17} />}

@@ -4,6 +4,7 @@ import {
   Client,
   ID,
   Models,
+  OAuthProvider,
   Permission,
   Role,
   TablesDB,
@@ -91,6 +92,50 @@ export async function signIn(email: string, password: string) {
   return account.get<UserPreferences>();
 }
 
+export type GoogleOAuthIntent = "link" | "login";
+
+export type LinkedGoogleIdentity = {
+  id: string;
+  email: string;
+};
+
+/**
+ * Appwrite owns account consolidation for this flow. With an active session it
+ * attaches Google to that user; without one it first matches the provider email
+ * to an existing Appwrite account and only creates a user when there is no
+ * match. Keeping that decision in Appwrite avoids an unsafe client-side merge.
+ */
+export function startGoogleOAuth(intent: GoogleOAuthIntent, adminLogin = false) {
+  requireConfiguration();
+  if (typeof window === "undefined") {
+    throw new Error("Google OAuth must be started in a browser.");
+  }
+
+  const success = new URL("/", window.location.origin);
+  const failure = new URL("/", window.location.origin);
+
+  if (adminLogin && intent === "login") {
+    success.pathname = "/admin";
+    failure.searchParams.set("admin", "login");
+  } else {
+    success.searchParams.set("oauth", `google-${intent}-success`);
+  }
+  failure.searchParams.set("oauth", `google-${intent}-failure`);
+
+  return account.createOAuth2Session({
+    provider: OAuthProvider.Google,
+    success: success.toString(),
+    failure: failure.toString(),
+  });
+}
+
+export async function getLinkedGoogleIdentity(): Promise<LinkedGoogleIdentity | null> {
+  requireConfiguration();
+  const result = await account.listIdentities({ total: false });
+  const identity = result.identities.find(({ provider }) => provider === OAuthProvider.Google);
+  return identity ? { id: identity.$id, email: identity.providerEmail } : null;
+}
+
 export async function signOut() {
   requireConfiguration();
   await account.deleteSession({ sessionId: "current" });
@@ -113,7 +158,11 @@ const AUTH_CONFIGURATION_ERROR_TYPES = new Set([
   "general_service_disabled",
   "general_unknown_origin",
   "platform_not_found",
+  "project_invalid_failure_url",
+  "project_invalid_success_url",
   "project_not_found",
+  "project_provider_disabled",
+  "project_provider_unsupported",
   "project_unknown",
   "router_host_not_found",
   "user_auth_method_unsupported",

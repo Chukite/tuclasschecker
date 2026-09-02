@@ -10,6 +10,8 @@ describe("authentication error classification", () => {
     ["user_password_reset_required", 412, "password-reset-required"],
     ["general_rate_limit_exceeded", 429, "rate-limit"],
     ["general_unknown_origin", 403, "configuration"],
+    ["project_invalid_success_url", 400, "configuration"],
+    ["project_provider_disabled", 412, "configuration"],
     ["user_auth_method_unsupported", 501, "configuration"],
     ["general_argument_invalid", 400, "validation"],
     ["general_server_error", 503, "network"],

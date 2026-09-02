@@ -55,6 +55,23 @@
 .authForm .authSwitch:hover { text-decoration: underline; }
 .authForgot { min-height: 34px; padding: 0 10px; border: 1px dashed #cbd1cd; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; color: #68726d; background: #f7f8f6; font-size: 10px; text-decoration: none; }
 .authForgot:hover { border-color: #d1a3ae; color: var(--tu-red); background: #fff8fa; }
+.googleAuthButton { min-height: 44px; padding: 0 14px; border: 1px solid #cfd5d1; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 9px; color: var(--ink); background: #fff; font: inherit; font-size: 12px; font-weight: 750; box-shadow: 0 2px 7px rgba(24,35,29,.06); }
+.googleAuthButton:hover:not(:disabled) { border-color: #aeb7b1; background: #f8faf9; box-shadow: 0 4px 12px rgba(24,35,29,.09); }
+.googleAuthButton:disabled { opacity: .5; }
+.googleMark { width: 20px; height: 20px; flex: 0 0 20px; display: inline-grid; place-items: center; }
+.googleMark svg { width: 100%; height: 100%; display: block; }
+.googleAutoLinkHint { margin-top: -7px; color: var(--muted); font-size: 9px; line-height: 1.55; text-align: center; }
+.authDivider { display: flex; align-items: center; gap: 9px; color: var(--muted); font-size: 9px; text-transform: uppercase; letter-spacing: .05em; }
+.authDivider::before, .authDivider::after { content: ""; height: 1px; flex: 1; background: var(--line); }
+.authProviderCard { padding: 12px; border: 1px solid var(--line); border-radius: 11px; display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; gap: 9px; background: var(--soft); }
+.authProviderCard > .googleMark { width: 28px; height: 28px; padding: 4px; border-radius: 9px; background: var(--surface); box-shadow: 0 2px 7px rgba(24,35,29,.08); }
+.authProviderDetails { min-width: 0; display: grid; gap: 2px; }
+.authProviderDetails strong { color: var(--ink); font-size: 11px; }
+.authProviderDetails small { overflow-wrap: anywhere; color: var(--muted); font-size: 9px; line-height: 1.45; }
+.authProviderBadge { display: inline-flex; align-items: center; gap: 4px; color: #267353; font-size: 9px; font-weight: 750; white-space: nowrap; }
+.authProviderLink { min-height: 34px; padding: 0 10px; grid-column: 2 / -1; border: 1px solid #c9d1cc; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; color: var(--ink); background: var(--surface); font-size: 10px; font-weight: 750; }
+.authProviderLink:hover:not(:disabled) { border-color: #b58a95; color: var(--tu-red); background: #fff8fa; }
+.authProviderLink:disabled { opacity: .5; }
 .authSettings { display: grid; gap: 8px; padding: 13px; border: 1px solid var(--line); border-radius: 11px; background: var(--soft); }
 .authSettingHeading { display: flex; align-items: center; gap: 6px; color: #59635f; }
 .authSettingHeading label { font-size: 11px; font-weight: 750; }
@@ -1950,6 +1967,12 @@
    text would otherwise be unreadable / a light "island" on the dark surface. */
 :global(html[data-theme="dark"]) .authForgot { border-color: var(--line); color: var(--muted); background: var(--surface-raised); }
 :global(html[data-theme="dark"]) .authForgot:hover { border-color: var(--tu-red); color: var(--tu-red); background: var(--accent-soft); }
+:global(html[data-theme="dark"]) .googleAuthButton,
+:global(html[data-theme="dark"]) .authProviderLink,
+:global(html[data-theme="dark"]) .authProviderCard > .googleMark { border-color: var(--line); color: var(--ink); background: var(--surface-raised); }
+:global(html[data-theme="dark"]) .googleAuthButton:hover:not(:disabled),
+:global(html[data-theme="dark"]) .authProviderLink:hover:not(:disabled) { border-color: var(--tu-red); color: var(--tu-red); background: var(--accent-soft); }
+:global(html[data-theme="dark"]) .authProviderBadge { color: #8bd4b3; }
 
 :global(html[data-theme="dark"]) .seedSecondary { border-color: var(--line); color: var(--ink); background: var(--surface-raised); }
 
@@ -2201,6 +2224,7 @@
 
 :global(html[data-liquid-glass="on"]) .planControls,
 :global(html[data-liquid-glass="on"]) .searchFilters,
+:global(html[data-liquid-glass="on"]) .authProviderCard,
 :global(html[data-liquid-glass="on"]) .authSettings,
 :global(html[data-liquid-glass="on"]) .howToProgress {
   border-color: color-mix(in srgb, var(--glass-border) 72%, var(--line));
