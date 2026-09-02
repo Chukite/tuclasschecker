@@ -4,12 +4,14 @@ import type { AuthUser, TimetableStyle } from "@/lib/appwrite";
 import type { CampusId } from "@/lib/campus";
 
 const appwrite = vi.hoisted(() => ({
+  getLinkedGoogleIdentity: vi.fn(),
   saveCampusPreference: vi.fn(),
   saveLiquidGlassPreference: vi.fn(),
   saveTimetableStyle: vi.fn(),
   signIn: vi.fn(),
   signOut: vi.fn(),
   signUp: vi.fn(),
+  startGoogleOAuth: vi.fn(),
   requestPasswordRecovery: vi.fn(),
   getAuthenticationErrorKind: vi.fn(() => "server"),
   getPasswordRecoveryErrorKind: vi.fn(() => "server"),
@@ -19,12 +21,14 @@ vi.mock("@/lib/appwrite", () => ({
   isAppwriteConfigured: true,
   DEFAULT_TIMETABLE_STYLE: "classic",
   MIN_PASSWORD_LENGTH: 8,
+  getLinkedGoogleIdentity: appwrite.getLinkedGoogleIdentity,
   saveCampusPreference: appwrite.saveCampusPreference,
   saveLiquidGlassPreference: appwrite.saveLiquidGlassPreference,
   saveTimetableStyle: appwrite.saveTimetableStyle,
   signIn: appwrite.signIn,
   signOut: appwrite.signOut,
   signUp: appwrite.signUp,
+  startGoogleOAuth: appwrite.startGoogleOAuth,
   requestPasswordRecovery: appwrite.requestPasswordRecovery,
   getAuthenticationErrorKind: appwrite.getAuthenticationErrorKind,
   getPasswordRecoveryErrorKind: appwrite.getPasswordRecoveryErrorKind,
@@ -91,13 +95,16 @@ function timetableSelect() {
 
 describe("AuthMenu account settings", () => {
   beforeEach(() => {
+    window.history.replaceState({}, "", "/");
     document.documentElement.dataset.theme = "light";
+    appwrite.getLinkedGoogleIdentity.mockReset().mockResolvedValue(null);
     appwrite.saveCampusPreference.mockReset().mockResolvedValue(user);
     appwrite.saveLiquidGlassPreference.mockReset().mockResolvedValue(user);
     appwrite.saveTimetableStyle.mockReset().mockResolvedValue(user);
     appwrite.signIn.mockReset();
     appwrite.signOut.mockReset();
     appwrite.signUp.mockReset();
+    appwrite.startGoogleOAuth.mockReset();
     appwrite.getAuthenticationErrorKind.mockReset().mockReturnValue("server");
     vi.spyOn(console, "error").mockImplementation(() => undefined);
     vi.spyOn(console, "warn").mockImplementation(() => undefined);
@@ -232,6 +239,61 @@ describe("AuthMenu account settings", () => {
 
     expect(screen.queryByRole("combobox", { name: "ศูนย์การศึกษาของฉัน" })).not.toBeInTheDocument();
     expect(screen.queryByRole("combobox", { name: "รูปแบบตารางเรียน" })).not.toBeInTheDocument();
+  });
+
+  it("offers Google for both login and registration through the same safe account flow", () => {
+    const { dialog } = renderLoggedOut("en");
+
+    expect(dialog.getByRole("button", { name: "Continue with Google" })).toBeInTheDocument();
+    fireEvent.click(dialog.getByRole("button", { name: "New here? Create an account" }));
+    fireEvent.click(dialog.getByRole("button", { name: "Continue with Google" }));
+
+    expect(appwrite.startGoogleOAuth).toHaveBeenCalledWith("login", false);
+    expect(dialog.getByText(/matches an existing account/)).toBeInTheDocument();
+  });
+
+  it("lets a signed-in user link Google to the current account", async () => {
+    renderMenu();
+
+    fireEvent.click(await screen.findByRole("button", { name: "เชื่อมบัญชี Google" }));
+
+    expect(appwrite.startGoogleOAuth).toHaveBeenCalledWith("link", false);
+  });
+
+  it("shows the connected Google identity without exposing provider tokens", async () => {
+    appwrite.getLinkedGoogleIdentity.mockResolvedValueOnce({ id: "identity-a", email: "google@example.test" });
+    renderMenu();
+
+    expect(await screen.findByText(/google@example.test/)).toBeInTheDocument();
+    expect(screen.getByText("เชื่อมแล้ว")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "เชื่อมบัญชี Google" })).not.toBeInTheDocument();
+  });
+
+  it("opens a sanitized, user-facing error after a failed Google callback", async () => {
+    window.history.replaceState({}, "", "/?oauth=google-login-failure&error=access_denied&error_description=private");
+    render(
+      <AuthMenu
+        campusId={null}
+        isLoading={false}
+        language="en"
+        liquidGlass={false}
+        onAuthenticated={vi.fn()}
+        onCampusChange={vi.fn()}
+        onLiquidGlassChange={vi.fn()}
+        onSignedOut={vi.fn()}
+        onTimetableStyleChange={vi.fn()}
+        onUserUpdated={vi.fn()}
+        timetableStyle="classic"
+        user={null}
+      />,
+    );
+
+    const callbackDialog = await screen.findByRole("dialog");
+    expect(within(callbackDialog).getByRole("alert")).toHaveTextContent("Google sign-in or linking did not complete");
+    expect(window.location.search).toBe("");
+
+    fireEvent.click(within(callbackDialog).getByRole("button", { name: "Close" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   });
 
   it("shows invalid credentials as a normal form error without a console error", async () => {

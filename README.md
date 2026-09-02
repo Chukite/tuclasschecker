@@ -17,7 +17,7 @@
 - สลับภาษาไทย/English
 - ใช้ฟอนต์ THAMMASAT จากไฟล์ที่จัดเก็บในโปรเจกต์
 - บันทึกตารางไว้ใน `localStorage` โดยอัตโนมัติ
-- สมัคร/เข้าสู่ระบบด้วย Appwrite แบบไม่บังคับ และซิงก์ตารางส่วนตัวข้ามอุปกรณ์
+- สมัคร/เข้าสู่ระบบด้วยอีเมลหรือ Google ผ่าน Appwrite แบบไม่บังคับ และซิงก์ตารางส่วนตัวข้ามอุปกรณ์
 - ตั้งค่าศูนย์การศึกษาประจำบัญชีได้จากเมนูผู้ใช้ เพื่อให้ตัวกรองการค้นหาเลือกศูนย์นั้นให้อัตโนมัติ (ยังเปลี่ยนเป็นศูนย์อื่นได้ตลอด)
 - เลือกรูปแบบตารางเรียนได้จากเมนูผู้ใช้ ระหว่างแบบรายชั่วโมง (07:00–23:00 ค่าเริ่มต้น) และแบบคาบเรียน 90 นาทีของ มธ. (08:00–21:30)
 - ขออีเมลกู้คืนและตั้งรหัสผ่านใหม่ผ่าน Appwrite Authentication
@@ -96,6 +96,17 @@ API key ต้องมีสิทธิ์อ่าน TablesDB ตารา�
 5. ที่ table permissions ให้ role **Users** มีสิทธิ์ **Create** เท่านั้น ไม่ต้องให้ Read/Update/Delete ระดับ table
 
 แอปกำหนด Read/Update/Delete ของแต่ละ row ให้เฉพาะเจ้าของบัญชีโดยอัตโนมัติ จึงไม่ควรปิด Row security หรือเปิดสิทธิ์ Read ระดับ table ให้ผู้ใช้ทั้งหมด ค่า `NEXT_PUBLIC_*` เป็น client configuration ไม่ใช่ secret และ local development สามารถ fallback ไปใช้ค่า server ที่ชื่อเดียวกันโดยไม่ส่ง API key ไปยัง browser; `APPWRITE_API_KEY` ยังคงใช้เฉพาะ server route สำหรับค้นหารายวิชา
+
+### Google OAuth
+
+โค้ดใช้ Appwrite OAuth2 Session โดยตรง จึงไม่ต้องเก็บ Google Client Secret ในเว็บไซต์หรือเพิ่มตัวแปร `NEXT_PUBLIC_*` ใด ๆ การเปิดใช้งานครั้งแรกทำใน Appwrite และ Google Cloud Console:
+
+1. ไปที่ **Appwrite Console > Auth > Settings (Social providers) > Google** แล้วคัดลอก redirect URI ที่ Appwrite แสดง
+2. ใน **Google Cloud Console > APIs & Services > Credentials** สร้าง OAuth client แบบ **Web application** และเพิ่ม redirect URI จาก Appwrite เป็น Authorized redirect URI
+3. นำ Google Client ID และ Client Secret ไปกรอกใน Google provider ของ Appwrite แล้วเปิด **Enabled** โดยเก็บ Client Secret ไว้ใน Appwrite เท่านั้น
+4. ตรวจสอบว่า production hostname และ `localhost` ถูกเพิ่มเป็น Appwrite Web platforms; success/failure URL ของแอปจะใช้ origin ปัจจุบันเท่านั้น
+
+ปุ่ม **ดำเนินการต่อด้วย Google** ใช้ได้ทั้งสมัครและเข้าสู่ระบบ ถ้ามี Appwrite session อยู่ OAuth identity จะถูกเชื่อมกับบัญชีที่กำลังใช้งาน ถ้าไม่มี session Appwrite จะจับคู่ email จาก Google กับบัญชีเดิมก่อนและใช้ user ID เดิม ทำให้ row ตารางและ preferences เดิมซิงก์ต่อทันที; ระบบจะสร้าง user ใหม่เฉพาะเมื่อไม่พบบัญชีที่ email ตรงกัน เว็บไซต์ไม่ทำการ merge ผู้ใช้จากฝั่ง browser เอง
 
 ### Password recovery
 

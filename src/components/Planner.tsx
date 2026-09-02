@@ -1814,6 +1814,12 @@ export default function Planner() {
               <AlertTriangle size={12} className={styles.footerLinkIcon} />
               <span>{language === "th" ? "แจ้งปัญหาการใช้งาน / ข้อเสนอแนะ" : "Report Bug / Feedback"}</span>
             </button>
+            <Link className={styles.footerLink} href="/terms">
+              <span>{language === "th" ? "ข้อกำหนดการใช้งาน" : "Terms of Service"}</span>
+            </Link>
+            <Link className={styles.footerLink} href="/privacy">
+              <span>{language === "th" ? "นโยบายความเป็นส่วนตัว" : "Privacy Policy"}</span>
+            </Link>
           </div>
         </div>
       </footer>
