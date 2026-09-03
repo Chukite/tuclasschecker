@@ -14,7 +14,9 @@ Appwrite appends `userId` and a one-time `secret` to email-verification and pass
 
 Both callback routes send `Cache-Control: no-store`, `Referrer-Policy: no-referrer`, and `X-Robots-Tag: noindex, nofollow, noarchive, nosnippet`. They are also disallowed in `robots.txt`.
 
-The provider's original email link necessarily reaches the CDN once with query parameters before the application can redirect it. Production CDN, WAF, analytics, and access-log settings must therefore redact query strings for `/verify-email` and `/reset-password`. Do not submit either URL to public URL scanners. Previously archived links cannot be removed by an application deploy; request removal from the archive when possible. Appwrite tokens are one-time and expire, but a newly exposed recovery link must still be treated as an incident.
+The provider's original callback necessarily reaches the CDN once with query parameters before the application can redirect it. Production CDN, WAF, analytics, and access-log settings must therefore redact query strings for `/verify-email`, `/reset-password`, and `/auth/oauth/callback`. Do not submit these URLs to public URL scanners. Previously archived links cannot be removed by an application deploy; request removal from the archive when possible. Appwrite email tokens are one-time and expire, but a newly exposed recovery link must still be treated as an incident.
+
+Google OAuth success and failure redirects land on `/auth/oauth/callback`. The proxy accepts only the application's four expected Google result markers, reads only bounded `type` and numeric `code` fields from Appwrite's untrusted error payload, maps them to a fixed category, and sends a `303` to the application with only that normalized result. The browser consumes the normalized marker once and removes it from history. OAuth callback responses are `no-store`, `no-referrer`, and `noindex`; raw Appwrite/Google messages and descriptions must never reach rendered application code or the browser console.
 
 ## Browser protections
 

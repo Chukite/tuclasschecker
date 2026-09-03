@@ -111,8 +111,8 @@ export function startGoogleOAuth(intent: GoogleOAuthIntent, adminLogin = false) 
     throw new Error("Google OAuth must be started in a browser.");
   }
 
-  const success = new URL("/", window.location.origin);
-  const failure = new URL("/", window.location.origin);
+  const success = new URL("/auth/oauth/callback", window.location.origin);
+  const failure = new URL("/auth/oauth/callback", window.location.origin);
 
   if (adminLogin && intent === "login") {
     success.pathname = "/admin";

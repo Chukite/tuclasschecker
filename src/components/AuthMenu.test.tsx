@@ -269,7 +269,7 @@ describe("AuthMenu account settings", () => {
     expect(screen.queryByRole("button", { name: "เชื่อมบัญชี Google" })).not.toBeInTheDocument();
   });
 
-  it("opens a sanitized, user-facing error after a failed Google callback", async () => {
+  it("explains a cancelled Google callback without exposing provider details", async () => {
     window.history.replaceState({}, "", "/?oauth=google-login-failure&error=access_denied&error_description=private");
     render(
       <AuthMenu
@@ -289,11 +289,27 @@ describe("AuthMenu account settings", () => {
     );
 
     const callbackDialog = await screen.findByRole("dialog");
-    expect(within(callbackDialog).getByRole("alert")).toHaveTextContent("Google sign-in or linking did not complete");
+    expect(within(callbackDialog).getByRole("alert")).toHaveTextContent("Google sign-in was cancelled or permission was denied");
+    expect(within(callbackDialog).getByRole("alert")).not.toHaveTextContent("private");
     expect(window.location.search).toBe("");
 
     fireEvent.click(within(callbackDialog).getByRole("button", { name: "Close" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  });
+
+  it("explains when a Google identity is already linked to another account", async () => {
+    const upstreamError = encodeURIComponent(JSON.stringify({
+      code: 409,
+      message: "private Appwrite detail",
+      type: "user_already_exists",
+    }));
+    window.history.replaceState({}, "", `/?oauth=google-link-failure&error=${upstreamError}`);
+    renderMenu();
+
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent("บัญชี Google นี้ถูกเชื่อมกับบัญชี TU Class Check อื่นอยู่แล้ว");
+    expect(alert).not.toHaveTextContent("private Appwrite detail");
+    expect(window.location.search).toBe("");
   });
 
   it("shows invalid credentials as a normal form error without a console error", async () => {

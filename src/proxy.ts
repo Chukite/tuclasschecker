@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
+import { isGoogleOAuthResult, parseGoogleOAuthCallback } from "./lib/oauth-callback";
 
 const SENSITIVE_CALLBACK_PATHS = new Set(["/verify-email", "/reset-password"]);
+const GOOGLE_OAUTH_CALLBACK_PATH = "/auth/oauth/callback";
 
 function appwriteConnectSource() {
   const endpoint = process.env.NEXT_PUBLIC_APPWRITE_ENDPOINT || process.env.APPWRITE_ENDPOINT;
@@ -63,8 +65,36 @@ function fragmentRedirect(request: NextRequest) {
   return hardenSensitiveResponse(NextResponse.redirect(destination, 303));
 }
 
+function googleOAuthRedirect(request: NextRequest) {
+  if (request.nextUrl.pathname !== GOOGLE_OAUTH_CALLBACK_PATH) return null;
+
+  const callback = parseGoogleOAuthCallback(request.nextUrl);
+  if (!callback) return null;
+
+  const adminLogin = request.nextUrl.searchParams.get("admin") === "login";
+  const destination = request.nextUrl.clone();
+  destination.pathname = adminLogin && callback.result === "google-login-success"
+    ? "/admin"
+    : "/";
+  destination.search = "";
+
+  if (destination.pathname === "/") {
+    if (adminLogin) destination.searchParams.set("admin", "login");
+    destination.searchParams.set("oauth", callback.result);
+    if (callback.error) destination.searchParams.set("oauth_error", callback.error);
+  }
+
+  return hardenSensitiveResponse(NextResponse.redirect(destination, 303));
+}
+
 export function proxy(request: NextRequest) {
   const isSensitiveCallback = SENSITIVE_CALLBACK_PATHS.has(request.nextUrl.pathname);
+  const isOAuthCallbackPath = request.nextUrl.pathname === GOOGLE_OAUTH_CALLBACK_PATH;
+  const isOAuthCallback = isGoogleOAuthResult(request.nextUrl.searchParams.get("oauth"));
+  if (isOAuthCallbackPath) {
+    const redirect = googleOAuthRedirect(request);
+    if (redirect) return redirect;
+  }
   if (isSensitiveCallback) {
     const redirect = fragmentRedirect(request);
     if (redirect) return redirect;
@@ -78,7 +108,9 @@ export function proxy(request: NextRequest) {
 
   const response = NextResponse.next({ request: { headers: requestHeaders } });
   response.headers.set("Content-Security-Policy", policy);
-  return isSensitiveCallback ? hardenSensitiveResponse(response) : response;
+  return isSensitiveCallback || isOAuthCallbackPath || isOAuthCallback
+    ? hardenSensitiveResponse(response)
+    : response;
 }
 
 export const config = {

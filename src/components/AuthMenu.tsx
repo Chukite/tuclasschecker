@@ -24,7 +24,11 @@ import {
   type TimetableStyle,
 } from "@/lib/appwrite";
 import { CAMPUSES, type CampusFilter, type CampusId } from "@/lib/campus";
-import { consumeGoogleOAuthResult, type GoogleOAuthResult } from "@/lib/oauth-callback";
+import {
+  consumeGoogleOAuthResult,
+  type GoogleOAuthCallback,
+  type GoogleOAuthErrorKind,
+} from "@/lib/oauth-callback";
 import type { Language } from "@/lib/types";
 import styles from "./Planner.module.css";
 
@@ -97,6 +101,40 @@ function authenticationErrorMessage(
   return (language === "th" ? thai : english)[kind];
 }
 
+function googleOAuthErrorMessage(
+  kind: GoogleOAuthErrorKind,
+  intent: "link" | "login",
+  language: Language,
+) {
+  const thai = {
+    "account-conflict": intent === "link"
+      ? "บัญชี Google นี้ถูกเชื่อมกับบัญชี TU Class Check อื่นอยู่แล้ว กรุณาเลือกบัญชี Google อื่น หรือออกจากระบบแล้วเข้าสู่ระบบด้วยบัญชี Google นั้น"
+      : "บัญชี Google หรืออีเมลนี้ถูกใช้กับบัญชีอื่นอยู่แล้ว หากเป็นบัญชีของคุณ ให้เข้าสู่ระบบบัญชีเดิมด้วยอีเมลและรหัสผ่านก่อน แล้วเชื่อม Google จากเมนูบัญชี",
+    blocked: "บัญชีนี้ถูกระงับชั่วคราว กรุณาติดต่อผู้ดูแลระบบ",
+    capacity: "ระบบยังไม่สามารถสร้างบัญชีเพิ่มได้ในขณะนี้ กรุณาติดต่อผู้ดูแลระบบ",
+    configuration: "Google OAuth ยังตั้งค่าไม่สมบูรณ์สำหรับเว็บไซต์นี้ กรุณาติดต่อผู้ดูแลระบบ",
+    denied: "ยกเลิกการเข้าสู่ระบบ Google หรือไม่ได้อนุญาต ระบบไม่ได้เปลี่ยนแปลงบัญชีของคุณ",
+    "invalid-provider-response": "Google ไม่ได้ส่งข้อมูลบัญชีที่จำเป็นกลับมา กรุณาเลือกบัญชี Google ที่มีอีเมลแล้วลองอีกครั้ง",
+    provider: "Google หรือบริการบัญชีขัดข้องชั่วคราว กรุณาลองอีกครั้งภายหลัง",
+    "rate-limit": "ลองเข้าสู่ระบบด้วย Google ถี่เกินไป กรุณารอสักครู่แล้วลองอีกครั้ง",
+    unknown: "เข้าสู่ระบบหรือเชื่อม Google ไม่สำเร็จ กรุณาลองอีกครั้ง",
+  } satisfies Record<GoogleOAuthErrorKind, string>;
+  const english = {
+    "account-conflict": intent === "link"
+      ? "This Google account is already linked to another TU Class Check account. Choose a different Google account, or sign out and log in with that Google account."
+      : "This Google account or email is already used by another account. If it is yours, log in to the existing account with email and password first, then link Google from account settings.",
+    blocked: "This account is temporarily suspended. Contact the site administrator.",
+    capacity: "The service cannot create another account right now. Contact the site administrator.",
+    configuration: "Google OAuth is not configured correctly for this website. Contact the site administrator.",
+    denied: "Google sign-in was cancelled or permission was denied. No changes were made to your account.",
+    "invalid-provider-response": "Google did not return the required account information. Choose a Google account with an email address and try again.",
+    provider: "Google or the account service is temporarily unavailable. Please try again later.",
+    "rate-limit": "Too many Google sign-in attempts. Wait a little before trying again.",
+    unknown: "Google sign-in or linking did not complete. Please try again.",
+  } satisfies Record<GoogleOAuthErrorKind, string>;
+  return (language === "th" ? thai : english)[kind];
+}
+
 export default function AuthMenu({
   language,
   user,
@@ -123,7 +161,7 @@ export default function AuthMenu({
   const [googleIdentity, setGoogleIdentity] = useState<LinkedGoogleIdentity | null>(null);
   const [googleIdentityState, setGoogleIdentityState] = useState<"error" | "idle" | "linked" | "loading" | "unlinked">("idle");
   const [googleIdentityOwner, setGoogleIdentityOwner] = useState<string | null>(null);
-  const [oauthResult, setOauthResult] = useState<GoogleOAuthResult | null>(null);
+  const [oauthCallback, setOauthCallback] = useState<GoogleOAuthCallback | null>(null);
   const [isDarkTheme, setIsDarkTheme] = useState(() =>
     typeof document !== "undefined" && document.documentElement.dataset.theme === "dark"
   );
@@ -149,12 +187,12 @@ export default function AuthMenu({
   useEffect(() => {
     const result = consumeGoogleOAuthResult();
     if (!result) return;
-    const frame = window.requestAnimationFrame(() => setOauthResult(result));
+    const frame = window.requestAnimationFrame(() => setOauthCallback(result));
     return () => window.cancelAnimationFrame(frame);
   }, []);
 
   const isDialogOpen = isOpen
-    || Boolean(oauthResult && !isLoading);
+    || Boolean(oauthCallback && !isLoading);
 
   const signedInUserId = user?.$id ?? null;
   useEffect(() => {
@@ -183,7 +221,7 @@ export default function AuthMenu({
       if (event.key === "Escape" && !isSubmitting) {
         setIsOpen(false);
         setError("");
-        setOauthResult(null);
+        setOauthCallback(null);
         if (mode === "recovery") {
           setMode("login");
           setRecoverySent(false);
@@ -246,7 +284,7 @@ export default function AuthMenu({
       await onAuthenticated(nextUser);
       setPassword("");
       setIsOpen(false);
-      setOauthResult(null);
+      setOauthCallback(null);
       if (new URLSearchParams(window.location.search).get("admin") === "login") {
         window.location.assign("/admin");
       }
@@ -387,7 +425,7 @@ export default function AuthMenu({
     if (isSubmitting) return;
     setIsOpen(false);
     setError("");
-    setOauthResult(null);
+    setOauthCallback(null);
     if (mode === "recovery") {
       setMode("login");
       setRecoverySent(false);
@@ -401,7 +439,7 @@ export default function AuthMenu({
       await signOut();
       onSignedOut(user?.$id || "");
       setIsOpen(false);
-      setOauthResult(null);
+      setOauthCallback(null);
     } catch (logoutError) {
       console.error("Sign-out request failed", logoutError instanceof Error ? logoutError.name : "UnknownError");
       setError(language === "th" ? "ออกจากระบบไม่สำเร็จ กรุณาลองอีกครั้ง" : "Sign out failed. Please try again.");
@@ -458,7 +496,6 @@ export default function AuthMenu({
     googleCheckFailed: "ตรวจสอบสถานะ Google ไม่สำเร็จ คุณยังลองเชื่อมบัญชีได้",
     googleLoginSuccess: "เข้าสู่ระบบด้วย Google และซิงก์บัญชีเรียบร้อยแล้ว",
     googleLinkSuccess: "เชื่อมบัญชี Google กับบัญชีนี้เรียบร้อยแล้ว",
-    googleFailure: "เข้าสู่ระบบหรือเชื่อม Google ไม่สำเร็จ กรุณาลองอีกครั้ง",
   } : {
     login: "Log in",
     signup: "Create account",
@@ -507,14 +544,15 @@ export default function AuthMenu({
     googleCheckFailed: "We could not check the Google connection. You can still try linking it.",
     googleLoginSuccess: "Signed in with Google and synced your account.",
     googleLinkSuccess: "Google has been linked to this account.",
-    googleFailure: "Google sign-in or linking did not complete. Please try again.",
   };
 
+  const oauthResult = oauthCallback?.result ?? null;
   const oauthSucceeded = oauthResult?.endsWith("-success") === true && Boolean(user);
-  const oauthNotice = oauthResult
+  const oauthIntent = oauthResult?.includes("-link-") ? "link" : "login";
+  const oauthNotice = oauthCallback
     ? oauthSucceeded
       ? oauthResult === "google-link-success" ? labels.googleLinkSuccess : labels.googleLoginSuccess
-      : labels.googleFailure
+      : googleOAuthErrorMessage(oauthCallback.error ?? "unknown", oauthIntent, language)
     : "";
   const displayedGoogleIdentityState = googleIdentityOwner === signedInUserId
     ? googleIdentityState
