@@ -18,6 +18,8 @@ The provider's original callback necessarily reaches the CDN once with query par
 
 Google OAuth success and failure redirects land on `/auth/oauth/callback`. The proxy accepts only the application's four expected Google result markers, reads only bounded `type` and numeric `code` fields from Appwrite's untrusted error payload, maps them to a fixed category, and sends a `303` to the application with only that normalized result. The browser consumes the normalized marker once and removes it from history. OAuth callback responses are `no-store`, `no-referrer`, and `noindex`; raw Appwrite/Google messages and descriptions must never reach rendered application code or the browser console.
 
+Signed-in users can remove their Google identity from the account menu. The UI requires an explicit confirmation and deletes only that Appwrite identity; it does not delete the Appwrite user, schedule data, or current session. If `passwordUpdate` is empty, Google is the only sign-in method supported by this application, so unlinking stays blocked until the user completes a password-recovery link and reloads the account state. Identity-not-found is treated as an idempotent success; other failures remain visible as bounded user-facing messages without provider details.
+
 ## Browser protections
 
 Every rendered page receives a per-request nonce Content Security Policy. Scripts must come from the application and carry the nonce; inline event handlers, objects, frames, and foreign form targets are blocked. The policy permits only the Appwrite client endpoint for browser connections and the existing PromptPay image host for donation QR images.

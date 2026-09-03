@@ -72,6 +72,22 @@
 .authProviderLink { min-height: 34px; padding: 0 10px; grid-column: 2 / -1; border: 1px solid #c9d1cc; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; color: var(--ink); background: var(--surface); font-size: 10px; font-weight: 750; }
 .authProviderLink:hover:not(:disabled) { border-color: #b58a95; color: var(--tu-red); background: #fff8fa; }
 .authProviderLink:disabled { opacity: .5; }
+.authProviderUnlink { min-height: 34px; padding: 0 10px; grid-column: 2 / -1; border: 1px solid #dfb7c1; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; color: var(--tu-red); background: #fff8fa; font-size: 10px; font-weight: 750; }
+.authProviderUnlink:hover:not(:disabled) { border-color: var(--tu-red); background: #fff0f4; }
+.authProviderUnlink:disabled { opacity: .5; }
+.authProviderSafety, .authProviderConfirm { grid-column: 1 / -1; padding: 10px; border: 1px solid #e4c98f; border-radius: 9px; display: grid; gap: 8px; color: #765717; background: #fff9e9; }
+.authProviderSafety > span, .authProviderConfirm > strong { display: flex; align-items: flex-start; gap: 6px; font-size: 10px; line-height: 1.5; }
+.authProviderSafety svg, .authProviderConfirm svg { flex: 0 0 auto; margin-top: 1px; }
+.authProviderSafety > button { min-height: 34px; padding: 0 10px; border: 1px solid #d9bd80; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; color: #674b0e; background: var(--surface); font-size: 10px; font-weight: 750; }
+.authProviderSafety > button:hover:not(:disabled) { border-color: #b68b2e; background: #fffdf7; }
+.authProviderSafety > button:disabled { opacity: .55; }
+.authProviderConfirm > small { color: #765717; font-size: 9px; line-height: 1.5; }
+.authProviderConfirm > div { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 7px; }
+.authProviderConfirm > div > button { min-height: 34px; padding: 0 10px; border: 1px solid #d9bd80; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; color: #674b0e; background: var(--surface); font-size: 10px; font-weight: 750; }
+.authProviderConfirm > div > button:hover:not(:disabled) { border-color: #b68b2e; }
+.authProviderConfirm > div > button:disabled { opacity: .55; }
+.authProviderConfirm > div > .authProviderDanger { border-color: var(--tu-red); color: white; background: var(--tu-red); }
+.authProviderConfirm > div > .authProviderDanger:hover:not(:disabled) { background: var(--tu-red-dark); }
 .authSettings { display: grid; gap: 8px; padding: 13px; border: 1px solid var(--line); border-radius: 11px; background: var(--soft); }
 .authSettingHeading { display: flex; align-items: center; gap: 6px; color: #59635f; }
 .authSettingHeading label { font-size: 11px; font-weight: 750; }
@@ -1969,10 +1985,19 @@
 :global(html[data-theme="dark"]) .authForgot:hover { border-color: var(--tu-red); color: var(--tu-red); background: var(--accent-soft); }
 :global(html[data-theme="dark"]) .googleAuthButton,
 :global(html[data-theme="dark"]) .authProviderLink,
+:global(html[data-theme="dark"]) .authProviderUnlink,
 :global(html[data-theme="dark"]) .authProviderCard > .googleMark { border-color: var(--line); color: var(--ink); background: var(--surface-raised); }
 :global(html[data-theme="dark"]) .googleAuthButton:hover:not(:disabled),
-:global(html[data-theme="dark"]) .authProviderLink:hover:not(:disabled) { border-color: var(--tu-red); color: var(--tu-red); background: var(--accent-soft); }
+:global(html[data-theme="dark"]) .authProviderLink:hover:not(:disabled),
+:global(html[data-theme="dark"]) .authProviderUnlink:hover:not(:disabled) { border-color: var(--tu-red); color: var(--tu-red); background: var(--accent-soft); }
+:global(html[data-theme="dark"]) .authProviderUnlink { color: var(--tu-red); }
 :global(html[data-theme="dark"]) .authProviderBadge { color: #8bd4b3; }
+:global(html[data-theme="dark"]) .authProviderSafety,
+:global(html[data-theme="dark"]) .authProviderConfirm { border-color: #745f2f; color: #f1d58f; background: #2d281d; }
+:global(html[data-theme="dark"]) .authProviderConfirm > small { color: #d8c18d; }
+:global(html[data-theme="dark"]) .authProviderSafety > button,
+:global(html[data-theme="dark"]) .authProviderConfirm > div > button { border-color: #745f2f; color: #f1d58f; background: var(--surface-raised); }
+:global(html[data-theme="dark"]) .authProviderConfirm > div > .authProviderDanger { border-color: var(--tu-red); color: white; background: var(--tu-red); }
 
 :global(html[data-theme="dark"]) .seedSecondary { border-color: var(--line); color: var(--ink); background: var(--surface-raised); }
 

@@ -136,6 +136,20 @@ export async function getLinkedGoogleIdentity(): Promise<LinkedGoogleIdentity | 
   return identity ? { id: identity.$id, email: identity.providerEmail } : null;
 }
 
+export async function unlinkGoogleIdentity(identityId: string) {
+  requireConfiguration();
+
+  try {
+    await account.deleteIdentity({ identityId });
+  } catch (error) {
+    // A second click or another tab may have removed the identity already. In
+    // that case the requested end state has been reached, so keep unlinking
+    // idempotent without hiding unrelated authorization or service failures.
+    if (error instanceof AppwriteException && error.type === "user_identity_not_found") return;
+    throw error;
+  }
+}
+
 export async function signOut() {
   requireConfiguration();
   await account.deleteSession({ sessionId: "current" });

@@ -12,6 +12,7 @@ const appwrite = vi.hoisted(() => ({
   signOut: vi.fn(),
   signUp: vi.fn(),
   startGoogleOAuth: vi.fn(),
+  unlinkGoogleIdentity: vi.fn(),
   requestPasswordRecovery: vi.fn(),
   getAuthenticationErrorKind: vi.fn(() => "server"),
   getPasswordRecoveryErrorKind: vi.fn(() => "server"),
@@ -29,6 +30,7 @@ vi.mock("@/lib/appwrite", () => ({
   signOut: appwrite.signOut,
   signUp: appwrite.signUp,
   startGoogleOAuth: appwrite.startGoogleOAuth,
+  unlinkGoogleIdentity: appwrite.unlinkGoogleIdentity,
   requestPasswordRecovery: appwrite.requestPasswordRecovery,
   getAuthenticationErrorKind: appwrite.getAuthenticationErrorKind,
   getPasswordRecoveryErrorKind: appwrite.getPasswordRecoveryErrorKind,
@@ -36,9 +38,19 @@ vi.mock("@/lib/appwrite", () => ({
 
 import AuthMenu from "@/components/AuthMenu";
 
-const user = { $id: "account-a", email: "a@example.test", prefs: { campusId: 2 } } as unknown as AuthUser;
+const user = {
+  $id: "account-a",
+  email: "a@example.test",
+  passwordUpdate: "2026-09-01T00:00:00.000+00:00",
+  prefs: { campusId: 2 },
+} as unknown as AuthUser;
 
-function renderMenu(campusId: CampusId | null = 2, timetableStyle: TimetableStyle = "classic", liquidGlass = false) {
+function renderMenu(
+  campusId: CampusId | null = 2,
+  timetableStyle: TimetableStyle = "classic",
+  liquidGlass = false,
+  accountUser: AuthUser = user,
+) {
   const onCampusChange = vi.fn<(campusId: CampusId | null) => void>();
   const onLiquidGlassChange = vi.fn<(enabled: boolean) => void>();
   const onTimetableStyleChange = vi.fn<(style: TimetableStyle) => void>();
@@ -56,10 +68,10 @@ function renderMenu(campusId: CampusId | null = 2, timetableStyle: TimetableStyl
       onTimetableStyleChange={onTimetableStyleChange}
       onUserUpdated={onUserUpdated}
       timetableStyle={timetableStyle}
-      user={user}
+      user={accountUser}
     />,
   );
-  fireEvent.click(screen.getByRole("button", { name: /a@example.test/ }));
+  fireEvent.click(screen.getByRole("button", { name: accountUser.email }));
   return { ...view, onCampusChange, onLiquidGlassChange, onTimetableStyleChange, onUserUpdated };
 }
 
@@ -105,7 +117,10 @@ describe("AuthMenu account settings", () => {
     appwrite.signOut.mockReset();
     appwrite.signUp.mockReset();
     appwrite.startGoogleOAuth.mockReset();
+    appwrite.unlinkGoogleIdentity.mockReset().mockResolvedValue(undefined);
+    appwrite.requestPasswordRecovery.mockReset().mockResolvedValue(undefined);
     appwrite.getAuthenticationErrorKind.mockReset().mockReturnValue("server");
+    appwrite.getPasswordRecoveryErrorKind.mockReset().mockReturnValue("server");
     vi.spyOn(console, "error").mockImplementation(() => undefined);
     vi.spyOn(console, "warn").mockImplementation(() => undefined);
   });
@@ -267,6 +282,51 @@ describe("AuthMenu account settings", () => {
     expect(await screen.findByText(/google@example.test/)).toBeInTheDocument();
     expect(screen.getByText("เชื่อมแล้ว")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "เชื่อมบัญชี Google" })).not.toBeInTheDocument();
+  });
+
+  it("requires confirmation and unlinks Google without deleting the account", async () => {
+    appwrite.getLinkedGoogleIdentity.mockResolvedValueOnce({ id: "identity-a", email: "google@example.test" });
+    renderMenu();
+
+    fireEvent.click(await screen.findByRole("button", { name: "ยกเลิกการเชื่อม Google" }));
+
+    expect(appwrite.unlinkGoogleIdentity).not.toHaveBeenCalled();
+    expect(screen.getByText("ยืนยันยกเลิกการเชื่อม Google")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "ยืนยันยกเลิกการเชื่อม" }));
+
+    await waitFor(() => expect(appwrite.unlinkGoogleIdentity).toHaveBeenCalledWith("identity-a"));
+    expect(await screen.findByRole("status")).toHaveTextContent("ยกเลิกการเชื่อม Google แล้ว");
+    expect(screen.getByRole("button", { name: "เชื่อมบัญชี Google" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "ออกจากระบบ" })).toBeInTheDocument();
+  });
+
+  it("keeps Google linked and shows a safe error when unlinking fails", async () => {
+    appwrite.getLinkedGoogleIdentity.mockResolvedValueOnce({ id: "identity-a", email: "google@example.test" });
+    appwrite.unlinkGoogleIdentity.mockRejectedValueOnce(new Error("private provider detail"));
+    appwrite.getAuthenticationErrorKind.mockReturnValueOnce("rate-limit");
+    renderMenu();
+
+    fireEvent.click(await screen.findByRole("button", { name: "ยกเลิกการเชื่อม Google" }));
+    fireEvent.click(screen.getByRole("button", { name: "ยืนยันยกเลิกการเชื่อม" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("ส่งคำขอถี่เกินไป");
+    expect(screen.getByText("เชื่อมแล้ว")).toBeInTheDocument();
+    expect(screen.queryByText("private provider detail")).not.toBeInTheDocument();
+    expect(console.warn).not.toHaveBeenCalled();
+  });
+
+  it("blocks unlinking for a Google-only account and offers password setup", async () => {
+    const googleOnlyUser = { ...user, passwordUpdate: "" } as AuthUser;
+    appwrite.getLinkedGoogleIdentity.mockResolvedValueOnce({ id: "identity-a", email: "google@example.test" });
+    renderMenu(2, "classic", false, googleOnlyUser);
+
+    expect(await screen.findByText(/ต้องตั้งรหัสผ่านก่อน/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "ยกเลิกการเชื่อม Google" })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "ส่งลิงก์ตั้งรหัสผ่าน" }));
+
+    await waitFor(() => expect(appwrite.requestPasswordRecovery).toHaveBeenCalledWith("a@example.test"));
+    expect(await screen.findByRole("status")).toHaveTextContent("ส่งลิงก์ตั้งรหัสผ่านแล้ว");
+    expect(appwrite.unlinkGoogleIdentity).not.toHaveBeenCalled();
   });
 
   it("explains a cancelled Google callback without exposing provider details", async () => {
