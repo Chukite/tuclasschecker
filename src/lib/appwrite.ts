@@ -111,8 +111,8 @@ export function startGoogleOAuth(intent: GoogleOAuthIntent, adminLogin = false) 
     throw new Error("Google OAuth must be started in a browser.");
   }
 
-  const success = new URL("/", window.location.origin);
-  const failure = new URL("/", window.location.origin);
+  const success = new URL("/auth/oauth/callback", window.location.origin);
+  const failure = new URL("/auth/oauth/callback", window.location.origin);
 
   if (adminLogin && intent === "login") {
     success.pathname = "/admin";
@@ -134,6 +134,20 @@ export async function getLinkedGoogleIdentity(): Promise<LinkedGoogleIdentity | 
   const result = await account.listIdentities({ total: false });
   const identity = result.identities.find(({ provider }) => provider === OAuthProvider.Google);
   return identity ? { id: identity.$id, email: identity.providerEmail } : null;
+}
+
+export async function unlinkGoogleIdentity(identityId: string) {
+  requireConfiguration();
+
+  try {
+    await account.deleteIdentity({ identityId });
+  } catch (error) {
+    // A second click or another tab may have removed the identity already. In
+    // that case the requested end state has been reached, so keep unlinking
+    // idempotent without hiding unrelated authorization or service failures.
+    if (error instanceof AppwriteException && error.type === "user_identity_not_found") return;
+    throw error;
+  }
 }
 
 export async function signOut() {

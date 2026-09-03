@@ -31,6 +31,43 @@ describe("security proxy", () => {
     expect(policy).toContain("frame-ancestors 'none'");
   });
 
+  it("prevents Google OAuth callback results from being cached or indexed", () => {
+    const response = proxy(new NextRequest(
+      "https://tucc.test/?oauth=google-link-failure&error=provider-detail",
+    ));
+
+    expect(response.headers.get("Cache-Control")).toContain("no-store");
+    expect(response.headers.get("Referrer-Policy")).toBe("no-referrer");
+    expect(response.headers.get("X-Robots-Tag")).toContain("noindex");
+  });
+
+  it("normalizes Appwrite OAuth errors before rendering the application", () => {
+    const upstreamError = encodeURIComponent(JSON.stringify({
+      code: 409,
+      message: "private Appwrite detail",
+      type: "user_already_exists",
+    }));
+    const response = proxy(new NextRequest(
+      `https://tucc.test/auth/oauth/callback?oauth=google-link-failure&error=${upstreamError}&admin=login`,
+    ));
+
+    expect(response.status).toBe(303);
+    expect(response.headers.get("Location")).toBe(
+      "https://tucc.test/?admin=login&oauth=google-link-failure&oauth_error=account-conflict",
+    );
+    expect(response.headers.get("Location")).not.toContain("private");
+    expect(response.headers.get("Cache-Control")).toContain("no-store");
+  });
+
+  it("sends a successful admin OAuth callback directly to the admin page", () => {
+    const response = proxy(new NextRequest(
+      "https://tucc.test/auth/oauth/callback?oauth=google-login-success&admin=login",
+    ));
+
+    expect(response.status).toBe(303);
+    expect(response.headers.get("Location")).toBe("https://tucc.test/admin");
+  });
+
   it("does not permit arbitrary script hosts", () => {
     expect(contentSecurityPolicy("known-nonce")).not.toContain("script-src 'self' 'unsafe-inline'");
   });

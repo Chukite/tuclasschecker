@@ -2,7 +2,7 @@
 
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { BadgeCheck, CalendarRange, Cloud, Link2, LoaderCircle, LogIn, LogOut, Mail, MapPin, Sparkles, UserRound, X } from "lucide-react";
+import { BadgeCheck, CalendarRange, Cloud, Link2, LoaderCircle, LogIn, LogOut, Mail, MapPin, Sparkles, TriangleAlert, Unlink2, UserRound, X } from "lucide-react";
 import CustomSelect from "@/components/CustomSelect";
 import {
   getLinkedGoogleIdentity,
@@ -18,13 +18,18 @@ import {
   signOut,
   signUp,
   startGoogleOAuth,
+  unlinkGoogleIdentity,
   type AuthUser,
   type AuthenticationErrorKind,
   type LinkedGoogleIdentity,
   type TimetableStyle,
 } from "@/lib/appwrite";
 import { CAMPUSES, type CampusFilter, type CampusId } from "@/lib/campus";
-import { consumeGoogleOAuthResult, type GoogleOAuthResult } from "@/lib/oauth-callback";
+import {
+  consumeGoogleOAuthResult,
+  type GoogleOAuthCallback,
+  type GoogleOAuthErrorKind,
+} from "@/lib/oauth-callback";
 import type { Language } from "@/lib/types";
 import styles from "./Planner.module.css";
 
@@ -97,6 +102,70 @@ function authenticationErrorMessage(
   return (language === "th" ? thai : english)[kind];
 }
 
+function googleOAuthErrorMessage(
+  kind: GoogleOAuthErrorKind,
+  intent: "link" | "login",
+  language: Language,
+) {
+  const thai = {
+    "account-conflict": intent === "link"
+      ? "บัญชี Google นี้ถูกเชื่อมกับบัญชี TU Class Check อื่นอยู่แล้ว กรุณาเลือกบัญชี Google อื่น หรือออกจากระบบแล้วเข้าสู่ระบบด้วยบัญชี Google นั้น"
+      : "บัญชี Google หรืออีเมลนี้ถูกใช้กับบัญชีอื่นอยู่แล้ว หากเป็นบัญชีของคุณ ให้เข้าสู่ระบบบัญชีเดิมด้วยอีเมลและรหัสผ่านก่อน แล้วเชื่อม Google จากเมนูบัญชี",
+    blocked: "บัญชีนี้ถูกระงับชั่วคราว กรุณาติดต่อผู้ดูแลระบบ",
+    capacity: "ระบบยังไม่สามารถสร้างบัญชีเพิ่มได้ในขณะนี้ กรุณาติดต่อผู้ดูแลระบบ",
+    configuration: "Google OAuth ยังตั้งค่าไม่สมบูรณ์สำหรับเว็บไซต์นี้ กรุณาติดต่อผู้ดูแลระบบ",
+    denied: "ยกเลิกการเข้าสู่ระบบ Google หรือไม่ได้อนุญาต ระบบไม่ได้เปลี่ยนแปลงบัญชีของคุณ",
+    "invalid-provider-response": "Google ไม่ได้ส่งข้อมูลบัญชีที่จำเป็นกลับมา กรุณาเลือกบัญชี Google ที่มีอีเมลแล้วลองอีกครั้ง",
+    provider: "Google หรือบริการบัญชีขัดข้องชั่วคราว กรุณาลองอีกครั้งภายหลัง",
+    "rate-limit": "ลองเข้าสู่ระบบด้วย Google ถี่เกินไป กรุณารอสักครู่แล้วลองอีกครั้ง",
+    unknown: "เข้าสู่ระบบหรือเชื่อม Google ไม่สำเร็จ กรุณาลองอีกครั้ง",
+  } satisfies Record<GoogleOAuthErrorKind, string>;
+  const english = {
+    "account-conflict": intent === "link"
+      ? "This Google account is already linked to another TU Class Check account. Choose a different Google account, or sign out and log in with that Google account."
+      : "This Google account or email is already used by another account. If it is yours, log in to the existing account with email and password first, then link Google from account settings.",
+    blocked: "This account is temporarily suspended. Contact the site administrator.",
+    capacity: "The service cannot create another account right now. Contact the site administrator.",
+    configuration: "Google OAuth is not configured correctly for this website. Contact the site administrator.",
+    denied: "Google sign-in was cancelled or permission was denied. No changes were made to your account.",
+    "invalid-provider-response": "Google did not return the required account information. Choose a Google account with an email address and try again.",
+    provider: "Google or the account service is temporarily unavailable. Please try again later.",
+    "rate-limit": "Too many Google sign-in attempts. Wait a little before trying again.",
+    unknown: "Google sign-in or linking did not complete. Please try again.",
+  } satisfies Record<GoogleOAuthErrorKind, string>;
+  return (language === "th" ? thai : english)[kind];
+}
+
+function googleUnlinkErrorMessage(kind: AuthenticationErrorKind, language: Language) {
+  const thai = {
+    "already-exists": "ยกเลิกการเชื่อม Google ไม่สำเร็จ เนื่องจากข้อมูลบัญชีขัดแย้งกัน กรุณารีเฟรชหน้าแล้วลองอีกครั้ง",
+    blocked: "บัญชีนี้ถูกระงับชั่วคราว จึงยังยกเลิกการเชื่อม Google ไม่ได้",
+    capacity: "บริการบัญชีไม่พร้อมใช้งาน กรุณาลองอีกครั้งภายหลัง",
+    configuration: "ยังไม่ได้ตั้งค่าการจัดการบัญชีสำหรับโดเมนนี้ กรุณาติดต่อผู้ดูแลระบบ",
+    "invalid-credentials": "เซสชันหมดอายุ กรุณารีเฟรชหน้าและเข้าสู่ระบบอีกครั้งก่อนยกเลิกการเชื่อม Google",
+    network: "เชื่อมต่อบริการบัญชีไม่ได้ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองอีกครั้ง",
+    "password-reset-required": "ต้องตั้งรหัสผ่านใหม่ก่อนยกเลิกการเชื่อม Google",
+    "rate-limit": "ส่งคำขอถี่เกินไป กรุณารอสักครู่แล้วลองอีกครั้ง",
+    server: "ยกเลิกการเชื่อม Google ไม่สำเร็จในขณะนี้ กรุณาลองอีกครั้งภายหลัง",
+    "session-conflict": "สถานะการเข้าสู่ระบบเปลี่ยนแปลง กรุณารีเฟรชหน้าแล้วลองอีกครั้ง",
+    validation: "ข้อมูลบัญชี Google ไม่ถูกต้อง กรุณารีเฟรชหน้าแล้วลองอีกครั้ง",
+  } satisfies Record<AuthenticationErrorKind, string>;
+  const english = {
+    "already-exists": "Google could not be unlinked because the account state conflicts. Refresh the page and try again.",
+    blocked: "This account is temporarily suspended, so Google cannot be unlinked yet.",
+    capacity: "The account service is unavailable. Please try again later.",
+    configuration: "Account management is not configured for this site domain. Contact the site administrator.",
+    "invalid-credentials": "Your session has expired. Refresh the page and log in again before unlinking Google.",
+    network: "Unable to reach the account service. Check your connection and try again.",
+    "password-reset-required": "Set a new password before unlinking Google.",
+    "rate-limit": "Too many requests. Wait a little and try again.",
+    server: "Google could not be unlinked right now. Please try again later.",
+    "session-conflict": "Your login state changed. Refresh the page and try again.",
+    validation: "The Google account information is invalid. Refresh the page and try again.",
+  } satisfies Record<AuthenticationErrorKind, string>;
+  return (language === "th" ? thai : english)[kind];
+}
+
 export default function AuthMenu({
   language,
   user,
@@ -123,7 +192,9 @@ export default function AuthMenu({
   const [googleIdentity, setGoogleIdentity] = useState<LinkedGoogleIdentity | null>(null);
   const [googleIdentityState, setGoogleIdentityState] = useState<"error" | "idle" | "linked" | "loading" | "unlinked">("idle");
   const [googleIdentityOwner, setGoogleIdentityOwner] = useState<string | null>(null);
-  const [oauthResult, setOauthResult] = useState<GoogleOAuthResult | null>(null);
+  const [isGoogleUnlinkConfirming, setIsGoogleUnlinkConfirming] = useState(false);
+  const [googleActionNotice, setGoogleActionNotice] = useState<"password-setup-sent" | "unlinked" | null>(null);
+  const [oauthCallback, setOauthCallback] = useState<GoogleOAuthCallback | null>(null);
   const [isDarkTheme, setIsDarkTheme] = useState(() =>
     typeof document !== "undefined" && document.documentElement.dataset.theme === "dark"
   );
@@ -149,12 +220,12 @@ export default function AuthMenu({
   useEffect(() => {
     const result = consumeGoogleOAuthResult();
     if (!result) return;
-    const frame = window.requestAnimationFrame(() => setOauthResult(result));
+    const frame = window.requestAnimationFrame(() => setOauthCallback(result));
     return () => window.cancelAnimationFrame(frame);
   }, []);
 
   const isDialogOpen = isOpen
-    || Boolean(oauthResult && !isLoading);
+    || Boolean(oauthCallback && !isLoading);
 
   const signedInUserId = user?.$id ?? null;
   useEffect(() => {
@@ -166,6 +237,8 @@ export default function AuthMenu({
       setGoogleIdentityOwner(signedInUserId);
       setGoogleIdentity(identity);
       setGoogleIdentityState(identity ? "linked" : "unlinked");
+      setIsGoogleUnlinkConfirming(false);
+      setGoogleActionNotice(null);
     }).catch((identityError) => {
       if (!active) return;
       console.warn("Unable to check linked sign-in providers", getAuthenticationErrorKind(identityError));
@@ -183,7 +256,9 @@ export default function AuthMenu({
       if (event.key === "Escape" && !isSubmitting) {
         setIsOpen(false);
         setError("");
-        setOauthResult(null);
+        setOauthCallback(null);
+        setIsGoogleUnlinkConfirming(false);
+        setGoogleActionNotice(null);
         if (mode === "recovery") {
           setMode("login");
           setRecoverySent(false);
@@ -246,7 +321,7 @@ export default function AuthMenu({
       await onAuthenticated(nextUser);
       setPassword("");
       setIsOpen(false);
-      setOauthResult(null);
+      setOauthCallback(null);
       if (new URLSearchParams(window.location.search).get("admin") === "login") {
         window.location.assign("/admin");
       }
@@ -300,6 +375,8 @@ export default function AuthMenu({
     if (isSubmitting || !isAppwriteConfigured) return;
 
     setError("");
+    setGoogleActionNotice(null);
+    setIsGoogleUnlinkConfirming(false);
     setIsSubmitting(true);
     try {
       const intent = user ? "link" : "login";
@@ -311,6 +388,62 @@ export default function AuthMenu({
         console.warn("Google authentication could not start", errorKind);
       }
       setError(authenticationErrorMessage(errorKind, "login", language));
+      setIsSubmitting(false);
+    }
+  }
+
+  async function confirmGoogleUnlink() {
+    if (isSubmitting || !googleIdentity || !user?.passwordUpdate) return;
+
+    setIsSubmitting(true);
+    setError("");
+    setGoogleActionNotice(null);
+    setOauthCallback(null);
+    try {
+      await unlinkGoogleIdentity(googleIdentity.id);
+      setGoogleIdentity(null);
+      setGoogleIdentityState("unlinked");
+      setIsGoogleUnlinkConfirming(false);
+      setGoogleActionNotice("unlinked");
+    } catch (unlinkError) {
+      const errorKind = getAuthenticationErrorKind(unlinkError);
+      if (errorKind === "configuration" || errorKind === "server") {
+        console.warn("Google identity could not be unlinked", errorKind);
+      }
+      setError(googleUnlinkErrorMessage(errorKind, language));
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
+  async function sendPasswordSetupLink() {
+    if (isSubmitting || !user) return;
+
+    setIsSubmitting(true);
+    setError("");
+    setGoogleActionNotice(null);
+    try {
+      await requestPasswordRecovery(user.email);
+      setGoogleActionNotice("password-setup-sent");
+    } catch (recoveryError) {
+      const errorKind = getPasswordRecoveryErrorKind(recoveryError);
+      if (errorKind === "not-found" || errorKind === "invalid-token") {
+        setGoogleActionNotice("password-setup-sent");
+      } else if (errorKind === "configuration") {
+        setError(language === "th"
+          ? "ยังไม่ได้ตั้งค่า Appwrite สำหรับการตั้งรหัสผ่าน กรุณาติดต่อผู้ดูแลระบบ"
+          : "Password setup is not configured. Contact the site administrator.");
+      } else if (errorKind === "network") {
+        setError(language === "th"
+          ? "เชื่อมต่อบริการบัญชีไม่ได้ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองอีกครั้ง"
+          : "Unable to reach the account service. Check your connection and try again.");
+      } else {
+        console.warn("Password setup link could not be sent", errorKind);
+        setError(language === "th"
+          ? "ส่งลิงก์ตั้งรหัสผ่านไม่สำเร็จ กรุณาลองอีกครั้งภายหลัง"
+          : "The password setup link could not be sent. Please try again later.");
+      }
+    } finally {
       setIsSubmitting(false);
     }
   }
@@ -387,7 +520,9 @@ export default function AuthMenu({
     if (isSubmitting) return;
     setIsOpen(false);
     setError("");
-    setOauthResult(null);
+    setOauthCallback(null);
+    setIsGoogleUnlinkConfirming(false);
+    setGoogleActionNotice(null);
     if (mode === "recovery") {
       setMode("login");
       setRecoverySent(false);
@@ -401,7 +536,7 @@ export default function AuthMenu({
       await signOut();
       onSignedOut(user?.$id || "");
       setIsOpen(false);
-      setOauthResult(null);
+      setOauthCallback(null);
     } catch (logoutError) {
       console.error("Sign-out request failed", logoutError instanceof Error ? logoutError.name : "UnknownError");
       setError(language === "th" ? "ออกจากระบบไม่สำเร็จ กรุณาลองอีกครั้ง" : "Sign out failed. Please try again.");
@@ -458,7 +593,15 @@ export default function AuthMenu({
     googleCheckFailed: "ตรวจสอบสถานะ Google ไม่สำเร็จ คุณยังลองเชื่อมบัญชีได้",
     googleLoginSuccess: "เข้าสู่ระบบด้วย Google และซิงก์บัญชีเรียบร้อยแล้ว",
     googleLinkSuccess: "เชื่อมบัญชี Google กับบัญชีนี้เรียบร้อยแล้ว",
-    googleFailure: "เข้าสู่ระบบหรือเชื่อม Google ไม่สำเร็จ กรุณาลองอีกครั้ง",
+    googleUnlink: "ยกเลิกการเชื่อม Google",
+    googleUnlinkConfirmTitle: "ยืนยันยกเลิกการเชื่อม Google",
+    googleUnlinkConfirmHint: "หลังยกเลิก คุณจะเข้าสู่ระบบด้วย Google ไม่ได้อีก แต่ตาราง ข้อมูลบัญชี และเซสชันปัจจุบันจะยังอยู่",
+    googleUnlinkCancel: "ไม่ยกเลิก",
+    googleUnlinkConfirm: "ยืนยันยกเลิกการเชื่อม",
+    googleUnlinked: "ยกเลิกการเชื่อม Google แล้ว คุณยังเข้าสู่ระบบด้วยอีเมลและรหัสผ่านได้",
+    googleOnlyLogin: "ต้องตั้งรหัสผ่านก่อน เพื่อป้องกันไม่ให้คุณเข้าบัญชีนี้ไม่ได้หลังยกเลิก Google",
+    googleSendPasswordSetup: "ส่งลิงก์ตั้งรหัสผ่าน",
+    googlePasswordSetupSent: "ส่งลิงก์ตั้งรหัสผ่านแล้ว กรุณาตรวจสอบอีเมลและโฟลเดอร์สแปม เมื่อตั้งรหัสผ่านเสร็จแล้วให้เปิดเมนูบัญชีนี้ใหม่",
   } : {
     login: "Log in",
     signup: "Create account",
@@ -507,14 +650,24 @@ export default function AuthMenu({
     googleCheckFailed: "We could not check the Google connection. You can still try linking it.",
     googleLoginSuccess: "Signed in with Google and synced your account.",
     googleLinkSuccess: "Google has been linked to this account.",
-    googleFailure: "Google sign-in or linking did not complete. Please try again.",
+    googleUnlink: "Unlink Google",
+    googleUnlinkConfirmTitle: "Unlink Google?",
+    googleUnlinkConfirmHint: "You will no longer be able to sign in with Google. Your schedule, account data, and current session will remain.",
+    googleUnlinkCancel: "Keep connected",
+    googleUnlinkConfirm: "Confirm unlink",
+    googleUnlinked: "Google has been unlinked. You can still sign in with your email and password.",
+    googleOnlyLogin: "Set a password before unlinking Google so you cannot be locked out of this account.",
+    googleSendPasswordSetup: "Send password setup link",
+    googlePasswordSetupSent: "A password setup link was sent. Check your inbox and spam folder, then reopen this account menu after setting your password.",
   };
 
+  const oauthResult = oauthCallback?.result ?? null;
   const oauthSucceeded = oauthResult?.endsWith("-success") === true && Boolean(user);
-  const oauthNotice = oauthResult
+  const oauthIntent = oauthResult?.includes("-link-") ? "link" : "login";
+  const oauthNotice = oauthCallback
     ? oauthSucceeded
       ? oauthResult === "google-link-success" ? labels.googleLinkSuccess : labels.googleLoginSuccess
-      : labels.googleFailure
+      : googleOAuthErrorMessage(oauthCallback.error ?? "unknown", oauthIntent, language)
     : "";
   const displayedGoogleIdentityState = googleIdentityOwner === signedInUserId
     ? googleIdentityState
@@ -576,7 +729,50 @@ export default function AuthMenu({
                       {labels.googleLink}
                     </button>
                   )}
+
+                  {displayedGoogleIdentityState === "linked" && user.passwordUpdate && !isGoogleUnlinkConfirming && (
+                    <button
+                      className={styles.authProviderUnlink}
+                      disabled={isSubmitting}
+                      onClick={() => { setError(""); setOauthCallback(null); setGoogleActionNotice(null); setIsGoogleUnlinkConfirming(true); }}
+                      type="button"
+                    >
+                      <Unlink2 size={14} />
+                      {labels.googleUnlink}
+                    </button>
+                  )}
+
+                  {displayedGoogleIdentityState === "linked" && !user.passwordUpdate && (
+                    <div className={styles.authProviderSafety}>
+                      <span><TriangleAlert aria-hidden="true" size={15} />{labels.googleOnlyLogin}</span>
+                      <button disabled={isSubmitting || googleActionNotice === "password-setup-sent"} onClick={() => void sendPasswordSetupLink()} type="button">
+                        {isSubmitting ? <LoaderCircle className={styles.spinner} size={14} /> : <Mail size={14} />}
+                        {labels.googleSendPasswordSetup}
+                      </button>
+                    </div>
+                  )}
+
+                  {displayedGoogleIdentityState === "linked" && isGoogleUnlinkConfirming && (
+                    <div aria-describedby="google-unlink-hint" aria-labelledby="google-unlink-title" className={styles.authProviderConfirm} role="group">
+                      <strong id="google-unlink-title"><TriangleAlert aria-hidden="true" size={15} />{labels.googleUnlinkConfirmTitle}</strong>
+                      <small id="google-unlink-hint">{labels.googleUnlinkConfirmHint}</small>
+                      <div>
+                        <button disabled={isSubmitting} onClick={() => setIsGoogleUnlinkConfirming(false)} type="button">{labels.googleUnlinkCancel}</button>
+                        <button className={styles.authProviderDanger} disabled={isSubmitting} onClick={() => void confirmGoogleUnlink()} type="button">
+                          {isSubmitting ? <LoaderCircle className={styles.spinner} size={14} /> : <Unlink2 size={14} />}
+                          {labels.googleUnlinkConfirm}
+                        </button>
+                      </div>
+                    </div>
+                  )}
                 </section>
+
+                {googleActionNotice && (
+                  <div aria-live="polite" className={styles.authSuccess} role="status">
+                    {googleActionNotice === "unlinked" ? labels.googleUnlinked : labels.googlePasswordSetupSent}
+                  </div>
+                )}
+                {error && <div aria-live="assertive" className={styles.authError} role="alert">{error}</div>}
 
                 <section aria-label={labels.settings} className={styles.authSettings}>
                   <div className={styles.authSettingHeading}>
@@ -645,7 +841,6 @@ export default function AuthMenu({
                   {settingError && <div aria-live="assertive" className={styles.authError} role="alert">{settingError}</div>}
                 </section>
 
-                {error && <div aria-live="assertive" className={styles.authError} role="alert">{error}</div>}
                 <button disabled={isSubmitting} onClick={logout} type="button">
                   {isSubmitting ? <LoaderCircle className={styles.spinner} size={17} /> : <LogOut size={17} />}
                   {labels.logout}

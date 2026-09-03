@@ -52,6 +52,7 @@ const nextConfig: NextConfig = {
       { source: "/:path*", headers: globalSecurityHeaders },
       { source: "/verify-email", headers: privatePageHeaders },
       { source: "/reset-password", headers: privatePageHeaders },
+      { source: "/auth/oauth/callback", headers: privatePageHeaders },
       { source: "/admin/:path*", headers: privatePageHeaders },
       { source: "/api/admin/:path*", headers: privatePageHeaders },
     ];

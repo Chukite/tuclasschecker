@@ -10,6 +10,7 @@ export default function robots(): MetadataRoute.Robots {
         "/api/admin",
         "/verify-email",
         "/reset-password",
+        "/auth/oauth/callback",
         "/under-update",
       ],
     },
