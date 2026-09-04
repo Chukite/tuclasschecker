@@ -535,7 +535,7 @@ export default function Planner() {
     document.documentElement.dataset.liquidGlass = enabled && isLightTheme ? "on" : "off";
     try {
       window.localStorage.setItem(LIQUID_GLASS_STORAGE_KEY, enabled ? "on" : "off");
-    } catch {}
+    } catch { }
   }
 
   useEffect(() => {
@@ -1484,7 +1484,7 @@ export default function Planner() {
                 <label>{t.semester}
                   <CustomSelect
                     value={semester}
-                    onChange={() => {}}
+                    onChange={() => { }}
                     options={[
                       { value: 1, label: "1" },
                       { value: 2, label: "2" },
@@ -1723,42 +1723,43 @@ export default function Planner() {
                     return <div className={styles.dayRow} key={day}>
                       <div className={styles.dayLabel}><small>{dayIndex + 1}</small><strong>{day}</strong></div>
                       <div className={styles.dayTrack}>
-                    {!isClassicTimetable && TIMETABLE_BOUNDARIES.slice(1, -1).map((minutes) => <span aria-hidden="true" className={styles.timeGridLine} key={`day-${dayIndex}-line-${minutes}`} style={{ left: `${timetablePosition(minutes)}%` }} />)}
-                    {dayMeetings.map((meeting) => {
-                      const courseIndex = activeCourses.findIndex((course) => course.id === meeting.courseId);
-                      const course = activeCourses[courseIndex];
-                      // The classic grid spans the planner's whole 07:00-23:00 range, so
-                      // nothing needs clamping; the period grid stops at 21:30 and hides
-                      // anything that falls entirely outside it.
-                      const visibleStart = isClassicTimetable ? meeting.start : Math.max(meeting.start, TIMETABLE_START_MINUTES);
-                      const visibleEnd = isClassicTimetable ? meeting.end : Math.min(meeting.end, TIMETABLE_END_MINUTES);
-                      if (visibleEnd <= visibleStart) return null;
-                      const left = isClassicTimetable ? classicPosition(visibleStart) : timetablePosition(visibleStart);
-                      const blockWidth = (isClassicTimetable ? classicPosition(visibleEnd) : timetablePosition(visibleEnd)) - left;
-                      const overlapping = dayMeetings.filter((other) => meeting.start < other.end && other.start < meeting.end);
-                      const slot = overlapping.findIndex((other) => other.courseId === meeting.courseId && other.start === meeting.start);
-                      const laneHeight = 100 / overlapping.length;
-                      // A small block drops its lower-priority lines, so the full
-                      // details stay reachable on hover.
-                      const blockTitle = [
-                        `${meeting.courseCode} ${courseName(course, language)}`.trim(),
-                        `${meeting.startLabel}–${meeting.endLabel}`,
-                        meeting.room,
-                        `${t.section} ${course.section}`,
-                      ].filter(Boolean).join(" · ");
-                      return <button aria-label={`${t.courseDetailTitle}: ${blockTitle}`} className={`${styles.classBlock} ${conflictingCodes.has(meeting.courseCode) ? styles.blockConflict : ""}`} key={`${meeting.courseId}-${meeting.day}-${meeting.start}`} onClick={() => openCourseDetail(course)} title={blockTitle} type="button" style={{ "--course-color": COURSE_COLORS[courseIndex % COURSE_COLORS.length], left: `${Math.max(0, left)}%`, width: `${Math.max(3, blockWidth)}%`, top: `calc(${slot * laneHeight}% + 3px)`, height: `calc(${laneHeight}% - 6px)` } as React.CSSProperties}>
-                        <strong>{meeting.courseCode}</strong>
-                        <span className={styles.blockName}>{courseName(course, language)}</span>
-                        <span className={styles.blockTime}>
-                          <span className={styles.blockTimeFull}>{meeting.startLabel}–{meeting.endLabel}</span>
-                          <span className={styles.blockTimeShort}>{meeting.startLabel}</span>
-                        </span>
-                        <small className={styles.blockRoom}><MapPin size={9} /><span>{meeting.room}</span></small>
-                        <em className={styles.blockSection}>{t.section} {course.section}</em>
-                      </button>;
-                    })}
+                        {!isClassicTimetable && TIMETABLE_BOUNDARIES.slice(1, -1).map((minutes) => <span aria-hidden="true" className={styles.timeGridLine} key={`day-${dayIndex}-line-${minutes}`} style={{ left: `${timetablePosition(minutes)}%` }} />)}
+                        {dayMeetings.map((meeting) => {
+                          const courseIndex = activeCourses.findIndex((course) => course.id === meeting.courseId);
+                          const course = activeCourses[courseIndex];
+                          // The classic grid spans the planner's whole 07:00-23:00 range, so
+                          // nothing needs clamping; the period grid stops at 21:30 and hides
+                          // anything that falls entirely outside it.
+                          const visibleStart = isClassicTimetable ? meeting.start : Math.max(meeting.start, TIMETABLE_START_MINUTES);
+                          const visibleEnd = isClassicTimetable ? meeting.end : Math.min(meeting.end, TIMETABLE_END_MINUTES);
+                          if (visibleEnd <= visibleStart) return null;
+                          const left = isClassicTimetable ? classicPosition(visibleStart) : timetablePosition(visibleStart);
+                          const blockWidth = (isClassicTimetable ? classicPosition(visibleEnd) : timetablePosition(visibleEnd)) - left;
+                          const overlapping = dayMeetings.filter((other) => meeting.start < other.end && other.start < meeting.end);
+                          const slot = overlapping.findIndex((other) => other.courseId === meeting.courseId && other.start === meeting.start);
+                          const laneHeight = 100 / overlapping.length;
+                          // A small block drops its lower-priority lines, so the full
+                          // details stay reachable on hover.
+                          const blockTitle = [
+                            `${meeting.courseCode} ${courseName(course, language)}`.trim(),
+                            `${meeting.startLabel}–${meeting.endLabel}`,
+                            meeting.room,
+                            `${t.section} ${course.section}`,
+                          ].filter(Boolean).join(" · ");
+                          return <button aria-label={`${t.courseDetailTitle}: ${blockTitle}`} className={`${styles.classBlock} ${conflictingCodes.has(meeting.courseCode) ? styles.blockConflict : ""}`} key={`${meeting.courseId}-${meeting.day}-${meeting.start}`} onClick={() => openCourseDetail(course)} title={blockTitle} type="button" style={{ "--course-color": COURSE_COLORS[courseIndex % COURSE_COLORS.length], left: `${Math.max(0, left)}%`, width: `${Math.max(3, blockWidth)}%`, top: `calc(${slot * laneHeight}% + 3px)`, height: `calc(${laneHeight}% - 6px)` } as React.CSSProperties}>
+                            <strong>{meeting.courseCode}</strong>
+                            <span className={styles.blockName}>{courseName(course, language)}</span>
+                            <span className={styles.blockTime}>
+                              <span className={styles.blockTimeFull}>{meeting.startLabel}–{meeting.endLabel}</span>
+                              <span className={styles.blockTimeShort}>{meeting.startLabel}</span>
+                            </span>
+                            <small className={styles.blockRoom}><MapPin size={9} /><span>{meeting.room}</span></small>
+                            <em className={styles.blockSection}>{t.section} {course.section}</em>
+                          </button>;
+                        })}
                       </div>
-                    </div>;})}
+                    </div>;
+                  })}
                 </div>
               </div>
             </>}
@@ -2071,9 +2072,9 @@ export default function Planner() {
                     : `${pendingConfirmAction.incoming.code} · ${t.replaceSectionHint} ${pendingConfirmAction.existing.section} → ${pendingConfirmAction.incoming.section}`
                   : pendingConfirmAction.kind === "duplicate"
                     ? `${pendingConfirmAction.incoming.code} · ${t.alreadySelectedElsewhereHint} (${t.studyYear} ${pendingConfirmAction.existing.planYear} · ${t.termShort} ${pendingConfirmAction.existing.planTerm})`
-                  : pendingConfirmAction.kind === "remove"
-                    ? `${pendingConfirmAction.course.code} · ${t.section} ${pendingConfirmAction.course.section} · ${t.removeHint}`
-                    : t.clearHint}
+                    : pendingConfirmAction.kind === "remove"
+                      ? `${pendingConfirmAction.course.code} · ${t.section} ${pendingConfirmAction.course.section} · ${t.removeHint}`
+                      : t.clearHint}
               </p>
             </div>
             <div className={`${styles.modalFooter} ${styles.confirmModalFooter}`}>
@@ -2083,9 +2084,9 @@ export default function Planner() {
                   ? t.confirmReplace
                   : pendingConfirmAction.kind === "duplicate"
                     ? t.confirmDuplicate
-                  : pendingConfirmAction.kind === "remove"
-                    ? t.confirmRemove
-                    : t.confirmClear}
+                    : pendingConfirmAction.kind === "remove"
+                      ? t.confirmRemove
+                      : t.confirmClear}
               </button>
             </div>
           </div>

@@ -1,6 +1,6 @@
 import { AppwriteException } from "appwrite";
 import { describe, expect, it } from "vitest";
-import { getAuthenticationErrorKind } from "./appwrite";
+import { getAuthenticationErrorKind, resolveOAuthCallbackOrigin } from "./appwrite";
 
 describe("authentication error classification", () => {
   it.each([
@@ -25,5 +25,28 @@ describe("authentication error classification", () => {
 
   it("does not expose arbitrary errors as credential failures", () => {
     expect(getAuthenticationErrorKind(new Error("unexpected"))).toBe("server");
+  });
+});
+
+describe("Google OAuth callback origin", () => {
+  it("uses the registered production origin from deployed aliases", () => {
+    expect(resolveOAuthCallbackOrigin(
+      "https://tu-class-check-preview.vercel.app",
+      "https://tuclasscheck.chukite.me/some-ignored-path",
+    )).toBe("https://tuclasscheck.chukite.me");
+  });
+
+  it.each(["http://localhost:3000", "http://127.0.0.1:3000"])(
+    "keeps local development on %s",
+    (origin) => {
+      expect(resolveOAuthCallbackOrigin(origin, "https://tuclasscheck.chukite.me")).toBe(origin);
+    },
+  );
+
+  it("falls back to the browser origin when the configured URL is unsafe", () => {
+    expect(resolveOAuthCallbackOrigin(
+      "https://tuclasscheck.chukite.me",
+      "http://insecure.example.test",
+    )).toBe("https://tuclasscheck.chukite.me");
   });
 });

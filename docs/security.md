@@ -41,6 +41,7 @@ The application also sends MIME-sniffing, clickjacking, referrer, HSTS, opener-i
 - Use only HTTPS callback and site URLs registered as Appwrite Web platforms.
 - Keep the Google OAuth Client Secret only in the Appwrite provider configuration. Never add it to source control or a `NEXT_PUBLIC_*` variable.
 - Let Appwrite perform OAuth identity/email matching. Do not add a browser or application endpoint that merges users by an unverified client-supplied email.
+- Keep the public pages, static icons, and `/auth/oauth/callback` free of browser challenges. A broad Cloudflare challenge rule must exclude the canonical app hostname; otherwise the edge can interrupt the OAuth return before Next.js runs.
 - Set `ADMIN_USER_ID` as well as `ADMIN_EMAIL` for the administrator.
 - Set a random `FEEDBACK_RATE_LIMIT_SECRET`; do not reuse the Appwrite project ID.
 - Keep Appwrite password minimum length at 8 or higher (the app enforces `MIN_PASSWORD_LENGTH`) and enable password dictionary, password history, and personal-data checks in Auth security settings.

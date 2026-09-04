@@ -20,14 +20,19 @@
   transform: translateY(-1px);
 }
 
-.toggle svg { pointer-events: none; }
+.toggle svg {
+  pointer-events: none;
+}
 
 :global(html[data-liquid-glass="on"]) .toggle {
   border-color: var(--glass-border);
   background: var(--glass-control-background);
-  box-shadow: 0 8px 22px rgba(50,68,77,.13), inset 0 1px 0 rgba(255,255,255,.82), inset 0 -1px 0 rgba(79,97,108,.12);
+  box-shadow: 0 8px 22px rgba(50, 68, 77, .13), inset 0 1px 0 rgba(255, 255, 255, .82), inset 0 -1px 0 rgba(79, 97, 108, .12);
 }
 
 @media (max-width: 590px) {
-  .toggle { width: 32px; height: 32px; }
+  .toggle {
+    width: 32px;
+    height: 32px;
+  }
 }
