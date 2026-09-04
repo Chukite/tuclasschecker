@@ -28,6 +28,7 @@ describe("Google OAuth callback results", () => {
     ["user_count_exceeded", 501, "capacity"],
     ["user_missing_id", 400, "invalid-provider-response"],
     ["user_oauth2_provider_error", 424, "provider"],
+    ["user_oauth2_provider_failure", 424, "provider"],
   ] as const)("classifies Appwrite OAuth failure %s", (type, code, expected) => {
     const upstreamError = encodeURIComponent(JSON.stringify({
       code,

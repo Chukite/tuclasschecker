@@ -39,6 +39,7 @@ The application also sends MIME-sniffing, clickjacking, referrer, HSTS, opener-i
 ## Required production configuration
 
 - Use only HTTPS callback and site URLs registered as Appwrite Web platforms.
+- Declare only the three basic Appwrite Google scopes in Google Auth Platform Data Access: `openid`, `userinfo.email`, and `userinfo.profile`. Missing declarations can make new OAuth grants fail even when the client and redirect URI are valid.
 - Keep the Google OAuth Client Secret only in the Appwrite provider configuration. Never add it to source control or a `NEXT_PUBLIC_*` variable.
 - Let Appwrite perform OAuth identity/email matching. Do not add a browser or application endpoint that merges users by an unverified client-supplied email.
 - Keep the public pages, static icons, and `/auth/oauth/callback` free of browser challenges. A broad Cloudflare challenge rule must exclude the canonical app hostname; otherwise the edge can interrupt the OAuth return before Next.js runs.
