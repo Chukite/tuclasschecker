@@ -99,6 +99,33 @@ export type LinkedGoogleIdentity = {
   email: string;
 };
 
+export function resolveOAuthCallbackOrigin(
+  browserOrigin: string,
+  configuredSiteUrl = process.env.NEXT_PUBLIC_SITE_URL,
+) {
+  let current: URL;
+  try {
+    current = new URL(browserOrigin);
+  } catch {
+    return browserOrigin;
+  }
+
+  // Keep local development on the local Appwrite Web platform. Deployed
+  // aliases and preview URLs should return through the single registered
+  // production hostname so OAuth never depends on which alias opened the app.
+  if (["localhost", "127.0.0.1", "::1"].includes(current.hostname)) {
+    return current.origin;
+  }
+
+  if (!configuredSiteUrl) return current.origin;
+  try {
+    const configured = new URL(configuredSiteUrl);
+    return configured.protocol === "https:" ? configured.origin : current.origin;
+  } catch {
+    return current.origin;
+  }
+}
+
 /**
  * Appwrite owns account consolidation for this flow. With an active session it
  * attaches Google to that user; without one it first matches the provider email
@@ -111,8 +138,9 @@ export function startGoogleOAuth(intent: GoogleOAuthIntent, adminLogin = false) 
     throw new Error("Google OAuth must be started in a browser.");
   }
 
-  const success = new URL("/auth/oauth/callback", window.location.origin);
-  const failure = new URL("/auth/oauth/callback", window.location.origin);
+  const callbackOrigin = resolveOAuthCallbackOrigin(window.location.origin);
+  const success = new URL("/auth/oauth/callback", callbackOrigin);
+  const failure = new URL("/auth/oauth/callback", callbackOrigin);
 
   if (adminLogin && intent === "login") {
     success.pathname = "/admin";
