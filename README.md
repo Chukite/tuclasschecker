@@ -49,7 +49,7 @@ APPWRITE_SITE_SETTINGS_TABLE_ID=site_settings
 APPWRITE_COURSE_CACHE_TTL_SECONDS=86400
 COURSE_API_CACHE_TTL_SECONDS=604800
 PUBLIC_CONTENT_CACHE_TTL_SECONDS=60
-NEXT_PUBLIC_APPWRITE_ENDPOINT=https://sgp.cloud.appwrite.io/v1
+NEXT_PUBLIC_APPWRITE_ENDPOINT=https://appwrite.your-domain.example/v1
 NEXT_PUBLIC_APPWRITE_PROJECT_ID=...
 NEXT_PUBLIC_APPWRITE_DATABASE_ID=tu_classes
 NEXT_PUBLIC_APPWRITE_SCHEDULE_TABLE_ID=user_schedules
@@ -97,14 +97,17 @@ API key ต้องมีสิทธิ์อ่าน TablesDB ตารา�
 
 แอปกำหนด Read/Update/Delete ของแต่ละ row ให้เฉพาะเจ้าของบัญชีโดยอัตโนมัติ จึงไม่ควรปิด Row security หรือเปิดสิทธิ์ Read ระดับ table ให้ผู้ใช้ทั้งหมด ค่า `NEXT_PUBLIC_*` เป็น client configuration ไม่ใช่ secret และ local development สามารถ fallback ไปใช้ค่า server ที่ชื่อเดียวกันโดยไม่ส่ง API key ไปยัง browser; `APPWRITE_API_KEY` ยังคงใช้เฉพาะ server route สำหรับค้นหารายวิชา
 
+ใน production ให้ `APPWRITE_ENDPOINT` ฝั่ง server ชี้ไป regional endpoint ของ Appwrite ตามเดิม แต่ตั้ง `NEXT_PUBLIC_APPWRITE_ENDPOINT` เป็น Appwrite API custom domain ที่อยู่ใต้ site เดียวกัน เช่น `https://appwrite.chukite.me/v1` สำหรับเว็บ `https://tuclasscheck.chukite.me` วิธีนี้ทำให้ Safari/iOS มอง session cookie เป็น first-party แทน third-party cookie ที่อาจถูกบล็อก หากใช้ Cloudflare ให้ CNAME ของ API hostname เป็น **DNS only** ไปยัง regional Appwrite hostname; Cloudflare proxy/WAF ของ hostname เว็บไซต์หลักยังคงเปิดใช้งานได้ตามเดิม
+
 ### Google OAuth
 
 โค้ดใช้ Appwrite OAuth2 Session โดยตรง จึงไม่ต้องเก็บ Google Client Secret ในเว็บไซต์หรือเพิ่มตัวแปร `NEXT_PUBLIC_*` ใด ๆ การเปิดใช้งานครั้งแรกทำใน Appwrite และ Google Cloud Console:
 
 1. ไปที่ **Appwrite Console > Auth > Settings (Social providers) > Google** แล้วคัดลอก redirect URI ที่ Appwrite แสดง
-2. ใน **Google Cloud Console > APIs & Services > Credentials** สร้าง OAuth client แบบ **Web application** และเพิ่ม redirect URI จาก Appwrite เป็น Authorized redirect URI
-3. นำ Google Client ID และ Client Secret ไปกรอกใน Google provider ของ Appwrite แล้วเปิด **Enabled** โดยเก็บ Client Secret ไว้ใน Appwrite เท่านั้น
-4. ตรวจสอบว่า production hostname และ `localhost` ถูกเพิ่มเป็น Appwrite Web platforms; บน deployment แอปจะใช้ origin จาก `NEXT_PUBLIC_SITE_URL` สำหรับ success/failure URL เสมอ ส่วน local development จะใช้ origin ของ `localhost` ตามจริง
+2. ใน **Google Cloud Console > APIs & Services > Credentials** สร้าง OAuth client แบบ **Web application** และเพิ่ม redirect URI จาก Appwrite เป็น Authorized redirect URI เมื่อ production ใช้ API custom domain ให้เพิ่ม `https://appwrite.your-domain.example/v1/account/sessions/oauth2/callback/google/YOUR_PROJECT_ID` ด้วย โดยเก็บ regional redirect URI เดิมไว้ระหว่างการย้ายระบบ
+3. ใน **Google Auth Platform > Data Access** เพิ่ม scope ที่ Appwrite ใช้ทั้งสามรายการ: `openid`, `https://www.googleapis.com/auth/userinfo.email` และ `https://www.googleapis.com/auth/userinfo.profile`
+4. นำ Google Client ID และ Client Secret ไปกรอกใน Google provider ของ Appwrite แล้วเปิด **Enabled** โดยเก็บ Client Secret ไว้ใน Appwrite เท่านั้น
+5. ตรวจสอบว่า production hostname และ `localhost` ถูกเพิ่มเป็น Appwrite Web platforms; บน deployment แอปจะใช้ origin จาก `NEXT_PUBLIC_SITE_URL` สำหรับ success/failure URL เสมอ ส่วน local development จะใช้ origin ของ `localhost` ตามจริง
 
 ปุ่ม **ดำเนินการต่อด้วย Google** ใช้ได้ทั้งสมัครและเข้าสู่ระบบ ถ้ามี Appwrite session อยู่ OAuth identity จะถูกเชื่อมกับบัญชีที่กำลังใช้งาน ถ้าไม่มี session Appwrite จะจับคู่ email จาก Google กับบัญชีเดิมก่อนและใช้ user ID เดิม ทำให้ row ตารางและ preferences เดิมซิงก์ต่อทันที; ระบบจะสร้าง user ใหม่เฉพาะเมื่อไม่พบบัญชีที่ email ตรงกัน เว็บไซต์ไม่ทำการ merge ผู้ใช้จากฝั่ง browser เอง
 
@@ -122,12 +125,12 @@ Appwrite เป็นผู้ส่งอีเมล password recovery แล�
 production environment ต้องมี client configuration เดิมทั้งสองค่านี้:
 
 ```env
-NEXT_PUBLIC_APPWRITE_ENDPOINT=https://sgp.cloud.appwrite.io/v1
+NEXT_PUBLIC_APPWRITE_ENDPOINT=https://appwrite.your-domain.example/v1
 NEXT_PUBLIC_APPWRITE_PROJECT_ID=...
 NEXT_PUBLIC_SITE_URL=https://your-production-host.example
 ```
 
-`NEXT_PUBLIC_SITE_URL` ใช้เป็นฐาน URL สำหรับ Open Graph image และควรเป็น hostname production ที่ลงทะเบียนไว้ ส่วนค่า Appwrite สองค่าไม่ใช่ API key และจำเป็นสำหรับ Appwrite Account client ใน browser ห้ามนำ `APPWRITE_API_KEY` ไปใส่ในตัวแปร `NEXT_PUBLIC_*`
+`NEXT_PUBLIC_SITE_URL` ใช้เป็นฐาน URL สำหรับ Open Graph image และควรเป็น hostname production ที่ลงทะเบียนไว้ `NEXT_PUBLIC_APPWRITE_ENDPOINT` ต้องเป็น API custom domain ที่ผ่านการ verify ใน Appwrite และอยู่ใต้ registrable domain เดียวกับเว็บเพื่อให้ session ทำงานบน Safari/iOS ส่วนค่า Appwrite client ไม่ใช่ API key และจำเป็นสำหรับ Appwrite Account client ใน browser ห้ามนำ `APPWRITE_API_KEY` ไปใส่ในตัวแปร `NEXT_PUBLIC_*`
 
 ## Commands
 

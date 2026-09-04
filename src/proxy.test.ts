@@ -71,4 +71,21 @@ describe("security proxy", () => {
   it("does not permit arbitrary script hosts", () => {
     expect(contentSecurityPolicy("known-nonce")).not.toContain("script-src 'self' 'unsafe-inline'");
   });
+
+  it("allows the configured same-site Appwrite API endpoint", () => {
+    const previousEndpoint = process.env.NEXT_PUBLIC_APPWRITE_ENDPOINT;
+    process.env.NEXT_PUBLIC_APPWRITE_ENDPOINT = "https://appwrite.chukite.me/v1";
+
+    try {
+      expect(contentSecurityPolicy("known-nonce")).toContain(
+        "connect-src 'self' https://appwrite.chukite.me",
+      );
+    } finally {
+      if (previousEndpoint === undefined) {
+        delete process.env.NEXT_PUBLIC_APPWRITE_ENDPOINT;
+      } else {
+        process.env.NEXT_PUBLIC_APPWRITE_ENDPOINT = previousEndpoint;
+      }
+    }
+  });
 });

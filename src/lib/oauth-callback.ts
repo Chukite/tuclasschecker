@@ -157,6 +157,7 @@ function getGoogleOAuthErrorKind(
     type === "server_error"
     || type === "temporarily_unavailable"
     || type === "user_oauth2_provider_error"
+    || type === "user_oauth2_provider_failure"
     || code === 424
     || (code !== null && code >= 500)
   ) {
