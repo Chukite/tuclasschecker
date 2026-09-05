@@ -91,6 +91,29 @@ describe("Discord feedback relay", () => {
     expect(fetch).not.toHaveBeenCalled();
   });
 
+  it("accepts a same-origin submission behind the production proxy", async () => {
+    const proxied = new Request("http://127.0.0.1:3000/api/feedback", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Origin: "https://tuclasscheck.chukite.me",
+        "Sec-Fetch-Site": "same-origin",
+        "X-Forwarded-Host": "tuclasscheck.chukite.me",
+        "X-Forwarded-Proto": "https",
+      },
+      body: JSON.stringify({
+        category: "bug",
+        message: "The timetable has a visible layout problem.",
+        page: "/",
+        website: "",
+        startedAt: Date.now() - 3_000,
+      }),
+    });
+
+    expect((await POST(proxied)).status).toBe(201);
+    expect(fetch).toHaveBeenCalledOnce();
+  });
+
   it("returns a safe error for Discord failure without leaking details", async () => {
     vi.mocked(fetch).mockResolvedValueOnce({ ok: false, status: 401 } as Response);
     const response = await POST(request({}));

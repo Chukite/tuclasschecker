@@ -18,13 +18,45 @@ function genericError(status: number) {
   );
 }
 
-export async function POST(request: Request) {
-  const origin = request.headers.get("origin");
-  const fetchSite = request.headers.get("sec-fetch-site")?.toLowerCase();
-  if ((origin && origin !== new URL(request.url).origin)
-    || (fetchSite && fetchSite !== "same-origin" && fetchSite !== "none")) {
-    return genericError(403);
+function normalizedOrigin(value: string | null | undefined) {
+  if (!value) return null;
+  try {
+    return new URL(value).origin;
+  } catch {
+    return null;
   }
+}
+
+function publicRequestOrigin(request: Request) {
+  const forwardedHost = request.headers.get("x-forwarded-host")?.split(",", 1)[0]?.trim();
+  const host = forwardedHost || request.headers.get("host")?.trim();
+  if (!host) return null;
+
+  const forwardedProtocol = request.headers.get("x-forwarded-proto")?.split(",", 1)[0]?.trim().toLowerCase();
+  const protocol = forwardedProtocol === "http" || forwardedProtocol === "https"
+    ? forwardedProtocol
+    : new URL(request.url).protocol.slice(0, -1);
+  return normalizedOrigin(`${protocol}://${host}`);
+}
+
+function isSameOriginSubmission(request: Request) {
+  const fetchSite = request.headers.get("sec-fetch-site")?.toLowerCase();
+  if (fetchSite && fetchSite !== "same-origin" && fetchSite !== "none") return false;
+
+  const origin = normalizedOrigin(request.headers.get("origin"));
+  if (!request.headers.has("origin")) return true;
+  if (!origin) return false;
+
+  const allowedOrigins = new Set([
+    normalizedOrigin(request.url),
+    normalizedOrigin(process.env.NEXT_PUBLIC_SITE_URL),
+    publicRequestOrigin(request),
+  ].filter((value): value is string => Boolean(value)));
+  return allowedOrigins.has(origin);
+}
+
+export async function POST(request: Request) {
+  if (!isSameOriginSubmission(request)) return genericError(403);
   const contentType = request.headers.get("content-type")?.split(";", 1)[0].trim().toLowerCase();
   if (contentType !== "application/json") return genericError(415);
   const declaredLength = Number(request.headers.get("content-length") || 0);
