@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/lib/appwrite", () => ({
@@ -8,15 +8,127 @@ vi.mock("@/lib/appwrite", () => ({
 
 import AdminDashboard from "./AdminDashboard";
 
-describe("admin update-mode control", () => {
+describe("admin console features", () => {
   beforeEach(() => {
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({
-      maintenance: {
-        enabled: true,
-        updatedAt: "2026-09-02T01:00:00.000Z",
-        updatedBy: "admin-id",
-      },
-    }), { status: 200, headers: { "Content-Type": "application/json" } })));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockImplementation((url: string) => {
+        if (url.includes("/api/admin/maintenance")) {
+          return Promise.resolve(
+            new Response(
+              JSON.stringify({
+                maintenance: {
+                  enabled: true,
+                  updatedAt: "2026-09-02T01:00:00.000Z",
+                  updatedBy: "admin-id",
+                },
+              }),
+              { status: 200, headers: { "Content-Type": "application/json" } },
+            ),
+          );
+        }
+        if (url.includes("/api/admin/schedules/user-456")) {
+          return Promise.resolve(
+            new Response(
+              JSON.stringify({
+                schedule: {
+                  userId: "user-456",
+                  email: "student456@tu.ac.th",
+                  name: "Somchai TU",
+                  courses: [
+                    {
+                      id: "course-1",
+                      code: "MA111",
+                      nameTh: "แคลคูลัส 1",
+                      nameEn: "Calculus 1",
+                      section: "000001",
+                      credits: "3",
+                      studyTime: "MON 09:30-11:00",
+                      testTime: "",
+                      planYear: 1,
+                      planTerm: 1,
+                    },
+                  ],
+                  activePlanYear: 1,
+                  activePlanTerm: 1,
+                  language: "th",
+                  createdAt: "2026-09-01T00:00:00.000Z",
+                  updatedAt: "2026-09-02T00:00:00.000Z",
+                  hasCloudSchedule: true,
+                },
+              }),
+              { status: 200, headers: { "Content-Type": "application/json" } },
+            ),
+          );
+        }
+        if (url.includes("/api/admin/schedules") && (url.includes("SA110") || url.includes("course="))) {
+          return Promise.resolve(
+            new Response(
+              JSON.stringify({
+                schedules: [
+                  {
+                    userId: "user-sa110",
+                    email: "sa110student@tu.ac.th",
+                    name: "Sociology Fan",
+                    courseCount: 3,
+                    activePlanYear: 1,
+                    activePlanTerm: 2,
+                    language: "th",
+                    createdAt: "2026-09-01T00:00:00.000Z",
+                    updatedAt: "2026-09-02T00:00:00.000Z",
+                    matchedCourses: [
+                      {
+                        code: "SA110",
+                        nameTh: "สังคมวิทยาเบื้องต้น",
+                        section: "000001",
+                        studyTime: "TUE 09:30-11:00",
+                        planYear: 1,
+                        planTerm: 2,
+                      },
+                    ],
+                  },
+                ],
+                total: 1,
+              }),
+              { status: 200, headers: { "Content-Type": "application/json" } },
+            ),
+          );
+        }
+        if (url.includes("/api/admin/schedules")) {
+          return Promise.resolve(
+            new Response(
+              JSON.stringify({
+                schedules: [
+                  {
+                    userId: "user-456",
+                    email: "student456@tu.ac.th",
+                    name: "Somchai TU",
+                    courseCount: 1,
+                    activePlanYear: 1,
+                    activePlanTerm: 1,
+                    language: "th",
+                    createdAt: "2026-09-01T00:00:00.000Z",
+                    updatedAt: "2026-09-02T00:00:00.000Z",
+                  },
+                ],
+                total: 1,
+              }),
+              { status: 200, headers: { "Content-Type": "application/json" } },
+            ),
+          );
+        }
+        return Promise.resolve(
+          new Response(
+            JSON.stringify({
+              maintenance: { enabled: false },
+              notifications: [],
+              shoutouts: [],
+            }),
+            { status: 200, headers: { "Content-Type": "application/json" } },
+          ),
+        );
+      }),
+    );
     vi.spyOn(window, "confirm").mockReturnValue(true);
   });
 
@@ -31,11 +143,80 @@ describe("admin update-mode control", () => {
     fireEvent.click(screen.getByRole("button", { name: "Turn on update mode" }));
 
     expect(window.confirm).toHaveBeenCalledTimes(1);
-    await waitFor(() => expect(fetch).toHaveBeenCalledWith("/api/admin/maintenance", expect.objectContaining({
-      method: "PATCH",
-      body: JSON.stringify({ enabled: true }),
-    })));
+    await waitFor(() =>
+      expect(fetch).toHaveBeenCalledWith(
+        "/api/admin/maintenance",
+        expect.objectContaining({
+          method: "PATCH",
+          body: JSON.stringify({ enabled: true }),
+        }),
+      ),
+    );
     expect(await screen.findByRole("heading", { name: "Update mode is on" })).toBeVisible();
     expect(screen.getByRole("link", { name: "Preview public page" })).toHaveAttribute("href", "/under-update");
+  });
+
+  it("navigates to user schedules and opens a user schedule in read-only mode via on-demand search", async () => {
+    render(<AdminDashboard initialMaintenance={{ enabled: false }} />);
+
+    // Click User schedules in nav (scoped to Admin sections nav)
+    const nav = screen.getByRole("navigation", { name: "Admin sections" });
+    const schedulesNav = within(nav).getByRole("button", { name: /User schedules/i });
+    fireEvent.click(schedulesNav);
+
+    // Verify on-demand portal prompt is shown without auto-querying
+    expect(screen.getByText(/On-Demand User Schedule Search/i)).toBeInTheDocument();
+
+    // Search by User ID
+    const searchInputs = screen.getAllByPlaceholderText(/student ID/i);
+    fireEvent.change(searchInputs[0], { target: { value: "user-456" } });
+    const searchBtns = screen.getAllByRole("button", { name: /^Search$/i });
+    fireEvent.click(searchBtns[0]);
+
+    // Verify schedule row is loaded with student name and registered email
+    expect(await screen.findByText("Somchai TU")).toBeInTheDocument();
+    expect(screen.getByText("student456@tu.ac.th")).toBeInTheDocument();
+
+    // Click Inspect schedule
+    const inspectBtn = screen.getByRole("button", { name: /Inspect schedule/i });
+    fireEvent.click(inspectBtn);
+
+    // Verify read-only viewer opened
+    expect(await screen.findByText(/Read-Only User Schedule Inspector/i)).toBeInTheDocument();
+    expect(screen.getAllByText("MA111").length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/แคลคูลัส 1/i).length).toBeGreaterThan(0);
+
+    // Click back
+    fireEvent.click(screen.getByRole("button", { name: /Back to user list/i }));
+    expect(await screen.findByText("Somchai TU")).toBeInTheDocument();
+  });
+
+  it("searches by course code like SA110 and displays registered students and matched course details", async () => {
+    render(<AdminDashboard initialMaintenance={{ enabled: false }} />);
+
+    const nav = screen.getByRole("navigation", { name: "Admin sections" });
+    const schedulesNav = within(nav).getByRole("button", { name: /User schedules/i });
+    fireEvent.click(schedulesNav);
+
+    // Click Course Code search type pill
+    const coursePill = screen.getByRole("button", { name: /Course Code/i });
+    fireEvent.click(coursePill);
+
+    // Search for SA110
+    const searchInputs = screen.getAllByPlaceholderText(/course code/i);
+    fireEvent.change(searchInputs[0], { target: { value: "SA110" } });
+    const searchBtns = screen.getAllByRole("button", { name: /^Search$/i });
+    fireEvent.click(searchBtns[0]);
+
+    // Verify student who registered SA110 is displayed
+    expect(await screen.findByText("Sociology Fan")).toBeInTheDocument();
+    expect(screen.getByText("sa110student@tu.ac.th")).toBeInTheDocument();
+
+    // Verify course match badge is displayed with section
+    expect(screen.getAllByText("SA110").length).toBeGreaterThanOrEqual(2);
+    expect(screen.getByText("Sec 000001")).toBeInTheDocument();
+
+    // Verify summary header shows count and course code
+    expect(screen.getByText(/who registered for/i)).toBeInTheDocument();
   });
 });

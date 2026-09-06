@@ -1,0 +1,758 @@
+.viewerShell {
+  display: grid;
+  gap: 20px;
+}
+
+.readonlyBanner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 18px;
+  border: 1px solid #bfd2f8;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #eef4ff 0%, #e3ecfc 100%);
+  color: #1a4480;
+  box-shadow: 0 4px 14px rgba(26, 68, 128, 0.06);
+}
+
+.readonlyTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.backBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border: 1px solid #c0d4f5;
+  border-radius: 8px;
+  background: white;
+  color: #1a4480;
+  font-size: 11px;
+  font-weight: 750;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.backBtn:hover {
+  background: #f5f8ff;
+  border-color: #9cbdf0;
+}
+
+.userInfoCard {
+  padding: 20px 24px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: white;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.03);
+}
+
+.userMeta {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.userAvatar {
+  width: 50px;
+  height: 50px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--tu-red) 0%, #7e142e 100%);
+  color: white;
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+  font-weight: 800;
+  box-shadow: 0 4px 12px rgba(166, 29, 63, 0.25);
+}
+
+.userDetails h2 {
+  margin: 0 0 4px;
+  font-size: 18px;
+  color: var(--ink);
+}
+
+.userIdRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.userIdRow code {
+  padding: 2px 6px;
+  background: var(--soft);
+  border-radius: 4px;
+  font-family: ui-monospace, monospace;
+  font-size: 10px;
+}
+
+.copyBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: white;
+  color: var(--muted);
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.copyBtn:hover {
+  color: var(--ink);
+  background: var(--soft);
+}
+
+.userTimestamps {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.userTimestamps span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.planControlsBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: white;
+}
+
+.yearTabs, .termTabs {
+  display: flex;
+  gap: 6px;
+}
+
+.yearTab, .termTab {
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: white;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 750;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.15s ease;
+}
+
+.yearTab:hover, .termTab:hover {
+  color: var(--ink);
+  border-color: #adb5b0;
+}
+
+.activeTab {
+  border-color: var(--tu-red) !important;
+  color: var(--tu-red) !important;
+  background: #fff5f7 !important;
+  font-weight: 800;
+}
+
+.styleToggle {
+  display: flex;
+  gap: 4px;
+  padding: 3px;
+  background: var(--soft);
+  border-radius: 8px;
+}
+
+.styleToggle button {
+  padding: 5px 11px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 750;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.styleToggle .activeStyle {
+  background: white;
+  color: var(--ink);
+  box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+}
+
+.metricsBar {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.metricCard {
+  padding: 14px 18px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: white;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.metricCard small {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.metricCard strong {
+  font-size: 22px;
+  color: var(--ink);
+  line-height: 1.1;
+}
+
+.metricCard span {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.noticeAlert {
+  padding: 14px 18px;
+  border: 1px solid #f0cd8d;
+  border-left-width: 5px;
+  border-left-color: #d97706;
+  border-radius: 8px;
+  background: #fffbf2;
+  color: #92400e;
+  font-size: 12px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.conflictAlert {
+  padding: 14px 18px;
+  border: 1px solid #f5b0bb;
+  border-left-width: 5px;
+  border-left-color: var(--tu-red);
+  border-radius: 8px;
+  background: #fff3f5;
+  color: #831828;
+  font-size: 12px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.alertText strong {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 13px;
+}
+
+.conflictItem {
+  margin-top: 4px;
+  font-size: 11px;
+  color: #9f1239;
+}
+
+.timetableWrapper {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: white;
+  overflow: hidden;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.03);
+}
+
+.timetableHeaderBar {
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #fafbfa;
+}
+
+.timetableHeaderBar h3 {
+  margin: 0;
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.weekScroll {
+  overflow-x: auto;
+  min-width: 100%;
+}
+
+.weekScrollClassic {
+  min-width: 1060px;
+}
+
+.weekScrollPeriod {
+  min-width: 980px;
+}
+
+.timelineHeader {
+  display: flex;
+  border-bottom: 1px solid #e0e4e1;
+  background: #f8faf8;
+}
+
+.timelineCorner {
+  width: 90px;
+  flex: 0 0 90px;
+  border-right: 1px solid #e0e4e1;
+  padding: 10px;
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.timeHeader {
+  position: relative;
+  flex: 1;
+  height: 38px;
+}
+
+.timeLabel {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 9px;
+  font-weight: 750;
+  color: #64746d;
+  white-space: nowrap;
+}
+
+.timeGridLine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: #e7eae7;
+}
+
+.timelineBody {
+  display: flex;
+  flex-direction: column;
+}
+
+.dayRow {
+  display: flex;
+  border-bottom: 1px solid #e7eae7;
+  min-height: 72px;
+}
+
+.dayRow:last-child {
+  border-bottom: 0;
+}
+
+.dayLabel {
+  width: 90px;
+  flex: 0 0 90px;
+  border-right: 1px solid #e0e4e1;
+  padding: 12px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  background: #fbfcfb;
+}
+
+.dayLabel small {
+  font-size: 8px;
+  color: #8c9792;
+  font-weight: 800;
+}
+
+.dayLabel strong {
+  font-size: 11px;
+  color: var(--ink);
+}
+
+.dayTrack {
+  position: relative;
+  flex: 1;
+  min-height: 72px;
+  background: #ffffff;
+}
+
+.classBlock {
+  position: absolute;
+  border: 0;
+  border-radius: 7px;
+  padding: 5px 7px;
+  background: var(--course-color, #165D73);
+  color: white;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15);
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+  z-index: 2;
+}
+
+.classBlock:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.22);
+  z-index: 5;
+}
+
+.classBlockConflict {
+  outline: 2px solid #ff4444;
+  outline-offset: 1px;
+}
+
+.blockCode {
+  font-size: 11px;
+  font-weight: 850;
+  letter-spacing: 0.02em;
+}
+
+.blockName {
+  font-size: 9px;
+  opacity: 0.92;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.blockFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 8px;
+  opacity: 0.85;
+  margin-top: 2px;
+}
+
+.coursesListSection, .examsSection {
+  padding: 20px 24px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: white;
+}
+
+.sectionHeading {
+  margin: 0 0 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sectionHeading h3 {
+  margin: 0;
+  font-size: 16px;
+  color: var(--ink);
+}
+
+.sectionHeading span {
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: var(--soft);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.courseCardsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 14px;
+}
+
+.courseCard {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 16px;
+  background: #fafbfa;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.courseAccentBar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: var(--course-color, var(--tu-red));
+}
+
+.cardTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.cardTop strong {
+  font-size: 16px;
+  color: var(--ink);
+}
+
+.sectionBadge {
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: white;
+  border: 1px solid var(--line);
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--muted);
+}
+
+.courseTitle {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink);
+  line-height: 1.4;
+}
+
+.courseDetailsList {
+  display: grid;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.courseDetailsList div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.courseNote {
+  margin-top: 4px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: white;
+  border: 1px solid var(--line);
+  font-size: 10px;
+  color: #6a7671;
+  line-height: 1.45;
+}
+
+.examsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px;
+}
+
+.examCard {
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #fafbfa;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.examTypeBadge {
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 9px;
+  font-weight: 850;
+  text-transform: uppercase;
+}
+
+.midtermBadge {
+  background: #eef4ff;
+  color: #1e40af;
+  border: 1px solid #bfdbfe;
+}
+
+.finalBadge {
+  background: #fef2f2;
+  color: #991b1b;
+  border: 1px solid #fecaca;
+}
+
+.examInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.examInfo strong {
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.examInfo span {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.emptyState {
+  padding: 40px 20px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+  background: #fafbfa;
+  border: 1px dashed var(--line);
+  border-radius: 12px;
+}
+
+/* Modal for course detail */
+.modalBackdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: grid;
+  place-items: center;
+  z-index: 100;
+  padding: 20px;
+}
+
+.modalContent {
+  width: min(100%, 500px);
+  padding: 24px;
+  background: white;
+  border-radius: 14px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+  display: grid;
+  gap: 14px;
+  position: relative;
+}
+
+.modalHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.modalHeader h3 {
+  margin: 0;
+  font-size: 18px;
+  color: var(--ink);
+}
+
+.closeModalBtn {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 6px;
+}
+
+.closeModalBtn:hover {
+  background: var(--soft);
+  color: var(--ink);
+}
+
+/* Dark theme adjustments */
+:global(html[data-theme="dark"]) .userInfoCard,
+:global(html[data-theme="dark"]) .planControlsBar,
+:global(html[data-theme="dark"]) .metricCard,
+:global(html[data-theme="dark"]) .timetableWrapper,
+:global(html[data-theme="dark"]) .coursesListSection,
+:global(html[data-theme="dark"]) .examsSection,
+:global(html[data-theme="dark"]) .modalContent {
+  background: var(--surface);
+  border-color: var(--line);
+}
+
+:global(html[data-theme="dark"]) .readonlyBanner {
+  background: linear-gradient(135deg, #132238 0%, #0d1726 100%);
+  border-color: #243c61;
+  color: #93bbf5;
+}
+
+:global(html[data-theme="dark"]) .backBtn {
+  background: var(--input-bg);
+  border-color: #2d456a;
+  color: #93bbf5;
+}
+
+:global(html[data-theme="dark"]) .courseCard,
+:global(html[data-theme="dark"]) .examCard,
+:global(html[data-theme="dark"]) .emptyState,
+:global(html[data-theme="dark"]) .timetableHeaderBar,
+:global(html[data-theme="dark"]) .timelineHeader,
+:global(html[data-theme="dark"]) .dayLabel {
+  background: var(--surface-muted);
+  border-color: var(--line);
+}
+
+:global(html[data-theme="dark"]) .dayTrack {
+  background: var(--surface);
+}
+
+:global(html[data-theme="dark"]) .timeGridLine,
+:global(html[data-theme="dark"]) .dayRow {
+  border-color: var(--line);
+  background: var(--line);
+}
+
+:global(html[data-theme="dark"]) .styleToggle {
+  background: var(--surface-muted);
+}
+
+:global(html[data-theme="dark"]) .styleToggle .activeStyle {
+  background: var(--surface);
+  color: var(--ink);
+}
+
+:global(html[data-theme="dark"]) .yearTab,
+:global(html[data-theme="dark"]) .termTab,
+:global(html[data-theme="dark"]) .copyBtn,
+:global(html[data-theme="dark"]) .sectionBadge,
+:global(html[data-theme="dark"]) .courseNote {
+  background: var(--input-bg);
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+:global(html[data-theme="dark"]) .activeTab {
+  background: var(--accent-soft) !important;
+  color: var(--tu-red) !important;
+}
+
+@media (max-width: 768px) {
+  .metricsBar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .planControlsBar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .yearTabs, .termTabs {
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+}
