@@ -123,7 +123,7 @@ describe("admin console features", () => {
     expect(screen.getByRole("link", { name: "Preview public page" })).toHaveAttribute("href", "/under-update");
   });
 
-  it("navigates to user schedules and opens a user schedule in read-only mode", async () => {
+  it("navigates to user schedules and opens a user schedule in read-only mode via on-demand search", async () => {
     render(<AdminDashboard initialMaintenance={{ enabled: false }} />);
 
     // Click User schedules in nav (scoped to Admin sections nav)
@@ -131,7 +131,16 @@ describe("admin console features", () => {
     const schedulesNav = within(nav).getByRole("button", { name: /User schedules/i });
     fireEvent.click(schedulesNav);
 
-    // Verify schedule row is loaded
+    // Verify on-demand portal prompt is shown without auto-querying
+    expect(screen.getByText(/On-Demand User Schedule Search/i)).toBeInTheDocument();
+
+    // Search by User ID
+    const searchInputs = screen.getAllByPlaceholderText(/Search by student User ID|Enter Appwrite User ID/i);
+    fireEvent.change(searchInputs[0], { target: { value: "user-456" } });
+    const searchBtn = screen.getByRole("button", { name: /^Search$/i });
+    fireEvent.click(searchBtn);
+
+    // Verify schedule row is loaded with student name and registered email
     expect(await screen.findByText("Somchai TU")).toBeInTheDocument();
     expect(screen.getByText("student456@tu.ac.th")).toBeInTheDocument();
 

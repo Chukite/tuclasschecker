@@ -36,52 +36,49 @@ describe("admin schedule store", () => {
     mocks.appwriteServerFetch.mockReset();
   });
 
-  it("lists schedules and enriches them with user profiles", async () => {
+  it("returns empty array without querying database when search is empty to save read costs", async () => {
+    const result = await listAdminUserSchedules();
+    expect(result.schedules).toHaveLength(0);
+    expect(result.total).toBe(0);
+    expect(mocks.appwriteServerFetch).not.toHaveBeenCalled();
+  });
+
+  it("searches schedule by user ID and enriches with user email and profile", async () => {
     mocks.appwriteServerFetch.mockImplementation(async (path: string) => {
-      if (path.includes("/rows")) {
+      if (path.includes("/rows/user-abc")) {
         return {
-          total: 1,
-          rows: [
+          $id: "user-abc",
+          schedule: JSON.stringify([
             {
-              $id: "user-abc",
-              schedule: JSON.stringify([
-                {
-                  id: "c1",
-                  code: "TU100",
-                  nameTh: "พลเมือง",
-                  nameEn: "Civic",
-                  section: "000001",
-                  credits: "3",
-                  studyTime: "MON 09:30-11:00",
-                  planYear: 1,
-                  planTerm: 1,
-                },
-              ]),
-              active_plan_year: 1,
-              active_plan_term: 1,
-              language: "th",
-              $createdAt: "2026-09-01T00:00:00.000Z",
-              $updatedAt: "2026-09-02T00:00:00.000Z",
+              id: "c1",
+              code: "TU100",
+              nameTh: "พลเมือง",
+              nameEn: "Civic",
+              section: "000001",
+              credits: "3",
+              studyTime: "MON 09:30-11:00",
+              planYear: 1,
+              planTerm: 1,
             },
-          ],
+          ]),
+          active_plan_year: 1,
+          active_plan_term: 1,
+          language: "th",
+          $createdAt: "2026-09-01T00:00:00.000Z",
+          $updatedAt: "2026-09-02T00:00:00.000Z",
         };
       }
-      if (path.includes("/users")) {
+      if (path.includes("/users/user-abc")) {
         return {
-          total: 1,
-          users: [
-            {
-              $id: "user-abc",
-              email: "student@tu.ac.th",
-              name: "TU Student",
-            },
-          ],
+          $id: "user-abc",
+          email: "student@tu.ac.th",
+          name: "TU Student",
         };
       }
-      throw new Error(`Unexpected path ${path}`);
+      throw new mocks.AppwriteServerError(404);
     });
 
-    const result = await listAdminUserSchedules();
+    const result = await listAdminUserSchedules({ search: "user-abc" });
     expect(result.schedules).toHaveLength(1);
     expect(result.schedules[0]).toMatchObject({
       userId: "user-abc",
@@ -90,7 +87,60 @@ describe("admin schedule store", () => {
       courseCount: 1,
       activePlanYear: 1,
       activePlanTerm: 1,
+      hasCloudSchedule: true,
     });
+  });
+
+  it("filters out 'No name' placeholder and keeps email", async () => {
+    mocks.appwriteServerFetch.mockImplementation(async (path: string) => {
+      if (path.includes("/rows/user-noname")) {
+        return {
+          $id: "user-noname",
+          schedule: "[]",
+          active_plan_year: 1,
+          active_plan_term: 1,
+          language: "th",
+          $createdAt: "2026-09-01T00:00:00.000Z",
+          $updatedAt: "2026-09-02T00:00:00.000Z",
+        };
+      }
+      if (path.includes("/users/user-noname")) {
+        return {
+          $id: "user-noname",
+          email: "noname@tu.ac.th",
+          name: "No name",
+        };
+      }
+      throw new mocks.AppwriteServerError(404);
+    });
+
+    const detail = await getAdminUserSchedule("user-noname");
+    expect(detail).not.toBeNull();
+    expect(detail?.name).toBeUndefined();
+    expect(detail?.email).toBe("noname@tu.ac.th");
+  });
+
+  it("handles user who registered in Appwrite Auth but has no schedule saved yet", async () => {
+    mocks.appwriteServerFetch.mockImplementation(async (path: string) => {
+      if (path.includes("/users/user-noschedule")) {
+        return {
+          $id: "user-noschedule",
+          email: "noschedule@tu.ac.th",
+          name: "Empty User",
+        };
+      }
+      if (path.includes("/rows/user-noschedule")) {
+        throw new mocks.AppwriteServerError(404);
+      }
+      throw new Error(`Unexpected path ${path}`);
+    });
+
+    const detail = await getAdminUserSchedule("user-noschedule");
+    expect(detail).not.toBeNull();
+    expect(detail?.userId).toBe("user-noschedule");
+    expect(detail?.email).toBe("noschedule@tu.ac.th");
+    expect(detail?.hasCloudSchedule).toBe(false);
+    expect(detail?.courses).toEqual([]);
   });
 
   it("gets full schedule detail for a user", async () => {

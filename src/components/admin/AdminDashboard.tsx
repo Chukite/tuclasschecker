@@ -3,6 +3,7 @@
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
+  AlertCircle,
   AlertTriangle,
   ArrowDown,
   ArrowUp,
@@ -16,6 +17,7 @@ import {
   LayoutDashboard,
   LoaderCircle,
   LogOut,
+  Mail,
   Pencil,
   Plus,
   Power,
@@ -132,16 +134,22 @@ export default function AdminDashboard({
   const [schedules, setSchedules] = useState<AdminUserScheduleSummary[]>([]);
   const [schedulesLoading, setSchedulesLoading] = useState(false);
   const [scheduleSearchInput, setScheduleSearchInput] = useState("");
+  const [hasSearchedSchedules, setHasSearchedSchedules] = useState(false);
   const [activeViewingSchedule, setActiveViewingSchedule] = useState<AdminUserScheduleDetail | null>(null);
   const [loadingScheduleUserId, setLoadingScheduleUserId] = useState<string | null>(null);
 
   const loadSchedules = useCallback(async (searchQuery = "") => {
+    const trimmed = searchQuery.trim();
+    if (!trimmed) {
+      setSchedules([]);
+      setHasSearchedSchedules(false);
+      return;
+    }
     setSchedulesLoading(true);
+    setHasSearchedSchedules(true);
     setError("");
     try {
-      const url = searchQuery.trim()
-        ? `/api/admin/schedules?search=${encodeURIComponent(searchQuery.trim())}`
-        : "/api/admin/schedules";
+      const url = `/api/admin/schedules?search=${encodeURIComponent(trimmed)}`;
       const result = await api<{ schedules: AdminUserScheduleSummary[]; total: number }>(url);
       setSchedules(result.schedules || []);
     } catch (scheduleError) {
@@ -178,7 +186,7 @@ export default function AdminDashboard({
       setMaintenance(result.maintenance);
       setNotifications(result.notifications);
       setDonors(result.shoutouts);
-      if (section === "schedules") {
+      if (section === "schedules" && scheduleSearchInput.trim()) {
         void loadSchedules(scheduleSearchInput);
       }
     } catch (loadError) {
@@ -187,12 +195,6 @@ export default function AdminDashboard({
       setLoading(false);
     }
   }, [section, loadSchedules, scheduleSearchInput]);
-
-  useEffect(() => {
-    if (section === "schedules" && !activeViewingSchedule && schedules.length === 0) {
-      void loadSchedules("");
-    }
-  }, [section, activeViewingSchedule, schedules.length, loadSchedules]);
 
   useEffect(() => {
     const refresh = async () => {
@@ -356,7 +358,7 @@ export default function AdminDashboard({
           <button className={section === "dashboard" ? styles.activeNav : ""} onClick={() => { setSection("dashboard"); setActiveViewingSchedule(null); }} type="button"><LayoutDashboard size={17} />Dashboard</button>
           <button className={section === "notifications" ? styles.activeNav : ""} onClick={() => { setSection("notifications"); setActiveViewingSchedule(null); }} type="button"><BellRing size={17} />Notifications <b>{notifications.length}</b></button>
           <button className={section === "donors" ? styles.activeNav : ""} onClick={() => { setSection("donors"); setActiveViewingSchedule(null); }} type="button"><HeartHandshake size={17} />Supporters <b>{donors.length}</b></button>
-          <button className={section === "schedules" ? styles.activeNav : ""} onClick={() => { setSection("schedules"); setActiveViewingSchedule(null); }} type="button"><CalendarDays size={17} />User schedules {schedules.length > 0 && <b>{schedules.length}</b>}</button>
+          <button className={section === "schedules" ? styles.activeNav : ""} onClick={() => { setSection("schedules"); setActiveViewingSchedule(null); }} type="button"><CalendarDays size={17} />User schedules</button>
         </nav>
         <button className={styles.logoutButton} disabled={Boolean(busy)} onClick={logout} type="button"><LogOut size={16} />Sign out</button>
       </aside>
@@ -391,7 +393,7 @@ export default function AdminDashboard({
             </section>
             <section className={styles.summaryPanel}><span><BellRing size={18} /></span><small>ACTIVE NOW</small><strong>{counts.active}</strong><p>Notifications currently visible to users</p><button onClick={() => { setSection("notifications"); setNotificationFilter("active"); }} type="button">Review active notices</button></section>
             <section className={styles.summaryPanel}><span><HeartHandshake size={18} /></span><small>PUBLISHED SUPPORTERS</small><strong>{counts.donorsPublished}</strong><p>Public acknowledgements on the credit page</p><button onClick={() => setSection("donors")} type="button">Manage supporters</button></section>
-            <section className={styles.summaryPanel}><span><CalendarDays size={18} /></span><small>USER SCHEDULES</small><strong>{schedules.length || "—"}</strong><p>Cloud-synchronized student plans</p><button onClick={() => { setSection("schedules"); setActiveViewingSchedule(null); }} type="button">Inspect user schedules</button></section>
+            <section className={styles.summaryPanel}><span><CalendarDays size={18} /></span><small>USER SCHEDULES</small><strong style={{ fontSize: "28px", marginTop: "10px", marginBottom: "10px" }}>On-demand</strong><p>Search & inspect student cloud plans</p><button onClick={() => { setSection("schedules"); setActiveViewingSchedule(null); }} type="button">Lookup by User ID</button></section>
             <section className={styles.statusPanel}><h2>Publishing queue</h2><div><span>Scheduled notifications</span><b>{counts.scheduled}</b></div><div><span>Notification drafts</span><b>{counts.draft}</b></div><div><span>Expired notifications</span><b>{counts.expired}</b></div><div><span>Supporter drafts</span><b>{donors.length - counts.donorsPublished}</b></div></section>
             <section className={styles.securityPanel}><h2>Security boundary</h2><p>Every read and mutation on this desk repeats server-side Appwrite account verification. Content tables are accessed only with the server API key.</p><ul><li>Verified-email allowlist</li><li>Optional stable user-ID match</li><li>HttpOnly short-lived admin cookie</li><li>No browser database write permissions</li><li>Read-only user schedule inspection</li></ul></section>
           </div>
@@ -438,10 +440,14 @@ export default function AdminDashboard({
                 >
                   <input
                     onChange={(e) => setScheduleSearchInput(e.target.value)}
-                    placeholder="Search by student email, name, or User ID..."
+                    placeholder="Search by student User ID or registered email..."
                     value={scheduleSearchInput}
                   />
-                  <button className={styles.primaryButton} disabled={schedulesLoading} type="submit">
+                  <button
+                    className={styles.primaryButton}
+                    disabled={schedulesLoading || !scheduleSearchInput.trim()}
+                    type="submit"
+                  >
                     <Search size={15} />
                     Search
                   </button>
@@ -450,7 +456,8 @@ export default function AdminDashboard({
                       disabled={schedulesLoading}
                       onClick={() => {
                         setScheduleSearchInput("");
-                        void loadSchedules("");
+                        setSchedules([]);
+                        setHasSearchedSchedules(false);
                       }}
                       type="button"
                     >
@@ -458,20 +465,52 @@ export default function AdminDashboard({
                     </button>
                   )}
                 </form>
-                <button
-                  disabled={schedulesLoading}
-                  onClick={() => void loadSchedules(scheduleSearchInput)}
-                  type="button"
-                >
-                  <RefreshCw className={schedulesLoading ? styles.spinner : ""} size={16} />
-                  Refresh
-                </button>
+                {hasSearchedSchedules && scheduleSearchInput.trim() && (
+                  <button
+                    disabled={schedulesLoading}
+                    onClick={() => void loadSchedules(scheduleSearchInput)}
+                    type="button"
+                  >
+                    <RefreshCw className={schedulesLoading ? styles.spinner : ""} size={16} />
+                    Refresh
+                  </button>
+                )}
               </div>
 
               {schedulesLoading ? (
                 <div className={styles.loadingState}>
                   <LoaderCircle className={styles.spinner} size={28} />
-                  <span>Loading user schedules…</span>
+                  <span>Searching student schedule…</span>
+                </div>
+              ) : !hasSearchedSchedules ? (
+                <div className={styles.schedulePortalCard}>
+                  <div className={styles.schedulePortalIcon}>
+                    <Search size={26} />
+                  </div>
+                  <span className={styles.schedulePortalHint}>Database Read Optimization</span>
+                  <h3>On-Demand User Schedule Search</h3>
+                  <p>
+                    To conserve database read costs and prevent unneeded queries, student schedules are fetched on-demand.
+                    Enter a student&apos;s Appwrite User ID or registered email address below to inspect their cloud schedule.
+                  </p>
+                  <form
+                    className={styles.schedulePortalSearch}
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      void loadSchedules(scheduleSearchInput);
+                    }}
+                  >
+                    <input
+                      autoFocus
+                      onChange={(e) => setScheduleSearchInput(e.target.value)}
+                      placeholder="Enter Appwrite User ID (e.g. 6a590234...) or email..."
+                      value={scheduleSearchInput}
+                    />
+                    <button disabled={schedulesLoading || !scheduleSearchInput.trim()} type="submit">
+                      <Search size={15} />
+                      Search ID
+                    </button>
+                  </form>
                 </div>
               ) : schedules.length ? (
                 <div className={styles.recordList}>
@@ -480,37 +519,79 @@ export default function AdminDashboard({
                       <div className={styles.severityBar} style={{ background: "var(--tu-red)" }} />
                       <div className={styles.recordBody}>
                         <div className={styles.recordMeta}>
-                          <span className={styles.statusTag}>Year {record.activePlanYear} · Term {record.activePlanTerm === 3 ? "Summer" : record.activePlanTerm}</span>
-                          <span>{record.courseCount} courses</span>
-                          <span>Lang: {record.language.toUpperCase()}</span>
+                          {record.hasCloudSchedule !== false ? (
+                            <>
+                              <span className={styles.statusTag}>
+                                Year {record.activePlanYear} · Term {record.activePlanTerm === 3 ? "Summer" : record.activePlanTerm}
+                              </span>
+                              <span>{record.courseCount} courses</span>
+                              <span>Lang: {record.language.toUpperCase()}</span>
+                            </>
+                          ) : (
+                            <span className={styles.statusTag} style={{ background: "#fff2df", color: "#b36b00" }}>
+                              No Cloud Schedule
+                            </span>
+                          )}
                           <span className={styles.scheduleUserBadge}>ID: {record.userId}</span>
                         </div>
-                        <h3>{record.name || record.email || "Registered Student"}</h3>
-                        {record.email && <p>{record.email}</p>}
-                        <small>Last active {record.updatedAt ? new Date(record.updatedAt).toLocaleString() : "Never"}</small>
+
+                        <h3>{record.name || "Registered Student"}</h3>
+                        {record.email ? (
+                          <p className={styles.scheduleUserEmail}>
+                            <Mail size={14} />
+                            <span>{record.email}</span>
+                          </p>
+                        ) : (
+                          <p className={styles.scheduleUserEmail} style={{ opacity: 0.6 }}>
+                            <span>No email recorded in Appwrite Auth</span>
+                          </p>
+                        )}
+
+                        {record.hasCloudSchedule === false ? (
+                          <div className={styles.noScheduleNotice}>
+                            <AlertCircle size={15} />
+                            <span>
+                              This student is registered in Appwrite Auth, but has not saved any schedule to the cloud database yet.
+                            </span>
+                          </div>
+                        ) : (
+                          <small>Last active {record.updatedAt ? new Date(record.updatedAt).toLocaleString() : "Never"}</small>
+                        )}
                       </div>
                       <div className={styles.recordActions}>
-                        <button
-                          className={styles.viewScheduleBtn}
-                          disabled={loadingScheduleUserId === record.userId}
-                          onClick={() => void inspectUserSchedule(record.userId)}
-                          title="View student schedule (Read-only)"
-                          type="button"
-                        >
-                          {loadingScheduleUserId === record.userId ? (
-                            <LoaderCircle className={styles.spinner} size={15} />
-                          ) : (
-                            <Eye size={15} />
-                          )}
-                          Inspect schedule
-                        </button>
+                        {record.hasCloudSchedule !== false ? (
+                          <button
+                            className={styles.viewScheduleBtn}
+                            disabled={loadingScheduleUserId === record.userId}
+                            onClick={() => void inspectUserSchedule(record.userId)}
+                            title="View student schedule (Read-only)"
+                            type="button"
+                          >
+                            {loadingScheduleUserId === record.userId ? (
+                              <LoaderCircle className={styles.spinner} size={15} />
+                            ) : (
+                              <Eye size={15} />
+                            )}
+                            Inspect schedule
+                          </button>
+                        ) : (
+                          <button
+                            className={styles.viewScheduleBtn}
+                            disabled
+                            style={{ opacity: 0.5, cursor: "not-allowed" }}
+                            type="button"
+                          >
+                            <EyeOff size={15} />
+                            No schedule
+                          </button>
+                        )}
                       </div>
                     </article>
                   ))}
                 </div>
               ) : (
                 <div className={styles.emptyState}>
-                  {scheduleSearchInput ? `No user schedules matching “${scheduleSearchInput}”.` : "No user cloud schedules found yet."}
+                  No user or schedule found matching &ldquo;{scheduleSearchInput}&rdquo;. Please verify the User ID or registered email.
                 </div>
               )}
             </div>
