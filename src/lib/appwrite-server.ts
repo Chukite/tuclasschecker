@@ -28,6 +28,7 @@ export function getAppwriteServerConfig() {
     notificationsTableId: process.env.APPWRITE_NOTIFICATIONS_TABLE_ID || "site_notifications",
     donorShoutoutsTableId: process.env.APPWRITE_DONOR_SHOUTOUTS_TABLE_ID || "donor_shoutouts",
     siteSettingsTableId: process.env.APPWRITE_SITE_SETTINGS_TABLE_ID || "site_settings",
+    scheduleTableId: process.env.APPWRITE_SCHEDULE_TABLE_ID || process.env.NEXT_PUBLIC_APPWRITE_SCHEDULE_TABLE_ID || "user_schedules",
   };
 }
 

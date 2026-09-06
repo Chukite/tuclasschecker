@@ -7,6 +7,7 @@ import {
   ArrowDown,
   ArrowUp,
   BellRing,
+  CalendarDays,
   Check,
   Construction,
   Eye,
@@ -20,14 +21,17 @@ import {
   Power,
   RefreshCw,
   Save,
+  Search,
   Trash2,
   X,
 } from "lucide-react";
+import AdminScheduleViewer from "./AdminScheduleViewer";
+import type { AdminUserScheduleDetail, AdminUserScheduleSummary } from "@/lib/admin-schedule-store";
 import { createAdminJwt, signOut } from "@/lib/appwrite";
 import type { AdminDonorShoutout, AdminMaintenanceMode, AdminSiteNotification, NotificationPlacement, NotificationSeverity } from "@/lib/content-types";
 import styles from "./Admin.module.css";
 
-type Section = "dashboard" | "notifications" | "donors";
+type Section = "dashboard" | "notifications" | "donors" | "schedules";
 type NotificationFilter = "active" | "scheduled" | "expired" | "draft" | "published";
 type NotificationDraft = {
   titleTh: string;
@@ -125,6 +129,43 @@ export default function AdminDashboard({
   const [editingDonor, setEditingDonor] = useState<string | "new" | null>(null);
   const [donorForm, setDonorForm] = useState<DonorDraft>(emptyDonor);
 
+  const [schedules, setSchedules] = useState<AdminUserScheduleSummary[]>([]);
+  const [schedulesLoading, setSchedulesLoading] = useState(false);
+  const [scheduleSearchInput, setScheduleSearchInput] = useState("");
+  const [activeViewingSchedule, setActiveViewingSchedule] = useState<AdminUserScheduleDetail | null>(null);
+  const [loadingScheduleUserId, setLoadingScheduleUserId] = useState<string | null>(null);
+
+  const loadSchedules = useCallback(async (searchQuery = "") => {
+    setSchedulesLoading(true);
+    setError("");
+    try {
+      const url = searchQuery.trim()
+        ? `/api/admin/schedules?search=${encodeURIComponent(searchQuery.trim())}`
+        : "/api/admin/schedules";
+      const result = await api<{ schedules: AdminUserScheduleSummary[]; total: number }>(url);
+      setSchedules(result.schedules || []);
+    } catch (scheduleError) {
+      setError(scheduleError instanceof Error ? scheduleError.message : "Unable to load user schedules.");
+    } finally {
+      setSchedulesLoading(false);
+    }
+  }, []);
+
+  async function inspectUserSchedule(userId: string) {
+    setLoadingScheduleUserId(userId);
+    setError("");
+    try {
+      const result = await api<{ schedule: AdminUserScheduleDetail }>(
+        `/api/admin/schedules/${encodeURIComponent(userId)}`,
+      );
+      setActiveViewingSchedule(result.schedule);
+    } catch (inspectError) {
+      setError(inspectError instanceof Error ? inspectError.message : "Unable to load schedule for this user.");
+    } finally {
+      setLoadingScheduleUserId(null);
+    }
+  }
+
   const load = useCallback(async () => {
     setLoading(true);
     setError("");
@@ -137,12 +178,21 @@ export default function AdminDashboard({
       setMaintenance(result.maintenance);
       setNotifications(result.notifications);
       setDonors(result.shoutouts);
+      if (section === "schedules") {
+        void loadSchedules(scheduleSearchInput);
+      }
     } catch (loadError) {
       setError(loadError instanceof Error ? loadError.message : "Unable to load content.");
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [section, loadSchedules, scheduleSearchInput]);
+
+  useEffect(() => {
+    if (section === "schedules" && !activeViewingSchedule && schedules.length === 0) {
+      void loadSchedules("");
+    }
+  }, [section, activeViewingSchedule, schedules.length, loadSchedules]);
 
   useEffect(() => {
     const refresh = async () => {
@@ -303,17 +353,21 @@ export default function AdminDashboard({
       <aside className={styles.sidebar}>
         <Link className={styles.sidebarBrand} href="/"><span>TU</span><div><strong>Content desk</strong><small>TU Class Check</small></div></Link>
         <nav aria-label="Admin sections">
-          <button className={section === "dashboard" ? styles.activeNav : ""} onClick={() => setSection("dashboard")} type="button"><LayoutDashboard size={17} />Dashboard</button>
-          <button className={section === "notifications" ? styles.activeNav : ""} onClick={() => setSection("notifications")} type="button"><BellRing size={17} />Notifications <b>{notifications.length}</b></button>
-          <button className={section === "donors" ? styles.activeNav : ""} onClick={() => setSection("donors")} type="button"><HeartHandshake size={17} />Supporters <b>{donors.length}</b></button>
+          <button className={section === "dashboard" ? styles.activeNav : ""} onClick={() => { setSection("dashboard"); setActiveViewingSchedule(null); }} type="button"><LayoutDashboard size={17} />Dashboard</button>
+          <button className={section === "notifications" ? styles.activeNav : ""} onClick={() => { setSection("notifications"); setActiveViewingSchedule(null); }} type="button"><BellRing size={17} />Notifications <b>{notifications.length}</b></button>
+          <button className={section === "donors" ? styles.activeNav : ""} onClick={() => { setSection("donors"); setActiveViewingSchedule(null); }} type="button"><HeartHandshake size={17} />Supporters <b>{donors.length}</b></button>
+          <button className={section === "schedules" ? styles.activeNav : ""} onClick={() => { setSection("schedules"); setActiveViewingSchedule(null); }} type="button"><CalendarDays size={17} />User schedules {schedules.length > 0 && <b>{schedules.length}</b>}</button>
         </nav>
         <button className={styles.logoutButton} disabled={Boolean(busy)} onClick={logout} type="button"><LogOut size={16} />Sign out</button>
       </aside>
 
       <main className={styles.adminMain}>
         <header className={styles.adminHeader}>
-          <div><small>SERVER-AUTHORIZED WORKSPACE</small><h1>{section === "dashboard" ? "Dashboard" : section === "notifications" ? "Notifications" : "Donor shout-outs"}</h1></div>
-          <button disabled={loading || Boolean(busy)} onClick={() => void load()} type="button"><RefreshCw className={loading ? styles.spinner : ""} size={16} />Refresh</button>
+          <div>
+            <small>SERVER-AUTHORIZED WORKSPACE</small>
+            <h1>{section === "dashboard" ? "Dashboard" : section === "notifications" ? "Notifications" : section === "donors" ? "Donor shout-outs" : "User schedules"}</h1>
+          </div>
+          <button disabled={loading || schedulesLoading || Boolean(busy)} onClick={() => void load()} type="button"><RefreshCw className={loading || schedulesLoading ? styles.spinner : ""} size={16} />Refresh</button>
         </header>
         <div aria-live="polite" className={styles.liveRegion}>{error && <span className={styles.errorBanner}><AlertTriangle size={16} />{error}</span>}{success && <span className={styles.successBanner}><Check size={16} />{success}</span>}</div>
 
@@ -337,8 +391,9 @@ export default function AdminDashboard({
             </section>
             <section className={styles.summaryPanel}><span><BellRing size={18} /></span><small>ACTIVE NOW</small><strong>{counts.active}</strong><p>Notifications currently visible to users</p><button onClick={() => { setSection("notifications"); setNotificationFilter("active"); }} type="button">Review active notices</button></section>
             <section className={styles.summaryPanel}><span><HeartHandshake size={18} /></span><small>PUBLISHED SUPPORTERS</small><strong>{counts.donorsPublished}</strong><p>Public acknowledgements on the credit page</p><button onClick={() => setSection("donors")} type="button">Manage supporters</button></section>
+            <section className={styles.summaryPanel}><span><CalendarDays size={18} /></span><small>USER SCHEDULES</small><strong>{schedules.length || "—"}</strong><p>Cloud-synchronized student plans</p><button onClick={() => { setSection("schedules"); setActiveViewingSchedule(null); }} type="button">Inspect user schedules</button></section>
             <section className={styles.statusPanel}><h2>Publishing queue</h2><div><span>Scheduled notifications</span><b>{counts.scheduled}</b></div><div><span>Notification drafts</span><b>{counts.draft}</b></div><div><span>Expired notifications</span><b>{counts.expired}</b></div><div><span>Supporter drafts</span><b>{donors.length - counts.donorsPublished}</b></div></section>
-            <section className={styles.securityPanel}><h2>Security boundary</h2><p>Every read and mutation on this desk repeats server-side Appwrite account verification. Content tables are accessed only with the server API key.</p><ul><li>Verified-email allowlist</li><li>Optional stable user-ID match</li><li>HttpOnly short-lived admin cookie</li><li>No browser database write permissions</li></ul></section>
+            <section className={styles.securityPanel}><h2>Security boundary</h2><p>Every read and mutation on this desk repeats server-side Appwrite account verification. Content tables are accessed only with the server API key.</p><ul><li>Verified-email allowlist</li><li>Optional stable user-ID match</li><li>HttpOnly short-lived admin cookie</li><li>No browser database write permissions</li><li>Read-only user schedule inspection</li></ul></section>
           </div>
         ) : section === "notifications" ? (
           <div className={styles.contentArea}>
@@ -352,7 +407,7 @@ export default function AdminDashboard({
             </form>}
             <div className={styles.recordList}>{filteredNotifications.length ? filteredNotifications.map((record) => <article className={styles.recordCard} key={record.id}><div className={`${styles.severityBar} ${styles[`severity_${record.severity}`]}`} /><div className={styles.recordBody}><div className={styles.recordMeta}><span className={styles.statusTag}>{statusOf(record)}</span><span>{record.severity}</span>{record.showInBanner && <span>banner</span>}{record.showInNotificationCenter && <span>notification center</span>}</div><h3>{record.titleTh}</h3><p>{record.bodyTh}</p><small>Updated {new Date(record.updatedAt).toLocaleString()}</small></div><div className={styles.recordActions}><button disabled={Boolean(busy)} onClick={() => { setNotificationForm(notificationDraft(record)); setEditingNotification(record.id); }} title="Edit" type="button"><Pencil size={16} /></button><button disabled={Boolean(busy)} onClick={() => void toggleNotification(record)} title={record.isPublished ? "Unpublish" : "Publish"} type="button">{record.isPublished ? <EyeOff size={16} /> : <Eye size={16} />}</button><button className={styles.dangerButton} disabled={Boolean(busy)} onClick={() => void removeNotification(record)} title="Delete permanently" type="button"><Trash2 size={16} /></button></div></article>) : <div className={styles.emptyState}>No {notificationFilter} notifications.</div>}</div>
           </div>
-        ) : (
+        ) : section === "donors" ? (
           <div className={styles.contentArea}>
             <div className={styles.toolbar}><p>Drag-free order controls remain keyboard accessible. The top item appears first.</p><button className={styles.primaryButton} disabled={Boolean(busy)} onClick={() => { setDonorForm({ ...emptyDonor, displayOrder: donors.length }); setEditingDonor("new"); }} type="button"><Plus size={16} />New supporter</button></div>
             {editingDonor && <form className={styles.editor} onSubmit={saveDonor}>
@@ -364,6 +419,102 @@ export default function AdminDashboard({
             </form>}
             <div className={styles.recordList}>{donors.length ? donors.map((record, index) => <article className={styles.recordCard} key={record.id}><div className={styles.orderControls}><button aria-label={`Move ${record.displayName} up`} disabled={Boolean(busy) || index === 0} onClick={() => void moveDonor(index, -1)} type="button"><ArrowUp size={15} /></button><b>{index + 1}</b><button aria-label={`Move ${record.displayName} down`} disabled={Boolean(busy) || index === donors.length - 1} onClick={() => void moveDonor(index, 1)} type="button"><ArrowDown size={15} /></button></div><div className={styles.recordBody}><div className={styles.recordMeta}><span className={styles.statusTag}>{record.isPublished ? "published" : "draft"}</span>{record.isAnonymous && <span>anonymous</span>}{record.donationAmount !== undefined && <span>฿{record.donationAmount.toLocaleString("th-TH", { maximumFractionDigits: 2 })}</span>}{record.donationLabel && <span>{record.donationLabel}</span>}</div><h3>{record.isAnonymous ? "Anonymous Supporter" : record.displayName}</h3>{record.message && !record.isAnonymous && <p>{record.message}</p>}<small>{record.donatedAt ? `Donated ${new Date(record.donatedAt).toLocaleDateString()} · ` : ""}Updated {new Date(record.updatedAt).toLocaleString()}</small></div><div className={styles.recordActions}><button disabled={Boolean(busy)} onClick={() => { setDonorForm(donorDraft(record)); setEditingDonor(record.id); }} title="Edit" type="button"><Pencil size={16} /></button><button disabled={Boolean(busy)} onClick={() => void toggleDonor(record)} title={record.isPublished ? "Unpublish" : "Publish"} type="button">{record.isPublished ? <EyeOff size={16} /> : <Eye size={16} />}</button><button className={styles.dangerButton} disabled={Boolean(busy)} onClick={() => void removeDonor(record)} title="Delete permanently" type="button"><Trash2 size={16} /></button></div></article>) : <div className={styles.emptyState}>No supporter shout-outs yet.</div>}</div>
           </div>
+        ) : (
+          /* section === "schedules" */
+          activeViewingSchedule ? (
+            <AdminScheduleViewer
+              onBack={() => setActiveViewingSchedule(null)}
+              schedule={activeViewingSchedule}
+            />
+          ) : (
+            <div className={styles.contentArea}>
+              <div className={styles.toolbar}>
+                <form
+                  className={styles.scheduleSearchWrap}
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    void loadSchedules(scheduleSearchInput);
+                  }}
+                >
+                  <input
+                    onChange={(e) => setScheduleSearchInput(e.target.value)}
+                    placeholder="Search by student email, name, or User ID..."
+                    value={scheduleSearchInput}
+                  />
+                  <button className={styles.primaryButton} disabled={schedulesLoading} type="submit">
+                    <Search size={15} />
+                    Search
+                  </button>
+                  {scheduleSearchInput && (
+                    <button
+                      disabled={schedulesLoading}
+                      onClick={() => {
+                        setScheduleSearchInput("");
+                        void loadSchedules("");
+                      }}
+                      type="button"
+                    >
+                      Clear
+                    </button>
+                  )}
+                </form>
+                <button
+                  disabled={schedulesLoading}
+                  onClick={() => void loadSchedules(scheduleSearchInput)}
+                  type="button"
+                >
+                  <RefreshCw className={schedulesLoading ? styles.spinner : ""} size={16} />
+                  Refresh
+                </button>
+              </div>
+
+              {schedulesLoading ? (
+                <div className={styles.loadingState}>
+                  <LoaderCircle className={styles.spinner} size={28} />
+                  <span>Loading user schedules…</span>
+                </div>
+              ) : schedules.length ? (
+                <div className={styles.recordList}>
+                  {schedules.map((record) => (
+                    <article className={styles.recordCard} key={record.userId}>
+                      <div className={styles.severityBar} style={{ background: "var(--tu-red)" }} />
+                      <div className={styles.recordBody}>
+                        <div className={styles.recordMeta}>
+                          <span className={styles.statusTag}>Year {record.activePlanYear} · Term {record.activePlanTerm === 3 ? "Summer" : record.activePlanTerm}</span>
+                          <span>{record.courseCount} courses</span>
+                          <span>Lang: {record.language.toUpperCase()}</span>
+                          <span className={styles.scheduleUserBadge}>ID: {record.userId}</span>
+                        </div>
+                        <h3>{record.name || record.email || "Registered Student"}</h3>
+                        {record.email && <p>{record.email}</p>}
+                        <small>Last active {record.updatedAt ? new Date(record.updatedAt).toLocaleString() : "Never"}</small>
+                      </div>
+                      <div className={styles.recordActions}>
+                        <button
+                          className={styles.viewScheduleBtn}
+                          disabled={loadingScheduleUserId === record.userId}
+                          onClick={() => void inspectUserSchedule(record.userId)}
+                          title="View student schedule (Read-only)"
+                          type="button"
+                        >
+                          {loadingScheduleUserId === record.userId ? (
+                            <LoaderCircle className={styles.spinner} size={15} />
+                          ) : (
+                            <Eye size={15} />
+                          )}
+                          Inspect schedule
+                        </button>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              ) : (
+                <div className={styles.emptyState}>
+                  {scheduleSearchInput ? `No user schedules matching “${scheduleSearchInput}”.` : "No user cloud schedules found yet."}
+                </div>
+              )}
+            </div>
+          )
         )}
       </main>
     </div>
