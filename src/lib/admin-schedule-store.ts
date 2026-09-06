@@ -10,6 +10,16 @@ import {
 import { parsePlanTerm, parsePlanYear, restoreCourses } from "./schedule-storage";
 import type { Language, PlannedCourse } from "./types";
 
+export type MatchedCourseInfo = {
+  code: string;
+  nameTh?: string;
+  nameEn?: string;
+  section?: string;
+  studyTime?: string;
+  planYear: number;
+  planTerm: number;
+};
+
 export type AdminUserScheduleSummary = {
   userId: string;
   email?: string;
@@ -21,6 +31,7 @@ export type AdminUserScheduleSummary = {
   createdAt: string;
   updatedAt: string;
   hasCloudSchedule?: boolean;
+  matchedCourses?: MatchedCourseInfo[];
 };
 
 export type AdminUserScheduleDetail = {
@@ -211,38 +222,191 @@ export async function searchAdminUserSchedule(query: string): Promise<AdminUserS
   return null;
 }
 
+export const COURSE_CODE_REGEX = /^[A-Za-z]{2,5}\s*\d{2,4}[A-Za-z]?$/;
+
+export async function findAdminSchedulesByCourse(
+  courseCode: string,
+  limit = 200,
+): Promise<AdminUserScheduleSummary[]> {
+  const cleanTarget = courseCode.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+  if (!cleanTarget) return [];
+
+  const { scheduleTableId } = getAppwriteServerConfig();
+
+  let rows: ScheduleRow[] = [];
+  try {
+    const query = appwriteQuery("contains", "schedule", [cleanTarget]);
+    const limitQuery = appwriteQuery("limit", undefined, [limit]);
+    const url = `${tableRowsPath(scheduleTableId)}?queries[]=${encodeURIComponent(query)}&queries[]=${encodeURIComponent(limitQuery)}`;
+    const result = await appwriteServerFetch<{ rows: ScheduleRow[]; total: number }>(url);
+    if (Array.isArray(result?.rows)) {
+      rows = result.rows;
+    }
+  } catch {
+    // If Appwrite contains query is unsupported on this column, fallback to listing rows
+    try {
+      const limitQuery = appwriteQuery("limit", undefined, [500]);
+      const url = `${tableRowsPath(scheduleTableId)}?queries[]=${encodeURIComponent(limitQuery)}`;
+      const result = await appwriteServerFetch<{ rows: ScheduleRow[]; total: number }>(url);
+      if (Array.isArray(result?.rows)) {
+        rows = result.rows;
+      }
+    } catch {
+      rows = [];
+    }
+  }
+
+  const matchingList: Array<{
+    row: ScheduleRow;
+    matchedCourses: MatchedCourseInfo[];
+    allCourses: PlannedCourse[];
+  }> = [];
+
+  for (const row of rows) {
+    if (!row.schedule || typeof row.schedule !== "string") continue;
+    const cleanSchedule = row.schedule.toUpperCase().replace(/[^A-Z0-9]/g, "");
+    if (!cleanSchedule.includes(cleanTarget)) continue;
+
+    try {
+      const allCourses = restoreCourses(row.schedule);
+      const matched = allCourses.filter((c) => {
+        if (!c.code) return false;
+        const cleanCode = c.code.toUpperCase().replace(/[^A-Z0-9]/g, "");
+        return cleanCode === cleanTarget;
+      });
+
+      if (matched.length > 0) {
+        matchingList.push({
+          row,
+          matchedCourses: matched.map((c) => ({
+            code: c.code,
+            nameTh: c.nameTh,
+            nameEn: c.nameEn,
+            section: c.section,
+            studyTime: c.studyTime,
+            planYear: c.planYear,
+            planTerm: c.planTerm,
+          })),
+          allCourses,
+        });
+      }
+    } catch {
+      // Ignore unparseable schedules
+    }
+  }
+
+  if (matchingList.length === 0) {
+    return [];
+  }
+
+  // Enrich with user Auth profiles in parallel
+  const summaries = await Promise.all(
+    matchingList.map(async ({ row, matchedCourses, allCourses }) => {
+      const user = await tryFetchUser(row.$id);
+      const summary: AdminUserScheduleSummary = {
+        userId: row.$id,
+        email: user?.email,
+        name: cleanDisplayName(user?.name),
+        courseCount: allCourses.length,
+        activePlanYear: parsePlanYear(row.active_plan_year) ?? 1,
+        activePlanTerm: parsePlanTerm(row.active_plan_term) ?? 1,
+        language: (row.language === "en" ? "en" : "th") as Language,
+        createdAt: row.$createdAt || "",
+        updatedAt: row.$updatedAt || "",
+        hasCloudSchedule: true,
+        matchedCourses,
+      };
+      return summary;
+    }),
+  );
+
+  return summaries;
+}
+
 export async function listAdminUserSchedules(options: {
   search?: string;
+  course?: string;
+  searchType?: "auto" | "course" | "user";
   limit?: number;
 } = {}): Promise<{ schedules: AdminUserScheduleSummary[]; total: number }> {
   const search = options.search?.trim();
+  const course = options.course?.trim();
+  const searchType = options.searchType || "auto";
+
+  // Explicit course code search
+  if (course || searchType === "course") {
+    const targetCourse = course || search || "";
+    if (!targetCourse) return { schedules: [], total: 0 };
+    const schedules = await findAdminSchedulesByCourse(targetCourse, options.limit);
+    return { schedules, total: schedules.length };
+  }
 
   // On-demand search only to save database read costs!
-  // If no search query is provided, return empty list without querying the database table.
   if (!search) {
     return { schedules: [], total: 0 };
   }
 
-  const detail = await searchAdminUserSchedule(search);
-  if (!detail) {
-    return { schedules: [], total: 0 };
+  // Explicit user search
+  if (searchType === "user") {
+    const detail = await searchAdminUserSchedule(search);
+    if (!detail) return { schedules: [], total: 0 };
+    return {
+      schedules: [
+        {
+          userId: detail.userId,
+          email: detail.email,
+          name: detail.name,
+          courseCount: detail.courses.length,
+          activePlanYear: detail.activePlanYear,
+          activePlanTerm: detail.activePlanTerm,
+          language: detail.language,
+          createdAt: detail.createdAt,
+          updatedAt: detail.updatedAt,
+          hasCloudSchedule: detail.hasCloudSchedule,
+        },
+      ],
+      total: 1,
+    };
   }
 
-  const summary: AdminUserScheduleSummary = {
-    userId: detail.userId,
-    email: detail.email,
-    name: detail.name,
-    courseCount: detail.courses.length,
-    activePlanYear: detail.activePlanYear,
-    activePlanTerm: detail.activePlanTerm,
-    language: detail.language,
-    createdAt: detail.createdAt,
-    updatedAt: detail.updatedAt,
-    hasCloudSchedule: detail.hasCloudSchedule,
-  };
+  // Smart / Auto search:
+  // 1. If it matches course code pattern (e.g. SA110, TU100, CS101, MA111)
+  if (COURSE_CODE_REGEX.test(search)) {
+    const courseSchedules = await findAdminSchedulesByCourse(search, options.limit);
+    if (courseSchedules.length > 0) {
+      return { schedules: courseSchedules, total: courseSchedules.length };
+    }
+  }
 
-  return {
-    schedules: [summary],
-    total: 1,
-  };
+  // 2. Try looking up user by ID or email
+  const detail = await searchAdminUserSchedule(search);
+  if (detail) {
+    return {
+      schedules: [
+        {
+          userId: detail.userId,
+          email: detail.email,
+          name: detail.name,
+          courseCount: detail.courses.length,
+          activePlanYear: detail.activePlanYear,
+          activePlanTerm: detail.activePlanTerm,
+          language: detail.language,
+          createdAt: detail.createdAt,
+          updatedAt: detail.updatedAt,
+          hasCloudSchedule: detail.hasCloudSchedule,
+        },
+      ],
+      total: 1,
+    };
+  }
+
+  // 3. Fallback: if not found as user and doesn't contain '@', try course search
+  if (!search.includes("@") && search.length >= 2 && search.length <= 12) {
+    const courseSchedules = await findAdminSchedulesByCourse(search, options.limit);
+    if (courseSchedules.length > 0) {
+      return { schedules: courseSchedules, total: courseSchedules.length };
+    }
+  }
+
+  return { schedules: [], total: 0 };
 }

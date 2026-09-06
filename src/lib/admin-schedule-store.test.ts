@@ -185,4 +185,153 @@ describe("admin schedule store", () => {
     expect(detail?.courses[0].code).toBe("TU100");
     expect(detail?.hasCloudSchedule).toBe(true);
   });
+
+  it("finds all students who registered for a specific course code like SA110", async () => {
+    mocks.appwriteServerFetch.mockImplementation(async (path: string) => {
+      if (path.includes("/rows")) {
+        return {
+          total: 2,
+          rows: [
+            {
+              $id: "student-1",
+              schedule: JSON.stringify([
+                {
+                  id: "sa110-1",
+                  code: "SA110",
+                  nameTh: "สังคมวิทยาเบื้องต้น",
+                  nameEn: "Intro to Sociology",
+                  section: "000001",
+                  credits: "3",
+                  studyTime: "TUE 09:30-11:00",
+                  planYear: 1,
+                  planTerm: 2,
+                },
+                {
+                  id: "tu100-1",
+                  code: "TU100",
+                  credits: "3",
+                  planYear: 1,
+                  planTerm: 1,
+                },
+              ]),
+              active_plan_year: 1,
+              active_plan_term: 2,
+              language: "th",
+              $createdAt: "2026-09-01T00:00:00.000Z",
+              $updatedAt: "2026-09-02T00:00:00.000Z",
+            },
+            {
+              $id: "student-2",
+              schedule: JSON.stringify([
+                {
+                  id: "sa110-2",
+                  code: "SA 110",
+                  nameTh: "สังคมวิทยาเบื้องต้น",
+                  nameEn: "Intro to Sociology",
+                  section: "000002",
+                  credits: "3",
+                  studyTime: "THU 13:30-15:00",
+                  planYear: 2,
+                  planTerm: 1,
+                },
+              ]),
+              active_plan_year: 2,
+              active_plan_term: 1,
+              language: "en",
+              $createdAt: "2026-09-01T00:00:00.000Z",
+              $updatedAt: "2026-09-03T00:00:00.000Z",
+            },
+            {
+              $id: "student-3",
+              schedule: JSON.stringify([
+                {
+                  id: "cs101-1",
+                  code: "CS101",
+                  credits: "3",
+                  planYear: 1,
+                  planTerm: 1,
+                },
+              ]),
+              active_plan_year: 1,
+              active_plan_term: 1,
+              language: "th",
+              $createdAt: "2026-09-01T00:00:00.000Z",
+              $updatedAt: "2026-09-01T00:00:00.000Z",
+            },
+          ],
+        };
+      }
+      if (path.includes("/users/student-1")) {
+        return {
+          $id: "student-1",
+          email: "student1@gmail.com",
+          name: "Student One",
+        };
+      }
+      if (path.includes("/users/student-2")) {
+        return {
+          $id: "student-2",
+          email: "student2@gmail.com",
+          name: "Student Two",
+        };
+      }
+      throw new mocks.AppwriteServerError(404);
+    });
+
+    // Auto smart search detects SA110 as course code
+    const result = await listAdminUserSchedules({ search: "SA110" });
+    expect(result.schedules).toHaveLength(2);
+
+    expect(result.schedules[0].userId).toBe("student-1");
+    expect(result.schedules[0].email).toBe("student1@gmail.com");
+    expect(result.schedules[0].matchedCourses).toHaveLength(1);
+    expect(result.schedules[0].matchedCourses?.[0].code).toBe("SA110");
+    expect(result.schedules[0].matchedCourses?.[0].section).toBe("000001");
+
+    expect(result.schedules[1].userId).toBe("student-2");
+    expect(result.schedules[1].email).toBe("student2@gmail.com");
+    expect(result.schedules[1].matchedCourses).toHaveLength(1);
+    expect(result.schedules[1].matchedCourses?.[0].code).toBe("SA 110");
+    expect(result.schedules[1].matchedCourses?.[0].section).toBe("000002");
+  });
+
+  it("handles case-insensitive and space-forgiving course search", async () => {
+    mocks.appwriteServerFetch.mockImplementation(async (path: string) => {
+      if (path.includes("/rows")) {
+        return {
+          total: 1,
+          rows: [
+            {
+              $id: "student-1",
+              schedule: JSON.stringify([
+                {
+                  id: "sa110-1",
+                  code: "SA110",
+                  section: "000001",
+                  planYear: 1,
+                  planTerm: 1,
+                },
+              ]),
+              active_plan_year: 1,
+              active_plan_term: 1,
+              language: "th",
+              $createdAt: "2026-09-01T00:00:00.000Z",
+              $updatedAt: "2026-09-02T00:00:00.000Z",
+            },
+          ],
+        };
+      }
+      if (path.includes("/users/student-1")) {
+        return {
+          $id: "student-1",
+          email: "student1@gmail.com",
+        };
+      }
+      throw new mocks.AppwriteServerError(404);
+    });
+
+    const result = await listAdminUserSchedules({ course: "sa 110" });
+    expect(result.schedules).toHaveLength(1);
+    expect(result.schedules[0].userId).toBe("student-1");
+  });
 });

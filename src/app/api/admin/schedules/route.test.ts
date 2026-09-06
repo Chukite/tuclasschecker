@@ -53,7 +53,22 @@ describe("admin user schedules list API", () => {
     expect(mocks.requireAdmin).toHaveBeenCalledTimes(1);
     expect(mocks.listAdminUserSchedules).toHaveBeenCalledWith({
       search: "student",
+      course: undefined,
+      searchType: undefined,
       limit: 20,
+    });
+  });
+
+  it("passes course and searchType parameters to listAdminUserSchedules", async () => {
+    const request = new Request("http://localhost/api/admin/schedules?search=SA110&type=course&course=SA110");
+    const response = await GET(request);
+
+    expect(response.status).toBe(200);
+    expect(mocks.listAdminUserSchedules).toHaveBeenCalledWith({
+      search: "SA110",
+      course: "SA110",
+      searchType: "course",
+      limit: undefined,
     });
   });
 

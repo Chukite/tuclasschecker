@@ -61,6 +61,39 @@ describe("admin console features", () => {
             ),
           );
         }
+        if (url.includes("/api/admin/schedules") && (url.includes("SA110") || url.includes("course="))) {
+          return Promise.resolve(
+            new Response(
+              JSON.stringify({
+                schedules: [
+                  {
+                    userId: "user-sa110",
+                    email: "sa110student@tu.ac.th",
+                    name: "Sociology Fan",
+                    courseCount: 3,
+                    activePlanYear: 1,
+                    activePlanTerm: 2,
+                    language: "th",
+                    createdAt: "2026-09-01T00:00:00.000Z",
+                    updatedAt: "2026-09-02T00:00:00.000Z",
+                    matchedCourses: [
+                      {
+                        code: "SA110",
+                        nameTh: "สังคมวิทยาเบื้องต้น",
+                        section: "000001",
+                        studyTime: "TUE 09:30-11:00",
+                        planYear: 1,
+                        planTerm: 2,
+                      },
+                    ],
+                  },
+                ],
+                total: 1,
+              }),
+              { status: 200, headers: { "Content-Type": "application/json" } },
+            ),
+          );
+        }
         if (url.includes("/api/admin/schedules")) {
           return Promise.resolve(
             new Response(
@@ -135,10 +168,10 @@ describe("admin console features", () => {
     expect(screen.getByText(/On-Demand User Schedule Search/i)).toBeInTheDocument();
 
     // Search by User ID
-    const searchInputs = screen.getAllByPlaceholderText(/Search by student User ID|Enter Appwrite User ID/i);
+    const searchInputs = screen.getAllByPlaceholderText(/student ID/i);
     fireEvent.change(searchInputs[0], { target: { value: "user-456" } });
-    const searchBtn = screen.getByRole("button", { name: /^Search$/i });
-    fireEvent.click(searchBtn);
+    const searchBtns = screen.getAllByRole("button", { name: /^Search$/i });
+    fireEvent.click(searchBtns[0]);
 
     // Verify schedule row is loaded with student name and registered email
     expect(await screen.findByText("Somchai TU")).toBeInTheDocument();
@@ -156,5 +189,34 @@ describe("admin console features", () => {
     // Click back
     fireEvent.click(screen.getByRole("button", { name: /Back to user list/i }));
     expect(await screen.findByText("Somchai TU")).toBeInTheDocument();
+  });
+
+  it("searches by course code like SA110 and displays registered students and matched course details", async () => {
+    render(<AdminDashboard initialMaintenance={{ enabled: false }} />);
+
+    const nav = screen.getByRole("navigation", { name: "Admin sections" });
+    const schedulesNav = within(nav).getByRole("button", { name: /User schedules/i });
+    fireEvent.click(schedulesNav);
+
+    // Click Course Code search type pill
+    const coursePill = screen.getByRole("button", { name: /Course Code/i });
+    fireEvent.click(coursePill);
+
+    // Search for SA110
+    const searchInputs = screen.getAllByPlaceholderText(/course code/i);
+    fireEvent.change(searchInputs[0], { target: { value: "SA110" } });
+    const searchBtns = screen.getAllByRole("button", { name: /^Search$/i });
+    fireEvent.click(searchBtns[0]);
+
+    // Verify student who registered SA110 is displayed
+    expect(await screen.findByText("Sociology Fan")).toBeInTheDocument();
+    expect(screen.getByText("sa110student@tu.ac.th")).toBeInTheDocument();
+
+    // Verify course match badge is displayed with section
+    expect(screen.getAllByText("SA110").length).toBeGreaterThanOrEqual(2);
+    expect(screen.getByText("Sec 000001")).toBeInTheDocument();
+
+    // Verify summary header shows count and course code
+    expect(screen.getByText(/who registered for/i)).toBeInTheDocument();
   });
 });
