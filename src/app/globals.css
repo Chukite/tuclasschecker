@@ -73,6 +73,9 @@
   --glass-warm-background: linear-gradient(135deg, rgba(255, 255, 255, .68), rgba(255, 241, 202, .36) 52%, rgba(255, 220, 184, .22)), var(--glass-control);
   --glass-success-background: linear-gradient(135deg, rgba(255, 255, 255, .7), rgba(200, 244, 223, .34) 52%, rgba(158, 224, 202, .2)), var(--glass-control);
   --glass-danger-background: linear-gradient(135deg, rgba(255, 255, 255, .7), rgba(255, 218, 226, .34) 52%, rgba(244, 173, 193, .2)), var(--glass-control);
+  --scrollbar-track: var(--soft);
+  --scrollbar-thumb: color-mix(in srgb, var(--tu-red) 62%, var(--muted));
+  --scrollbar-thumb-hover: var(--tu-red);
 }
 
 :root[data-theme="dark"] {
@@ -164,6 +167,33 @@
 
 * {
   box-sizing: border-box;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  scrollbar-width: thin;
+}
+
+*::-webkit-scrollbar {
+  width: 11px;
+  height: 11px;
+}
+
+*::-webkit-scrollbar-track {
+  background: var(--scrollbar-track);
+}
+
+*::-webkit-scrollbar-thumb {
+  min-width: 36px;
+  min-height: 36px;
+  border: 3px solid var(--scrollbar-track);
+  border-radius: 999px;
+  background: var(--scrollbar-thumb);
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover);
+}
+
+*::-webkit-scrollbar-corner {
+  background: var(--scrollbar-track);
 }
 
 html {

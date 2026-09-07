@@ -72,13 +72,13 @@ describe("security proxy", () => {
     expect(contentSecurityPolicy("known-nonce")).not.toContain("script-src 'self' 'unsafe-inline'");
   });
 
-  it("allows the configured same-site Appwrite API endpoint", () => {
+  it("allows the configured same-site Appwrite API and Realtime endpoints", () => {
     const previousEndpoint = process.env.NEXT_PUBLIC_APPWRITE_ENDPOINT;
     process.env.NEXT_PUBLIC_APPWRITE_ENDPOINT = "https://appwrite.chukite.me/v1";
 
     try {
       expect(contentSecurityPolicy("known-nonce")).toContain(
-        "connect-src 'self' https://appwrite.chukite.me",
+        "connect-src 'self' https://appwrite.chukite.me wss://appwrite.chukite.me",
       );
     } finally {
       if (previousEndpoint === undefined) {

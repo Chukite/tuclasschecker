@@ -32,6 +32,7 @@ import {
   Trash2,
   Undo2,
   X,
+  Radio,
 } from "lucide-react";
 import AuthMenu from "@/components/AuthMenu";
 import AcknowledgementModal from "@/components/AcknowledgementModal";
@@ -45,12 +46,15 @@ import ThemeToggle from "@/components/ThemeToggle";
 import { DonorShoutouts } from "@/components/SupporterFeedback";
 import {
   DEFAULT_TIMETABLE_STYLE,
+  createUserJwt,
   getCurrentUser,
   loadCloudSchedule,
   readCampusPreference,
   readLiquidGlassPreference,
+  readRealtimeSyncPreference,
   readTimetableStyle,
   saveCloudSchedule,
+  subscribeScheduleRealtime,
   type AuthUser,
   type TimetableStyle,
 } from "@/lib/appwrite";
@@ -455,6 +459,23 @@ const copy = {
   },
 };
 
+const DEVICE_ID_KEY = "tu-class-check:device-id";
+function getOrCreateDeviceId(): string {
+  if (typeof window === "undefined") return "browser-device";
+  try {
+    let id = window.localStorage.getItem(DEVICE_ID_KEY);
+    if (!id) {
+      id = typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+        ? crypto.randomUUID()
+        : `device-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+      window.localStorage.setItem(DEVICE_ID_KEY, id);
+    }
+    return id;
+  } catch {
+    return "fallback-device";
+  }
+}
+
 export default function Planner() {
   const [language, setLanguage] = useState<Language>("th");
   const publicNotifications = usePublicNotifications();
@@ -498,6 +519,8 @@ export default function Planner() {
   const [calendarExportError, setCalendarExportError] = useState("");
   const [campusPreference, setCampusPreference] = useState<CampusId | null>(null);
   const [liquidGlass, setLiquidGlass] = useState(false);
+  const [realtimeSync, setRealtimeSync] = useState(false);
+  const [realtimeNotice, setRealtimeNotice] = useState<string | null>(null);
   const [timetableStyle, setTimetableStyle] = useState<TimetableStyle>(DEFAULT_TIMETABLE_STYLE);
   const [past, setPast] = useState<ScheduleSnapshot[]>([]);
   const [future, setFuture] = useState<ScheduleSnapshot[]>([]);
@@ -684,6 +707,7 @@ export default function Planner() {
     applyCampusPreference(readCampusPreference(nextUser));
     applyLiquidGlassPreference(readLiquidGlassPreference(nextUser));
     setTimetableStyle(readTimetableStyle(nextUser));
+    setRealtimeSync(readRealtimeSyncPreference(nextUser));
     setSyncState("saving");
 
     try {
@@ -775,6 +799,7 @@ export default function Planner() {
       if (currentUser) return synchronizeUser(currentUser);
       setActiveLocalOwner();
       applyLiquidGlassPreference(false);
+      setRealtimeSync(false);
       setIsAuthLoading(false);
     }).catch((authError) => {
       console.error("Unable to check the Appwrite session:", authError);
@@ -830,6 +855,132 @@ export default function Planner() {
 
     return () => window.clearTimeout(timer);
   }, [selected, activePlanYear, activePlanTerm, language, hasLoaded, user, hasCloudLoadSettled]);
+
+    useEffect(() => {
+    if (!hasLoaded || !user || !realtimeSync) return;
+    const currentUserId = user.$id;
+    let isCancelled = false;
+    let heartbeatTimer: number | null = null;
+    let unsubscribeRealtime: (() => void) | null = null;
+    const deviceId = getOrCreateDeviceId();
+    let activeJwt: string | null = null;
+
+    async function initRealtime() {
+      try {
+        const jwtObj = await createUserJwt();
+        if (isCancelled) return;
+        activeJwt = jwtObj.jwt;
+
+        const joinRes = await fetch("/api/realtime-sync/session", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "join", deviceId, jwt: activeJwt }),
+        });
+
+        if (isCancelled) return;
+        if (!joinRes.ok) {
+          const errData = await joinRes.json().catch(() => ({}));
+          if (errData.error === "capacity-full") {
+            setRealtimeNotice(
+              language === "th"
+                ? "ขณะนี้มีผู้ใช้งานครบ 250 คนแล้ว ไม่สามารถเปิดซิงก์แบบเรียลไทม์ได้"
+                : "Realtime sync capacity is full (250 users).",
+            );
+          } else if (errData.error === "device-limit") {
+            setRealtimeNotice(
+              language === "th"
+                ? "เชื่อมต่อครบ 2 อุปกรณ์แล้วสำหรับบัญชีนี้"
+                : "Maximum 2 devices connected for this account.",
+            );
+          }
+          return;
+        }
+
+        unsubscribeRealtime = subscribeScheduleRealtime(currentUserId, (cloud) => {
+          if (isCancelled) return;
+          const incomingSig = cloudScheduleSignature(
+            cloud.courses,
+            cloud.activePlanYear,
+            cloud.activePlanTerm,
+            cloud.language,
+          );
+          if (incomingSig === lastCloudSnapshot.current) return;
+
+          lastCloudSnapshot.current = incomingSig;
+          lastLocalSnapshot.current = incomingSig;
+          const accountId = currentUserId;
+          writeLocalSchedule(accountId, cloud, cloud.updatedAt);
+          localStorage.setItem(scopedStorageKey("cloud-updated-at", accountId), String(cloud.updatedAt));
+
+          setSelected(cloud.courses);
+          setActivePlanYear(cloud.activePlanYear);
+          setActivePlanTerm(cloud.activePlanTerm);
+          setLanguage(cloud.language);
+          resetHistory({
+            courses: cloud.courses,
+            planYear: cloud.activePlanYear,
+            planTerm: cloud.activePlanTerm,
+          });
+          setSyncState("saved");
+          setRealtimeNotice(
+            language === "th"
+              ? "ตารางอัปเดตแบบเรียลไทม์แล้ว"
+              : "Schedule updated in realtime",
+          );
+        });
+
+        heartbeatTimer = window.setInterval(async () => {
+          if (isCancelled || !activeJwt) return;
+          try {
+            await fetch("/api/realtime-sync/session", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ action: "heartbeat", deviceId, jwt: activeJwt }),
+            });
+          } catch {}
+        }, 20_000);
+      } catch (err) {
+        console.warn("Unable to start realtime sync:", err);
+      }
+    }
+
+    const onBeforeUnload = () => {
+      if (activeJwt) {
+        try {
+          fetch("/api/realtime-sync/session", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "leave", deviceId, jwt: activeJwt }),
+            keepalive: true,
+          });
+        } catch {}
+      }
+    };
+
+    window.addEventListener("beforeunload", onBeforeUnload);
+    void initRealtime();
+
+    return () => {
+      isCancelled = true;
+      window.removeEventListener("beforeunload", onBeforeUnload);
+      if (heartbeatTimer !== null) window.clearInterval(heartbeatTimer);
+      if (unsubscribeRealtime) unsubscribeRealtime();
+      if (activeJwt) {
+        fetch("/api/realtime-sync/session", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "leave", deviceId, jwt: activeJwt }),
+          keepalive: true,
+        }).catch(() => {});
+      }
+    };
+  }, [hasLoaded, user, realtimeSync, language]);
+
+  useEffect(() => {
+    if (!realtimeNotice) return;
+    const timer = window.setTimeout(() => setRealtimeNotice(null), 4000);
+    return () => window.clearTimeout(timer);
+  }, [realtimeNotice]);
 
   useEffect(() => {
     const code = searchTerm.trim().toUpperCase();
@@ -1381,8 +1532,11 @@ export default function Planner() {
             onTimetableStyleChange={setTimetableStyle}
             onUserUpdated={setUser}
             timetableStyle={timetableStyle}
+            realtimeSync={realtimeSync}
+            onRealtimeSyncChange={setRealtimeSync}
             onSignedOut={(signedOutUserId) => {
               setHasResolvedAcknowledgement(false);
+              if (signedOutUserId)setRealtimeSync(false);
               if (signedOutUserId) window.localStorage.removeItem(`${ACKNOWLEDGEMENT_STORAGE_PREFIX}:${signedOutUserId}`);
               syncGeneration.current += 1;
               cloudOwner.current = null;
@@ -2090,6 +2244,13 @@ export default function Planner() {
               </button>
             </div>
           </div>
+        </div>
+      )}
+
+      {realtimeNotice && (
+        <div aria-live="polite" className={styles.realtimeToast} role="status">
+          <Radio size={14} />
+          <span>{realtimeNotice}</span>
         </div>
       )}
     </div>

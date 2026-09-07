@@ -7,6 +7,7 @@ const appwrite = vi.hoisted(() => ({
   getLinkedGoogleIdentity: vi.fn(),
   saveCampusPreference: vi.fn(),
   saveLiquidGlassPreference: vi.fn(),
+  saveRealtimeSyncPreference: vi.fn(),
   saveTimetableStyle: vi.fn(),
   signIn: vi.fn(),
   signOut: vi.fn(),
@@ -25,6 +26,7 @@ vi.mock("@/lib/appwrite", () => ({
   getLinkedGoogleIdentity: appwrite.getLinkedGoogleIdentity,
   saveCampusPreference: appwrite.saveCampusPreference,
   saveLiquidGlassPreference: appwrite.saveLiquidGlassPreference,
+  saveRealtimeSyncPreference: appwrite.saveRealtimeSyncPreference,
   saveTimetableStyle: appwrite.saveTimetableStyle,
   signIn: appwrite.signIn,
   signOut: appwrite.signOut,
@@ -50,16 +52,19 @@ function renderMenu(
   timetableStyle: TimetableStyle = "classic",
   liquidGlass = false,
   accountUser: AuthUser = user,
+  realtimeSync = false,
+  language: "en" | "th" = "th",
 ) {
   const onCampusChange = vi.fn<(campusId: CampusId | null) => void>();
   const onLiquidGlassChange = vi.fn<(enabled: boolean) => void>();
   const onTimetableStyleChange = vi.fn<(style: TimetableStyle) => void>();
+  const onRealtimeSyncChange = vi.fn<(enabled: boolean) => void>();
   const onUserUpdated = vi.fn<(updated: AuthUser) => void>();
   const view = render(
     <AuthMenu
       campusId={campusId}
       isLoading={false}
-      language="th"
+      language={language}
       liquidGlass={liquidGlass}
       onAuthenticated={vi.fn()}
       onCampusChange={onCampusChange}
@@ -68,11 +73,13 @@ function renderMenu(
       onTimetableStyleChange={onTimetableStyleChange}
       onUserUpdated={onUserUpdated}
       timetableStyle={timetableStyle}
+      realtimeSync={realtimeSync}
+      onRealtimeSyncChange={onRealtimeSyncChange}
       user={accountUser}
     />,
   );
   fireEvent.click(screen.getByRole("button", { name: accountUser.email }));
-  return { ...view, onCampusChange, onLiquidGlassChange, onTimetableStyleChange, onUserUpdated };
+  return { ...view, onCampusChange, onLiquidGlassChange, onTimetableStyleChange, onRealtimeSyncChange, onUserUpdated };
 }
 
 function renderLoggedOut(language: "en" | "th" = "th") {
@@ -398,5 +405,50 @@ describe("AuthMenu account settings", () => {
 
     expect(await dialog.findByRole("alert")).toHaveTextContent("An account already uses this email");
     expect(console.error).not.toHaveBeenCalled();
+  });
+  it("keeps realtime sync off by default and saves it when toggled", async () => {
+    appwrite.saveRealtimeSyncPreference.mockResolvedValueOnce({
+      ...user,
+      prefs: { ...user.prefs, realtimeScheduleSync: true },
+    });
+    const { onRealtimeSyncChange, onUserUpdated } = renderMenu();
+
+    const realtimeSwitch = screen.getByRole("switch", { name: /ซิงก์ตารางแบบเรียลไทม์/i });
+    expect(realtimeSwitch).toHaveAttribute("aria-checked", "false");
+
+    fireEvent.click(realtimeSwitch);
+
+    expect(onRealtimeSyncChange).toHaveBeenCalledWith(true);
+    expect(appwrite.saveRealtimeSyncPreference).toHaveBeenCalledWith(user, true);
+    await waitFor(() => expect(onUserUpdated).toHaveBeenCalled());
+  });
+
+  it("describes realtime sync without requiring a page refresh in both languages", () => {
+    const thaiMenu = renderMenu();
+    expect(screen.getByText("ซิงก์ตารางระหว่าง 2 อุปกรณ์ทันทีแบบไม่ต้องรีหน้าเว็บ")).toBeInTheDocument();
+
+    thaiMenu.unmount();
+    renderMenu(2, "classic", false, user, false, "en");
+    expect(screen.getByText("Sync schedules instantly between 2 devices without refreshing the webpage")).toBeInTheDocument();
+  });
+
+  it("displays realtime active capacity when session status resolves", async () => {
+    const originalFetch = global.fetch;
+    global.fetch = vi.fn().mockImplementation((url) => {
+      if (typeof url === "string" && url.includes("/api/realtime-sync/session")) {
+        return Promise.resolve({
+          ok: true,
+          json: () => Promise.resolve({ activeUsers: 120, maxUsers: 250, userActive: false, deviceCount: 0, maxDevices: 2 }),
+        });
+      }
+      return Promise.reject(new Error("Unknown url"));
+    });
+
+    try {
+      renderMenu();
+      expect(await screen.findByText(/120\/250/)).toBeInTheDocument();
+    } finally {
+      global.fetch = originalFetch;
+    }
   });
 });

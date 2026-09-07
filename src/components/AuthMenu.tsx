@@ -2,7 +2,7 @@
 
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { BadgeCheck, CalendarRange, Cloud, Link2, LoaderCircle, LogIn, LogOut, Mail, MapPin, Sparkles, TriangleAlert, Unlink2, UserRound, X } from "lucide-react";
+import { BadgeCheck, CalendarRange, Cloud, Link2, LoaderCircle, LogIn, LogOut, Mail, MapPin, Sparkles, TriangleAlert, Unlink2, UserRound, X , Radio } from "lucide-react";
 import CustomSelect from "@/components/CustomSelect";
 import {
   getLinkedGoogleIdentity,
@@ -13,6 +13,7 @@ import {
   requestPasswordRecovery,
   saveCampusPreference,
   saveLiquidGlassPreference,
+  saveRealtimeSyncPreference,
   saveTimetableStyle,
   signIn,
   signOut,
@@ -39,11 +40,13 @@ type AuthMenuProps = {
   campusId: CampusId | null;
   liquidGlass: boolean;
   timetableStyle: TimetableStyle;
+  realtimeSync?: boolean;
   isLoading: boolean;
   onAuthenticated: (user: AuthUser) => Promise<void>;
   onCampusChange: (campusId: CampusId | null) => void;
   onLiquidGlassChange: (enabled: boolean) => void;
   onTimetableStyleChange: (style: TimetableStyle) => void;
+  onRealtimeSyncChange?: (enabled: boolean) => void;
   /**
    * Every prefs write replaces the whole object, so each saver rebuilds it from
    * `user.prefs`. The freshest user has to travel back up or the next setting
@@ -172,7 +175,9 @@ export default function AuthMenu({
   campusId,
   liquidGlass,
   timetableStyle,
+  realtimeSync = false,
   isLoading,
+  onRealtimeSyncChange,
   onAuthenticated,
   onCampusChange,
   onLiquidGlassChange,
@@ -189,6 +194,13 @@ export default function AuthMenu({
   const [recoverySent, setRecoverySent] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSavingSetting, setIsSavingSetting] = useState(false);
+  const [realtimeStatus, setRealtimeStatus] = useState<{
+    activeUsers: number;
+    maxUsers: number;
+    userActive: boolean;
+    deviceCount: number;
+    maxDevices: number;
+  } | null>(null);
   const [googleIdentity, setGoogleIdentity] = useState<LinkedGoogleIdentity | null>(null);
   const [googleIdentityState, setGoogleIdentityState] = useState<"error" | "idle" | "linked" | "loading" | "unlinked">("idle");
   const [googleIdentityOwner, setGoogleIdentityOwner] = useState<string | null>(null);
@@ -249,6 +261,28 @@ export default function AuthMenu({
 
     return () => { active = false; };
   }, [isDialogOpen, signedInUserId]);
+
+  useEffect(() => {
+    if (!isDialogOpen || !user) return;
+    let cancelled = false;
+    fetch("/api/realtime-sync/session")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!cancelled && data) {
+          setRealtimeStatus({
+            activeUsers: typeof data.activeUsers === "number" ? data.activeUsers : 0,
+            maxUsers: typeof data.maxUsers === "number" ? data.maxUsers : 250,
+            userActive: Boolean(data.userActive),
+            deviceCount: typeof data.deviceCount === "number" ? data.deviceCount : 0,
+            maxDevices: typeof data.maxDevices === "number" ? data.maxDevices : 2,
+          });
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [isDialogOpen, user]);
 
   useEffect(() => {
     if (!isDialogOpen) return;
@@ -492,6 +526,52 @@ export default function AuthMenu({
     }
   }
 
+  async function changeRealtimeSync() {
+    if (!user || isSavingSetting) return;
+    const nextRealtimeSync = !realtimeSync;
+
+    if (
+      nextRealtimeSync &&
+      realtimeStatus &&
+      realtimeStatus.activeUsers >= realtimeStatus.maxUsers &&
+      !realtimeStatus.userActive
+    ) {
+      setSettingError(
+        language === "th"
+          ? "ขณะนี้มีผู้ใช้งานครบ 250/250 คนแล้ว กรุณาลองใหม่อีกครั้งภายหลัง"
+          : "Realtime sync capacity is full (250/250 users). Please try again later.",
+      );
+      return;
+    }
+
+    setSettingError("");
+    setIsSavingSetting(true);
+    onRealtimeSyncChange?.(nextRealtimeSync);
+    try {
+      onUserUpdated(await saveRealtimeSyncPreference(user, nextRealtimeSync));
+      fetch("/api/realtime-sync/session")
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          if (data) {
+            setRealtimeStatus({
+              activeUsers: typeof data.activeUsers === "number" ? data.activeUsers : 0,
+              maxUsers: typeof data.maxUsers === "number" ? data.maxUsers : 250,
+              userActive: Boolean(data.userActive),
+              deviceCount: typeof data.deviceCount === "number" ? data.deviceCount : 0,
+              maxDevices: typeof data.maxDevices === "number" ? data.maxDevices : 2,
+            });
+          }
+        })
+        .catch(() => {});
+    } catch (realtimeSaveError) {
+      console.error("Failed to save the realtime sync preference:", realtimeSaveError);
+      onRealtimeSyncChange?.(realtimeSync);
+      setSettingError(saveFailedMessage);
+    } finally {
+      setIsSavingSetting(false);
+    }
+  }
+
   async function changeLiquidGlass() {
     if (!user || isSavingSetting || isDarkTheme) return;
 
@@ -580,6 +660,11 @@ export default function AuthMenu({
     liquidGlassHint: "ซูมและเบลอแสงด้านหลังให้เหมือนเลนส์กระจก ใช้ได้เฉพาะโหมดสว่าง",
     liquidGlassDarkHint: "ใช้ได้เฉพาะโหมดสว่าง เปลี่ยนเป็นโหมดสว่างเพื่อเปิด Liquid Glass",
     liquidGlassBadge: "Beta",
+    realtimeSync: "ซิงก์ตารางแบบเรียลไทม์",
+    realtimeSyncHint: "ซิงก์ตารางระหว่าง 2 อุปกรณ์ทันทีแบบไม่ต้องรีหน้าเว็บ",
+    realtimeActiveUsers: "ใช้งานอยู่",
+    realtimeDevices: "อุปกรณ์",
+    realtimeFullBadge: "เต็ม 250/250",
     continueWithGoogle: "ดำเนินการต่อด้วย Google",
     orWithEmail: "หรือใช้อีเมล",
     googleAutoLink: "ถ้าอีเมล Google ตรงกับบัญชีเดิม ระบบจะเชื่อมและซิงก์ข้อมูลบัญชีนั้นให้อัตโนมัติ",
@@ -637,6 +722,11 @@ export default function AuthMenu({
     liquidGlassHint: "Zoom and blur the light behind each glass lens. Available in light mode only.",
     liquidGlassDarkHint: "Light mode only. Switch to light mode to enable Liquid Glass.",
     liquidGlassBadge: "Beta",
+    realtimeSync: "Realtime Schedule Sync",
+    realtimeSyncHint: "Sync schedules instantly between 2 devices without refreshing the webpage",
+    realtimeActiveUsers: "Active",
+    realtimeDevices: "Devices",
+    realtimeFullBadge: "Full 250/250",
     continueWithGoogle: "Continue with Google",
     orWithEmail: "or use email",
     googleAutoLink: "If the Google email matches an existing account, it will be linked and that account's data will sync automatically.",
@@ -831,6 +921,43 @@ export default function AuthMenu({
                       className={`${styles.authSwitchControl} ${liquidGlass && !isDarkTheme ? styles.authSwitchControlOn : ""}`}
                       disabled={isSavingSetting || isDarkTheme}
                       onClick={() => void changeLiquidGlass()}
+                      role="switch"
+                      type="button"
+                    >
+                      <span aria-hidden="true" />
+                    </button>
+                  </div>
+
+                  <div className={styles.authToggleRow}>
+                    <span className={styles.authToggleIcon}><Radio size={15} /></span>
+                    <div>
+                      <span className={styles.authToggleTitle}>
+                        <strong id="account-realtime-sync">{labels.realtimeSync}</strong>
+                        {realtimeStatus ? (
+                          <b
+                            aria-label={`${labels.realtimeActiveUsers} ${realtimeStatus.activeUsers}/${realtimeStatus.maxUsers}`}
+                            title={`${labels.realtimeActiveUsers} ${realtimeStatus.activeUsers}/${realtimeStatus.maxUsers}`}
+                          >
+                            {realtimeStatus.activeUsers >= realtimeStatus.maxUsers && !realtimeStatus.userActive
+                              ? labels.realtimeFullBadge
+                              : `${realtimeStatus.activeUsers}/${realtimeStatus.maxUsers}`}
+                          </b>
+                        ) : null}
+                        {realtimeSync && realtimeStatus && realtimeStatus.deviceCount > 0 ? (
+                          <b className={styles.authToggleDeviceBadge}>
+                            {realtimeStatus.deviceCount}/{realtimeStatus.maxDevices} {labels.realtimeDevices}
+                          </b>
+                        ) : null}
+                      </span>
+                      <small id="account-realtime-sync-hint">{labels.realtimeSyncHint}</small>
+                    </div>
+                    <button
+                      aria-checked={Boolean(realtimeSync)}
+                      aria-describedby="account-realtime-sync-hint"
+                      aria-labelledby="account-realtime-sync"
+                      className={`${styles.authSwitchControl} ${realtimeSync ? styles.authSwitchControlOn : ""}`}
+                      disabled={isSavingSetting}
+                      onClick={() => void changeRealtimeSync()}
                       role="switch"
                       type="button"
                     >
