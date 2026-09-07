@@ -6,14 +6,18 @@ const GOOGLE_OAUTH_CALLBACK_PATH = "/auth/oauth/callback";
 
 function appwriteConnectSource() {
   const endpoint = process.env.NEXT_PUBLIC_APPWRITE_ENDPOINT || process.env.APPWRITE_ENDPOINT;
-  if (!endpoint) return "https://*.cloud.appwrite.io";
+  if (!endpoint) return "https://*.cloud.appwrite.io wss://*.cloud.appwrite.io";
   try {
     const url = new URL(endpoint);
-    return url.protocol === "https:" || process.env.NODE_ENV !== "production"
-      ? url.origin
-      : "https://*.cloud.appwrite.io";
+    if (url.protocol === "https:") {
+      return `${url.origin} wss://${url.host}`;
+    }
+    if (process.env.NODE_ENV !== "production" && url.protocol === "http:") {
+      return `${url.origin} ws://${url.host}`;
+    }
+    return "https://*.cloud.appwrite.io wss://*.cloud.appwrite.io";
   } catch {
-    return "https://*.cloud.appwrite.io";
+    return "https://*.cloud.appwrite.io wss://*.cloud.appwrite.io";
   }
 }
 
