@@ -53,6 +53,7 @@ function renderMenu(
   liquidGlass = false,
   accountUser: AuthUser = user,
   realtimeSync = false,
+  language: "en" | "th" = "th",
 ) {
   const onCampusChange = vi.fn<(campusId: CampusId | null) => void>();
   const onLiquidGlassChange = vi.fn<(enabled: boolean) => void>();
@@ -63,7 +64,7 @@ function renderMenu(
     <AuthMenu
       campusId={campusId}
       isLoading={false}
-      language="th"
+      language={language}
       liquidGlass={liquidGlass}
       onAuthenticated={vi.fn()}
       onCampusChange={onCampusChange}
@@ -420,6 +421,15 @@ describe("AuthMenu account settings", () => {
     expect(onRealtimeSyncChange).toHaveBeenCalledWith(true);
     expect(appwrite.saveRealtimeSyncPreference).toHaveBeenCalledWith(user, true);
     await waitFor(() => expect(onUserUpdated).toHaveBeenCalled());
+  });
+
+  it("describes realtime sync without requiring a page refresh in both languages", () => {
+    const thaiMenu = renderMenu();
+    expect(screen.getByText("ซิงก์ตารางระหว่าง 2 อุปกรณ์ทันทีแบบไม่ต้องรีหน้าเว็บ")).toBeInTheDocument();
+
+    thaiMenu.unmount();
+    renderMenu(2, "classic", false, user, false, "en");
+    expect(screen.getByText("Sync schedules instantly between 2 devices without refreshing the webpage")).toBeInTheDocument();
   });
 
   it("displays realtime active capacity when session status resolves", async () => {
