@@ -1,6 +1,7 @@
 import {
   Account,
   AppwriteException,
+  Channel,
   Client,
   ID,
   Models,
@@ -39,6 +40,7 @@ export type UserPreferences = Models.Preferences & {
   campusId?: CampusId;
   liquidGlass?: boolean;
   timetableStyle?: TimetableStyle;
+  realtimeScheduleSync?: boolean;
 };
 
 export type AuthUser = Models.User<UserPreferences>;
@@ -292,6 +294,22 @@ export async function saveLiquidGlassPreference(user: AuthUser, liquidGlass: boo
   });
 }
 
+export function readRealtimeSyncPreference(user: AuthUser | null): boolean {
+  return user?.prefs?.realtimeScheduleSync === true;
+}
+
+export async function saveRealtimeSyncPreference(user: AuthUser, enabled: boolean) {
+  requireConfiguration();
+  return account.updatePrefs<UserPreferences>({
+    prefs: { ...user.prefs, realtimeScheduleSync: enabled },
+  });
+}
+
+export async function createUserJwt() {
+  requireConfiguration();
+  return account.createJWT({ duration: 3_600 });
+}
+
 export async function createAdminJwt() {
   requireConfiguration();
   return account.createJWT({ duration: 3_600 });
@@ -412,5 +430,36 @@ export async function saveCloudSchedule(
       Permission.update(owner),
       Permission.delete(owner),
     ],
+  });
+}
+
+export function subscribeScheduleRealtime(
+  userId: string,
+  onUpdate: (schedule: CloudSchedule) => void,
+): () => void {
+  if (!isAppwriteConfigured) return () => {};
+
+  const tableChannel = Channel.tablesdb(databaseId).table(scheduleTableId).row(userId);
+  const fallbackCollectionChannel = `databases.${databaseId}.collections.${scheduleTableId}.documents.${userId}`;
+
+  return client.subscribe([tableChannel, fallbackCollectionChannel], (response) => {
+    try {
+      const payload = response.payload as Partial<ScheduleRow> | undefined;
+      if (!payload || typeof payload.schedule !== "string") return;
+
+      const parsed: unknown = JSON.parse(payload.schedule);
+      const updatedAt = payload.$updatedAt ? Date.parse(payload.$updatedAt) : Date.now();
+      const updatedSchedule: CloudSchedule = {
+        courses: Array.isArray(parsed) ? (parsed as PlannedCourse[]) : [],
+        activePlanYear: (payload.active_plan_year ?? 1) as PlannedCourse["planYear"],
+        activePlanTerm: (payload.active_plan_term ?? 1) as PlannedCourse["planTerm"],
+        language: payload.language === "en" ? "en" : "th",
+        updatedAt: Number.isNaN(updatedAt) ? Date.now() : updatedAt,
+      };
+
+      onUpdate(updatedSchedule);
+    } catch (parseError) {
+      console.warn("Unable to parse realtime schedule update:", parseError);
+    }
   });
 }

@@ -42,6 +42,9 @@ const appwrite = vi.hoisted(() => ({
   readCampusPreference: vi.fn(() => null),
   readTimetableStyle: vi.fn(() => "classic"),
   readLiquidGlassPreference: vi.fn(() => false),
+  readRealtimeSyncPreference: vi.fn(() => false),
+  createUserJwt: vi.fn(async () => ({ jwt: "test-jwt" })),
+  subscribeScheduleRealtime: vi.fn(() => () => {}),
 }));
 
 vi.mock("@/lib/appwrite", () => ({
@@ -51,6 +54,9 @@ vi.mock("@/lib/appwrite", () => ({
   readCampusPreference: appwrite.readCampusPreference,
   readTimetableStyle: appwrite.readTimetableStyle,
   readLiquidGlassPreference: appwrite.readLiquidGlassPreference,
+  readRealtimeSyncPreference: appwrite.readRealtimeSyncPreference,
+  createUserJwt: appwrite.createUserJwt,
+  subscribeScheduleRealtime: appwrite.subscribeScheduleRealtime,
   DEFAULT_TIMETABLE_STYLE: "classic",
 }));
 
