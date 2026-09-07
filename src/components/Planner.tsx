@@ -858,6 +858,7 @@ export default function Planner() {
 
     useEffect(() => {
     if (!hasLoaded || !user || !realtimeSync) return;
+    const currentUserId = user.$id;
     let isCancelled = false;
     let heartbeatTimer: number | null = null;
     let unsubscribeRealtime: (() => void) | null = null;
@@ -895,7 +896,7 @@ export default function Planner() {
           return;
         }
 
-        unsubscribeRealtime = subscribeScheduleRealtime(user.$id, (cloud) => {
+        unsubscribeRealtime = subscribeScheduleRealtime(currentUserId, (cloud) => {
           if (isCancelled) return;
           const incomingSig = cloudScheduleSignature(
             cloud.courses,
@@ -907,7 +908,7 @@ export default function Planner() {
 
           lastCloudSnapshot.current = incomingSig;
           lastLocalSnapshot.current = incomingSig;
-          const accountId = user.$id;
+          const accountId = currentUserId;
           writeLocalSchedule(accountId, cloud, cloud.updatedAt);
           localStorage.setItem(scopedStorageKey("cloud-updated-at", accountId), String(cloud.updatedAt));
 

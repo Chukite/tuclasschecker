@@ -440,9 +440,8 @@ export function subscribeScheduleRealtime(
   if (!isAppwriteConfigured) return () => {};
 
   const tableChannel = Channel.tablesdb(databaseId).table(scheduleTableId).row(userId);
-  const fallbackCollectionChannel = `databases.${databaseId}.collections.${scheduleTableId}.documents.${userId}`;
 
-  return client.subscribe([tableChannel, fallbackCollectionChannel], (response) => {
+  return client.subscribe(tableChannel, (response) => {
     try {
       const payload = response.payload as Partial<ScheduleRow> | undefined;
       if (!payload || typeof payload.schedule !== "string") return;
