@@ -156,7 +156,7 @@ describe("admin console features", () => {
     expect(screen.getByRole("link", { name: "Preview public page" })).toHaveAttribute("href", "/under-update");
   });
 
-  it("navigates to user schedules and opens a user schedule in read-only mode via on-demand search", async () => {
+  it("loads recent user schedules and opens a user schedule in read-only mode", async () => {
     render(<AdminDashboard initialMaintenance={{ enabled: false }} />);
 
     // Click User schedules in nav (scoped to Admin sections nav)
@@ -164,8 +164,9 @@ describe("admin console features", () => {
     const schedulesNav = within(nav).getByRole("button", { name: /User schedules/i });
     fireEvent.click(schedulesNav);
 
-    // Verify on-demand portal prompt is shown without auto-querying
-    expect(screen.getByText(/On-Demand User Schedule Search/i)).toBeInTheDocument();
+    // Opening the section loads the latest saved schedules automatically.
+    expect(await screen.findByText("Somchai TU")).toBeInTheDocument();
+    expect(fetch).toHaveBeenCalledWith(expect.stringContaining("/api/admin/schedules?recent=true&limit=50"));
 
     // Search by User ID
     const searchInputs = screen.getAllByPlaceholderText(/student ID/i);

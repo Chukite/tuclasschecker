@@ -3,6 +3,7 @@ import type { Course, Language, PlannedCourse } from "./types";
 type StoredPlannedCourse = Course & {
   planYear?: unknown;
   planTerm?: unknown;
+  exempted?: unknown;
 };
 
 type StorageName = "schedule" | "language" | "plan-year" | "plan-term" | "local-updated-at" | "cloud-updated-at";
@@ -30,10 +31,19 @@ export function parsePlanTerm(value: unknown): PlannedCourse["planTerm"] | null 
 export function restoreCourses(value: string | null): PlannedCourse[] {
   if (!value) return [];
   const parsed: unknown = JSON.parse(value);
-  if (!Array.isArray(parsed)) return [];
+  const record = typeof parsed === "object" && parsed !== null && !Array.isArray(parsed)
+    ? parsed as { courses?: unknown }
+    : null;
+  const savedCourses = Array.isArray(parsed)
+    ? parsed
+    : Array.isArray(record?.courses)
+      ? record.courses
+      : [];
 
-  return parsed
-    .filter((course): course is StoredPlannedCourse => typeof course === "object" && course !== null)
+  return savedCourses
+    .filter((course): course is StoredPlannedCourse =>
+      typeof course === "object" && course !== null && (course as StoredPlannedCourse).exempted !== true,
+    )
     .map((course) => ({
       ...course,
       planYear: parsePlanYear(course.planYear) ?? 1,

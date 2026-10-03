@@ -323,11 +323,58 @@ export async function findAdminSchedulesByCourse(
   return summaries;
 }
 
+const RECENT_SCHEDULES_DEFAULT_LIMIT = 50;
+const RECENT_SCHEDULES_MAX_LIMIT = 100;
+
+async function listRecentAdminUserSchedules(limit?: number): Promise<{
+  schedules: AdminUserScheduleSummary[];
+  total: number;
+}> {
+  const { scheduleTableId } = getAppwriteServerConfig();
+  const normalizedLimit = Number.isFinite(limit)
+    ? Math.min(RECENT_SCHEDULES_MAX_LIMIT, Math.max(1, Math.floor(limit!)))
+    : RECENT_SCHEDULES_DEFAULT_LIMIT;
+  const orderQuery = appwriteQuery("orderDesc", "$updatedAt");
+  const limitQuery = appwriteQuery("limit", undefined, [normalizedLimit]);
+  const url = `${tableRowsPath(scheduleTableId)}?queries[]=${encodeURIComponent(orderQuery)}&queries[]=${encodeURIComponent(limitQuery)}`;
+  const result = await appwriteServerFetch<{ rows?: ScheduleRow[]; total?: number }>(url);
+  const rows = Array.isArray(result?.rows) ? result.rows : [];
+
+  const schedules = await Promise.all(
+    rows
+      .filter((row) => Boolean(row?.$id) && typeof row.schedule === "string")
+      .map(async (row) => {
+        let courses: PlannedCourse[] = [];
+        try {
+          courses = restoreCourses(row.schedule);
+        } catch {
+          // Keep the saved row visible even if its course payload is malformed.
+        }
+        const user = await tryFetchUser(row.$id);
+        return {
+          userId: row.$id,
+          email: user?.email,
+          name: cleanDisplayName(user?.name),
+          courseCount: courses.length,
+          activePlanYear: parsePlanYear(row.active_plan_year) ?? 1,
+          activePlanTerm: parsePlanTerm(row.active_plan_term) ?? 1,
+          language: (row.language === "en" ? "en" : "th") as Language,
+          createdAt: row.$createdAt || "",
+          updatedAt: row.$updatedAt || "",
+          hasCloudSchedule: true,
+        } satisfies AdminUserScheduleSummary;
+      }),
+  );
+
+  return { schedules, total: typeof result?.total === "number" ? result.total : schedules.length };
+}
+
 export async function listAdminUserSchedules(options: {
   search?: string;
   course?: string;
   searchType?: "auto" | "course" | "user";
   limit?: number;
+  recent?: boolean;
 } = {}): Promise<{ schedules: AdminUserScheduleSummary[]; total: number }> {
   const search = options.search?.trim();
   const course = options.course?.trim();
@@ -341,7 +388,12 @@ export async function listAdminUserSchedules(options: {
     return { schedules, total: schedules.length };
   }
 
-  // On-demand search only to save database read costs!
+  if (options.recent && !search) {
+    return listRecentAdminUserSchedules(options.limit);
+  }
+
+  // Keep unspecified lookups cheap. The admin console opts in to a bounded
+  // recent list when the User schedules section is opened.
   if (!search) {
     return { schedules: [], total: 0 };
   }
