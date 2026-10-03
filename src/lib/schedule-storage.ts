@@ -1,4 +1,5 @@
 import type { Course, Language, PlannedCourse } from "./types";
+import { preserveLocalSchedule } from "./schedule-recovery";
 
 type StoredPlannedCourse = Course & {
   planYear?: unknown;
@@ -12,6 +13,7 @@ const ACTIVE_OWNER_KEY = "tu-class-check:active-owner";
 
 export type LocalScheduleSnapshot = {
   courses: PlannedCourse[];
+  payloadExtras?: Record<string, unknown>;
   activePlanYear: PlannedCourse["planYear"];
   activePlanTerm: PlannedCourse["planTerm"];
   language: Language;
@@ -28,17 +30,19 @@ export function parsePlanTerm(value: unknown): PlannedCourse["planTerm"] | null 
   return [1, 2, 3].includes(term) ? term as PlannedCourse["planTerm"] : null;
 }
 
-export function restoreCourses(value: string | null): PlannedCourse[] {
-  if (!value) return [];
+export function parseStoredSchedule(value: string | null) {
+  if (!value) return { courses: [] as StoredPlannedCourse[], payloadExtras: {} as Record<string, unknown> };
   const parsed: unknown = JSON.parse(value);
-  const record = typeof parsed === "object" && parsed !== null && !Array.isArray(parsed)
-    ? parsed as { courses?: unknown }
-    : null;
-  const savedCourses = Array.isArray(parsed)
-    ? parsed
-    : Array.isArray(record?.courses)
-      ? record.courses
-      : [];
+  if (Array.isArray(parsed)) return { courses: parsed as StoredPlannedCourse[], payloadExtras: {} as Record<string, unknown> };
+  if (parsed && typeof parsed === "object" && Array.isArray((parsed as { courses?: unknown }).courses)) {
+    const { courses, ...payloadExtras } = parsed as { courses: StoredPlannedCourse[]; [key: string]: unknown };
+    return { courses, payloadExtras };
+  }
+  throw new Error("Saved schedule format is not supported by this version. Cloud sync is paused.");
+}
+
+export function restoreCourses(value: string | null): PlannedCourse[] {
+  const { courses: savedCourses } = parseStoredSchedule(value);
 
   return savedCourses
     .filter((course): course is StoredPlannedCourse =>
@@ -61,9 +65,11 @@ export function readLocalSchedule(userId?: string, allowLegacyGuestFallback = fa
   const scheduleValue = localStorage.getItem(scopedStorageKey("schedule", userId))
     ?? (allowLegacyGuestFallback ? localStorage.getItem("tu-class-check:schedule") : null);
   let courses: PlannedCourse[] = [];
+  let payloadExtras: Record<string, unknown> = {};
 
   try {
     courses = restoreCourses(scheduleValue);
+    payloadExtras = parseStoredSchedule(scheduleValue).payloadExtras;
   } catch {
     // Treat an unreadable entry as empty without affecting any other owner.
   }
@@ -82,6 +88,7 @@ export function readLocalSchedule(userId?: string, allowLegacyGuestFallback = fa
 
   return {
     courses,
+    payloadExtras,
     activePlanYear,
     activePlanTerm: storedPlanTerm
       ?? courses.find((course) => course.planYear === activePlanYear)?.planTerm
@@ -96,7 +103,12 @@ export function writeLocalSchedule(
   snapshot: Omit<LocalScheduleSnapshot, "updatedAt">,
   updatedAt = Date.now(),
 ) {
-  localStorage.setItem(scopedStorageKey("schedule", userId), JSON.stringify(snapshot.courses));
+  const previousValue = localStorage.getItem(scopedStorageKey("schedule", userId));
+  const payloadExtras = snapshot.payloadExtras ?? parseStoredSchedule(previousValue).payloadExtras;
+  const scheduleValue = JSON.stringify(Object.keys(payloadExtras).length
+    ? { ...payloadExtras, courses: snapshot.courses } : snapshot.courses);
+  preserveLocalSchedule(userId, scheduleValue);
+  localStorage.setItem(scopedStorageKey("schedule", userId), scheduleValue);
   localStorage.setItem(scopedStorageKey("language", userId), snapshot.language);
   localStorage.setItem(scopedStorageKey("plan-year", userId), String(snapshot.activePlanYear));
   localStorage.setItem(scopedStorageKey("plan-term", userId), String(snapshot.activePlanTerm));

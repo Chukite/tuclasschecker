@@ -8,7 +8,7 @@ const globalSecurityHeaders = [
   { key: "X-Permitted-Cross-Domain-Policies", value: "none" },
   { key: "X-Download-Options", value: "noopen" },
   { key: "Origin-Agent-Cluster", value: "?1" },
-  { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+  { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" },
   {
     key: "Permissions-Policy",
     value: [

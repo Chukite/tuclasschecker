@@ -12,7 +12,7 @@ const appwrite = vi.hoisted(() => ({
   signIn: vi.fn(),
   signOut: vi.fn(),
   signUp: vi.fn(),
-  startGoogleOAuth: vi.fn(),
+  signInWithGoogleIdToken: vi.fn(),
   unlinkGoogleIdentity: vi.fn(),
   requestPasswordRecovery: vi.fn(),
   getAuthenticationErrorKind: vi.fn(() => "server"),
@@ -31,7 +31,7 @@ vi.mock("@/lib/appwrite", () => ({
   signIn: appwrite.signIn,
   signOut: appwrite.signOut,
   signUp: appwrite.signUp,
-  startGoogleOAuth: appwrite.startGoogleOAuth,
+  signInWithGoogleIdToken: appwrite.signInWithGoogleIdToken,
   unlinkGoogleIdentity: appwrite.unlinkGoogleIdentity,
   requestPasswordRecovery: appwrite.requestPasswordRecovery,
   getAuthenticationErrorKind: appwrite.getAuthenticationErrorKind,
@@ -39,6 +39,12 @@ vi.mock("@/lib/appwrite", () => ({
 }));
 
 import AuthMenu from "@/components/AuthMenu";
+
+vi.mock("@/components/GoogleSignInButton", () => ({
+  default: (props: { label: string; disabled: boolean; onCredential: (token: string, nonce: string) => Promise<void> }) => (
+    <button disabled={props.disabled} onClick={() => void props.onCredential("google-id-token", "google-nonce")} type="button">{props.label}</button>
+  ),
+}));
 
 const user = {
   $id: "account-a",
@@ -123,7 +129,7 @@ describe("AuthMenu account settings", () => {
     appwrite.signIn.mockReset();
     appwrite.signOut.mockReset();
     appwrite.signUp.mockReset();
-    appwrite.startGoogleOAuth.mockReset();
+    appwrite.signInWithGoogleIdToken.mockReset().mockResolvedValue(user);
     appwrite.unlinkGoogleIdentity.mockReset().mockResolvedValue(undefined);
     appwrite.requestPasswordRecovery.mockReset().mockResolvedValue(undefined);
     appwrite.getAuthenticationErrorKind.mockReset().mockReturnValue("server");
@@ -263,23 +269,38 @@ describe("AuthMenu account settings", () => {
     expect(screen.queryByRole("combobox", { name: "รูปแบบตารางเรียน" })).not.toBeInTheDocument();
   });
 
-  it("offers Google for both login and registration through the same safe account flow", () => {
-    const { dialog } = renderLoggedOut("en");
+  it("offers Google for both login and registration through the same safe account flow", async () => {
+    const { dialog, onAuthenticated } = renderLoggedOut("en");
 
     expect(dialog.getByRole("button", { name: "Continue with Google" })).toBeInTheDocument();
     fireEvent.click(dialog.getByRole("button", { name: "New here? Create an account" }));
     fireEvent.click(dialog.getByRole("button", { name: "Continue with Google" }));
 
-    expect(appwrite.startGoogleOAuth).toHaveBeenCalledWith("login", false);
+    expect(appwrite.signInWithGoogleIdToken).toHaveBeenCalledWith("google-id-token", "google-nonce");
     expect(dialog.getByText(/matches an existing account/)).toBeInTheDocument();
+    await waitFor(() => expect(onAuthenticated).toHaveBeenCalledWith(user));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
   it("lets a signed-in user link Google to the current account", async () => {
-    renderMenu();
+    const { onUserUpdated } = renderMenu();
 
     fireEvent.click(await screen.findByRole("button", { name: "เชื่อมบัญชี Google" }));
 
-    expect(appwrite.startGoogleOAuth).toHaveBeenCalledWith("link", false);
+    expect(appwrite.signInWithGoogleIdToken).toHaveBeenCalledWith("google-id-token", "google-nonce");
+    await waitFor(() => expect(onUserUpdated).toHaveBeenCalledWith(user));
+    expect(screen.getByRole("button", { name: "ออกจากระบบ" })).toBeInTheDocument();
+  });
+
+  it("keeps the dialog open and never authenticates when Google session creation fails", async () => {
+    appwrite.signInWithGoogleIdToken.mockRejectedValueOnce(new Error("private provider token"));
+    const { dialog, onAuthenticated } = renderLoggedOut("en");
+    fireEvent.click(dialog.getByRole("button", { name: "Continue with Google" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("temporarily unavailable");
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    expect(onAuthenticated).not.toHaveBeenCalled();
+    expect(document.body.textContent).not.toContain("private provider token");
   });
 
   it("shows the connected Google identity without exposing provider tokens", async () => {
@@ -289,6 +310,15 @@ describe("AuthMenu account settings", () => {
     expect(await screen.findByText(/google@example.test/)).toBeInTheDocument();
     expect(screen.getByText("เชื่อมแล้ว")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "เชื่อมบัญชี Google" })).not.toBeInTheDocument();
+  });
+
+  it("does not blame an email password when Google rejects an ID token", async () => {
+    appwrite.signInWithGoogleIdToken.mockRejectedValueOnce(new Error("private token detail"));
+    appwrite.getAuthenticationErrorKind.mockReturnValueOnce("invalid-credentials");
+    const { dialog, onAuthenticated } = renderLoggedOut("en");
+    fireEvent.click(dialog.getByRole("button", { name: "Continue with Google" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Google sign-in or linking did not complete");
+    expect(onAuthenticated).not.toHaveBeenCalled();
   });
 
   it("requires confirmation and unlinks Google without deleting the account", async () => {

@@ -721,17 +721,24 @@ export default function Planner() {
       let nextPlanYear = latestLocal.activePlanYear;
       let nextPlanTerm = latestLocal.activePlanTerm;
       let nextLanguage = latestLocal.language;
+      let nextPayloadExtras = latestLocal.payloadExtras;
       let shouldUpload = !cloud;
 
       if (cloud) {
         const cloudCourses = restoreCourses(JSON.stringify(cloud.courses));
-        if (cloud.updatedAt >= latestLocal.updatedAt) {
+        // An empty cache can get a newer timestamp from changing the view or
+        // signing out while the cloud request is pending. It is not proof that
+        // the user intentionally deleted an existing saved schedule.
+        const emptyLocalWouldClearCloud = latestLocal.courses.length === 0 && cloudCourses.length > 0;
+        if (cloud.updatedAt >= latestLocal.updatedAt || emptyLocalWouldClearCloud) {
           nextCourses = cloudCourses;
           nextPlanYear = parsePlanYear(cloud.activePlanYear) ?? 1;
           nextPlanTerm = parsePlanTerm(cloud.activePlanTerm) ?? 1;
           nextLanguage = cloud.language;
+          nextPayloadExtras = cloud.payloadExtras;
           writeLocalSchedule(accountId, {
             courses: nextCourses,
+            payloadExtras: nextPayloadExtras,
             activePlanYear: nextPlanYear,
             activePlanTerm: nextPlanTerm,
             language: nextLanguage,
@@ -755,6 +762,7 @@ export default function Planner() {
         if (cloudOwner.current !== accountId || syncGeneration.current !== generation) return;
         const row = await saveCloudSchedule(nextUser, {
           courses: nextCourses,
+          payloadExtras: nextPayloadExtras,
           activePlanYear: nextPlanYear,
           activePlanTerm: nextPlanTerm,
           language: nextLanguage,

@@ -72,6 +72,15 @@ describe("security proxy", () => {
     expect(contentSecurityPolicy("known-nonce")).not.toContain("script-src 'self' 'unsafe-inline'");
   });
 
+  it("permits Google Identity frames and requests without allowing arbitrary frames", () => {
+    const policy = contentSecurityPolicy("known-nonce");
+    expect(policy).toContain("frame-src https://accounts.google.com/gsi/;");
+    expect(policy).toContain("style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style");
+    expect(policy).toContain("https://accounts.google.com/gsi/");
+    expect(policy).toContain("frame-ancestors 'none'");
+    expect(policy).not.toContain("frame-src *");
+  });
+
   it("allows the configured same-site Appwrite API and Realtime endpoints", () => {
     const previousEndpoint = process.env.NEXT_PUBLIC_APPWRITE_ENDPOINT;
     process.env.NEXT_PUBLIC_APPWRITE_ENDPOINT = "https://appwrite.chukite.me/v1";

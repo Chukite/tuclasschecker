@@ -11,6 +11,7 @@ import {
   TablesDB,
 } from "appwrite";
 import { parseCampusId, type CampusId } from "./campus";
+import { parseStoredSchedule } from "./schedule-storage";
 import type { Language, PlannedCourse } from "./types";
 
 const endpoint = process.env.NEXT_PUBLIC_APPWRITE_ENDPOINT;
@@ -47,6 +48,7 @@ export type AuthUser = Models.User<UserPreferences>;
 
 export type CloudSchedule = {
   courses: PlannedCourse[];
+  payloadExtras?: Record<string, unknown>;
   activePlanYear: PlannedCourse["planYear"];
   activePlanTerm: PlannedCourse["planTerm"];
   language: Language;
@@ -91,6 +93,20 @@ export async function signUp(email: string, password: string) {
 export async function signIn(email: string, password: string) {
   requireConfiguration();
   await account.createEmailPasswordSession({ email, password });
+  return account.get<UserPreferences>();
+}
+
+export async function signInWithGoogleIdToken(idToken: string, nonce: string): Promise<AuthUser> {
+  requireConfiguration();
+  if (!idToken || !nonce) throw new Error("Google credential is missing.");
+  // SDK 26 predates the generated createIdTokenSession helper. Its shared
+  // transport still handles cookies and fallback sessions for this API route.
+  // Appwrite verifies signature, audience, expiry, and nonce and owns linking.
+  await client.call("post", new URL(`${endpoint!.replace(/\/$/, "")}/account/sessions/id-token`), {
+    "X-Appwrite-Project": projectId!,
+    "content-type": "application/json",
+    accept: "application/json",
+  }, { provider: OAuthProvider.Google, idToken, nonce });
   return account.get<UserPreferences>();
 }
 
@@ -394,16 +410,18 @@ export async function loadCloudSchedule(userId: string): Promise<CloudSchedule |
       rowId: userId,
     });
 
-    const parsed: unknown = JSON.parse(row.schedule);
+    const parsed = parseStoredSchedule(row.schedule);
     return {
-      courses: Array.isArray(parsed) ? parsed as PlannedCourse[] : [],
+      courses: parsed.courses as PlannedCourse[],
+      payloadExtras: parsed.payloadExtras,
       activePlanYear: row.active_plan_year as PlannedCourse["planYear"],
       activePlanTerm: row.active_plan_term as PlannedCourse["planTerm"],
       language: row.language === "en" ? "en" : "th",
       updatedAt: Date.parse(row.$updatedAt),
     };
   } catch (error) {
-    if (error instanceof AppwriteException && error.code === 404) return null;
+    if (error instanceof AppwriteException && error.code === 404
+      && (error.type === "row_not_found" || error.type === "document_not_found")) return null;
     throw error;
   }
 }
@@ -413,6 +431,11 @@ export async function saveCloudSchedule(
   schedule: Omit<CloudSchedule, "updatedAt">,
 ) {
   requireConfiguration();
+  // A failed/unsupported read must never become a blind upsert that destroys
+  // a saved schedule. This also protects older production code from a newer
+  // preview's storage format.
+  const existing = await loadCloudSchedule(user.$id);
+  const payloadExtras = { ...existing?.payloadExtras, ...schedule.payloadExtras };
   const owner = Role.user(user.$id);
 
   return tables.upsertRow<ScheduleRow>({
@@ -420,7 +443,8 @@ export async function saveCloudSchedule(
     tableId: scheduleTableId,
     rowId: user.$id,
     data: {
-      schedule: JSON.stringify(schedule.courses),
+      schedule: JSON.stringify(Object.keys(payloadExtras).length
+        ? { ...payloadExtras, courses: schedule.courses } : schedule.courses),
       active_plan_year: schedule.activePlanYear,
       active_plan_term: schedule.activePlanTerm,
       language: schedule.language,
@@ -446,10 +470,11 @@ export function subscribeScheduleRealtime(
       const payload = response.payload as Partial<ScheduleRow> | undefined;
       if (!payload || typeof payload.schedule !== "string") return;
 
-      const parsed: unknown = JSON.parse(payload.schedule);
+      const parsed = parseStoredSchedule(payload.schedule);
       const updatedAt = payload.$updatedAt ? Date.parse(payload.$updatedAt) : Date.now();
       const updatedSchedule: CloudSchedule = {
-        courses: Array.isArray(parsed) ? (parsed as PlannedCourse[]) : [],
+        courses: parsed.courses as PlannedCourse[],
+        payloadExtras: parsed.payloadExtras,
         activePlanYear: (payload.active_plan_year ?? 1) as PlannedCourse["planYear"],
         activePlanTerm: (payload.active_plan_term ?? 1) as PlannedCourse["planTerm"],
         language: payload.language === "en" ? "en" : "th",
