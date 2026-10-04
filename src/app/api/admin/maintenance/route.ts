@@ -7,7 +7,7 @@ import { validateMaintenanceModeInput } from "@/lib/content-validation";
 export async function PATCH(request: Request) {
   try {
     const admin = await requireAdmin();
-    const input = validateMaintenanceModeInput(await parseAdminJson(request, 1_024));
+    const input = validateMaintenanceModeInput(await parseAdminJson(request, 4_096));
     const maintenance = await updateMaintenanceMode(input, admin.$id);
     return NextResponse.json(
       { maintenance },

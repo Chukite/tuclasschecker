@@ -50,6 +50,7 @@ export type AdminDonorShoutout = DonorShoutout & {
 
 export type MaintenanceMode = {
   enabled: boolean;
+  message?: string;
   updatedAt?: string;
 };
 

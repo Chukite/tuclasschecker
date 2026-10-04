@@ -15,9 +15,10 @@ describe("under-update page gate", () => {
   });
 
   it("shows the notice only while update mode is enabled", async () => {
-    mocks.getMaintenance.mockResolvedValueOnce({ enabled: true });
+    mocks.getMaintenance.mockResolvedValueOnce({ enabled: true, message: "Back at 18:00" });
     const result = await MaintenancePage();
     expect(result).toBeTruthy();
+    expect(result.props.message).toBe("Back at 18:00");
     expect(mocks.redirect).not.toHaveBeenCalled();
   });
 
