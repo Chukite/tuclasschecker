@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AuthUser } from "@/lib/appwrite";
 import type { PlannedCourse } from "@/lib/types";
@@ -212,12 +212,31 @@ describe("Planner undo and redo", () => {
 
   it("undoes a term switch on its own", async () => {
     await renderPlanner();
+    const termButtons = within(screen.getByRole("group", { name: "ภาคเรียน" }));
+    const summerButton = termButtons.getByRole("button", { name: "ฤดูร้อน" });
 
-    fireEvent.click(screen.getByRole("button", { name: "ฤดูร้อน" }));
-    expect(screen.getByRole("button", { name: "ฤดูร้อน" })).toHaveAttribute("class", expect.stringContaining("activeTermTab"));
+    fireEvent.click(summerButton);
+    expect(summerButton).toHaveAttribute("aria-pressed", "true");
 
     fireEvent.click(undoButton());
-    expect(screen.getByRole("button", { name: "ภาค 1" })).toHaveAttribute("class", expect.stringContaining("activeTermTab"));
+    expect(termButtons.getByRole("button", { name: "ภาค 1" })).toHaveAttribute("class", expect.stringContaining("activeTermTab"));
+  });
+
+  it("keeps the semester dropdown and term buttons synchronized for summer", async () => {
+    await renderPlanner();
+
+    const semesterSelect = screen.getByRole("combobox", { name: "ภาคเรียน" });
+    const termButtons = within(screen.getByRole("group", { name: "ภาคเรียน" }));
+
+    fireEvent.click(screen.getByRole("button", { name: "1" }));
+    fireEvent.click(within(screen.getByRole("listbox")).getByRole("option", { name: "ฤดูร้อน" }));
+
+    expect(semesterSelect).toHaveValue("3");
+    expect(termButtons.getByRole("button", { name: "ฤดูร้อน" })).toHaveAttribute("aria-pressed", "true");
+
+    fireEvent.click(termButtons.getByRole("button", { name: "ภาค 2" }));
+    expect(semesterSelect).toHaveValue("2");
+    expect(termButtons.getByRole("button", { name: "ภาค 2" })).toHaveAttribute("aria-pressed", "true");
   });
 
   it("does not let undo cross a sign-in into the guest schedule", async () => {
