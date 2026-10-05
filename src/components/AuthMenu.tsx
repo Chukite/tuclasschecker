@@ -2,8 +2,9 @@
 
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { BadgeCheck, CalendarRange, Cloud, Link2, LoaderCircle, LogIn, LogOut, Mail, MapPin, Sparkles, TriangleAlert, Unlink2, UserRound, X , Radio } from "lucide-react";
+import { BadgeCheck, CalendarRange, Cloud, LoaderCircle, LogIn, LogOut, Mail, MapPin, Sparkles, TriangleAlert, Unlink2, UserRound, X , Radio } from "lucide-react";
 import CustomSelect from "@/components/CustomSelect";
+import GoogleSignInButton from "@/components/GoogleSignInButton";
 import {
   getLinkedGoogleIdentity,
   getAuthenticationErrorKind,
@@ -18,7 +19,7 @@ import {
   signIn,
   signOut,
   signUp,
-  startGoogleOAuth,
+  signInWithGoogleIdToken,
   unlinkGoogleIdentity,
   type AuthUser,
   type AuthenticationErrorKind,
@@ -405,7 +406,13 @@ export default function AuthMenu({
     }
   }
 
-  function beginGoogleOAuth() {
+  function googleSignInUnavailable() {
+    setError(language === "th"
+      ? "ไม่สามารถโหลดการเข้าสู่ระบบ Google ได้ กรุณาลองอีกครั้งหรือใช้อีเมล"
+      : "Google sign-in could not load. Try again or use email instead.");
+  }
+
+  async function completeGoogleSignIn(idToken: string, nonce: string) {
     if (isSubmitting || !isAppwriteConfigured) return;
 
     setError("");
@@ -413,15 +420,32 @@ export default function AuthMenu({
     setIsGoogleUnlinkConfirming(false);
     setIsSubmitting(true);
     try {
-      const intent = user ? "link" : "login";
-      const adminLogin = new URLSearchParams(window.location.search).get("admin") === "login";
-      startGoogleOAuth(intent, adminLogin);
+      const nextUser = await signInWithGoogleIdToken(idToken, nonce);
+      if (user) {
+        onUserUpdated(nextUser);
+        setGoogleIdentity(await getLinkedGoogleIdentity());
+        setGoogleIdentityOwner(nextUser.$id);
+        setGoogleIdentityState("linked");
+        setOauthCallback({ result: "google-link-success", error: null });
+      } else {
+        await onAuthenticated(nextUser);
+        setIsOpen(false);
+        setOauthCallback(null);
+        if (new URLSearchParams(window.location.search).get("admin") === "login") {
+          window.location.assign("/admin");
+        }
+      }
     } catch (oauthError) {
       const errorKind = getAuthenticationErrorKind(oauthError);
       if (errorKind === "configuration" || errorKind === "server") {
-        console.warn("Google authentication could not start", errorKind);
+        console.warn("Google authentication did not complete", errorKind);
       }
-      setError(authenticationErrorMessage(errorKind, "login", language));
+      setError(errorKind === "already-exists"
+        ? googleOAuthErrorMessage("account-conflict", user ? "link" : "login", language)
+        : errorKind === "invalid-credentials" || errorKind === "validation"
+          ? googleOAuthErrorMessage("unknown", user ? "link" : "login", language)
+          : authenticationErrorMessage(errorKind, "login", language));
+    } finally {
       setIsSubmitting(false);
     }
   }
@@ -814,10 +838,7 @@ export default function AuthMenu({
                   ) : displayedGoogleIdentityState === "idle" || displayedGoogleIdentityState === "loading" ? (
                     <LoaderCircle aria-label={labels.googleChecking} className={styles.spinner} size={16} />
                   ) : (
-                    <button className={styles.authProviderLink} disabled={isSubmitting || !isAppwriteConfigured} onClick={beginGoogleOAuth} type="button">
-                      <Link2 size={14} />
-                      {labels.googleLink}
-                    </button>
+                    <GoogleSignInButton disabled={isSubmitting || !isAppwriteConfigured} label={labels.googleLink} language={language} onCredential={completeGoogleSignIn} onError={googleSignInUnavailable} />
                   )}
 
                   {displayedGoogleIdentityState === "linked" && user.passwordUpdate && !isGoogleUnlinkConfirming && (
@@ -1006,10 +1027,7 @@ export default function AuthMenu({
                 {!isAppwriteConfigured && <div aria-live="assertive" className={styles.authError} role="alert">{labels.config}</div>}
                 {oauthNotice && <div aria-live="assertive" className={styles.authError} role="alert">{oauthNotice}</div>}
                 {error && <div aria-live="assertive" className={styles.authError} role="alert">{error}</div>}
-                <button className={styles.googleAuthButton} data-auth-autofocus disabled={isSubmitting || !isAppwriteConfigured} onClick={beginGoogleOAuth} type="button">
-                  {isSubmitting ? <LoaderCircle className={styles.spinner} size={18} /> : <span className={styles.googleMark}><GoogleMark /></span>}
-                  {labels.continueWithGoogle}
-                </button>
+                <GoogleSignInButton disabled={isSubmitting || !isAppwriteConfigured} label={labels.continueWithGoogle} language={language} onCredential={completeGoogleSignIn} onError={googleSignInUnavailable} />
                 <small className={styles.googleAutoLinkHint}>{labels.googleAutoLink}</small>
                 <div aria-hidden="true" className={styles.authDivider}><span>{labels.orWithEmail}</span></div>
                 <label htmlFor="auth-email">{labels.email}<input autoComplete="email" id="auth-email" onChange={(event) => setEmail(event.target.value)} required type="email" value={email} /></label>

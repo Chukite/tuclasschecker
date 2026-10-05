@@ -101,13 +101,15 @@ API key ต้องมีสิทธิ์อ่าน TablesDB ตารา�
 
 ### Google OAuth
 
-โค้ดใช้ Appwrite OAuth2 Session โดยตรง จึงไม่ต้องเก็บ Google Client Secret ในเว็บไซต์หรือเพิ่มตัวแปร `NEXT_PUBLIC_*` ใด ๆ การเปิดใช้งานครั้งแรกทำใน Appwrite และ Google Cloud Console:
+ปุ่ม Google ใช้ Google Identity Services เพื่อรับ ID token พร้อม nonce แล้วส่งตรงให้ Appwrite สร้าง session ผ่าน `/account/sessions/id-token` วิธีนี้ไม่ต้องแลก authorization code ผ่าน browser OAuth ของ Appwrite และไม่ต้องเก็บ Google Client Secret ในเว็บไซต์:
 
 1. ไปที่ **Appwrite Console > Auth > Settings (Social providers) > Google** แล้วคัดลอก redirect URI ที่ Appwrite แสดง
 2. ใน **Google Cloud Console > APIs & Services > Credentials** สร้าง OAuth client แบบ **Web application** และเพิ่ม redirect URI จาก Appwrite เป็น Authorized redirect URI เมื่อ production ใช้ API custom domain ให้เพิ่ม `https://appwrite.your-domain.example/v1/account/sessions/oauth2/callback/google/YOUR_PROJECT_ID` ด้วย โดยเก็บ regional redirect URI เดิมไว้ระหว่างการย้ายระบบ
 3. ใน **Google Auth Platform > Data Access** เพิ่ม scope ที่ Appwrite ใช้ทั้งสามรายการ: `openid`, `https://www.googleapis.com/auth/userinfo.email` และ `https://www.googleapis.com/auth/userinfo.profile`
-4. นำ Google Client ID และ Client Secret ไปกรอกใน Google provider ของ Appwrite แล้วเปิด **Enabled** โดยเก็บ Client Secret ไว้ใน Appwrite เท่านั้น
-5. ตรวจสอบว่า production hostname และ `localhost` ถูกเพิ่มเป็น Appwrite Web platforms; บน deployment แอปจะใช้ origin จาก `NEXT_PUBLIC_SITE_URL` สำหรับ success/failure URL เสมอ ส่วน local development จะใช้ origin ของ `localhost` ตามจริง
+4. ใน Google provider ของ Appwrite เปิด **Native sign-in** และเพิ่ม Web client ID เดิมใน **Web client IDs**; เก็บ **Browser sign-in** และ redirect URI เดิมไว้สำหรับ callback ที่ยังค้างอยู่ ไม่ต้องเปลี่ยน Client Secret
+5. ใน Google Cloud client เดิม เพิ่ม **Authorized JavaScript origins** สำหรับเว็บไซต์ production และการพัฒนา (`http://localhost` และ `http://localhost:3000`) โดยไม่ลบ Authorized redirect URIs เดิม
+6. `NEXT_PUBLIC_GOOGLE_CLIENT_ID` เป็นตัวเลือกสำหรับ public Web client ID หากไม่ระบุ `/api/auth/google/config` จะอ่าน ID จาก redirect ของ provider เดิมโดยไม่ส่ง API key และไม่เปิดเผย secret
+7. ตรวจสอบว่า production hostname และ `localhost` ถูกเพิ่มเป็น Appwrite Web platforms เพื่อให้ Appwrite ยอมรับคำขอสร้าง session จาก browser
 
 ปุ่ม **ดำเนินการต่อด้วย Google** ใช้ได้ทั้งสมัครและเข้าสู่ระบบ ถ้ามี Appwrite session อยู่ OAuth identity จะถูกเชื่อมกับบัญชีที่กำลังใช้งาน ถ้าไม่มี session Appwrite จะจับคู่ email จาก Google กับบัญชีเดิมก่อนและใช้ user ID เดิม ทำให้ row ตารางและ preferences เดิมซิงก์ต่อทันที; ระบบจะสร้าง user ใหม่เฉพาะเมื่อไม่พบบัญชีที่ email ตรงกัน เว็บไซต์ไม่ทำการ merge ผู้ใช้จากฝั่ง browser เอง
 

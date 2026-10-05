@@ -401,6 +401,17 @@ describe("Planner local-first persistence", () => {
     await waitFor(() => expect(readLocalCourses()).toEqual([]));
   });
 
+  it("does not replace an existing cloud schedule with a newer empty local cache on login", async () => {
+    seedLocal(fixtures.userA.$id, [], 2_000);
+    appwrite.loadCloudSchedule.mockResolvedValue(cloudSchedule([fixtures.courseA as PlannedCourse], 1_000));
+    await renderPlanner();
+    fireEvent.click(screen.getByRole("button", { name: "login-a" }));
+    await screen.findByText(/Synced to your account|ซิงก์กับบัญชีแล้ว/);
+    expect(screen.getByTestId("seed-courses")).toHaveTextContent("ACC101");
+    expect(readLocalCourses(fixtures.userA.$id)).toEqual([fixtures.courseA]);
+    expect(appwrite.saveCloudSchedule).not.toHaveBeenCalled();
+  });
+
   it("saves authenticated schedule changes locally after cloud loading succeeds", async () => {
     appwrite.getCurrentUser.mockResolvedValue(fixtures.userA);
     appwrite.loadCloudSchedule.mockResolvedValue(cloudSchedule([]));
