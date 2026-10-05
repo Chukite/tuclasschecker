@@ -1636,15 +1636,15 @@ export default function Planner() {
                   />
                 </label>
                 <label>{t.semester}
-                  <CustomSelect
+                  <CustomSelect<1 | 2 | 3>
+                    aria-label={t.semester}
                     value={semester}
-                    onChange={() => { }}
+                    onChange={selectPlanTerm}
                     options={[
                       { value: 1, label: "1" },
                       { value: 2, label: "2" },
-                      { value: 3, label: "3" },
+                      { value: 3, label: t.summer },
                     ]}
-                    disabled
                     triggerClassName={styles.customSelectLargeTrigger}
                   />
                 </label>
@@ -1832,8 +1832,8 @@ export default function Planner() {
               <div className={styles.yearTabs} aria-label={t.studyYear}>
                 {[1, 2, 3, 4].map((planYear) => <button className={activePlanYear === planYear ? styles.activePlanTab : ""} key={planYear} onClick={() => setActivePlanYear(planYear as 1 | 2 | 3 | 4)} type="button"><small>{t.studyYear}</small><strong>{planYear}</strong></button>)}
               </div>
-              <div className={styles.termTabs}>
-                {[1, 2, 3].map((planTerm) => <button className={activePlanTerm === planTerm ? styles.activeTermTab : ""} key={planTerm} onClick={() => selectPlanTerm(planTerm as 1 | 2 | 3)} type="button">{planTerm === 3 ? t.summer : `${t.termShort} ${planTerm}`}</button>)}
+              <div aria-label={t.semester} className={styles.termTabs} role="group">
+                {[1, 2, 3].map((planTerm) => <button aria-pressed={activePlanTerm === planTerm} className={activePlanTerm === planTerm ? styles.activeTermTab : ""} key={planTerm} onClick={() => selectPlanTerm(planTerm as 1 | 2 | 3)} type="button">{planTerm === 3 ? t.summer : `${t.termShort} ${planTerm}`}</button>)}
               </div>
             </div>
 
