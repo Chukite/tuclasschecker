@@ -5,7 +5,7 @@ import styles from "./UnderUpdatePage.module.css";
 
 const DAYS = ["MON", "TUE", "WED", "THU", "FRI"];
 
-export default function UnderUpdatePage() {
+export default function UnderUpdatePage({ message }: { message?: string }) {
   return (
     <main className={styles.pageShell}>
       <section className={styles.updateCard}>
@@ -18,8 +18,14 @@ export default function UnderUpdatePage() {
           <div className={styles.copyBlock}>
             <span className={styles.eyebrow}>ระบบหยุดให้บริการชั่วคราว</span>
             <h1>TU Class Check<br />กำลังปรับปรุง</h1>
-            <p className={styles.thaiCopy}>เรากำลังอัปเดตระบบต่างๆให้ดีขึ้น โปรดอดใจรออีกสักนิดและ กลับมาใหม่อีกครั้งในอีกสักครู่</p>
-            <p className={styles.englishCopy}>We&apos;re updating the planner. Course search and shared-plan import are temporarily unavailable.</p>
+            {message ? (
+              <p className={styles.customMessage}>{message}</p>
+            ) : (
+              <>
+                <p className={styles.thaiCopy}>เรากำลังอัปเดตระบบต่างๆให้ดีขึ้น โปรดอดใจรออีกสักนิดและ กลับมาใหม่อีกครั้งในอีกสักครู่</p>
+                <p className={styles.englishCopy}>We&apos;re updating the planner. Course search and shared-plan import are temporarily unavailable.</p>
+              </>
+            )}
             <Link className={styles.retryButton} href="/">
               <RefreshCw size={17} />
               ตรวจสอบอีกครั้ง

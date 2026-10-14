@@ -89,10 +89,11 @@ Create the table with **Row security enabled** and no table-level permissions. T
 | Column | Type | Required | Notes |
 | --- | --- | --- | --- |
 | `enabled` | boolean | yes | When true, the planner and shared-plan import redirect to `/under-update` |
+| `message` | varchar(500) | no | Optional text shown on `/under-update`; blank uses the built-in notice |
 | `created_by` | varchar(36) | yes | Appwrite user ID that first initialized the setting |
 | `updated_by` | varchar(36) | yes | Appwrite user ID that last changed the setting |
 
-No index is needed because the server reads the fixed row ID directly. The public status read exposes only `enabled` and the Appwrite update timestamp; audit IDs remain admin-only.
+No index is needed because the server reads the fixed row ID directly. The public status read exposes `enabled`, the optional message, and the Appwrite update timestamp; audit IDs remain admin-only. Add the optional column before deploying this feature with `node --env-file=<environment-file> scripts/add-maintenance-message-column.mjs` for each Appwrite environment. Fresh installations can continue using `pnpm setup:content-tables`.
 
 ## Permissions and API key
 

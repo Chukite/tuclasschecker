@@ -125,6 +125,7 @@ export default function AdminDashboard({
   const [notifications, setNotifications] = useState<AdminSiteNotification[]>(initialNotifications);
   const [donors, setDonors] = useState<AdminDonorShoutout[]>(initialDonors);
   const [maintenance, setMaintenance] = useState<AdminMaintenanceMode>(initialMaintenance);
+  const [maintenanceMessage, setMaintenanceMessage] = useState(initialMaintenance.message ?? "");
   const [loading, setLoading] = useState(false);
   const [busy, setBusy] = useState("");
   const [error, setError] = useState(initialError);
@@ -216,6 +217,7 @@ export default function AdminDashboard({
         shoutouts: AdminDonorShoutout[];
       }>("/api/admin/content");
       setMaintenance(result.maintenance);
+      setMaintenanceMessage(result.maintenance.message ?? "");
       setNotifications(result.notifications);
       setDonors(result.shoutouts);
       if (section === "schedules") {
@@ -340,25 +342,30 @@ export default function AdminDashboard({
     finally { setBusy(""); }
   }
 
-  async function toggleMaintenance() {
+  async function saveMaintenance(enabled: boolean) {
     if (busy) return;
-    const enabled = !maintenance.enabled;
-    if (enabled && !window.confirm("Turn on update mode? Students will be sent to the under-update page and cannot use the planner until you turn it off.")) return;
     setBusy("maintenance");
     setError("");
     try {
       const result = await api<{ maintenance: AdminMaintenanceMode }>("/api/admin/maintenance", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ enabled }),
+        body: JSON.stringify({ enabled, message: maintenanceMessage }),
       });
       setMaintenance(result.maintenance);
-      announce(enabled ? "Update mode turned on." : "Update mode turned off. The planner is available again.");
+      setMaintenanceMessage(result.maintenance.message ?? "");
+      announce(enabled !== maintenance.enabled ? (enabled ? "Update mode turned on." : "Update mode turned off. The planner is available again.") : "Update message saved.");
     } catch (toggleError) {
-      setError(toggleError instanceof Error ? toggleError.message : "Unable to change update mode.");
+      setError(toggleError instanceof Error ? toggleError.message : "Unable to save update mode.");
     } finally {
       setBusy("");
     }
+  }
+
+  function toggleMaintenance() {
+    const enabled = !maintenance.enabled;
+    if (enabled && !window.confirm("Turn on update mode? Students will be sent to the under-update page and cannot use the planner until you turn it off.")) return;
+    void saveMaintenance(enabled);
   }
 
   async function logout() {
@@ -407,10 +414,18 @@ export default function AdminDashboard({
               </div>
               <div className={styles.maintenanceActions}>
                 {maintenance.enabled && <Link href="/under-update" target="_blank"><Eye size={15} />Preview public page</Link>}
-                <button aria-pressed={maintenance.enabled} className={maintenance.enabled ? styles.maintenanceOffButton : styles.maintenanceOnButton} disabled={Boolean(busy)} onClick={() => void toggleMaintenance()} type="button">
+                <button aria-pressed={maintenance.enabled} className={maintenance.enabled ? styles.maintenanceOffButton : styles.maintenanceOnButton} disabled={Boolean(busy)} onClick={toggleMaintenance} type="button">
                   {busy === "maintenance" ? <LoaderCircle className={styles.spinner} size={16} /> : <Power size={16} />}
                   {maintenance.enabled ? "Turn off update mode" : "Turn on update mode"}
                 </button>
+              </div>
+              <div className={styles.maintenanceMessageEditor}>
+                <label htmlFor="maintenance-message">Message on maintenance page</label>
+                <textarea id="maintenance-message" maxLength={500} onChange={(event) => setMaintenanceMessage(event.target.value)} placeholder="Leave blank to use the standard message" rows={2} value={maintenanceMessage} />
+                <button disabled={Boolean(busy) || maintenanceMessage === (maintenance.message ?? "")} onClick={() => void saveMaintenance(maintenance.enabled)} type="button">
+                  {busy === "maintenance" ? <LoaderCircle className={styles.spinner} size={16} /> : <Save size={16} />}Save message
+                </button>
+                <small>Shown when update mode is on · {maintenanceMessage.length}/500</small>
               </div>
             </section>
             <section className={styles.summaryPanel}><span><BellRing size={18} /></span><small>ACTIVE NOW</small><strong>{counts.active}</strong><p>Notifications currently visible to users</p><button onClick={() => { setSection("notifications"); setNotificationFilter("active"); }} type="button">Review active notices</button></section>

@@ -388,7 +388,7 @@ export async function listAdminUserSchedules(options: {
     return { schedules, total: schedules.length };
   }
 
-  if (options.recent) {
+  if (options.recent && !search) {
     return listRecentAdminUserSchedules(options.limit);
   }
 

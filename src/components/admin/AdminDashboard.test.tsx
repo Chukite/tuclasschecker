@@ -12,13 +12,15 @@ describe("admin console features", () => {
   beforeEach(() => {
     vi.stubGlobal(
       "fetch",
-      vi.fn().mockImplementation((url: string) => {
+      vi.fn().mockImplementation((url: string, init?: RequestInit) => {
         if (url.includes("/api/admin/maintenance")) {
+          const input = JSON.parse(String(init?.body)) as { enabled: boolean; message: string };
           return Promise.resolve(
             new Response(
               JSON.stringify({
                 maintenance: {
-                  enabled: true,
+                  enabled: input.enabled,
+                  message: input.message,
                   updatedAt: "2026-09-02T01:00:00.000Z",
                   updatedBy: "admin-id",
                 },
@@ -148,12 +150,26 @@ describe("admin console features", () => {
         "/api/admin/maintenance",
         expect.objectContaining({
           method: "PATCH",
-          body: JSON.stringify({ enabled: true }),
+          body: JSON.stringify({ enabled: true, message: "" }),
         }),
       ),
     );
     expect(await screen.findByRole("heading", { name: "Update mode is on" })).toBeVisible();
     expect(screen.getByRole("link", { name: "Preview public page" })).toHaveAttribute("href", "/under-update");
+  });
+
+  it("saves a maintenance message while the planner stays available", async () => {
+    render(<AdminDashboard initialMaintenance={{ enabled: false }} />);
+
+    fireEvent.change(screen.getByRole("textbox", { name: "Message on maintenance page" }), { target: { value: "Back at 18:00" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save message" }));
+
+    await waitFor(() => expect(fetch).toHaveBeenCalledWith(
+      "/api/admin/maintenance",
+      expect.objectContaining({ body: JSON.stringify({ enabled: false, message: "Back at 18:00" }) }),
+    ));
+    expect(await screen.findByText("Update message saved.")).toBeVisible();
+    expect(screen.getByRole("heading", { name: "Planner is available" })).toBeVisible();
   });
 
   it("loads recent user schedules and opens a user schedule in read-only mode", async () => {
@@ -199,6 +215,7 @@ describe("admin console features", () => {
     const nav = screen.getByRole("navigation", { name: "Admin sections" });
     const schedulesNav = within(nav).getByRole("button", { name: /User schedules/i });
     fireEvent.click(schedulesNav);
+    await screen.findByText("Somchai TU");
 
     // Click Course Code search type pill
     const coursePill = screen.getByRole("button", { name: /Course Code/i });
