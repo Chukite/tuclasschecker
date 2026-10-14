@@ -1,6 +1,13 @@
 import "@testing-library/jest-dom/vitest";
 import { cleanup } from "@testing-library/react";
-import { afterEach } from "vitest";
+import { afterEach, vi } from "vitest";
+
+vi.mock("server-only", () => ({}));
+
+// Next supplies image dimensions at build time; Vite supplies a URL instead.
+vi.mock("@/components/navbar-icon.png", () => ({
+  default: { src: "/test-navbar-icon.png", width: 64, height: 64 },
+}));
 
 // Node 26 exposes an optional global localStorage that shadows jsdom unless a
 // file is configured. A small standards-compatible in-memory store keeps the

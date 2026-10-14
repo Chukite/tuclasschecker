@@ -1,6 +1,6 @@
 .page {
   min-height: 100dvh;
-  overflow: hidden;
+  overflow: clip;
   color: var(--ink);
   background:
     radial-gradient(circle at 86% 8%, rgba(166, 29, 63, .12), transparent 23rem),
@@ -40,11 +40,14 @@
   transition: border-color .18s ease, color .18s ease, transform .18s ease, background .18s ease;
 }
 
+@media (hover: hover) and (pointer: fine) {
+
 .backButton:hover,
 .languageToggle:hover {
   border-color: color-mix(in srgb, var(--tu-red) 52%, var(--line));
   color: var(--tu-red);
   transform: translateY(-1px);
+}
 }
 
 .headerActions {
@@ -208,9 +211,12 @@
   transition: color .18s ease, background .18s ease;
 }
 
+@media (hover: hover) and (pointer: fine) {
+
 .documentLink:hover {
   color: var(--tu-red);
   background: var(--accent-soft);
+}
 }
 
 .documentLinkCurrent {
@@ -237,9 +243,12 @@
   transition: color .18s ease, transform .18s ease;
 }
 
+@media (hover: hover) and (pointer: fine) {
+
 .sectionNav a:hover {
   color: var(--tu-red);
   transform: translateX(2px);
+}
 }
 
 .sectionNav a span {
@@ -431,35 +440,6 @@
 :global(html[data-theme="dark"]) .summary { color: var(--tu-red-dark); }
 :global(html[data-theme="dark"]) .questions { background: var(--surface-muted); }
 
-:global(html[data-liquid-glass="on"]) .hero,
-:global(html[data-liquid-glass="on"]) .document,
-:global(html[data-liquid-glass="on"]) .backButton,
-:global(html[data-liquid-glass="on"]) .languageToggle {
-  border-color: var(--glass-border);
-  background: var(--glass-panel-background);
-  box-shadow: var(--glass-shadow);
-  backdrop-filter: blur(var(--glass-blur)) saturate(150%);
-}
-
-:global(html[data-liquid-glass="on"]) .hero,
-:global(html[data-liquid-glass="on"]) .document {
-  outline: 1px solid color-mix(in srgb, var(--glass-border) 66%, transparent);
-  outline-offset: -3px;
-}
-
-:global(html[data-liquid-glass="on"]) .backButton,
-:global(html[data-liquid-glass="on"]) .languageToggle {
-  background: var(--glass-control-background);
-  box-shadow: inset 0 1px 0 var(--glass-highlight), 0 8px 20px rgba(57, 78, 99, .08);
-}
-
-:global(html[data-liquid-glass="on"]) .summary,
-:global(html[data-liquid-glass="on"]) .questions {
-  border-color: var(--glass-border);
-  background: var(--glass-control-background);
-  box-shadow: inset 0 1px 0 var(--glass-highlight);
-}
-
 @media (max-width: 830px) {
   .readingLayout {
     grid-template-columns: 1fr;
@@ -556,7 +536,9 @@
   .backButton,
   .languageToggle,
   .sectionNav a { transition: none; }
+  @media (hover: hover) and (pointer: fine) {
   .backButton:hover,
   .languageToggle:hover,
   .sectionNav a:hover { transform: none; }
+  }
 }

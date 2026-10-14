@@ -6,6 +6,8 @@ import { ArrowLeft, CalendarDays, FileCheck2, FileText, Languages, ShieldCheck }
 import ThemeToggle from "@/components/ThemeToggle";
 import { readActiveLocalOwner, scopedStorageKey } from "@/lib/schedule-storage";
 import type { Language } from "@/lib/types";
+import navbarStyles from "@/components/SiteNavbar.module.css";
+import SiteNavbar from "@/components/SiteNavbar";
 import styles from "./LegalPage.module.css";
 
 export type LegalDocument = "terms" | "privacy";
@@ -457,19 +459,19 @@ export default function LegalPage({ kind }: { kind: LegalDocument }) {
 
   return (
     <div className={styles.page}>
-      <header className={styles.header}>
-        <Link className={styles.backButton} href="/">
-          <ArrowLeft aria-hidden="true" size={17} />
-          <span>{copy.returnHome[language]}</span>
-        </Link>
-        <div className={styles.headerActions}>
+      <SiteNavbar language={language}>
+        <div className={navbarStyles.headerActions}>
+          <Link aria-label={copy.returnHome[language]} className={navbarStyles.navigationAction} href="/">
+            <ArrowLeft aria-hidden="true" size={17} />
+            <span className={navbarStyles.navigationActionLabel}>{copy.returnHome[language]}</span>
+          </Link>
           <ThemeToggle language={language} />
-          <button className={styles.languageToggle} onClick={toggleLanguage} type="button">
+          <button aria-label={language === "th" ? "เปลี่ยนภาษา" : "Change language"} className={navbarStyles.navigationAction} onClick={toggleLanguage} type="button">
             <Languages aria-hidden="true" size={16} />
             <span>{language === "th" ? "EN" : "ไทย"}</span>
           </button>
         </div>
-      </header>
+      </SiteNavbar>
 
       <main className={styles.main}>
         <section className={styles.hero} aria-labelledby="legal-title">

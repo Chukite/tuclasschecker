@@ -1,0 +1,206 @@
+.page {
+  --stats-ground: #0b0812;
+  --stats-text: #fff2e7;
+  --stats-muted: #c5b5c8;
+  min-height: 100dvh;
+  color: var(--stats-text);
+  background: var(--stats-ground);
+  color-scheme: dark;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.overview {
+  position: relative;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+  overflow: hidden;
+  height: 100dvh;
+}
+
+.statusLink {
+  position: absolute;
+  left: max(64px, env(safe-area-inset-left));
+  bottom: max(4px, env(safe-area-inset-bottom));
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  border: 1px solid rgb(255 242 231 / 25%);
+  border-radius: 6px;
+  color: var(--stats-text);
+  background: var(--stats-ground);
+  font: 12px/1.4 "Courier New", Courier, monospace;
+  text-decoration: none;
+}
+
+.statusLink:hover { color: var(--stats-text); text-decoration: underline; text-underline-offset: 4px; }
+.statusLink:focus-visible { outline: 1px solid var(--stats-muted); outline-offset: 2px; }
+
+.stage {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  border-bottom: 1px solid rgb(255 242 231 / 20%);
+  background: var(--stats-ground);
+}
+
+.scene {
+  position: absolute;
+  inset: 0;
+}
+
+.canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+
+.content {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  min-height: 0;
+  grid-template-rows: auto minmax(0, 1fr);
+  justify-items: center;
+  padding: clamp(18px, 3dvh, 32px) max(24px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
+  text-align: center;
+  touch-action: pan-y pinch-zoom;
+}
+
+.ambientCanvas {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.title {
+  margin: 0;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: clamp(28px, 3.2vw, 48px);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -.055em;
+}
+
+.counts {
+  display: grid;
+  width: min(1100px, 100%);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-self: center;
+  margin: 0;
+}
+
+.metric {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(12px, 2.5dvh, 24px);
+  padding: 0 18px;
+}
+
+.period {
+  color: var(--stats-muted);
+  font-family: "Courier New", Courier, monospace;
+  font-size: 12px;
+  line-height: 1.5;
+  letter-spacing: .06em;
+}
+
+.value {
+  max-width: 100%;
+  margin: 0;
+  font-size: calc(clamp(36px, 6.5vw, 92px) * var(--value-scale, 1));
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -.065em;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.screenReaderOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.homeLink {
+  position: absolute;
+  right: max(8px, env(safe-area-inset-right));
+  bottom: max(4px, env(safe-area-inset-bottom));
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px;
+  border-radius: 2px;
+  color: #9a899f;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 11px;
+  line-height: 1.4;
+  text-decoration: none;
+}
+
+.homeLink:hover,
+.homeLink:focus-visible {
+  color: var(--stats-text);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.homeLink:focus-visible {
+  outline: 1px solid var(--stats-muted);
+  outline-offset: 2px;
+}
+
+@media (max-width: 600px) {
+  .content {
+    padding-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right));
+  }
+
+  .title {
+    font-size: clamp(28px, 8vw, 38px);
+  }
+
+  .metric {
+    padding: 0 7px;
+  }
+
+  .value {
+    font-size: calc(clamp(26px, 7.8vw, 46px) * var(--value-scale, 1));
+    letter-spacing: -.06em;
+  }
+
+  .period {
+    font-size: 11px;
+    letter-spacing: 0;
+  }
+}
+
+@media (max-height: 480px) {
+  .content {
+    padding-top: 12px;
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+  }
+
+  .title {
+    font-size: 28px;
+  }
+
+  .value {
+    font-size: calc(40px * var(--value-scale, 1));
+  }
+
+  .metric {
+    gap: 10px;
+  }
+}

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { RefreshCw } from "lucide-react";
+import { getStatusPageUrl } from "@/lib/status-page-config";
 import styles from "./UnderUpdatePage.module.css";
 
 const DAYS = ["MON", "TUE", "WED", "THU", "FRI"];
@@ -23,6 +24,9 @@ export default function UnderUpdatePage() {
               <RefreshCw size={17} />
               ตรวจสอบอีกครั้ง
             </Link>
+            <a className={styles.statusLink} href={getStatusPageUrl()} rel="noreferrer" target="_blank">
+              สถานะระบบ / System status ↗
+            </a>
           </div>
 
           <div aria-hidden="true" className={styles.scheduleVisual}>

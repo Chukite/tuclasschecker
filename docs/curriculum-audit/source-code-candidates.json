@@ -1,0 +1,3797 @@
+[
+  {
+    "document": "Allied-Health/BSc-Sports-Coaching-2567.pdf",
+    "code": "BSC211",
+    "pages": [
+      10
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Allied-Health/BSc-Sports-Coaching-2567.pdf",
+    "code": "SN263",
+    "pages": [
+      10
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "CICM/MD-International-Current-Full-Curriculum.pdf",
+    "code": "CMM031",
+    "pages": [
+      53
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "CICM/MD-International-Current-Full-Curriculum.pdf",
+    "code": "CMM032",
+    "pages": [
+      53
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "CICM/MD-International-Current-Full-Curriculum.pdf",
+    "code": "CMM033",
+    "pages": [
+      53
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "CICM/MD-International-Current-Full-Curriculum.pdf",
+    "code": "CMM107",
+    "pages": [
+      53
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "CICM/MD-International-Current-Full-Curriculum.pdf",
+    "code": "CMM125",
+    "pages": [
+      53
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "CICM/MD-International-Current-Full-Curriculum.pdf",
+    "code": "CMM217",
+    "pages": [
+      53
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "CICM/MD-International-Current-Full-Curriculum.pdf",
+    "code": "CMM218",
+    "pages": [
+      53
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "CICM/MD-International-Current-Full-Curriculum.pdf",
+    "code": "CMM219",
+    "pages": [
+      53
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "CICM/MD-International-Current-Full-Curriculum.pdf",
+    "code": "CMM220",
+    "pages": [
+      53
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "CICM/MD-International-Current-Full-Curriculum.pdf",
+    "code": "CMM221",
+    "pages": [
+      53
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "CICM/MD-International-Current-Full-Curriculum.pdf",
+    "code": "CMM222",
+    "pages": [
+      53
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Dentistry/DDS-Bilingual-Course-Details-2568.pdf",
+    "code": "TU050",
+    "pages": [
+      9
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Dentistry/DDS-Thai-Course-Specification-2568.pdf",
+    "code": "EL172",
+    "pages": [
+      9
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Dentistry/DDS-Thai-Course-Specification-2568.pdf",
+    "code": "TU050",
+    "pages": [
+      8
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/BEng-Chemical-Engineering-2566-Faculty.pdf",
+    "code": "AM101",
+    "pages": [
+      31
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/BEng-Chemical-Engineering-2566-Faculty.pdf",
+    "code": "MA211",
+    "pages": [
+      31
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/BEng-Chemical-Engineering-2566-Faculty.pdf",
+    "code": "MA216",
+    "pages": [
+      31
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/BEng-Chemical-Engineering-2566-Faculty.pdf",
+    "code": "MA218",
+    "pages": [
+      31
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/BEng-Chemical-Engineering-2566-Faculty.pdf",
+    "code": "MA219",
+    "pages": [
+      32
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/BEng-Computer-Engineering-2566-Faculty.pdf",
+    "code": "AM101",
+    "pages": [
+      30
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/BEng-Computer-Engineering-2566-Faculty.pdf",
+    "code": "LE242",
+    "pages": [
+      41,
+      55
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/BEng-Computer-Engineering-2566-Faculty.pdf",
+    "code": "MA211",
+    "pages": [
+      30
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/BEng-Computer-Engineering-2566-Faculty.pdf",
+    "code": "MA216",
+    "pages": [
+      30
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/BEng-Computer-Engineering-2566-Faculty.pdf",
+    "code": "MA218",
+    "pages": [
+      30
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/BEng-Computer-Engineering-2566-Faculty.pdf",
+    "code": "MA219",
+    "pages": [
+      31
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/BEng-EBM-Civil-Construction-Management-2568.pdf",
+    "code": "AC201",
+    "pages": [
+      42
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/BEng-EBM-Civil-Construction-Management-2568.pdf",
+    "code": "AM101",
+    "pages": [
+      25
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/BEng-EBM-Civil-Construction-Management-2568.pdf",
+    "code": "MA211",
+    "pages": [
+      25
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/BEng-EBM-Civil-Construction-Management-2568.pdf",
+    "code": "MA216",
+    "pages": [
+      25
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/BEng-EBM-Civil-Construction-Management-2568.pdf",
+    "code": "MA218",
+    "pages": [
+      25
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/BEng-EBM-Civil-Construction-Management-2568.pdf",
+    "code": "MA219",
+    "pages": [
+      26
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/BEng-Industrial-Engineering-2566-Faculty.pdf",
+    "code": "AM101",
+    "pages": [
+      29
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/BEng-Industrial-Engineering-2566-Faculty.pdf",
+    "code": "LE207",
+    "pages": [
+      45
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/BEng-Industrial-Engineering-2566-Faculty.pdf",
+    "code": "LE240",
+    "pages": [
+      45
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/BEng-Industrial-Engineering-2566-Faculty.pdf",
+    "code": "MA211",
+    "pages": [
+      29
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/BEng-Industrial-Engineering-2566-Faculty.pdf",
+    "code": "MA216",
+    "pages": [
+      29
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/BEng-Industrial-Engineering-2566-Faculty.pdf",
+    "code": "MA218",
+    "pages": [
+      29
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/BEng-Industrial-Engineering-2566-Faculty.pdf",
+    "code": "MA219",
+    "pages": [
+      30
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/BEng-iPEN-Electrical-Industrial-Management-2566.pdf",
+    "code": "AM101",
+    "pages": [
+      25
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/BEng-iPEN-Electrical-Industrial-Management-2566.pdf",
+    "code": "CN361",
+    "pages": [
+      42
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/BEng-iPEN-Electrical-Industrial-Management-2566.pdf",
+    "code": "LE240",
+    "pages": [
+      38
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/BEng-iPEN-Electrical-Industrial-Management-2566.pdf",
+    "code": "LE260",
+    "pages": [
+      30
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/BEng-iPEN-Electrical-Industrial-Management-2566.pdf",
+    "code": "MA211",
+    "pages": [
+      25
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/BEng-iPEN-Electrical-Industrial-Management-2566.pdf",
+    "code": "MA216",
+    "pages": [
+      25
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/BEng-iPEN-Electrical-Industrial-Management-2566.pdf",
+    "code": "MA218",
+    "pages": [
+      25
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/BEng-iPEN-Electrical-Industrial-Management-2566.pdf",
+    "code": "MA219",
+    "pages": [
+      26
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Chemical-Engineering-Curriculum-2025.pdf",
+    "code": "AM101",
+    "pages": [
+      18
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Chemical-Engineering-Curriculum-2025.pdf",
+    "code": "CEIC3000",
+    "pages": [
+      4,
+      27
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Chemical-Engineering-Curriculum-2025.pdf",
+    "code": "CEIC3001",
+    "pages": [
+      4,
+      28
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Chemical-Engineering-Curriculum-2025.pdf",
+    "code": "CEIC3002",
+    "pages": [
+      4,
+      28
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Chemical-Engineering-Curriculum-2025.pdf",
+    "code": "CEIC3003",
+    "pages": [
+      4,
+      28
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Chemical-Engineering-Curriculum-2025.pdf",
+    "code": "CEIC3004",
+    "pages": [
+      4,
+      28
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Chemical-Engineering-Curriculum-2025.pdf",
+    "code": "CEIC3005",
+    "pages": [
+      5,
+      29
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Chemical-Engineering-Curriculum-2025.pdf",
+    "code": "CEIC3006",
+    "pages": [
+      5,
+      29
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Chemical-Engineering-Curriculum-2025.pdf",
+    "code": "CEIC4000",
+    "pages": [
+      5,
+      30
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Chemical-Engineering-Curriculum-2025.pdf",
+    "code": "CEIC4001",
+    "pages": [
+      5,
+      30
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Chemical-Engineering-Curriculum-2025.pdf",
+    "code": "CEIC4002",
+    "pages": [
+      5,
+      30,
+      31
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Chemical-Engineering-Curriculum-2025.pdf",
+    "code": "CEIC4003",
+    "pages": [
+      5,
+      31
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Chemical-Engineering-Curriculum-2025.pdf",
+    "code": "CEIC8330",
+    "pages": [
+      5,
+      31
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Chemical-Engineering-Curriculum-2025.pdf",
+    "code": "CHEE2001",
+    "pages": [
+      4,
+      24
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Chemical-Engineering-Curriculum-2025.pdf",
+    "code": "CHEE2002",
+    "pages": [
+      4,
+      23
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Chemical-Engineering-Curriculum-2025.pdf",
+    "code": "CHEE2003",
+    "pages": [
+      4,
+      24
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Chemical-Engineering-Curriculum-2025.pdf",
+    "code": "CHEE2004",
+    "pages": [
+      4,
+      24
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Chemical-Engineering-Curriculum-2025.pdf",
+    "code": "CHEE2005",
+    "pages": [
+      23
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Chemical-Engineering-Curriculum-2025.pdf",
+    "code": "CHEE2006",
+    "pages": [
+      24
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Chemical-Engineering-Curriculum-2025.pdf",
+    "code": "CHEE2009",
+    "pages": [
+      4,
+      26
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Chemical-Engineering-Curriculum-2025.pdf",
+    "code": "CHEE2010",
+    "pages": [
+      4,
+      27
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Chemical-Engineering-Curriculum-2025.pdf",
+    "code": "CHEE2014",
+    "pages": [
+      23
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Chemical-Engineering-Curriculum-2025.pdf",
+    "code": "CHEE3001",
+    "pages": [
+      4,
+      22
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Chemical-Engineering-Curriculum-2025.pdf",
+    "code": "CHEE3002",
+    "pages": [
+      22
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Chemical-Engineering-Curriculum-2025.pdf",
+    "code": "CHEE3003",
+    "pages": [
+      25
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Chemical-Engineering-Curriculum-2025.pdf",
+    "code": "CHEE3005",
+    "pages": [
+      24
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Chemical-Engineering-Curriculum-2025.pdf",
+    "code": "CHEE3006",
+    "pages": [
+      4,
+      25
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Chemical-Engineering-Curriculum-2025.pdf",
+    "code": "CHEE3007",
+    "pages": [
+      4,
+      25
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Chemical-Engineering-Curriculum-2025.pdf",
+    "code": "CHEE3010",
+    "pages": [
+      4,
+      25
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Chemical-Engineering-Curriculum-2025.pdf",
+    "code": "CHEE3011",
+    "pages": [
+      4,
+      26
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Chemical-Engineering-Curriculum-2025.pdf",
+    "code": "CHEN3062",
+    "pages": [
+      29
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Chemical-Engineering-Curriculum-2025.pdf",
+    "code": "CHEN3065",
+    "pages": [
+      29
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Chemical-Engineering-Curriculum-2025.pdf",
+    "code": "CHEN3067",
+    "pages": [
+      29
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Chemical-Engineering-Curriculum-2025.pdf",
+    "code": "CHEN3068",
+    "pages": [
+      29
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Chemical-Engineering-Curriculum-2025.pdf",
+    "code": "CHEN3070",
+    "pages": [
+      29
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Chemical-Engineering-Curriculum-2025.pdf",
+    "code": "CHEN4070",
+    "pages": [
+      29
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Chemical-Engineering-Curriculum-2025.pdf",
+    "code": "CHEN6701",
+    "pages": [
+      4,
+      27
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Chemical-Engineering-Curriculum-2025.pdf",
+    "code": "GENC6004",
+    "pages": [
+      14
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Chemical-Engineering-Curriculum-2025.pdf",
+    "code": "GENC6007",
+    "pages": [
+      13
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Chemical-Engineering-Curriculum-2025.pdf",
+    "code": "GENC7002",
+    "pages": [
+      14
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Chemical-Engineering-Curriculum-2025.pdf",
+    "code": "GENC7003",
+    "pages": [
+      13
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Chemical-Engineering-Curriculum-2025.pdf",
+    "code": "GENL0230",
+    "pages": [
+      13
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Chemical-Engineering-Curriculum-2025.pdf",
+    "code": "GENT0708",
+    "pages": [
+      14
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Chemical-Engineering-Curriculum-2025.pdf",
+    "code": "MA211",
+    "pages": [
+      18
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Chemical-Engineering-Curriculum-2025.pdf",
+    "code": "MA216",
+    "pages": [
+      18
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Chemical-Engineering-Curriculum-2025.pdf",
+    "code": "MA218",
+    "pages": [
+      18
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Chemical-Engineering-Curriculum-2025.pdf",
+    "code": "MATH2002",
+    "pages": [
+      4,
+      24
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Chemical-Engineering-Curriculum-2025.pdf",
+    "code": "MATH2003",
+    "pages": [
+      4,
+      26
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Chemical-Engineering-Curriculum-2025.pdf",
+    "code": "SDES2405",
+    "pages": [
+      14
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Civil-Engineering-Curriculum-2023.pdf",
+    "code": "AM101",
+    "pages": [
+      21
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Civil-Engineering-Curriculum-2023.pdf",
+    "code": "BUSI2015",
+    "pages": [
+      13
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Civil-Engineering-Curriculum-2023.pdf",
+    "code": "BUSI2047",
+    "pages": [
+      14
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Civil-Engineering-Curriculum-2023.pdf",
+    "code": "CIVE1005",
+    "pages": [
+      31
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Civil-Engineering-Curriculum-2023.pdf",
+    "code": "CIVE1020",
+    "pages": [
+      32
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Civil-Engineering-Curriculum-2023.pdf",
+    "code": "CIVE2005",
+    "pages": [
+      5
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Civil-Engineering-Curriculum-2023.pdf",
+    "code": "CIVE2006",
+    "pages": [
+      5
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Civil-Engineering-Curriculum-2023.pdf",
+    "code": "CIVE2041",
+    "pages": [
+      6,
+      31
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Civil-Engineering-Curriculum-2023.pdf",
+    "code": "CIVE2043",
+    "pages": [
+      6,
+      31
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Civil-Engineering-Curriculum-2023.pdf",
+    "code": "CIVE2044",
+    "pages": [
+      6,
+      32
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Civil-Engineering-Curriculum-2023.pdf",
+    "code": "CIVE3012",
+    "pages": [
+      5
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Civil-Engineering-Curriculum-2023.pdf",
+    "code": "CIVE3015",
+    "pages": [
+      6,
+      29
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Civil-Engineering-Curriculum-2023.pdf",
+    "code": "CIVE3023",
+    "pages": [
+      6,
+      30
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Civil-Engineering-Curriculum-2023.pdf",
+    "code": "CIVE3063",
+    "pages": [
+      6,
+      30
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Civil-Engineering-Curriculum-2023.pdf",
+    "code": "CIVE3064",
+    "pages": [
+      6,
+      29
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Civil-Engineering-Curriculum-2023.pdf",
+    "code": "CIVE3065",
+    "pages": [
+      5
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Civil-Engineering-Curriculum-2023.pdf",
+    "code": "CVEN2303",
+    "pages": [
+      6,
+      33
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Civil-Engineering-Curriculum-2023.pdf",
+    "code": "CVEN3031",
+    "pages": [
+      6,
+      32
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Civil-Engineering-Curriculum-2023.pdf",
+    "code": "CVEN3101",
+    "pages": [
+      6,
+      33
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Civil-Engineering-Curriculum-2023.pdf",
+    "code": "CVEN3202",
+    "pages": [
+      6,
+      33
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Civil-Engineering-Curriculum-2023.pdf",
+    "code": "CVEN3203",
+    "pages": [
+      6,
+      33
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Civil-Engineering-Curriculum-2023.pdf",
+    "code": "CVEN3303",
+    "pages": [
+      6,
+      33
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Civil-Engineering-Curriculum-2023.pdf",
+    "code": "CVEN3304",
+    "pages": [
+      6,
+      34
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Civil-Engineering-Curriculum-2023.pdf",
+    "code": "CVEN3401",
+    "pages": [
+      6,
+      34
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Civil-Engineering-Curriculum-2023.pdf",
+    "code": "CVEN3501",
+    "pages": [
+      6,
+      34
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Civil-Engineering-Curriculum-2023.pdf",
+    "code": "CVEN3502",
+    "pages": [
+      6,
+      35
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Civil-Engineering-Curriculum-2023.pdf",
+    "code": "CVEN4040",
+    "pages": [
+      6,
+      36
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Civil-Engineering-Curriculum-2023.pdf",
+    "code": "CVEN4041",
+    "pages": [
+      6,
+      36
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Civil-Engineering-Curriculum-2023.pdf",
+    "code": "CVEN4050",
+    "pages": [
+      6,
+      35,
+      36
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Civil-Engineering-Curriculum-2023.pdf",
+    "code": "CVEN4051",
+    "pages": [
+      6,
+      35,
+      36
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Civil-Engineering-Curriculum-2023.pdf",
+    "code": "CVEN4301",
+    "pages": [
+      6,
+      35
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Civil-Engineering-Curriculum-2023.pdf",
+    "code": "CVEN4401",
+    "pages": [
+      6,
+      37
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Civil-Engineering-Curriculum-2023.pdf",
+    "code": "CVEN4402",
+    "pages": [
+      6,
+      37
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Civil-Engineering-Curriculum-2023.pdf",
+    "code": "CVEN4701",
+    "pages": [
+      6,
+      37
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Civil-Engineering-Curriculum-2023.pdf",
+    "code": "CVEN9415",
+    "pages": [
+      6,
+      37
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Civil-Engineering-Curriculum-2023.pdf",
+    "code": "CVEN9612",
+    "pages": [
+      6,
+      37
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Civil-Engineering-Curriculum-2023.pdf",
+    "code": "CVEN9820",
+    "pages": [
+      38
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Civil-Engineering-Curriculum-2023.pdf",
+    "code": "CVEN9822",
+    "pages": [
+      6,
+      38
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Civil-Engineering-Curriculum-2023.pdf",
+    "code": "CVEN9824",
+    "pages": [
+      6,
+      38
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Civil-Engineering-Curriculum-2023.pdf",
+    "code": "GENC6004",
+    "pages": [
+      20
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Civil-Engineering-Curriculum-2023.pdf",
+    "code": "GENC6007",
+    "pages": [
+      19
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Civil-Engineering-Curriculum-2023.pdf",
+    "code": "GENC7002",
+    "pages": [
+      20
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Civil-Engineering-Curriculum-2023.pdf",
+    "code": "GENC7003",
+    "pages": [
+      20
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Civil-Engineering-Curriculum-2023.pdf",
+    "code": "GENL0230",
+    "pages": [
+      19
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Civil-Engineering-Curriculum-2023.pdf",
+    "code": "GENT0708",
+    "pages": [
+      20
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Civil-Engineering-Curriculum-2023.pdf",
+    "code": "MA211",
+    "pages": [
+      21
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Civil-Engineering-Curriculum-2023.pdf",
+    "code": "MA216",
+    "pages": [
+      21
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Civil-Engineering-Curriculum-2023.pdf",
+    "code": "MA218",
+    "pages": [
+      21
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Civil-Engineering-Curriculum-2023.pdf",
+    "code": "MECH2001",
+    "pages": [
+      15
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Civil-Engineering-Curriculum-2023.pdf",
+    "code": "MECH2002",
+    "pages": [
+      15
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Civil-Engineering-Curriculum-2023.pdf",
+    "code": "MECH2003",
+    "pages": [
+      18
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Civil-Engineering-Curriculum-2023.pdf",
+    "code": "MECH2004",
+    "pages": [
+      14
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Civil-Engineering-Curriculum-2023.pdf",
+    "code": "MECH2010",
+    "pages": [
+      16
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Civil-Engineering-Curriculum-2023.pdf",
+    "code": "MMME3049",
+    "pages": [
+      15
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Civil-Engineering-Curriculum-2023.pdf",
+    "code": "MMME3054",
+    "pages": [
+      19
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Civil-Engineering-Curriculum-2023.pdf",
+    "code": "MMME3057",
+    "pages": [
+      16
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Civil-Engineering-Curriculum-2023.pdf",
+    "code": "MMME3068",
+    "pages": [
+      17
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Civil-Engineering-Curriculum-2023.pdf",
+    "code": "MMME3070",
+    "pages": [
+      15
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Civil-Engineering-Curriculum-2023.pdf",
+    "code": "MMME3071",
+    "pages": [
+      17
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Civil-Engineering-Curriculum-2023.pdf",
+    "code": "MMME3085",
+    "pages": [
+      17
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Electrical-Engineering-Curriculum-2025.pdf",
+    "code": "AM101",
+    "pages": [
+      20
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Electrical-Engineering-Curriculum-2025.pdf",
+    "code": "CN262",
+    "pages": [
+      24
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Electrical-Engineering-Curriculum-2025.pdf",
+    "code": "COM9315",
+    "pages": [
+      39
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Electrical-Engineering-Curriculum-2025.pdf",
+    "code": "COMP1917",
+    "pages": [
+      5,
+      35
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Electrical-Engineering-Curriculum-2025.pdf",
+    "code": "COMP1927",
+    "pages": [
+      5,
+      35
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Electrical-Engineering-Curriculum-2025.pdf",
+    "code": "COMP2121",
+    "pages": [
+      5,
+      36
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Electrical-Engineering-Curriculum-2025.pdf",
+    "code": "COMP2911",
+    "pages": [
+      5,
+      6,
+      36,
+      39
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Electrical-Engineering-Curriculum-2025.pdf",
+    "code": "COMP3211",
+    "pages": [
+      5,
+      36
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Electrical-Engineering-Curriculum-2025.pdf",
+    "code": "COMP3222",
+    "pages": [
+      5,
+      36
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Electrical-Engineering-Curriculum-2025.pdf",
+    "code": "COMP3231",
+    "pages": [
+      5,
+      37
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Electrical-Engineering-Curriculum-2025.pdf",
+    "code": "COMP3311",
+    "pages": [
+      5,
+      38
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Electrical-Engineering-Curriculum-2025.pdf",
+    "code": "COMP3331",
+    "pages": [
+      5,
+      38
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Electrical-Engineering-Curriculum-2025.pdf",
+    "code": "COMP3601",
+    "pages": [
+      5,
+      36
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Electrical-Engineering-Curriculum-2025.pdf",
+    "code": "COMP4335",
+    "pages": [
+      6,
+      39
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Electrical-Engineering-Curriculum-2025.pdf",
+    "code": "COMP4336",
+    "pages": [
+      6,
+      40
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Electrical-Engineering-Curriculum-2025.pdf",
+    "code": "COMP4601",
+    "pages": [
+      5,
+      37
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Electrical-Engineering-Curriculum-2025.pdf",
+    "code": "COMP4920",
+    "pages": [
+      5,
+      37
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Electrical-Engineering-Curriculum-2025.pdf",
+    "code": "COMP4930",
+    "pages": [
+      5,
+      38
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Electrical-Engineering-Curriculum-2025.pdf",
+    "code": "COMP4931",
+    "pages": [
+      5,
+      38
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Electrical-Engineering-Curriculum-2025.pdf",
+    "code": "COMP9315",
+    "pages": [
+      5
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Electrical-Engineering-Curriculum-2025.pdf",
+    "code": "COMP9517",
+    "pages": [
+      6,
+      39
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Electrical-Engineering-Curriculum-2025.pdf",
+    "code": "EEEE2044",
+    "pages": [
+      5,
+      34
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Electrical-Engineering-Curriculum-2025.pdf",
+    "code": "EEEE2045",
+    "pages": [
+      5,
+      34
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Electrical-Engineering-Curriculum-2025.pdf",
+    "code": "EEEE2046",
+    "pages": [
+      5,
+      35
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Electrical-Engineering-Curriculum-2025.pdf",
+    "code": "EEEE2047",
+    "pages": [
+      5,
+      33
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Electrical-Engineering-Curriculum-2025.pdf",
+    "code": "EEEE2055",
+    "pages": [
+      5,
+      34
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Electrical-Engineering-Curriculum-2025.pdf",
+    "code": "EEEE3001",
+    "pages": [
+      5,
+      33
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Electrical-Engineering-Curriculum-2025.pdf",
+    "code": "EEEE3082",
+    "pages": [
+      5,
+      35
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Electrical-Engineering-Curriculum-2025.pdf",
+    "code": "EEEE3083",
+    "pages": [
+      5,
+      35
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Electrical-Engineering-Curriculum-2025.pdf",
+    "code": "EEEE3084",
+    "pages": [
+      5,
+      33
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Electrical-Engineering-Curriculum-2025.pdf",
+    "code": "EEEE3085",
+    "pages": [
+      5,
+      33
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Electrical-Engineering-Curriculum-2025.pdf",
+    "code": "EEEE3088",
+    "pages": [
+      5,
+      14
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Electrical-Engineering-Curriculum-2025.pdf",
+    "code": "EEEE3096",
+    "pages": [
+      5,
+      33
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Electrical-Engineering-Curriculum-2025.pdf",
+    "code": "EEEE3099",
+    "pages": [
+      14
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Electrical-Engineering-Curriculum-2025.pdf",
+    "code": "ELEC2133",
+    "pages": [
+      5,
+      37
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Electrical-Engineering-Curriculum-2025.pdf",
+    "code": "ELEC3104",
+    "pages": [
+      6,
+      40
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Electrical-Engineering-Curriculum-2025.pdf",
+    "code": "ELEC3105",
+    "pages": [
+      6,
+      40
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Electrical-Engineering-Curriculum-2025.pdf",
+    "code": "ELEC3106",
+    "pages": [
+      6,
+      40
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Electrical-Engineering-Curriculum-2025.pdf",
+    "code": "ELEC3114",
+    "pages": [
+      6,
+      41
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Electrical-Engineering-Curriculum-2025.pdf",
+    "code": "ELEC3115",
+    "pages": [
+      6,
+      41
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Electrical-Engineering-Curriculum-2025.pdf",
+    "code": "ELEC3117",
+    "pages": [
+      6,
+      41
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Electrical-Engineering-Curriculum-2025.pdf",
+    "code": "ELEC4120",
+    "pages": [
+      6,
+      42
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Electrical-Engineering-Curriculum-2025.pdf",
+    "code": "ELEC4121",
+    "pages": [
+      6,
+      42
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Electrical-Engineering-Curriculum-2025.pdf",
+    "code": "ELEC4122",
+    "pages": [
+      6,
+      42
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Electrical-Engineering-Curriculum-2025.pdf",
+    "code": "ELEC4123",
+    "pages": [
+      6,
+      42
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Electrical-Engineering-Curriculum-2025.pdf",
+    "code": "ELEC4445",
+    "pages": [
+      6,
+      47
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Electrical-Engineering-Curriculum-2025.pdf",
+    "code": "ELEC4611",
+    "pages": [
+      6,
+      43
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Electrical-Engineering-Curriculum-2025.pdf",
+    "code": "ELEC4612",
+    "pages": [
+      6,
+      43
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Electrical-Engineering-Curriculum-2025.pdf",
+    "code": "ELEC4613",
+    "pages": [
+      6,
+      43
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Electrical-Engineering-Curriculum-2025.pdf",
+    "code": "ELEC4614",
+    "pages": [
+      6,
+      43
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Electrical-Engineering-Curriculum-2025.pdf",
+    "code": "ELEC4617",
+    "pages": [
+      6,
+      44
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Electrical-Engineering-Curriculum-2025.pdf",
+    "code": "GENC6004",
+    "pages": [
+      16
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Electrical-Engineering-Curriculum-2025.pdf",
+    "code": "GENC6007",
+    "pages": [
+      14
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Electrical-Engineering-Curriculum-2025.pdf",
+    "code": "GENC7002",
+    "pages": [
+      16
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Electrical-Engineering-Curriculum-2025.pdf",
+    "code": "GENC7003",
+    "pages": [
+      15
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Electrical-Engineering-Curriculum-2025.pdf",
+    "code": "GENL0230",
+    "pages": [
+      15
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Electrical-Engineering-Curriculum-2025.pdf",
+    "code": "GENT0708",
+    "pages": [
+      15
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Electrical-Engineering-Curriculum-2025.pdf",
+    "code": "IEEE802",
+    "pages": [
+      38
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Electrical-Engineering-Curriculum-2025.pdf",
+    "code": "LE209",
+    "pages": [
+      21
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Electrical-Engineering-Curriculum-2025.pdf",
+    "code": "MA211",
+    "pages": [
+      20
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Electrical-Engineering-Curriculum-2025.pdf",
+    "code": "MA216",
+    "pages": [
+      20
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Electrical-Engineering-Curriculum-2025.pdf",
+    "code": "MA218",
+    "pages": [
+      20
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Electrical-Engineering-Curriculum-2025.pdf",
+    "code": "TELE3113",
+    "pages": [
+      6,
+      44
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Electrical-Engineering-Curriculum-2025.pdf",
+    "code": "TELE3117",
+    "pages": [
+      6,
+      44
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Electrical-Engineering-Curriculum-2025.pdf",
+    "code": "TELE3118",
+    "pages": [
+      6,
+      45
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Electrical-Engineering-Curriculum-2025.pdf",
+    "code": "TELE3119",
+    "pages": [
+      6,
+      45
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Electrical-Engineering-Curriculum-2025.pdf",
+    "code": "TELE4120",
+    "pages": [
+      6,
+      45
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Electrical-Engineering-Curriculum-2025.pdf",
+    "code": "TELE4121",
+    "pages": [
+      6,
+      45
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Electrical-Engineering-Curriculum-2025.pdf",
+    "code": "TELE4123",
+    "pages": [
+      6,
+      45
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Electrical-Engineering-Curriculum-2025.pdf",
+    "code": "TELE4642",
+    "pages": [
+      6,
+      46
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Electrical-Engineering-Curriculum-2025.pdf",
+    "code": "TELE4651",
+    "pages": [
+      6,
+      46
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Electrical-Engineering-Curriculum-2025.pdf",
+    "code": "TELE4652",
+    "pages": [
+      6,
+      46
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Electrical-Engineering-Curriculum-2025.pdf",
+    "code": "TELE4653",
+    "pages": [
+      6,
+      47
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Mechanical-Engineering-Curriculum-2023.pdf",
+    "code": "AERO3110",
+    "pages": [
+      5,
+      40
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Mechanical-Engineering-Curriculum-2023.pdf",
+    "code": "AERO3200",
+    "pages": [
+      5,
+      40
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Mechanical-Engineering-Curriculum-2023.pdf",
+    "code": "AERO3410",
+    "pages": [
+      5,
+      41
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Mechanical-Engineering-Curriculum-2023.pdf",
+    "code": "AERO3630",
+    "pages": [
+      5,
+      41
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Mechanical-Engineering-Curriculum-2023.pdf",
+    "code": "AERO3650",
+    "pages": [
+      5,
+      41
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Mechanical-Engineering-Curriculum-2023.pdf",
+    "code": "AERO4110",
+    "pages": [
+      5,
+      41
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Mechanical-Engineering-Curriculum-2023.pdf",
+    "code": "AERO4120",
+    "pages": [
+      5,
+      41
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Mechanical-Engineering-Curriculum-2023.pdf",
+    "code": "AM101",
+    "pages": [
+      26
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Mechanical-Engineering-Curriculum-2023.pdf",
+    "code": "BUSI2015",
+    "pages": [
+      12
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Mechanical-Engineering-Curriculum-2023.pdf",
+    "code": "BUSI2047",
+    "pages": [
+      13
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Mechanical-Engineering-Curriculum-2023.pdf",
+    "code": "GENC6004",
+    "pages": [
+      20
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Mechanical-Engineering-Curriculum-2023.pdf",
+    "code": "GENC6007",
+    "pages": [
+      18
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Mechanical-Engineering-Curriculum-2023.pdf",
+    "code": "GENC7002",
+    "pages": [
+      19
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Mechanical-Engineering-Curriculum-2023.pdf",
+    "code": "GENC7003",
+    "pages": [
+      19
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Mechanical-Engineering-Curriculum-2023.pdf",
+    "code": "GENL0230",
+    "pages": [
+      19
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Mechanical-Engineering-Curriculum-2023.pdf",
+    "code": "GENT0708",
+    "pages": [
+      19
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Mechanical-Engineering-Curriculum-2023.pdf",
+    "code": "LE240",
+    "pages": [
+      28
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Mechanical-Engineering-Curriculum-2023.pdf",
+    "code": "MA211",
+    "pages": [
+      26
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Mechanical-Engineering-Curriculum-2023.pdf",
+    "code": "MA216",
+    "pages": [
+      26
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Mechanical-Engineering-Curriculum-2023.pdf",
+    "code": "MA218",
+    "pages": [
+      26
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Mechanical-Engineering-Curriculum-2023.pdf",
+    "code": "MATS2001",
+    "pages": [
+      4,
+      33
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Mechanical-Engineering-Curriculum-2023.pdf",
+    "code": "ME291",
+    "pages": [
+      27
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Mechanical-Engineering-Curriculum-2023.pdf",
+    "code": "MECH2001",
+    "pages": [
+      5,
+      14
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Mechanical-Engineering-Curriculum-2023.pdf",
+    "code": "MECH2002",
+    "pages": [
+      5,
+      15
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Mechanical-Engineering-Curriculum-2023.pdf",
+    "code": "MECH2003",
+    "pages": [
+      4,
+      18,
+      31
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Mechanical-Engineering-Curriculum-2023.pdf",
+    "code": "MECH2004",
+    "pages": [
+      13
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Mechanical-Engineering-Curriculum-2023.pdf",
+    "code": "MECH2010",
+    "pages": [
+      5,
+      15
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Mechanical-Engineering-Curriculum-2023.pdf",
+    "code": "MECH3110",
+    "pages": [
+      5,
+      36
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Mechanical-Engineering-Curriculum-2023.pdf",
+    "code": "MECH3540",
+    "pages": [
+      5,
+      36
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Mechanical-Engineering-Curriculum-2023.pdf",
+    "code": "MECH3610",
+    "pages": [
+      5,
+      37
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Mechanical-Engineering-Curriculum-2023.pdf",
+    "code": "MECH4100",
+    "pages": [
+      5,
+      37
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Mechanical-Engineering-Curriculum-2023.pdf",
+    "code": "MECH4320",
+    "pages": [
+      5,
+      38
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Mechanical-Engineering-Curriculum-2023.pdf",
+    "code": "MMAN2300",
+    "pages": [
+      5,
+      36
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Mechanical-Engineering-Curriculum-2023.pdf",
+    "code": "MMAN3200",
+    "pages": [
+      5,
+      37
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Mechanical-Engineering-Curriculum-2023.pdf",
+    "code": "MMAN3210",
+    "pages": [
+      5,
+      37
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Mechanical-Engineering-Curriculum-2023.pdf",
+    "code": "MMAN3400",
+    "pages": [
+      5,
+      37
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Mechanical-Engineering-Curriculum-2023.pdf",
+    "code": "MMAN4000",
+    "pages": [
+      5,
+      38
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Mechanical-Engineering-Curriculum-2023.pdf",
+    "code": "MMAN4010",
+    "pages": [
+      5,
+      38
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Mechanical-Engineering-Curriculum-2023.pdf",
+    "code": "MMAN4020",
+    "pages": [
+      5,
+      38
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Mechanical-Engineering-Curriculum-2023.pdf",
+    "code": "MMME3049",
+    "pages": [
+      5,
+      14
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Mechanical-Engineering-Curriculum-2023.pdf",
+    "code": "MMME3054",
+    "pages": [
+      5,
+      18
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Mechanical-Engineering-Curriculum-2023.pdf",
+    "code": "MMME3057",
+    "pages": [
+      5,
+      16
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Mechanical-Engineering-Curriculum-2023.pdf",
+    "code": "MMME3063",
+    "pages": [
+      4,
+      30
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Mechanical-Engineering-Curriculum-2023.pdf",
+    "code": "MMME3068",
+    "pages": [
+      5,
+      16
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Mechanical-Engineering-Curriculum-2023.pdf",
+    "code": "MMME3070",
+    "pages": [
+      4,
+      14
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Mechanical-Engineering-Curriculum-2023.pdf",
+    "code": "MMME3071",
+    "pages": [
+      5,
+      17
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Mechanical-Engineering-Curriculum-2023.pdf",
+    "code": "MMME3082",
+    "pages": [
+      5,
+      35
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Mechanical-Engineering-Curriculum-2023.pdf",
+    "code": "MMME3083",
+    "pages": [
+      4,
+      34
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Mechanical-Engineering-Curriculum-2023.pdf",
+    "code": "MMME3084",
+    "pages": [
+      5,
+      34
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Mechanical-Engineering-Curriculum-2023.pdf",
+    "code": "MMME3085",
+    "pages": [
+      5,
+      16
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Mechanical-Engineering-Curriculum-2023.pdf",
+    "code": "MMME3086",
+    "pages": [
+      4,
+      34
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Mechanical-Engineering-Curriculum-2023.pdf",
+    "code": "MTRN3020",
+    "pages": [
+      5,
+      39
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Mechanical-Engineering-Curriculum-2023.pdf",
+    "code": "MTRN3100",
+    "pages": [
+      5,
+      39
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Mechanical-Engineering-Curriculum-2023.pdf",
+    "code": "MTRN3200",
+    "pages": [
+      5,
+      39
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Mechanical-Engineering-Curriculum-2023.pdf",
+    "code": "MTRN3500",
+    "pages": [
+      5,
+      39
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Mechanical-Engineering-Curriculum-2023.pdf",
+    "code": "MTRN4010",
+    "pages": [
+      5,
+      40
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Mechanical-Engineering-Curriculum-2023.pdf",
+    "code": "MTRN4230",
+    "pages": [
+      5,
+      40
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEP-Mechanical-Engineering-Curriculum-2023.pdf",
+    "code": "SC135",
+    "pages": [
+      27,
+      28
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEPE-Chemical-Engineering-Management-2025.pdf",
+    "code": "AM101",
+    "pages": [
+      19
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEPE-Chemical-Engineering-Management-2025.pdf",
+    "code": "CHE408",
+    "pages": [
+      26
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEPE-Chemical-Engineering-Management-2025.pdf",
+    "code": "MA211",
+    "pages": [
+      19
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEPE-Chemical-Engineering-Management-2025.pdf",
+    "code": "MA216",
+    "pages": [
+      19
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEPE-Chemical-Engineering-Management-2025.pdf",
+    "code": "MA218",
+    "pages": [
+      19
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEPE-Chemical-Engineering-Management-2025.pdf",
+    "code": "TSE382",
+    "pages": [
+      8
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEPE-Chemical-Engineering-Management-2025.pdf",
+    "code": "TU150",
+    "pages": [
+      4
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEPE-Civil-Real-Estate-Development-2023.pdf",
+    "code": "AM101",
+    "pages": [
+      20
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEPE-Civil-Real-Estate-Development-2023.pdf",
+    "code": "MA211",
+    "pages": [
+      20
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEPE-Civil-Real-Estate-Development-2023.pdf",
+    "code": "MA216",
+    "pages": [
+      20
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEPE-Civil-Real-Estate-Development-2023.pdf",
+    "code": "MA218",
+    "pages": [
+      20
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEPE-Civil-Real-Estate-Development-2023.pdf",
+    "code": "TU151",
+    "pages": [
+      5,
+      10
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEPE-Electrical-Data-Engineering-2023.pdf",
+    "code": "AM101",
+    "pages": [
+      21
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEPE-Electrical-Data-Engineering-2023.pdf",
+    "code": "CN262",
+    "pages": [
+      26
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEPE-Electrical-Data-Engineering-2023.pdf",
+    "code": "EI201",
+    "pages": [
+      25
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEPE-Electrical-Data-Engineering-2023.pdf",
+    "code": "LE209",
+    "pages": [
+      22
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEPE-Electrical-Data-Engineering-2023.pdf",
+    "code": "MA211",
+    "pages": [
+      21
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEPE-Electrical-Data-Engineering-2023.pdf",
+    "code": "MA216",
+    "pages": [
+      21
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEPE-Electrical-Data-Engineering-2023.pdf",
+    "code": "MA218",
+    "pages": [
+      21
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEPE-Electrical-Data-Engineering-2023.pdf",
+    "code": "TU150",
+    "pages": [
+      5,
+      11
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEPE-Mechanical-Industrial-Management-Current-Official-Curriculum.pdf",
+    "code": "AM101",
+    "pages": [
+      21
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEPE-Mechanical-Industrial-Management-Current-Official-Curriculum.pdf",
+    "code": "LE209",
+    "pages": [
+      26
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEPE-Mechanical-Industrial-Management-Current-Official-Curriculum.pdf",
+    "code": "LE240",
+    "pages": [
+      26
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEPE-Mechanical-Industrial-Management-Current-Official-Curriculum.pdf",
+    "code": "MA211",
+    "pages": [
+      21
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEPE-Mechanical-Industrial-Management-Current-Official-Curriculum.pdf",
+    "code": "MA216",
+    "pages": [
+      21
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEPE-Mechanical-Industrial-Management-Current-Official-Curriculum.pdf",
+    "code": "MA218",
+    "pages": [
+      21
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEPE-Mechanical-Industrial-Management-Current-Official-Curriculum.pdf",
+    "code": "ME291",
+    "pages": [
+      22,
+      23
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEPE-Mechanical-Industrial-Management-Current-Official-Curriculum.pdf",
+    "code": "ME350",
+    "pages": [
+      24
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEPE-Mechanical-Industrial-Management-Current-Official-Curriculum.pdf",
+    "code": "SC135",
+    "pages": [
+      22,
+      23
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Engineering/TEPE-Mechanical-Industrial-Management-Current-Official-Curriculum.pdf",
+    "code": "TU150",
+    "pages": [
+      6,
+      11
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Fine-Arts/Creative-Industrial-Crafts-Design-Curriculum.pdf",
+    "code": "ANBD2022",
+    "pages": [
+      120
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Fine-Arts/Creative-Industrial-Crafts-Design-Curriculum.pdf",
+    "code": "ASEDAS2022",
+    "pages": [
+      109,
+      110
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Fine-Arts/Creative-Industrial-Crafts-Design-Curriculum.pdf",
+    "code": "IADCE2020",
+    "pages": [
+      111
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Fine-Arts/Creative-Industrial-Crafts-Design-Curriculum.pdf",
+    "code": "SILPA2022",
+    "pages": [
+      123
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Fine-Arts/Creative-Industrial-Crafts-Design-Curriculum.pdf",
+    "code": "SILPA2023",
+    "pages": [
+      123
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Interdisciplinary-Studies/PPE-Lampang-Course-Book-2566.pdf",
+    "code": "IP549",
+    "pages": [
+      50
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Interdisciplinary-Studies/PPE-Lampang-Course-Book-2566.pdf",
+    "code": "SWSD2018",
+    "pages": [
+      71
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Interdisciplinary-Studies/PPE-Tha-Prachan-Full-Curriculum-2566.pdf",
+    "code": "SWSD2018",
+    "pages": [
+      70
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Interdisciplinary-Studies/SI-Lampang-Course-Plan-2023.pdf",
+    "code": "GREATS155",
+    "pages": [
+      156
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Interdisciplinary-Studies/SI-Lampang-Course-Plan-2023.pdf",
+    "code": "ICF220",
+    "pages": [
+      124
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Interdisciplinary-Studies/SI-Lampang-Course-Plan-2023.pdf",
+    "code": "ICICT2020",
+    "pages": [
+      162
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Interdisciplinary-Studies/SI-Lampang-Course-Plan-2023.pdf",
+    "code": "ICTSS2017",
+    "pages": [
+      165
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Interdisciplinary-Studies/SI-Lampang-Course-Plan-2023.pdf",
+    "code": "SWSD2018",
+    "pages": [
+      173
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Interdisciplinary-Studies/SI-Lampang-Course-Plan-2023.pdf",
+    "code": "UK2017",
+    "pages": [
+      149
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Journalism-and-Mass-Communication/BJM-Media-Studies-2566-Full-Curriculum.pdf",
+    "code": "FR070",
+    "pages": [
+      30
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Journalism-and-Mass-Communication/BJM-Media-Studies-2566-Full-Curriculum.pdf",
+    "code": "KO171",
+    "pages": [
+      33
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Liberal-Arts/BA-Area-Studies-2567-Current.pdf",
+    "code": "AS172",
+    "pages": [
+      56,
+      84
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Liberal-Arts/BA-Business-Communication-2021-Current.pdf",
+    "code": "CF301",
+    "pages": [
+      15,
+      39
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Liberal-Arts/BA-Business-Communication-2021-Current.pdf",
+    "code": "CIS103",
+    "pages": [
+      14,
+      35
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Liberal-Arts/BA-Business-Communication-2021-Current.pdf",
+    "code": "FR070",
+    "pages": [
+      36
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Liberal-Arts/BA-Business-Communication-2021-Current.pdf",
+    "code": "TU207",
+    "pages": [
+      16,
+      42
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Liberal-Arts/BA-Business-Communication-SIP-Current.pdf",
+    "code": "BUS208",
+    "pages": [
+      7
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Liberal-Arts/BA-Business-Communication-SIP-Current.pdf",
+    "code": "BUS308",
+    "pages": [
+      7
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Liberal-Arts/BA-Business-Communication-SIP-Current.pdf",
+    "code": "BUS325",
+    "pages": [
+      7
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Liberal-Arts/BA-Business-Communication-SIP-Current.pdf",
+    "code": "BUS410",
+    "pages": [
+      8
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Liberal-Arts/BA-Business-Communication-SIP-Current.pdf",
+    "code": "BUS480",
+    "pages": [
+      9
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Liberal-Arts/BA-Business-Communication-SIP-Current.pdf",
+    "code": "ENT302",
+    "pages": [
+      8
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Liberal-Arts/BA-Business-Communication-SIP-Current.pdf",
+    "code": "FIN412",
+    "pages": [
+      8
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Liberal-Arts/BA-Business-Communication-SIP-Current.pdf",
+    "code": "INF204",
+    "pages": [
+      7
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Liberal-Arts/BA-Business-Communication-SIP-Current.pdf",
+    "code": "MAT121",
+    "pages": [
+      7
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Liberal-Arts/BA-Business-Communication-SIP-Current.pdf",
+    "code": "MKT401",
+    "pages": [
+      8
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Liberal-Arts/BA-Business-Communication-SIP-Current.pdf",
+    "code": "USD400",
+    "pages": [
+      10
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Liberal-Arts/BA-Liberal-Arts-Core-2021-11-Majors.pdf",
+    "code": "AS345",
+    "pages": [
+      279
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Liberal-Arts/BA-Liberal-Arts-Core-2021-11-Majors.pdf",
+    "code": "CH172",
+    "pages": [
+      263,
+      264
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Liberal-Arts/BA-Liberal-Arts-Core-2021-11-Majors.pdf",
+    "code": "GR209",
+    "pages": [
+      234
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Medicine/Applied-Thai-Traditional-Medicine-2566-Current.pdf",
+    "code": "SC128",
+    "pages": [
+      36
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Medicine/Applied-Thai-Traditional-Medicine-2566-Current.pdf",
+    "code": "SFE2018",
+    "pages": [
+      70
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Medicine/Doctor-of-Medicine-English-2568.pdf",
+    "code": "AIDS2020",
+    "pages": [
+      123,
+      124
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Medicine/Doctor-of-Medicine-English-2568.pdf",
+    "code": "AIDS2024",
+    "pages": [
+      124
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Medicine/Doctor-of-Medicine-English-2568.pdf",
+    "code": "UK2559",
+    "pages": [
+      100
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Medicine/Doctor-of-Medicine-English-2568.pdf",
+    "code": "USA2545",
+    "pages": [
+      100
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Medicine/Doctor-of-Medicine-English-2568.pdf",
+    "code": "USA2551",
+    "pages": [
+      101
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Medicine/Doctor-of-Medicine-English-2568.pdf",
+    "code": "USA2554",
+    "pages": [
+      101
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Official-Web-Source-Pages/Economics-International-Curriculum-2023-Full.html",
+    "code": "AM101",
+    "pages": [
+      1
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Official-Web-Source-Pages/Economics-International-Curriculum-2023-Full.html",
+    "code": "EC214",
+    "pages": [
+      1
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Official-Web-Source-Pages/Economics-International-Curriculum-2023-Full.html",
+    "code": "EE300",
+    "pages": [
+      1
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Official-Web-Source-Pages/Economics-International-Curriculum-2023-Full.html",
+    "code": "ER201",
+    "pages": [
+      1
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Official-Web-Source-Pages/Economics-International-Curriculum-2023-Full.html",
+    "code": "MA111",
+    "pages": [
+      1
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Official-Web-Source-Pages/Economics-International-Curriculum-2023-Full.html",
+    "code": "MA218",
+    "pages": [
+      1
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Official-Web-Source-Pages/Economics-International-Curriculum-2023-Full.html",
+    "code": "TU155",
+    "pages": [
+      1
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Official-Web-Source-Pages/Registrar-Science-Digital-Technology-Innovation.html",
+    "code": "MA207",
+    "pages": [
+      1
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Official-Web-Source-Pages/Registrar-Science-Digital-Technology-Innovation.html",
+    "code": "MA218",
+    "pages": [
+      1
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Official-Web-Source-Pages/Registrar-Science-Digital-Technology-Innovation.html",
+    "code": "PB287",
+    "pages": [
+      1
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Official-Web-Source-Pages/Registrar-Science-Digital-Technology-Innovation.html",
+    "code": "PB317",
+    "pages": [
+      1
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Official-Web-Source-Pages/Registrar-Science-Digital-Technology-Innovation.html",
+    "code": "SC217",
+    "pages": [
+      1
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Official-Web-Source-Pages/Registrar-Science-Digital-Technology-Innovation.html",
+    "code": "SI232",
+    "pages": [
+      1
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "SIIT/SIIT-Undergraduate-Catalog-2026.pdf",
+    "code": "ACEES400",
+    "pages": [
+      57
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "SIIT/SIIT-Undergraduate-Catalog-2026.pdf",
+    "code": "ACF2014",
+    "pages": [
+      87
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "SIIT/SIIT-Undergraduate-Catalog-2026.pdf",
+    "code": "BAS494",
+    "pages": [
+      46
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "SIIT/SIIT-Undergraduate-Catalog-2026.pdf",
+    "code": "BAS495",
+    "pages": [
+      46
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "SIIT/SIIT-Undergraduate-Catalog-2026.pdf",
+    "code": "BAS496",
+    "pages": [
+      46
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "SIIT/SIIT-Undergraduate-Catalog-2026.pdf",
+    "code": "CLAWAR2023",
+    "pages": [
+      89
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "SIIT/SIIT-Undergraduate-Catalog-2026.pdf",
+    "code": "COMA2017",
+    "pages": [
+      77
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "SIIT/SIIT-Undergraduate-Catalog-2026.pdf",
+    "code": "EES306",
+    "pages": [
+      56
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "SIIT/SIIT-Undergraduate-Catalog-2026.pdf",
+    "code": "EES307",
+    "pages": [
+      56
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "SIIT/SIIT-Undergraduate-Catalog-2026.pdf",
+    "code": "EES308",
+    "pages": [
+      56
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "SIIT/SIIT-Undergraduate-Catalog-2026.pdf",
+    "code": "GIS2013",
+    "pages": [
+      97
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "SIIT/SIIT-Undergraduate-Catalog-2026.pdf",
+    "code": "GTS401",
+    "pages": [
+      21,
+      60
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "SIIT/SIIT-Undergraduate-Catalog-2026.pdf",
+    "code": "IES397",
+    "pages": [
+      63
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "SIIT/SIIT-Undergraduate-Catalog-2026.pdf",
+    "code": "IIBAS212",
+    "pages": [
+      25
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "SIIT/SIIT-Undergraduate-Catalog-2026.pdf",
+    "code": "ISFR2022",
+    "pages": [
+      81
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "SIIT/SIIT-Undergraduate-Catalog-2026.pdf",
+    "code": "ISO9000",
+    "pages": [
+      42,
+      61
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "SIIT/SIIT-Undergraduate-Catalog-2026.pdf",
+    "code": "MES302",
+    "pages": [
+      64
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "SIIT/SIIT-Undergraduate-Catalog-2026.pdf",
+    "code": "NLP2018",
+    "pages": [
+      93
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "SIIT/SIIT-Undergraduate-Catalog-2026.pdf",
+    "code": "SCS140",
+    "pages": [
+      67
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "SIIT/SIIT-Undergraduate-Catalog-2026.pdf",
+    "code": "TU2018",
+    "pages": [
+      76
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Science-and-Technology/BSc-Actuarial-Science-2566.pdf",
+    "code": "AM101",
+    "pages": [
+      27
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Science-and-Technology/BSc-Actuarial-Science-2566.pdf",
+    "code": "ASC211",
+    "pages": [
+      31
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Science-and-Technology/BSc-Actuarial-Science-2566.pdf",
+    "code": "IUKM2020",
+    "pages": [
+      61
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Science-and-Technology/BSc-Actuarial-Science-2566.pdf",
+    "code": "MA111",
+    "pages": [
+      27
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Science-and-Technology/BSc-Actuarial-Science-2566.pdf",
+    "code": "MA211",
+    "pages": [
+      27
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Science-and-Technology/BSc-Actuarial-Science-2566.pdf",
+    "code": "MA218",
+    "pages": [
+      27
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Science-and-Technology/BSc-Actuarial-Science-2566.pdf",
+    "code": "ST212",
+    "pages": [
+      42
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Science-and-Technology/BSc-Actuarial-Science-2566.pdf",
+    "code": "ST217",
+    "pages": [
+      42
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Science-and-Technology/BSc-Actuarial-Science-2566.pdf",
+    "code": "ST226",
+    "pages": [
+      41
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Science-and-Technology/BSc-Actuarial-Science-2566.pdf",
+    "code": "ST321",
+    "pages": [
+      41
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Science-and-Technology/BSc-Actuarial-Science-2566.pdf",
+    "code": "ST326",
+    "pages": [
+      41
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Science-and-Technology/BSc-Agricultural-Technology-2566-Full-Curriculum.pdf",
+    "code": "AM101",
+    "pages": [
+      44
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Science-and-Technology/BSc-Agricultural-Technology-2566-Full-Curriculum.pdf",
+    "code": "ANRES2018",
+    "pages": [
+      104,
+      113
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Science-and-Technology/BSc-Agricultural-Technology-2566-Full-Curriculum.pdf",
+    "code": "AT207",
+    "pages": [
+      49,
+      79
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Science-and-Technology/BSc-Agricultural-Technology-2566-Full-Curriculum.pdf",
+    "code": "AT208",
+    "pages": [
+      49,
+      79
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Science-and-Technology/BSc-Agricultural-Technology-2566-Full-Curriculum.pdf",
+    "code": "BT281",
+    "pages": [
+      47
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Science-and-Technology/BSc-Agricultural-Technology-2566-Full-Curriculum.pdf",
+    "code": "IAC2019",
+    "pages": [
+      103
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Science-and-Technology/BSc-Agricultural-Technology-2566-Full-Curriculum.pdf",
+    "code": "IWRIS2019",
+    "pages": [
+      103
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Science-and-Technology/BSc-Agricultural-Technology-2566-Full-Curriculum.pdf",
+    "code": "KO171",
+    "pages": [
+      37
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Science-and-Technology/BSc-Agricultural-Technology-2566-Full-Curriculum.pdf",
+    "code": "MA211",
+    "pages": [
+      44
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Science-and-Technology/BSc-Agricultural-Technology-2566-Full-Curriculum.pdf",
+    "code": "MA216",
+    "pages": [
+      44
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Science-and-Technology/BSc-Agricultural-Technology-2566-Full-Curriculum.pdf",
+    "code": "MA218",
+    "pages": [
+      44
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Science-and-Technology/BSc-Agricultural-Technology-2566-Full-Curriculum.pdf",
+    "code": "OBE136",
+    "pages": [
+      4
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Science-and-Technology/BSc-Agricultural-Technology-2566-Full-Curriculum.pdf",
+    "code": "SC111",
+    "pages": [
+      45,
+      46,
+      47
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Science-and-Technology/BSc-Agricultural-Technology-2566-Full-Curriculum.pdf",
+    "code": "SC112",
+    "pages": [
+      45,
+      46,
+      47
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Science-and-Technology/BSc-Agricultural-Technology-2566-Full-Curriculum.pdf",
+    "code": "SC115",
+    "pages": [
+      45,
+      46,
+      47
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Science-and-Technology/BSc-Agricultural-Technology-2566-Full-Curriculum.pdf",
+    "code": "SC123",
+    "pages": [
+      45
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Science-and-Technology/BSc-Agricultural-Technology-2566-Full-Curriculum.pdf",
+    "code": "ST212",
+    "pages": [
+      48
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Science-and-Technology/BSc-Agricultural-Technology-2566-Full-Curriculum.pdf",
+    "code": "TISTR3013",
+    "pages": [
+      106
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Science-and-Technology/BSc-Biotechnology-2566-Faculty.pdf",
+    "code": "BT353",
+    "pages": [
+      25
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Science-and-Technology/BSc-Biotechnology-2566-Faculty.pdf",
+    "code": "BT354",
+    "pages": [
+      25
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Science-and-Technology/BSc-Mathematics-2566.pdf",
+    "code": "MA111",
+    "pages": [
+      21
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Science-and-Technology/BSc-Mathematics-2566.pdf",
+    "code": "MA112",
+    "pages": [
+      21
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Science-and-Technology/BSc-Mathematics-2566.pdf",
+    "code": "MA113",
+    "pages": [
+      21
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Science-and-Technology/BSc-Mathematics-2566.pdf",
+    "code": "MA131",
+    "pages": [
+      21
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Science-and-Technology/BSc-Mathematics-2566.pdf",
+    "code": "MA209",
+    "pages": [
+      21
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Science-and-Technology/BSc-Mathematics-2566.pdf",
+    "code": "MA214",
+    "pages": [
+      21
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Science-and-Technology/BSc-Mathematics-2566.pdf",
+    "code": "MA216",
+    "pages": [
+      21
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Science-and-Technology/BSc-Statistics-2566.pdf",
+    "code": "ASC161",
+    "pages": [
+      55
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Science-and-Technology/BSc-Statistics-2566.pdf",
+    "code": "ASC214",
+    "pages": [
+      55,
+      58,
+      59
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Science-and-Technology/BSc-Statistics-2566.pdf",
+    "code": "CS102",
+    "pages": [
+      43
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Science-and-Technology/BSc-Statistics-2566.pdf",
+    "code": "CS254",
+    "pages": [
+      44
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Science-and-Technology/BSc-Statistics-2566.pdf",
+    "code": "ICIEA2020",
+    "pages": [
+      92
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Science-and-Technology/BSc-Statistics-2566.pdf",
+    "code": "MA111",
+    "pages": [
+      42,
+      65,
+      66
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Science-and-Technology/BSc-Statistics-2566.pdf",
+    "code": "MA112",
+    "pages": [
+      43,
+      65
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Science-and-Technology/BSc-Statistics-2566.pdf",
+    "code": "MA113",
+    "pages": [
+      42
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Science-and-Technology/BSc-Statistics-2566.pdf",
+    "code": "MA209",
+    "pages": [
+      43
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Science-and-Technology/BSc-Statistics-2566.pdf",
+    "code": "MA211",
+    "pages": [
+      42,
+      65,
+      66
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Science-and-Technology/BSc-Statistics-2566.pdf",
+    "code": "MA213",
+    "pages": [
+      43,
+      48,
+      64
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Science-and-Technology/BSc-Statistics-2566.pdf",
+    "code": "MA218",
+    "pages": [
+      42
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Science-and-Technology/BSc-Statistics-2566.pdf",
+    "code": "MA219",
+    "pages": [
+      43
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Science-and-Technology/BSc-Statistics-2566.pdf",
+    "code": "MA332",
+    "pages": [
+      58
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Science-and-Technology/BSc-Statistics-2566.pdf",
+    "code": "TICC2022",
+    "pages": [
+      87
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Thammasat-Business-School/BAcc-International-Accounting-2023.pdf",
+    "code": "EC212",
+    "pages": [
+      5
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Thammasat-Business-School/BAcc-International-Accounting-2023.pdf",
+    "code": "LA336",
+    "pages": [
+      5
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  },
+  {
+    "document": "Thammasat-Business-School/BBA-International-2566.pdf",
+    "code": "BA291",
+    "pages": [
+      21,
+      27
+    ],
+    "status": "unreviewed source mention; may be a prerequisite, other-major course, exclusion or omitted course"
+  }
+]

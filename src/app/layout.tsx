@@ -9,13 +9,10 @@ const themeInitScript = `(() => {
     const theme = saved === "light" || saved === "dark"
       ? saved
       : matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-    const liquidGlass = localStorage.getItem("tu-class-check-liquid-glass") === "on";
     document.documentElement.dataset.theme = theme;
-    document.documentElement.dataset.liquidGlass = theme === "light" && liquidGlass ? "on" : "off";
     document.documentElement.style.colorScheme = theme;
   } catch {
     document.documentElement.dataset.theme = "light";
-    document.documentElement.dataset.liquidGlass = "off";
   }
 })();`;
 
@@ -65,6 +62,7 @@ export default async function RootLayout({
   return (
     <html data-scroll-behavior="smooth" lang="th" suppressHydrationWarning>
       <head>
+        <link as="font" crossOrigin="anonymous" href="/fonts/TUFont.woff2" rel="preload" type="font/woff2" />
         <script
           dangerouslySetInnerHTML={{ __html: themeInitScript }}
           nonce={nonce}

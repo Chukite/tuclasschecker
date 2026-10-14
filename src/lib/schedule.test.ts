@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseExams } from "./schedule";
+import { findConflicts, parseExams, parseMeetings } from "./schedule";
 import type { Course } from "./types";
 
 function course(testTime: string): Course {
@@ -33,5 +33,18 @@ describe("parseExams", () => {
       { date: "23/09/69", timeLabel: "13:00–16:00", room: "N/A" },
       { date: "27/11/69", timeLabel: "09:00–12:00", room: "N/A" },
     ]);
+  });
+});
+
+describe("meeting lines without rooms", () => {
+  it("keeps the following meeting when the previous line has no room", () => {
+    const meetings = parseMeetings({ ...course(""), studyTime: "MON 09:00-10:00\r\nTUE 11:00-12:00 SC101" });
+    expect(meetings.map(({ day, room }) => ({ day, room }))).toEqual([{ day: 0, room: "N/A" }, { day: 1, room: "SC101" }]);
+  });
+
+  it("detects a clash on the following line even when both rooms are unknown", () => {
+    const first = { ...course(""), studyTime: "MON 09:00-10:00\nTUE 11:00-12:00" };
+    const second = { ...course(""), id: "second", code: "TU100", studyTime: "TUE 11:30-12:30" };
+    expect(findConflicts([first, second])).toEqual([expect.objectContaining({ kind: "class", first: "TU122", second: "TU100" })]);
   });
 });

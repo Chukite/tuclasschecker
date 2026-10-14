@@ -1,6 +1,6 @@
 import { findConflicts } from "./schedule";
-import type { SeedCourseReference } from "./schedule-seed";
-import type { Course, PlannedCourse, ScheduleConflict } from "./types";
+import type { SeedCourseReference, SeedExemptedCourseReference } from "./schedule-seed";
+import type { Course, ExemptedCourse, PlannedCourse, ScheduleConflict } from "./types";
 
 const DEFAULT_RESOLUTION_CONCURRENCY = 4;
 const MAX_RESOLUTION_CONCURRENCY = 8;
@@ -26,15 +26,28 @@ export type MissingSeedCourse = {
   reason: "not-found" | "lookup-failed";
 };
 
+export type MissingSeedExemptedCourse = {
+  reference: SeedExemptedCourseReference;
+  reason: "not-found" | "lookup-failed";
+};
+
 export type ResolvedSeedCourse = {
   reference: SeedCourseReference;
   course: PlannedCourse;
   usedSectionFallback: boolean;
 };
 
+export type ResolvedSeedExemptedCourse = {
+  reference: SeedExemptedCourseReference;
+  course: ExemptedCourse;
+  usedSectionFallback: boolean;
+};
+
 export type SeedResolutionResult = {
   resolved: ResolvedSeedCourse[];
   missing: MissingSeedCourse[];
+  resolvedExempted?: ResolvedSeedExemptedCourse[];
+  missingExempted?: MissingSeedExemptedCourse[];
 };
 
 export type ImportMode = "merge" | "replace";
@@ -78,16 +91,23 @@ export type SharedPlanConflict = PlanConflict & {
 
 export type ScheduleImportPreview = {
   importedCourses: PlannedCourse[];
+  importedExemptedCourses: ExemptedCourse[];
   additions: PlannedCourse[];
+  exemptedAdditions: ExemptedCourse[];
+  exemptedDuplicates: ExemptedCourse[];
+  coursesMovedToExempted: PlannedCourse[];
   replacements: ImportReplacement[];
   duplicates: PlannedCourse[];
   missing: MissingSeedCourse[];
+  missingExempted: MissingSeedExemptedCourse[];
   metadataChanges: ImportMetadataChange[];
   existingConflicts: PlanConflict[];
   sharedPlanConflicts: SharedPlanConflict[];
   introducedMergeConflicts: PlanConflict[];
   mergeResult: PlannedCourse[];
+  mergeExemptedResult: ExemptedCourse[];
   replaceResult: PlannedCourse[];
+  replaceExemptedResult: ExemptedCourse[];
 };
 
 const METADATA_FIELDS: Array<Exclude<MetadataField, "reference">> = [
@@ -122,6 +142,7 @@ function requireNotAborted(signal?: AbortSignal) {
 export async function resolveSeedCourseReferences(
   references: SeedCourseReference[],
   options: {
+    exemptedReferences?: SeedExemptedCourseReference[];
     fetcher?: CourseFetcher;
     concurrency?: number;
     signal?: AbortSignal;
@@ -133,8 +154,9 @@ export async function resolveSeedCourseReferences(
     MAX_RESOLUTION_CONCURRENCY,
     Math.trunc(options.concurrency ?? DEFAULT_RESOLUTION_CONCURRENCY),
   ));
+  const exemptedReferences = options.exemptedReferences ?? [];
   const uniqueLookups = Array.from(new Map(
-    references.map((reference) => [lookupKey(reference), reference]),
+    [...references, ...exemptedReferences].map((reference) => [lookupKey(reference), reference]),
   ).values());
   const loaded = new Map<string, { courses: Course[]; failed: boolean }>();
   let nextIndex = 0;
@@ -187,7 +209,9 @@ export async function resolveSeedCourseReferences(
   requireNotAborted(options.signal);
 
   const missing: MissingSeedCourse[] = [];
+  const missingExempted: MissingSeedExemptedCourse[] = [];
   const resolvedByPlanCourse = new Map<string, ResolvedSeedCourse>();
+  const resolvedByExemptedCourse = new Map<string, ResolvedSeedExemptedCourse>();
   for (const reference of references) {
     const result = loaded.get(lookupKey(reference));
     const byId = result?.courses.find((course) => course.id === reference.id);
@@ -207,7 +231,30 @@ export async function resolveSeedCourseReferences(
     resolvedByPlanCourse.set(planCourseKey(resolved.course), resolved);
   }
 
-  return { resolved: Array.from(resolvedByPlanCourse.values()), missing };
+  for (const reference of exemptedReferences) {
+    const result = loaded.get(lookupKey(reference));
+    const byId = result?.courses.find((course) => course.id === reference.id);
+    const course = byId ?? result?.courses.find((candidate) => candidate.section === reference.section);
+    if (!course) {
+      missingExempted.push({ reference, reason: result?.failed ? "lookup-failed" : "not-found" });
+      continue;
+    }
+
+    resolvedByExemptedCourse.set(reference.code, {
+      reference,
+      course,
+      usedSectionFallback: !byId,
+    });
+  }
+
+  return {
+    resolved: Array.from(resolvedByPlanCourse.values()),
+    missing,
+    ...(exemptedReferences.length > 0 ? {
+      resolvedExempted: Array.from(resolvedByExemptedCourse.values()),
+      missingExempted,
+    } : {}),
+  };
 }
 
 function metadataDifferences(
@@ -282,8 +329,10 @@ function conflictKey(conflict: PlanConflict) {
 export function createScheduleImportPreview(
   currentCourses: PlannedCourse[],
   resolution: SeedResolutionResult,
+  currentExemptedCourses: ExemptedCourse[] = [],
 ): ScheduleImportPreview {
   const importedCourses = resolution.resolved.map(({ course }) => course);
+  const importedExemptedCourses = resolution.resolvedExempted?.map(({ course }) => course) ?? [];
   const additions: PlannedCourse[] = [];
   const replacements: ImportReplacement[] = [];
   const duplicates: PlannedCourse[] = [];
@@ -313,8 +362,19 @@ export function createScheduleImportPreview(
     if (differences.length > 0) metadataChanges.push({ current, incoming, differences });
   }
 
-  const mergeResult = applyScheduleImport(currentCourses, importedCourses, "merge");
+  const importedCourseCodes = new Set(importedCourses.map((course) => course.code));
+  const importedExemptedCodes = new Set(importedExemptedCourses.map((course) => course.code));
+  const coursesMovedToExempted = currentCourses.filter((course) => importedExemptedCodes.has(course.code));
+  const mergeResult = applyScheduleImport(currentCourses, importedCourses, "merge")
+    .filter((course) => !importedExemptedCodes.has(course.code));
   const replaceResult = applyScheduleImport(currentCourses, importedCourses, "replace");
+  const currentExemptedByCode = new Map(currentExemptedCourses.map((course) => [course.code, course]));
+  const exemptedAdditions = importedExemptedCourses.filter((course) => !currentExemptedByCode.has(course.code));
+  const exemptedDuplicates = importedExemptedCourses.filter((course) => currentExemptedByCode.has(course.code));
+  const mergeExemptedResult = [
+    ...currentExemptedCourses.filter((course) => !importedCourseCodes.has(course.code) && !importedExemptedCodes.has(course.code)),
+    ...importedExemptedCourses,
+  ];
   const existingConflicts = findPlanConflicts(currentCourses);
   const existingConflictKeys = new Set(existingConflicts.map(conflictKey));
   const sharedPlanConflicts = findPlanConflicts(importedCourses).map((conflict) => ({
@@ -326,15 +386,22 @@ export function createScheduleImportPreview(
 
   return {
     importedCourses,
+    importedExemptedCourses,
     additions,
+    exemptedAdditions,
+    exemptedDuplicates,
+    coursesMovedToExempted,
     replacements,
     duplicates,
     missing: resolution.missing,
+    missingExempted: resolution.missingExempted ?? [],
     metadataChanges,
     existingConflicts,
     sharedPlanConflicts,
     introducedMergeConflicts,
     mergeResult,
+    mergeExemptedResult,
     replaceResult,
+    replaceExemptedResult: importedExemptedCourses,
   };
 }

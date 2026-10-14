@@ -1,0 +1,334 @@
+{
+  "verifiedAt": "2026-10-12",
+  "workspace": "E:/Chukite/tuclasschecker",
+  "scope": "Current regression and audit-reproduction snapshot; no whole-program eligibility or graduation certification.",
+  "coverage": {
+    "programs": 163,
+    "faculties": 26,
+    "effectiveCourseRowsIncludingPathways": 40080,
+    "programsWithFieldReviews": 163,
+    "fullyVerifiedPrograms": 0,
+    "rawSourceDocuments": 118,
+    "rawCourseRows": 12887,
+    "sourceFiles": 428,
+    "sourceCodeCandidatesNotInCatalog": 450
+  },
+  "checks": [
+    {
+      "name": "Relevant app tests",
+      "command": "node node_modules/vitest/vitest.mjs run src/lib/curriculum.test.ts src/lib/curriculum.focus.test.ts src/lib/curriculum.assignments.test.ts src/lib/curriculum.source-review.test.ts src/components/CurriculumChecklist.test.tsx src/components/GraduationProgress.test.tsx src/components/StudyReportPage.test.tsx src/components/StudyPlanGaps.test.tsx --maxWorkers=1",
+      "exitCode": 0,
+      "filesPassed": 8,
+      "testsPassed": 401,
+      "notes": [
+        "Includes rendering all163 entries,128 English-led and103 Thai title corrections, source-specific GE/minor/free exclusions,74 restored SIIT free offerings, preparation/outside-course restrictions and DBTM2566 approval evidence.",
+        "Updated Fine Arts appendix expectations and the Vite PNG metadata mock. One parallel run had a focus-event timing failure; isolated StudyReportPage and the full serial401-test run pass. Production authentication behavior was not changed."
+      ]
+    },
+    {
+      "name": "PDF extraction regression tests",
+      "command": "python -X utf8 -m unittest discover -s scripts -p test_curriculum_course_extraction.py",
+      "exitCode": 0,
+      "testsPassed": 48
+    },
+    {
+      "name": "Python syntax",
+      "command": "ast.parse of every scripts/*.py file",
+      "exitCode": 0,
+      "scriptsPassed": 55
+    },
+    {
+      "name": "Relevant ESLint",
+      "command": "node node_modules/eslint/bin/eslint.js src/lib/curriculum.ts src/lib/curriculum-course-type-mappings.ts src/lib/curriculum.test.ts src/lib/curriculum.source-review.test.ts src/components/GraduationProgress.tsx src/components/GraduationProgress.test.tsx src/components/StudyReportPage.test.tsx scripts/audit-curriculum.mjs scripts/generate-curriculum-catalog.mjs",
+      "exitCode": 0,
+      "errors": 0,
+      "warnings": 2,
+      "notes": [
+        "Existing unused typeCodes and typeCodeRange helpers in curriculum.ts."
+      ]
+    },
+    {
+      "name": "Whole-project TypeScript",
+      "command": "node node_modules/typescript/bin/tsc --noEmit --incremental false",
+      "exitCode": 2,
+      "errors": [
+        {
+          "file": "src/components/AcknowledgementModal.tsx",
+          "line": 60,
+          "column": 36,
+          "code": "TS18047",
+          "message": "'dialog' is possibly 'null'."
+        }
+      ],
+      "notes": [
+        "Current error is in AcknowledgementModal.tsx outside the curriculum audit changes. Earlier realtime-session/AuthMenu errors are absent from the current checkout."
+      ]
+    },
+    {
+      "name": "Catalog regeneration",
+      "command": "node scripts/generate-curriculum-catalog.mjs \"E:/Chukite/TU Faculty/TU-Faculty-Major-Inventory.csv\" node_modules/.cache/curriculum-audit/catalog-regenerated.json",
+      "exitCode": 0,
+      "notes": [
+        "Generated catalog equals the canonical catalog; all163 saved program ids are preserved."
+      ],
+      "identical": true,
+      "programs": 163,
+      "idsPreserved": true
+    },
+    {
+      "name": "Reviewed course regeneration",
+      "command": "python -X utf8 scripts/generate-curriculum-courses.py \"E:/Chukite/TU Faculty\" --reviewed-only",
+      "exitCode": 0,
+      "sourceDocuments": 118,
+      "sourceRows": 12887
+    },
+    {
+      "name": "Reviewed requirement regeneration",
+      "command": "python -X utf8 scripts/generate-reviewed-curriculum-requirements.py",
+      "exitCode": 0,
+      "programOverrides": 161
+    },
+    {
+      "verifiedAt": "2026-10-12",
+      "exitCode": 0,
+      "files": [
+        {
+          "file": "src/data/curriculum-courses.json",
+          "exitCode": 0,
+          "beforeSha256": "56acf4842c694482b7e33f0ef35dd1a5a32e5983782eea96721dc923063af771",
+          "afterSha256": "56acf4842c694482b7e33f0ef35dd1a5a32e5983782eea96721dc923063af771",
+          "identical": true
+        },
+        {
+          "file": "src/data/curriculum-reviewed-requirements.json",
+          "exitCode": 0,
+          "beforeSha256": "30684372ff789ae5707eb8013d1450c7cf0b2b0c32d1ab6c1b67f213d95b5215",
+          "afterSha256": "30684372ff789ae5707eb8013d1450c7cf0b2b0c32d1ab6c1b67f213d95b5215",
+          "identical": true
+        },
+        {
+          "file": "src/data/general-education-courses.json",
+          "exitCode": 0,
+          "beforeSha256": "0a65e315747b3d5ff84f7f937692bfc6c949329f5c1758d6b2116b52d1302dc9",
+          "afterSha256": "0a65e315747b3d5ff84f7f937692bfc6c949329f5c1758d6b2116b52d1302dc9",
+          "identical": true
+        }
+      ],
+      "catalog": {
+        "exitCode": 0,
+        "identical": true,
+        "programs": 163,
+        "idsPreserved": true
+      },
+      "name": "Regeneration idempotence (current snapshot)",
+      "notes": [
+        "Course, requirement and general-education regeneration each produces an identical SHA-256. This is reproducibility, not source correctness certification."
+      ]
+    },
+    {
+      "name": "Audit export",
+      "command": "node scripts/audit-curriculum.mjs \"E:/Chukite/TU Faculty\"",
+      "exitCode": 0,
+      "notes": [
+        "All163 program records and40,080 effective course rows reconcile, including pathways.",
+        "All physical sources are available; source hashes and exact field evidence are recorded in source-ledger.json.",
+        "No remaining displayed-title text-mismatch flags. This does not prove every source row, pool, cohort rule or graduation condition."
+      ]
+    },
+    {
+      "name": "Official Accounting PDF source check",
+      "url": "https://bba.tbs.tu.ac.th/bbabackend/upload/curriculum/481f2b1e82edf6c914905ec259836610.pdf",
+      "downloadMatchesLocalSource": true,
+      "sha256": "4ff2d1865cf7ecbc8b3d473686c818f1860443c81cb4587b8c88014ca20cefa7",
+      "verifiedAt": "2026-10-08",
+      "notes": [
+        "Historical direct-download comparison; this network download was not repeated during the2026-10-12 continuation."
+      ]
+    },
+    {
+      "name": "Approved SIIT2566 source review",
+      "exitCode": 0,
+      "approvedCurricula": 8,
+      "inventoryEntriesWithConfirmedYear": 11,
+      "restoredNamedFreeCourseRows": 74,
+      "evidence": "scripts/curriculum-siit-reviewed-structures.json",
+      "notes": [
+        "All eight covers and university approvals25April2566p3 rendered; structures, named free tables and preparation/outside-course clauses reviewed. Main approved totals corroborate the2026 catalog. Historical2561 free exclusions are not applied to2566.",
+        "Official entry2025 EL105 notice and Council of Engineers ME self-declaration corroborate current GE/free6; neither resolves approved ME/IE source contradictions or supplies all earlier-cohort views."
+      ]
+    },
+    {
+      "name": "DBTM2566 version and Registrar corroboration",
+      "exitCode": 0,
+      "checkedAt": "2026-10-12",
+      "curriculumYear": "2566",
+      "programIds": [
+        "architecture-a6670f399eed",
+        "architecture-7c50f6143a2f"
+      ],
+      "matchedDbtCourseCodes": 26,
+      "creditDifferences": 0,
+      "evidenceDocuments": [
+        "Audit-University-Council-2026-10-12/Council-5-2566-Report.pdf",
+        "Official-Registrar-Supplements/Architecture-Faculty-Index-2026-10-12.html",
+        "Official-Registrar-Supplements/DBTM-2566-10021415-2026-10-12.html"
+      ],
+      "notes": [
+        "Council5/2566pp1,23–24 explicitly approves the revised2566 bachelor degree. Exact Registrar10021415 and faculty index confirm2566/120credits;26 DBT codes and credits equal the own outline. This resolves two version flags without importing master or later-entry rules."
+      ]
+    },
+    {
+      "name": "PDF Thai/English title-line and structural title-cell screening",
+      "command": "python -X utf8 scripts/audit-curriculum-title-lines.py --source-root \"E:/Chukite/TU Faculty\"",
+      "exitCode": 0,
+      "pdfDocuments": 108,
+      "coursesConsidered": 9845,
+      "coursesWithMatchingCodeLine": 7667,
+      "thaiCoursesConsidered": 8571,
+      "thaiCoursesWithMatchingCodeLine": 6781,
+      "candidateCount": 34,
+      "unreviewedCandidateCount": 0,
+      "rawRowsScreenedForTitleCellAnomalies": 12887,
+      "titleCellAnomalyCount": 0,
+      "notes": [
+        "143 English-led decisions:128 corrections and15 non-title cells.122 separate Thai decisions:103 corrections and19 non-title cells. Three additional Thai credit-tuple cleanups give234 correction entries covering215 distinct source rows. All34 remaining detectable neighboring-cell/note candidates are reviewed. Actual source provenance is used; HTML rows are excluded from PDF comparison. Unmatched rows and other title errors are not certified."
+      ]
+    },
+    {
+      "name": "Independent PDF credit-row screening",
+      "command": "python -X utf8 scripts/audit-curriculum-pdf-rows.py \"E:/Chukite/TU Faculty\" --output docs/curriculum-audit",
+      "exitCode": 0,
+      "pdfPagesScreened": 8809,
+      "screenedRawRows": 8422,
+      "creditDifferenceCandidates": 0,
+      "omissionCandidates": 80,
+      "reviewedOmissionCandidateCount": 80,
+      "openReviewedOmissionCandidateCount": 8,
+      "unreviewedOmissionCandidateCount": 0,
+      "notes": [
+        "80 remaining omission leads have contextual decisions;8 remain open:BAS494/BAS495/BAS496,IES397,CM389,PB229,PB387,IP549.74 restored SIIT named free offerings are absent from the current omission list, and6 further SIIT roles are resolved using the approved curricula. Zero pending leads and zero detected credit differences do not certify eligibility. The74 supplemental rows use their actual approved PDF/table/page provenance; they are not added to the own-source credit-screen count. Decisions are tied to source SHA."
+      ]
+    },
+    {
+      "name": "Current official GSSE PDF download comparison",
+      "exitCode": 0,
+      "checkedAt": "2026-10-12",
+      "url": "https://sgs.tu.ac.th/wp-content/uploads/2023/10/GSSE-curriculum-2023.pdf",
+      "localSource": "E:\\Chukite\\TU Faculty\\School-of-Global-Studies\\BA-Global-Studies-Social-Entrepreneurship-2023.pdf",
+      "localSha256": "6c2b39592194774aeb3f89ecf845ac0c4f2d6bfd12ce0db5d9d3e638827f67e0",
+      "downloadSha256": "6c2b39592194774aeb3f89ecf845ac0c4f2d6bfd12ce0db5d9d3e638827f67e0",
+      "identical": true,
+      "downloadBytes": 506282,
+      "notes": [
+        "The official curriculum page still links the identical saved2023 PDF; booklet/Registrar conflicts remain open."
+      ]
+    }
+  ],
+  "notRun": [
+    "production build",
+    "deployment"
+  ],
+  "unresolvedProgramFlags": {
+    "curriculum-version-unconfirmed": 3,
+    "no-course-list": 1,
+    "no-explicit-credit-structure": 1,
+    "missing-course-credits": 2
+  },
+  "remainingRowFlags": {
+    "category:fixed-compulsory-list-reviewed; other-pools-unconfirmed": 39962,
+    "credits:absent-in-app": 120,
+    "category:not-field-reviewed": 118
+  },
+  "openSourceDocuments": [
+    {
+      "programId": "liberal-arts-be9b069c22f1",
+      "needed": "Approved complete125/146-credit BC single/dual curriculum, course credits and partner-transfer rules; current brochure lists sample courses."
+    },
+    {
+      "programId": "business-b3f8d2dc3445",
+      "needed": "Approved full BBM international new2569 curriculum with course codes, individual credits, language and competency rules; website gives credit blocks only and Registrar10023370 has no course table."
+    },
+    {
+      "programId": "science-9c9a707faab9",
+      "needed": "Approved Biotechnology2566 correction resolving134/138 graduation totals and BT491 credit wording."
+    },
+    {
+      "programId": "medicine-d0fab11369a9",
+      "needed": "Faculty confirmation of TA420/430/440 contact-hour structure: table(1-12-2) versus definitions/study plan(0-10-5), all at5 credits."
+    },
+    {
+      "programId": "global-studies-995257f431b9",
+      "needed": "Approved GSSE2566 amendment/full curriculum resolving126/129 totals, GS4123/6credits, GS101 compulsory status and missing GS352/GS550/GS551 credits/eligibility."
+    },
+    {
+      "programIds": [
+        "liberal-arts-6b72ecfbffe7",
+        "liberal-arts-4c617d4ab779",
+        "liberal-arts-421ed5f7b08c",
+        "liberal-arts-831f11f1ecac"
+      ],
+      "needed": "Faculty clarification of EB391/EB490 bilingual titles, reversed between the own2566 full PDF and Registrar, plus approved amendment adding EB396/CB396/JB396/KB396."
+    },
+    {
+      "programIds": [
+        "interdisciplinary-eb94e0a2890c",
+        "interdisciplinary-6ed82dbadbb2"
+      ],
+      "needed": "ThaiPPE2566 campus-specific GE code/category and free-elective applicability clarification; full curriculum/manual/current form use different wording."
+    },
+    {
+      "programId": "fine-arts-dcd7ee987ff5",
+      "needed": "DA120 is required in the named Dance minor but is GE100 in the appendix, which generally bars GE100 in minors. The app follows the specific named requirement only there; general/free bans remain. Approved faculty clarification is still needed."
+    },
+    {
+      "programIds": [
+        "public-health-4357bb635fb4",
+        "public-health-9ee435e88909"
+      ],
+      "needed": "PB228 named table and Registrar:One Health3; own definition:Community Health2. PB229/PB387 description-only applicability is also unresolved."
+    },
+    {
+      "sourceDocument": "Interdisciplinary-Studies/PPE-Lampang-Course-Book-2566.pdf",
+      "needed": "IP549 definition is absent from its own named current option table; approved applicability remains open."
+    },
+    {
+      "sourceDocument": "Science-and-Technology/BSc-Chemistry-2566.pdf",
+      "needed": "CM389 definition is absent from the own34-course chemistry option table; named elective applicability remains unconfirmed."
+    },
+    {
+      "sourceDocument": "SIIT/SIIT-Undergraduate-Catalog-2026.pdf",
+      "needed": "Eight approved2566 curricula now confirm all eight SIIT structures and11 inventory entries;74 named free offerings restored. Remaining: approved current/cohort additions for BAS494/BAS495/BAS496; IES397 outside-IE definition versus retained-free appendix; ME free6 heading/structure versus9 prose; IE appendix GTS451/4523 versus main6. Earlier-cohort GE views, content equivalence and conditional graduation rules still need confirmation."
+    },
+    {
+      "sourceDocument": "Liberal-Arts/BA-Liberal-Arts-Core-2021-11-Majors.pdf",
+      "needed": "Korean minor addition dated22April2568 needs entrant/cohort confirmation. All complete selected-minor structures, prerequisites/placement and faculty-count approvals still need review."
+    }
+  ],
+  "researchRechecks": [
+    {
+      "checkedAt": "2026-10-12",
+      "url": "https://bbm.tbs.tu.ac.th/curriculum",
+      "scope": "Three current structure/course-title images downloaded and visually reviewed: blocks and names, without codes/individual credits. An additional image returned403. No approved full list was obtained."
+    },
+    {
+      "checkedAt": "2026-10-12",
+      "url": "https://sgs.tu.ac.th/ba-program/ba-curriculum/",
+      "scope": "Followed the updated-guide link; its PDF SHA equals the saved2023 primary source. Its conflicts remain unresolved."
+    },
+    {
+      "checkedAt": "2026-10-12",
+      "url": "https://sites.google.com/view/curriculum-siit/list-of-curriculum/2023-bachelor",
+      "scope": "Followed the official SIIT website curriculum-register link. Eight complete approved2566 curricula downloaded, SHA-registered and rendered;74 named free rows restored. BAS494/495/496 are absent from approvedBA; IES397 and ME/IE appendix contradictions remain open."
+    },
+    {
+      "checkedAt": "2026-10-12",
+      "url": "https://arts.tu.ac.th/sip",
+      "scope": "Current hub links a31-page132-credit/four-major BC brochure. PDFpp7,16 corroborate EB391 Project/EB490 Research; p9 itself mislabels EB490/EB491. No approved erratum,396 amendment or full125/146-credit prospective dual curriculum obtained."
+    },
+    {
+      "checkedAt": "2026-10-12",
+      "url": "https://docs.council.tu.ac.th/view.php?m=41&page=8&t=report",
+      "scope": "Council5/2566 approves DBTM and eight SIIT revised2566 curricula. DBTM exact Registrar course/code/credit comparison resolves the two DBTM version flags."
+    }
+  ]
+}

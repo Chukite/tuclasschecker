@@ -1,4 +1,5 @@
-import { createHash, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
+import { rateLimitIdentifier, trustedClientAddress } from "./api-rate-limit";
 import { FEEDBACK_CATEGORIES, sanitizePlainText, type FeedbackSubmission } from "./content-types";
 
 export class FeedbackValidationError extends Error {}
@@ -45,11 +46,7 @@ export function validateFeedbackSubmission(input: unknown, now = Date.now()): Fe
 }
 
 export function feedbackIdentifier(request: Request) {
-  const forwarded = request.headers.get("cf-connecting-ip")
-    || request.headers.get("x-forwarded-for")?.split(",", 1)[0]?.trim()
-    || "unknown";
-  const salt = process.env.FEEDBACK_RATE_LIMIT_SECRET || process.env.APPWRITE_PROJECT_ID || "local-development";
-  return createHash("sha256").update(`${salt}:${forwarded.slice(0, 128)}`).digest("hex");
+  return rateLimitIdentifier(trustedClientAddress(request));
 }
 
 export function discordFeedbackPayload(submission: FeedbackSubmission, timestamp = new Date()) {

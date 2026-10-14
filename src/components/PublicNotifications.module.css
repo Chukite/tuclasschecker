@@ -14,9 +14,12 @@
   background: var(--surface);
 }
 
+@media (hover: hover) and (pointer: fine) {
+
 .centerTrigger:hover {
   border-color: #aeb5b1;
   background: var(--soft);
+}
 }
 
 .centerTrigger b {
@@ -481,63 +484,4 @@
 :global(html[data-theme="dark"]) .notificationDialog.critical header small,
 :global(html[data-theme="dark"]) .notificationDialog.critical header strong {
   color: #ffabc0;
-}
-
-:global(html[data-liquid-glass="on"]) .centerTrigger,
-:global(html[data-liquid-glass="on"]) .centerPanel,
-:global(html[data-liquid-glass="on"]) .notificationDialog {
-  border-color: var(--glass-border);
-  background: var(--glass-panel-background);
-  box-shadow: var(--glass-shadow);
-  outline: 1px solid color-mix(in srgb, var(--glass-border) 62%, transparent);
-  outline-offset: -3px;
-}
-
-:global(html[data-liquid-glass="on"]) .notificationDialog {
-  background: var(--glass-dialog-background);
-}
-
-:global(html[data-liquid-glass="on"]) .notificationOverlay {
-  background: var(--glass-modal-overlay);
-  backdrop-filter: none;
-}
-
-:global(html[data-liquid-glass="on"]) .centerPanel,
-:global(html[data-liquid-glass="on"]) .notificationDialog {
-  backdrop-filter: blur(18px) saturate(155%) contrast(103%);
-}
-
-:global(html[data-liquid-glass="on"]) .centerPanel header,
-:global(html[data-liquid-glass="on"]) .notificationDialog header {
-  background: var(--glass-dialog-control-background);
-}
-
-:global(html[data-liquid-glass="on"]) .centerItem {
-  border-color: color-mix(in srgb, var(--glass-border) 55%, var(--line));
-  background: color-mix(in srgb, var(--glass-control) 54%, transparent);
-}
-
-:global(html[data-liquid-glass="on"]) .notificationDialog.success header {
-  background: var(--glass-success-background);
-}
-
-:global(html[data-liquid-glass="on"]) .notificationDialog.warning header {
-  background: var(--glass-warm-background);
-}
-
-:global(html[data-liquid-glass="on"]) .notificationDialog.critical header {
-  background: var(--glass-danger-background);
-}
-
-:global(html[data-liquid-glass="on"]) .notificationDialog header>button,
-:global(html[data-liquid-glass="on"]) .centerPanel header button,
-:global(html[data-liquid-glass="on"]) .centerIcon {
-  border: 1px solid color-mix(in srgb, var(--glass-border) 70%, var(--line));
-  background: var(--glass-control-background);
-  box-shadow: inset 0 1px 0 var(--glass-highlight), 0 7px 18px rgba(60, 79, 99, .08);
-}
-
-:global(html[data-liquid-glass="on"]) .notificationDialog footer button {
-  border: 1px solid rgba(255, 255, 255, .5);
-  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .28), inset 0 -2px 0 rgba(0, 0, 0, .12), 0 10px 24px color-mix(in srgb, currentColor 20%, transparent);
 }

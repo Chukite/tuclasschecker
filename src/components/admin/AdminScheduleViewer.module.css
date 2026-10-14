@@ -40,9 +40,12 @@
   transition: background 0.15s ease, border-color 0.15s ease;
 }
 
+@media (hover: hover) and (pointer: fine) {
+
 .backBtn:hover {
   background: #f5f8ff;
   border-color: #9cbdf0;
+}
 }
 
 .userInfoCard {
@@ -112,9 +115,12 @@
   cursor: pointer;
 }
 
+@media (hover: hover) and (pointer: fine) {
+
 .copyBtn:hover {
   color: var(--ink);
   background: var(--soft);
+}
 }
 
 .userTimestamps {
@@ -165,9 +171,12 @@
   transition: all 0.15s ease;
 }
 
+@media (hover: hover) and (pointer: fine) {
+
 .yearTab:hover, .termTab:hover {
   color: var(--ink);
   border-color: #adb5b0;
+}
 }
 
 .activeTab {
@@ -421,11 +430,14 @@
   z-index: 2;
 }
 
+@media (hover: hover) and (pointer: fine) {
+
 .classBlock:hover {
   transform: translateY(-1px);
   filter: brightness(1.08);
   box-shadow: 0 6px 14px rgba(0, 0, 0, 0.22);
   z-index: 5;
+}
 }
 
 .classBlockConflict {
@@ -670,9 +682,12 @@
   border-radius: 6px;
 }
 
+@media (hover: hover) and (pointer: fine) {
+
 .closeModalBtn:hover {
   background: var(--soft);
   color: var(--ink);
+}
 }
 
 /* Dark theme adjustments */

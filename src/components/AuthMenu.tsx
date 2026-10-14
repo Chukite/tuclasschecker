@@ -2,8 +2,11 @@
 
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { BadgeCheck, CalendarRange, Cloud, Link2, LoaderCircle, LogIn, LogOut, Mail, MapPin, Sparkles, TriangleAlert, Unlink2, UserRound, X , Radio } from "lucide-react";
-import CustomSelect from "@/components/CustomSelect";
+import { BadgeCheck, Cloud, LoaderCircle, LogIn, LogOut, Mail, Radio, TriangleAlert, Unlink2, UserRound, X } from "lucide-react";
+import AccountDisplaySettings from "@/components/AccountDisplaySettings";
+import GoogleSignInButton from "@/components/GoogleSignInButton";
+import GraduationProgress from "@/components/GraduationProgressLoader";
+import { MotionPresence } from "@/components/Motion";
 import {
   getLinkedGoogleIdentity,
   getAuthenticationErrorKind,
@@ -11,21 +14,24 @@ import {
   isAppwriteConfigured,
   MIN_PASSWORD_LENGTH,
   requestPasswordRecovery,
+  resendEmailOtp,
   saveCampusPreference,
-  saveLiquidGlassPreference,
   saveRealtimeSyncPreference,
   saveTimetableStyle,
   signIn,
   signOut,
   signUp,
-  startGoogleOAuth,
+  signInWithGoogleIdToken,
   unlinkGoogleIdentity,
+  verifyEmailOtp,
   type AuthUser,
   type AuthenticationErrorKind,
+  type EmailOtpChallenge,
   type LinkedGoogleIdentity,
+  type PasswordAuthResult,
   type TimetableStyle,
 } from "@/lib/appwrite";
-import { CAMPUSES, type CampusFilter, type CampusId } from "@/lib/campus";
+import { type CampusFilter, type CampusId } from "@/lib/campus";
 import {
   consumeGoogleOAuthResult,
   type GoogleOAuthCallback,
@@ -38,13 +44,11 @@ type AuthMenuProps = {
   language: Language;
   user: AuthUser | null;
   campusId: CampusId | null;
-  liquidGlass: boolean;
   timetableStyle: TimetableStyle;
   realtimeSync?: boolean;
   isLoading: boolean;
   onAuthenticated: (user: AuthUser) => Promise<void>;
   onCampusChange: (campusId: CampusId | null) => void;
-  onLiquidGlassChange: (enabled: boolean) => void;
   onTimetableStyleChange: (style: TimetableStyle) => void;
   onRealtimeSyncChange?: (enabled: boolean) => void;
   /**
@@ -55,6 +59,10 @@ type AuthMenuProps = {
   onUserUpdated: (user: AuthUser) => void;
   onSignedOut: (userId: string) => void;
 };
+
+function isEmailOtpChallenge(result: PasswordAuthResult): result is EmailOtpChallenge {
+  return "kind" in result && result.kind === "email-verification-required";
+}
 
 function GoogleMark() {
   return (
@@ -103,6 +111,15 @@ function authenticationErrorMessage(
       : "The email or password is incorrect. Please try again.",
   } satisfies Record<AuthenticationErrorKind, string>;
   return (language === "th" ? thai : english)[kind];
+}
+
+function emailOtpErrorMessage(kind: AuthenticationErrorKind, language: Language) {
+  if (kind !== "invalid-credentials" && kind !== "validation") {
+    return authenticationErrorMessage(kind, "login", language);
+  }
+  return language === "th"
+    ? "รหัสยืนยันไม่ถูกต้องหรือหมดอายุแล้ว กรุณาตรวจสอบรหัสแล้วลองอีกครั้ง"
+    : "That code is incorrect or expired. Check it and try again.";
 }
 
 function googleOAuthErrorMessage(
@@ -173,14 +190,12 @@ export default function AuthMenu({
   language,
   user,
   campusId,
-  liquidGlass,
   timetableStyle,
   realtimeSync = false,
   isLoading,
   onRealtimeSyncChange,
   onAuthenticated,
   onCampusChange,
-  onLiquidGlassChange,
   onTimetableStyleChange,
   onUserUpdated,
   onSignedOut,
@@ -189,6 +204,9 @@ export default function AuthMenu({
   const [mode, setMode] = useState<"login" | "recovery" | "signup">("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [emailOtp, setEmailOtp] = useState("");
+  const [pendingEmailOtp, setPendingEmailOtp] = useState<EmailOtpChallenge | null>(null);
+  const [emailOtpResent, setEmailOtpResent] = useState(false);
   const [error, setError] = useState("");
   const [settingError, setSettingError] = useState("");
   const [recoverySent, setRecoverySent] = useState(false);
@@ -207,24 +225,13 @@ export default function AuthMenu({
   const [isGoogleUnlinkConfirming, setIsGoogleUnlinkConfirming] = useState(false);
   const [googleActionNotice, setGoogleActionNotice] = useState<"password-setup-sent" | "unlinked" | null>(null);
   const [oauthCallback, setOauthCallback] = useState<GoogleOAuthCallback | null>(null);
-  const [isDarkTheme, setIsDarkTheme] = useState(() =>
-    typeof document !== "undefined" && document.documentElement.dataset.theme === "dark"
-  );
   const dialogRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const wasOpenRef = useRef(false);
 
   useEffect(() => {
-    const root = document.documentElement;
-    const syncTheme = () => setIsDarkTheme(root.dataset.theme === "dark");
-    syncTheme();
-    const observer = new MutationObserver(syncTheme);
-    observer.observe(root, { attributes: true, attributeFilter: ["data-theme"] });
-    return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    if (new URLSearchParams(window.location.search).get("admin") !== "login") return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("admin") !== "login" && params.get("account") !== "1") return;
     const frame = window.requestAnimationFrame(() => setIsOpen(true));
     return () => window.cancelAnimationFrame(frame);
   }, []);
@@ -326,7 +333,7 @@ export default function AuthMenu({
       dialogRef.current?.querySelector<HTMLElement>("[data-auth-autofocus]")?.focus();
     });
     return () => window.cancelAnimationFrame(frame);
-  }, [isDialogOpen, mode, recoverySent]);
+  }, [isDialogOpen, mode, recoverySent, pendingEmailOtp, emailOtpResent]);
 
   useEffect(() => {
     if (isDialogOpen) {
@@ -349,9 +356,17 @@ export default function AuthMenu({
     }
     setIsSubmitting(true);
     try {
-      const nextUser = authMode === "login"
+      const result = authMode === "login"
         ? await signIn(email.trim(), password)
         : await signUp(email.trim(), password);
+      if (isEmailOtpChallenge(result)) {
+        setPendingEmailOtp(result);
+        setEmailOtp("");
+        setEmailOtpResent(false);
+        setPassword("");
+        return;
+      }
+      const nextUser = result;
       await onAuthenticated(nextUser);
       setPassword("");
       setIsOpen(false);
@@ -371,6 +386,65 @@ export default function AuthMenu({
     } finally {
       setIsSubmitting(false);
     }
+  }
+
+  async function submitEmailOtp(event: FormEvent) {
+    event.preventDefault();
+    if (isSubmitting || !pendingEmailOtp || !/^\d{6}$/.test(emailOtp)) return;
+
+    setIsSubmitting(true);
+    setError("");
+    try {
+      const nextUser = await verifyEmailOtp(pendingEmailOtp.userId, emailOtp);
+      await onAuthenticated(nextUser);
+      setPendingEmailOtp(null);
+      setEmailOtp("");
+      setPassword("");
+      setIsOpen(false);
+      setOauthCallback(null);
+      if (new URLSearchParams(window.location.search).get("admin") === "login") {
+        window.location.assign("/admin");
+      }
+    } catch (otpError) {
+      const errorKind = getAuthenticationErrorKind(otpError);
+      if (errorKind === "configuration" || errorKind === "server") {
+        console.warn("Email verification did not complete", errorKind);
+      }
+      setError(emailOtpErrorMessage(errorKind, language));
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
+  async function resendOtp() {
+    if (isSubmitting || !pendingEmailOtp) return;
+
+    setIsSubmitting(true);
+    setError("");
+    setEmailOtpResent(false);
+    try {
+      await resendEmailOtp(pendingEmailOtp);
+      setEmailOtp("");
+      setEmailOtpResent(true);
+    } catch (otpError) {
+      const errorKind = getAuthenticationErrorKind(otpError);
+      if (errorKind === "configuration" || errorKind === "server") {
+        console.warn("Email verification code could not be resent", errorKind);
+      }
+      setError(authenticationErrorMessage(errorKind, "login", language));
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
+  function returnFromEmailOtp() {
+    if (!pendingEmailOtp || isSubmitting) return;
+    setMode("login");
+    setPendingEmailOtp(null);
+    setEmailOtp("");
+    setPassword("");
+    setEmailOtpResent(false);
+    setError("");
   }
 
   async function submitRecovery(event: FormEvent) {
@@ -405,7 +479,13 @@ export default function AuthMenu({
     }
   }
 
-  function beginGoogleOAuth() {
+  function googleSignInUnavailable() {
+    setError(language === "th"
+      ? "ไม่สามารถโหลดการเข้าสู่ระบบ Google ได้ กรุณาลองอีกครั้งหรือใช้อีเมล"
+      : "Google sign-in could not load. Try again or use email instead.");
+  }
+
+  async function completeGoogleSignIn(idToken: string, nonce: string) {
     if (isSubmitting || !isAppwriteConfigured) return;
 
     setError("");
@@ -413,15 +493,32 @@ export default function AuthMenu({
     setIsGoogleUnlinkConfirming(false);
     setIsSubmitting(true);
     try {
-      const intent = user ? "link" : "login";
-      const adminLogin = new URLSearchParams(window.location.search).get("admin") === "login";
-      startGoogleOAuth(intent, adminLogin);
+      const nextUser = await signInWithGoogleIdToken(idToken, nonce);
+      if (user) {
+        onUserUpdated(nextUser);
+        setGoogleIdentity(await getLinkedGoogleIdentity());
+        setGoogleIdentityOwner(nextUser.$id);
+        setGoogleIdentityState("linked");
+        setOauthCallback({ result: "google-link-success", error: null });
+      } else {
+        await onAuthenticated(nextUser);
+        setIsOpen(false);
+        setOauthCallback(null);
+        if (new URLSearchParams(window.location.search).get("admin") === "login") {
+          window.location.assign("/admin");
+        }
+      }
     } catch (oauthError) {
       const errorKind = getAuthenticationErrorKind(oauthError);
       if (errorKind === "configuration" || errorKind === "server") {
-        console.warn("Google authentication could not start", errorKind);
+        console.warn("Google authentication did not complete", errorKind);
       }
-      setError(authenticationErrorMessage(errorKind, "login", language));
+      setError(errorKind === "already-exists"
+        ? googleOAuthErrorMessage("account-conflict", user ? "link" : "login", language)
+        : errorKind === "invalid-credentials" || errorKind === "validation"
+          ? googleOAuthErrorMessage("unknown", user ? "link" : "login", language)
+          : authenticationErrorMessage(errorKind, "login", language));
+    } finally {
       setIsSubmitting(false);
     }
   }
@@ -572,24 +669,6 @@ export default function AuthMenu({
     }
   }
 
-  async function changeLiquidGlass() {
-    if (!user || isSavingSetting || isDarkTheme) return;
-
-    const nextLiquidGlass = !liquidGlass;
-    setSettingError("");
-    setIsSavingSetting(true);
-    onLiquidGlassChange(nextLiquidGlass);
-    try {
-      onUserUpdated(await saveLiquidGlassPreference(user, nextLiquidGlass));
-    } catch (appearanceSaveError) {
-      console.error("Failed to save the Liquid Glass preference:", appearanceSaveError);
-      onLiquidGlassChange(liquidGlass);
-      setSettingError(saveFailedMessage);
-    } finally {
-      setIsSavingSetting(false);
-    }
-  }
-
   function showLogin() {
     setMode("login");
     setError("");
@@ -635,6 +714,15 @@ export default function AuthMenu({
     password: "รหัสผ่าน",
     switchLogin: "มีบัญชีแล้ว? เข้าสู่ระบบ",
     switchSignup: "ยังไม่มีบัญชี? สร้างบัญชี",
+    emailOtpTitle: "ยืนยันอีเมลของคุณ",
+    emailOtpHint: "เราส่งรหัส 6 หลักไปที่",
+    emailOtpCheckFolders: "ถ้ายังไม่พบอีเมล กรุณาตรวจสอบกล่องจดหมายขยะและถังขยะ",
+    emailOtpExpiry: "รหัสนี้ใช้ได้ 15 นาที",
+    emailOtpLabel: "รหัสยืนยันอีเมล",
+    emailOtpSubmit: "ยืนยันอีเมล",
+    emailOtpResend: "ส่งรหัสอีกครั้ง",
+    emailOtpResent: "ส่งรหัสใหม่แล้ว กรุณาตรวจสอบกล่องจดหมายและโฟลเดอร์สแปม",
+    emailOtpBack: "กลับไปเข้าสู่ระบบ",
     forgotPassword: "ลืมรหัสผ่าน",
     recoveryTitle: "ลืมรหัสผ่าน",
     recoveryHint: "กรอกอีเมลที่ใช้สมัครบัญชีเพื่อรับลิงก์ตั้งรหัสผ่านใหม่",
@@ -656,10 +744,6 @@ export default function AuthMenu({
     timetableHint: "เลือกว่าจะให้ตารางแบ่งคอลัมน์ตามชั่วโมง หรือตามคาบเรียน 90 นาทีของ มธ.",
     timetableClassic: "แบบรายชั่วโมง",
     timetablePeriod: "แบบคาบเรียน 90 นาที",
-    liquidGlass: "Liquid Glass",
-    liquidGlassHint: "ซูมและเบลอแสงด้านหลังให้เหมือนเลนส์กระจก ใช้ได้เฉพาะโหมดสว่าง",
-    liquidGlassDarkHint: "ใช้ได้เฉพาะโหมดสว่าง เปลี่ยนเป็นโหมดสว่างเพื่อเปิด Liquid Glass",
-    liquidGlassBadge: "Beta",
     realtimeSync: "ซิงก์ตารางแบบเรียลไทม์",
     realtimeSyncHint: "ซิงก์ตารางระหว่าง 2 อุปกรณ์ทันทีแบบไม่ต้องรีหน้าเว็บ",
     realtimeActiveUsers: "ใช้งานอยู่",
@@ -697,6 +781,15 @@ export default function AuthMenu({
     password: "Password",
     switchLogin: "Already have an account? Log in",
     switchSignup: "New here? Create an account",
+    emailOtpTitle: "Verify your email",
+    emailOtpHint: "We sent a 6-digit code to",
+    emailOtpCheckFolders: "If you don’t find it, check your spam and trash folders.",
+    emailOtpExpiry: "The code is valid for 15 minutes.",
+    emailOtpLabel: "Email verification code",
+    emailOtpSubmit: "Verify email",
+    emailOtpResend: "Resend code",
+    emailOtpResent: "A new code was sent. Check your inbox and spam folder.",
+    emailOtpBack: "Back to login",
     forgotPassword: "Forgot password",
     recoveryTitle: "Forgot password",
     recoveryHint: "Enter the email address you used to create your account.",
@@ -718,10 +811,6 @@ export default function AuthMenu({
     timetableHint: "Choose whether the timetable splits into hourly columns or Thammasat's 90-minute periods.",
     timetableClassic: "Hourly columns",
     timetablePeriod: "90-minute periods",
-    liquidGlass: "Liquid Glass",
-    liquidGlassHint: "Zoom and blur the light behind each glass lens. Available in light mode only.",
-    liquidGlassDarkHint: "Light mode only. Switch to light mode to enable Liquid Glass.",
-    liquidGlassBadge: "Beta",
     realtimeSync: "Realtime Schedule Sync",
     realtimeSyncHint: "Sync schedules instantly between 2 devices without refreshing the webpage",
     realtimeActiveUsers: "Active",
@@ -766,6 +855,7 @@ export default function AuthMenu({
   return (
     <>
       <button
+        aria-label={user ? user.email : labels.login}
         className={styles.authTrigger}
         disabled={isLoading}
         onClick={() => setIsOpen(true)}
@@ -776,8 +866,8 @@ export default function AuthMenu({
         <span>{user ? user.email : labels.login}</span>
       </button>
 
-      {isDialogOpen && typeof document !== "undefined" && createPortal(
-        <div className={styles.authOverlay} onMouseDown={(event) => {
+      {typeof document !== "undefined" && createPortal(
+        <MotionPresence>{isDialogOpen && <div className={styles.authOverlay} onMouseDown={(event) => {
           if (event.target === event.currentTarget) closeDialog();
         }}>
           <div aria-labelledby="auth-title" aria-modal="true" className={styles.authDialog} ref={dialogRef} role="dialog">
@@ -814,10 +904,7 @@ export default function AuthMenu({
                   ) : displayedGoogleIdentityState === "idle" || displayedGoogleIdentityState === "loading" ? (
                     <LoaderCircle aria-label={labels.googleChecking} className={styles.spinner} size={16} />
                   ) : (
-                    <button className={styles.authProviderLink} disabled={isSubmitting || !isAppwriteConfigured} onClick={beginGoogleOAuth} type="button">
-                      <Link2 size={14} />
-                      {labels.googleLink}
-                    </button>
+                    <GoogleSignInButton disabled={isSubmitting || !isAppwriteConfigured} label={labels.googleLink} language={language} onCredential={completeGoogleSignIn} onError={googleSignInUnavailable} />
                   )}
 
                   {displayedGoogleIdentityState === "linked" && user.passwordUpdate && !isGoogleUnlinkConfirming && (
@@ -865,68 +952,7 @@ export default function AuthMenu({
                 {error && <div aria-live="assertive" className={styles.authError} role="alert">{error}</div>}
 
                 <section aria-label={labels.settings} className={styles.authSettings}>
-                  <div className={styles.authSettingHeading}>
-                    <MapPin size={14} />
-                    <label htmlFor="account-campus">{labels.campus}</label>
-                    {isSavingSetting && <LoaderCircle aria-label={labels.campusSaving} className={styles.spinner} size={13} />}
-                  </div>
-                  <CustomSelect
-                    disabled={isSavingSetting}
-                    id="account-campus"
-                    onChange={(value) => void changeCampus(value)}
-                    options={[
-                      { value: "all" as CampusFilter, label: labels.campusNone },
-                      ...CAMPUSES.map((campus) => ({
-                        value: campus.id as CampusFilter,
-                        label: language === "th" ? campus.th : campus.en,
-                      })),
-                    ]}
-                    popupLayer="viewport"
-                    triggerClassName={styles.customSelectLargeTrigger}
-                    value={(campusId ?? "all") as CampusFilter}
-                  />
-                  <small>{labels.campusHint}</small>
-
-                  <div className={styles.authSettingHeading}>
-                    <CalendarRange size={14} />
-                    <label htmlFor="account-timetable">{labels.timetable}</label>
-                  </div>
-                  <CustomSelect
-                    disabled={isSavingSetting}
-                    id="account-timetable"
-                    onChange={(value) => void changeTimetableStyle(value)}
-                    options={[
-                      { value: "classic" as TimetableStyle, label: labels.timetableClassic },
-                      { value: "period" as TimetableStyle, label: labels.timetablePeriod },
-                    ]}
-                    popupLayer="viewport"
-                    triggerClassName={styles.customSelectLargeTrigger}
-                    value={timetableStyle}
-                  />
-                  <small>{labels.timetableHint}</small>
-
-                  <div className={styles.authToggleRow}>
-                    <span className={styles.authToggleIcon}><Sparkles size={15} /></span>
-                    <div>
-                      <span className={styles.authToggleTitle}>
-                        <strong id="account-liquid-glass">{labels.liquidGlass}</strong>
-                        <b>{labels.liquidGlassBadge}</b>
-                      </span>
-                      <small id="account-liquid-glass-hint">{isDarkTheme ? labels.liquidGlassDarkHint : labels.liquidGlassHint}</small>
-                    </div>
-                    <button
-                      aria-checked={liquidGlass && !isDarkTheme}
-                      aria-describedby="account-liquid-glass-hint"
-                      aria-labelledby="account-liquid-glass"
-                      className={`${styles.authSwitchControl} ${liquidGlass && !isDarkTheme ? styles.authSwitchControlOn : ""}`}
-                      disabled={isSavingSetting || isDarkTheme}
-                      onClick={() => void changeLiquidGlass()}
-                      role="switch"
-                      type="button"
-                    >
-                      <span aria-hidden="true" />
-                    </button>
-                  </div>
+                  <AccountDisplaySettings campusId={campusId} isSavingSetting={isSavingSetting} language={language} onCampusChange={(value) => void changeCampus(value)} onTimetableChange={(value) => void changeTimetableStyle(value)} timetableStyle={timetableStyle} />
 
                   <div className={styles.authToggleRow}>
                     <span className={styles.authToggleIcon}><Radio size={15} /></span>
@@ -968,11 +994,50 @@ export default function AuthMenu({
                   {settingError && <div aria-live="assertive" className={styles.authError} role="alert">{settingError}</div>}
                 </section>
 
+                <GraduationProgress
+                  courses={[]}
+                  language={language}
+                  mode="settings"
+                  onUserUpdated={onUserUpdated}
+                  user={user}
+                />
+
                 <button disabled={isSubmitting} onClick={logout} type="button">
                   {isSubmitting ? <LoaderCircle className={styles.spinner} size={17} /> : <LogOut size={17} />}
                   {labels.logout}
                 </button>
               </div>
+            ) : pendingEmailOtp ? (
+              <form className={styles.authForm} onSubmit={submitEmailOtp}>
+                <h2 id="auth-title">{labels.emailOtpTitle}</h2>
+                <p>{labels.emailOtpHint} <strong>{pendingEmailOtp.email}</strong>. {labels.emailOtpCheckFolders} {labels.emailOtpExpiry}</p>
+                {!isAppwriteConfigured && <div aria-live="assertive" className={styles.authError} role="alert">{labels.config}</div>}
+                {error && <div aria-live="assertive" className={styles.authError} role="alert">{error}</div>}
+                {emailOtpResent && <div aria-live="polite" className={styles.authSuccess} role="status">{labels.emailOtpResent}</div>}
+                <label htmlFor="auth-email-otp">{labels.emailOtpLabel}<input
+                  autoComplete="one-time-code"
+                  data-auth-autofocus
+                  id="auth-email-otp"
+                  inputMode="numeric"
+                  maxLength={6}
+                  minLength={6}
+                  onChange={(event) => setEmailOtp(event.target.value.replace(/\D/g, "").slice(0, 6))}
+                  pattern="[0-9]{6}"
+                  required
+                  type="text"
+                  value={emailOtp}
+                /></label>
+                <button disabled={isSubmitting || !isAppwriteConfigured || emailOtp.length !== 6} type="submit">
+                  {isSubmitting ? <LoaderCircle className={styles.spinner} size={17} /> : <Mail size={17} />}
+                  {isSubmitting ? labels.sending : labels.emailOtpSubmit}
+                </button>
+                <button className={styles.authSwitch} disabled={isSubmitting || !isAppwriteConfigured} onClick={() => void resendOtp()} type="button">
+                  {labels.emailOtpResend}
+                </button>
+                <button className={styles.authSwitch} disabled={isSubmitting} onClick={returnFromEmailOtp} type="button">
+                  {labels.emailOtpBack}
+                </button>
+              </form>
             ) : mode === "recovery" ? (
               <form className={styles.authForm} onSubmit={submitRecovery}>
                 <h2 id="auth-title">{labels.recoveryTitle}</h2>
@@ -1006,10 +1071,7 @@ export default function AuthMenu({
                 {!isAppwriteConfigured && <div aria-live="assertive" className={styles.authError} role="alert">{labels.config}</div>}
                 {oauthNotice && <div aria-live="assertive" className={styles.authError} role="alert">{oauthNotice}</div>}
                 {error && <div aria-live="assertive" className={styles.authError} role="alert">{error}</div>}
-                <button className={styles.googleAuthButton} data-auth-autofocus disabled={isSubmitting || !isAppwriteConfigured} onClick={beginGoogleOAuth} type="button">
-                  {isSubmitting ? <LoaderCircle className={styles.spinner} size={18} /> : <span className={styles.googleMark}><GoogleMark /></span>}
-                  {labels.continueWithGoogle}
-                </button>
+                <GoogleSignInButton disabled={isSubmitting || !isAppwriteConfigured} label={labels.continueWithGoogle} language={language} onCredential={completeGoogleSignIn} onError={googleSignInUnavailable} />
                 <small className={styles.googleAutoLinkHint}>{labels.googleAutoLink}</small>
                 <div aria-hidden="true" className={styles.authDivider}><span>{labels.orWithEmail}</span></div>
                 <label htmlFor="auth-email">{labels.email}<input autoComplete="email" id="auth-email" onChange={(event) => setEmail(event.target.value)} required type="email" value={email} /></label>
@@ -1025,7 +1087,7 @@ export default function AuthMenu({
               </form>
             )}
           </div>
-        </div>,
+        </div>}</MotionPresence>,
         document.body,
       )}
     </>

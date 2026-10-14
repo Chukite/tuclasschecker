@@ -12,6 +12,7 @@ import {
 } from "@/lib/appwrite";
 import { consumeAuthCallbackFragment, type AuthCallbackCredentials } from "@/lib/auth-callback";
 import type { Language } from "@/lib/types";
+import SiteNavbar from "@/components/SiteNavbar";
 import styles from "@/components/Planner.module.css";
 
 const copy = {
@@ -169,17 +170,17 @@ function ResetPasswordContent() {
   }
 
   return (
-    <main className={styles.recoveryPage}>
-      <Link aria-label="TUclasscheck" className={styles.recoveryBrand} href="/">
-        <span>TU</span>
-        <strong>TUclasscheck</strong>
-      </Link>
-
+    <>
+      <SiteNavbar language={language}>
+        <div className={styles.headerActions}>
+          <button aria-label={t.switchLanguage} className={styles.navigationAction} onClick={switchLanguage} type="button">
+            <Languages size={16} />
+            {language === "th" ? "EN" : "ไทย"}
+          </button>
+        </div>
+      </SiteNavbar>
+      <main className={styles.recoveryPage}>
       <section aria-labelledby="reset-password-title" className={`${styles.authDialog} ${styles.recoveryCard}`}>
-        <button aria-label={t.switchLanguage} className={styles.recoveryLanguage} onClick={switchLanguage} type="button">
-          <Languages size={16} />
-          {language === "th" ? "EN" : "ไทย"}
-        </button>
         <span className={styles.authIcon}><KeyRound size={24} /></span>
 
         {credentials === undefined ? (
@@ -246,7 +247,8 @@ function ResetPasswordContent() {
           </form>
         )}
       </section>
-    </main>
+      </main>
+    </>
   );
 }
 

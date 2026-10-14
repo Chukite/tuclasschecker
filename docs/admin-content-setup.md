@@ -35,9 +35,11 @@ APPWRITE_SITE_SETTINGS_TABLE_ID=site_settings
 3. Allow the verification callback URL `/verify-email` for those registered hostnames. Signup now sends an Appwrite verification email and the callback completes `updateVerification` in the browser.
 4. Create or identify the administrator Appwrite account, verify its email, and set `ADMIN_EMAIL` to its normalized email.
 5. Recommended: copy the stable Appwrite user `$id` into `ADMIN_USER_ID`. When configured, both the verified email and user ID must match.
-6. The admin signs in at `/admin/login`. `/admin` itself returns the application 404 page unless the short-lived HttpOnly admin cookie is valid.
+6. The admin opens `/admin`. Without a valid short-lived HttpOnly admin cookie, the page shows the existing sign-in form; protected admin APIs conceal unauthorized access with a 404 response.
 
 Appwrite JWTs are generated from an existing browser session, exchanged through `/api/admin/session`, and revalidated against `GET /account` on every protected page/API request. The admin dashboard refreshes the JWT periodically. Logging out or expiration invalidates access.
+
+The private Cloudflare statistics dashboard uses the same admin session at `/stastic`. Configure its read-only server credentials and hostname scope using [Cloudflare website statistics setup](./cloudflare-analytics-setup.md). The statistics route does not expose Cloudflare credentials or raw analytics API responses to the browser.
 
 The content and settings tables can be created idempotently from the schema below with `pnpm setup:content-tables`. The script reads server credentials from the environment or `.env.local`, never prints them, enforces row security with an empty client permission list, and waits for each schema resource to become available.
 
@@ -106,7 +108,7 @@ No index is needed because the server reads the fixed row ID directly. The publi
 
 Create a webhook in the private Discord channel that should receive feedback and store it only in `DISCORD_FEEDBACK_WEBHOOK_URL`. The route uses an embed with `allowed_mentions.parse = []`, also inserts a zero-width separator after `@`, removes page query strings, and never forwards request headers or cookies.
 
-The default feedback limiter allows five accepted attempts per privacy-preserving identifier per ten minutes. It hashes the connecting address with `FEEDBACK_RATE_LIMIT_SECRET` and never logs the address or full message. The included store is process-local: it is suitable for development and a single long-lived server, but limits are not shared across serverless instances and reset on restart. For multi-instance production, replace the `FeedbackRateLimiter` implementation in `src/lib/feedback-rate-limit.ts` with a shared TTL store such as Redis/KV while preserving the interface.
+The default feedback limiter allows five accepted attempts per privacy-preserving identifier per ten minutes, plus a shared global ceiling. It HMACs the trusted connecting address and never logs the address or full message. Production limits use atomic counters in the private Appwrite `security_state` table; development and tests use a bounded local store. Complete the [security migration](./security.md#private-data-and-shared-limit-migration) before deployment. Visitor-supplied IP headers are ignored; Vercel supplies a platform-owned address, while another proxy must authenticate its overwritten address header with the configured server secret.
 
 ## Deployment checks
 

@@ -1,0 +1,21 @@
+.text {
+  display: block;
+  white-space: pre-line;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .text[data-scroll-reveal="pending"] .word {
+    opacity: 0;
+    filter: blur(4px);
+  }
+
+  .text[data-scroll-reveal="visible"] .word {
+    animation: wordReveal 640ms cubic-bezier(.22, 1, .36, 1) both;
+    animation-delay: var(--scroll-reveal-delay);
+  }
+}
+
+@keyframes wordReveal {
+  from { opacity: 0; filter: blur(4px); }
+  to { opacity: 1; filter: blur(0); }
+}

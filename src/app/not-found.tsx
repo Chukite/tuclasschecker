@@ -1,15 +1,13 @@
 import Link from "next/link";
 import { ArrowLeft, CalendarX2 } from "lucide-react";
+import SiteNavbar from "@/components/SiteNavbar";
 import styles from "./not-found.module.css";
 
 export default function NotFound() {
   return (
-    <main className={styles.page}>
-      <Link aria-label="TU Class Check" className={styles.brand} href="/">
-        <span className={styles.brandMark}>TU</span>
-        <span><strong>TU class check</strong><small>Schedule planner</small></span>
-      </Link>
-
+    <>
+      <SiteNavbar language="th" />
+      <main className={styles.page}>
       <section aria-labelledby="not-found-title" className={styles.card}>
         <div className={styles.cardHeader}>
           <span className={styles.eyebrow}><CalendarX2 aria-hidden="true" size={15} /> ROUTE NOT FOUND</span>
@@ -27,7 +25,7 @@ export default function NotFound() {
         </div>
 
         <h1 id="not-found-title">หน้านี้ไม่มีอยู่จริงนะ</h1>
-        <p>หน้านี้ไม่ได้อยู่ในตารางที่เปิดอยู่</p>
+        <p>ไม่น่าจะจัดตารางได้ในหน้านี้นะ</p>
         <p className={styles.englishCopy}>We couldn&apos;t find this page on the current schedule.</p>
 
         <Link className={styles.homeLink} href="/">
@@ -37,6 +35,7 @@ export default function NotFound() {
       </section>
 
       <p className={styles.footerCopy}>TUCLASSCHECK / PLAN THE WEEK WITH LESS CLASH</p>
-    </main>
+      </main>
+    </>
   );
 }

@@ -4,16 +4,20 @@
 
 ## Features
 
+Public user statistics remain at `/stats`, with a button opening the independent [Better Stack status page](https://tuclasscheck.betteruptime.com). Status is hosted separately: the application has no status poller, proxy or database probes. All Appwrite-facing monitors are paused to avoid scheduled Appwrite quota usage; incident and maintenance updates are manual. See [status operations](docs/status-operations.md).
+
 - ค้นหารายวิชาตามรหัส ปีการศึกษา และภาคเรียน
 - แสดงกลุ่มเรียน เวลาเรียน ห้อง จำนวนที่นั่ง และกำหนดการสอบ
 - จัดแผนการเรียน 4 ปี แยกภาค 1, 2 และฤดูร้อน
+- ตั้งค่าคณะ/สาขาวิชา/แผนการเรียนจากเมนูบัญชีสำหรับผู้ใช้ที่เข้าสู่ระบบแล้ว
+- เปิดรายงานความคืบหน้าการเรียนแยกที่ `/study-report` เพื่อดูหน่วยกิตที่เรียนจบ กำลังเรียน วางแผนไว้ รายวิชาทุกวิชาในแผน และโครงสร้างกลุ่มข้อกำหนดตามเอกสารหลักสูตร (เช่น 2. วิชาเฉพาะ → 2.1 วิชาเอก → 2.1.1 วิชาบังคับร่วม)
 - จัดตารางรายสัปดาห์แบบ responsive สำหรับแต่ละภาคเรียน
 - ตรวจสอบ class conflict และ exam conflict
 - แนะนำกลุ่มเรียนเวลาอื่นเมื่อช่วยลด class conflict
 - แจ้งเตือนรายวิชาที่มีหมายเหตุเกี่ยวกับโควตาหรือเงื่อนไขการลงทะเบียน
 - นับหน่วยกิตของภาคเรียน ปีการศึกษา และรวมทั้งแผน 4 ปี
 - ย้อนกลับ/ทำซ้ำการแก้ตาราง (สูงสุด 20 ขั้น) ครอบคลุมการเพิ่ม ลบ ล้างภาค เปลี่ยนกลุ่ม นำเข้า seed และการสลับชั้นปี/ภาคเรียน
-- ส่งออกและนำเข้าแผนการเรียนด้วย `TUCC1` seed โดยไม่รวมข้อมูลบัญชี
+- แชร์แผนการเรียนและรายวิชาที่ได้รับการยกเว้นด้วย seed วางได้ทั้งรหัสหรือลิงก์แชร์ โดยไม่รวมข้อมูลบัญชี
 - สลับภาษาไทย/English
 - ใช้ฟอนต์ THAMMASAT จากไฟล์ที่จัดเก็บในโปรเจกต์
 - บันทึกตารางไว้ใน `localStorage` โดยอัตโนมัติ
@@ -25,6 +29,34 @@
 
 ข้อมูล guest และข้อมูลของแต่ละบัญชีถูกแยก namespace ใน browser และใน Appwrite; เมื่อออกจากระบบ แอปจะคืนตาราง guest เดิมโดยไม่แสดงตารางของบัญชีที่เพิ่งออก
 
+### Curriculum data coverage
+
+The faculty and major selector is generated from `E:\Chukite\TU Faculty\TU-Faculty-Major-Inventory.csv` and currently includes all 162 inventory rows across 26 faculties. Verified curriculum documents are mapped to exact degree totals and, where the source exposes enough course detail, to requirement groups and course codes. Architecture/Planning and TEP/TEPE programs expose an explicit pathway selector when the official total changes by route.
+
+Programs listed in the inventory without an authoritative current total remain catalog-only in the UI and link to their official source page; the app shows that source coverage is incomplete instead of guessing a 120-credit default. Refresh the selector inventory with:
+
+```bash
+node scripts/generate-curriculum-catalog.mjs "E:/Chukite/TU Faculty/TU-Faculty-Major-Inventory.csv" src/data/curriculum-catalog.json
+```
+
+Refresh source-backed credit groups from local PDFs (requires Python and `pypdf`) with:
+
+```bash
+python scripts/generate-curriculum-structure-groups.py "E:/Chukite/TU Faculty"
+```
+
+The extractor keeps only category totals that reconcile with the curriculum total. Where the source does not provide a complete course-code list, students can assign planned courses to the published groups to track their credit totals.
+
+The Study Report’s **Courses in curriculum** view lists source-backed course names, codes, credits, and requirement categories where the saved curriculum provides them. Shared multi-major documents are filtered to the selected major, and track headings remain visible in the course catalog. Official HTML tables that publish course names without codes are shown without invented codes. The UDDI entry uses the official 2025 undergraduate course-offering snapshot because its full curriculum PDF endpoint is unavailable; the report labels that list as offerings rather than degree requirements. Refresh the course catalog with:
+
+```bash
+python scripts/generate-curriculum-courses.py "E:/Chukite/TU Faculty"
+```
+
+Some saved sources are overview pages or scanned PDFs without readable course lists. Those programs remain in the faculty/major selector and link to their official source; the report leaves the course list empty rather than guessing.
+
+The source manifest and unresolved-source list remain in `E:\Chukite\TU Faculty` so future curriculum updates can be added without changing the planner data model.
+
 ## Run locally
 
 ```bash
@@ -34,6 +66,16 @@ pnpm dev
 ```
 
 เปิด [http://localhost:3000](http://localhost:3000)
+
+## Sharing study plans
+
+- New exports choose the shorter of `TUCC3` and `TUCC2` for planned courses, and use `TUCC4` when exempted courses are included. Existing `TUCC1` through `TUCC3` seeds and links remain supported.
+- `TUCC3` packs hexadecimal IDs and numeric sections, shares academic-term data, and compresses only when it saves space. It preserves complete course references and includes a checksum to detect damaged codes.
+- `TUCC4` preserves planned and exempted courses in one checksummed seed. Import preview shows exemption additions, duplicates, missing courses, and planned courses that will move to the exempted list. Merge keeps unrelated exemptions; replace uses the exemptions resolved from the seed.
+- The share dialog offers **Copy Share Link** and **Copy Seed**.
+- Import accepts a raw seed, a wrapped code, or a complete `/import#...` share link. The preview still requires confirmation before changing the saved plan.
+- Seed formats preserve course IDs, codes, sections, academic terms, and study-plan positions, including extended study years, with the existing limits of 84 total courses and 24,000 characters.
+- Seeds stay in the URL fragment and contain no account data. Import fetches current course details before reviewing conflicts.
 
 ## Appwrite configuration
 
@@ -57,7 +99,7 @@ NEXT_PUBLIC_APPWRITE_SCHEDULE_TABLE_ID=user_schedules
 
 API key ต้องมีสิทธิ์อ่าน TablesDB ตาราง `class_sections` โดยข้อมูลที่เว็บไซต์ใช้คือ `course_code`, `class_name_th`, `class_name_en`, `section`, `credits`, `study_time`, `test_time`, `campus_name`, `instructor`, `capacity`, `enrolled`, `available` และ `class_note`
 
-การตั้งค่าส่วนตัว (`campusId` และ `timetableStyle`) เก็บใน Appwrite account preferences (`account.updatePrefs`) ไม่ได้อยู่ในตาราง `user_schedules` จึงไม่ต้องแก้ schema ของฐานข้อมูล
+การตั้งค่าส่วนตัว (`campusId`, `timetableStyle`, `facultyId`, `majorId`, `pathwayId`, `focusId` และ `courseProgress`) เก็บใน Appwrite account preferences (`account.updatePrefs`) ไม่ได้อยู่ในตาราง `user_schedules` จึงไม่ต้องแก้ schema ของฐานข้อมูล รายงานความคืบหน้าอ่านคณะ/สาขา แผน/แขนง และตัวเลือกเน้นหนักหรือ concentration ที่หลักสูตรนั้นมี รวมถึงสถานะรายวิชาที่ผู้ใช้เลือกเอง (`completed`, `in-progress`, `planned`) จากบัญชี แล้วใช้แผน 4 ปีเดิมคำนวณหน่วยกิตให้ทันที ไม่ผูกกับภาคเรียนที่กำลังเปิดในตัววางแผนอีกต่อไป ค่า `currentPlanYear`/`currentPlanTerm` เดิมที่อาจค้างอยู่ในบัญชียังรองรับไว้เพื่อความเข้ากันได้ย้อนหลังเท่านั้น
 
 หมายเหตุสำหรับผู้พัฒนา: `account.updatePrefs` จะ**แทนที่ object ทั้งก้อน** ฟังก์ชันบันทึกทุกตัวจึงประกอบค่าใหม่จาก `user.prefs` เสมอ และผู้เรียกต้องนำ user ที่ได้กลับมาใส่ state ด้วย มิฉะนั้นการบันทึกค่าถัดไปจะลบค่าก่อนหน้าทิ้ง
 
@@ -87,27 +129,29 @@ API key ต้องมีสิทธิ์อ่าน TablesDB ตารา�
 
 1. เพิ่ม Web platform สำหรับ hostname ที่ใช้จริงและ `localhost` สำหรับพัฒนา
 2. เปิด Auth > Email/Password
-3. สร้าง table `user_schedules` ใน database เดียวกัน พร้อมเปิด **Row security**
+3. Run `pnpm setup:security` to review the Appwrite migration, then `pnpm setup:security --apply` in the intended deployment environment. Existing schedules are preserved. The migration creates shared security counters and realtime leases, and makes `user_schedules` server-only with no table permissions and **Row security disabled**.
 4. เพิ่ม columns ต่อไปนี้:
    - `schedule`: encrypted longtext, required
-   - `active_plan_year`: integer, required, min 1, max 4
+   - `active_plan_year`: integer, required, min 1, max 20
    - `active_plan_term`: integer, required, min 1, max 3
    - `language`: varchar(2), required
-5. ที่ table permissions ให้ role **Users** มีสิทธิ์ **Create** เท่านั้น ไม่ต้องให้ Read/Update/Delete ระดับ table
+5. Do not grant browser roles any table permissions. `/api/schedule` validates a verified Appwrite account and derives the row ID on the server. See [security migration and key scopes](docs/security.md#private-data-and-shared-limit-migration).
 
-แอปกำหนด Read/Update/Delete ของแต่ละ row ให้เฉพาะเจ้าของบัญชีโดยอัตโนมัติ จึงไม่ควรปิด Row security หรือเปิดสิทธิ์ Read ระดับ table ให้ผู้ใช้ทั้งหมด ค่า `NEXT_PUBLIC_*` เป็น client configuration ไม่ใช่ secret และ local development สามารถ fallback ไปใช้ค่า server ที่ชื่อเดียวกันโดยไม่ส่ง API key ไปยัง browser; `APPWRITE_API_KEY` ยังคงใช้เฉพาะ server route สำหรับค้นหารายวิชา
+Private cloud schedules are accessed through authenticated server APIs. Disabling row security on the schedule table ignores legacy row grants while its empty table permission list blocks direct browser reads, writes and subscriptions. Public content tables retain their existing row-security model. `NEXT_PUBLIC_*` values are public client configuration; `APPWRITE_API_KEY` remains server-only. Production shared limits require the security migration; background schedule updates use authorized device leases and refresh about every 12 seconds.
 
 ใน production ให้ `APPWRITE_ENDPOINT` ฝั่ง server ชี้ไป regional endpoint ของ Appwrite ตามเดิม แต่ตั้ง `NEXT_PUBLIC_APPWRITE_ENDPOINT` เป็น Appwrite API custom domain ที่อยู่ใต้ site เดียวกัน เช่น `https://appwrite.chukite.me/v1` สำหรับเว็บ `https://tuclasscheck.chukite.me` วิธีนี้ทำให้ Safari/iOS มอง session cookie เป็น first-party แทน third-party cookie ที่อาจถูกบล็อก หากใช้ Cloudflare ให้ CNAME ของ API hostname เป็น **DNS only** ไปยัง regional Appwrite hostname; Cloudflare proxy/WAF ของ hostname เว็บไซต์หลักยังคงเปิดใช้งานได้ตามเดิม
 
 ### Google OAuth
 
-โค้ดใช้ Appwrite OAuth2 Session โดยตรง จึงไม่ต้องเก็บ Google Client Secret ในเว็บไซต์หรือเพิ่มตัวแปร `NEXT_PUBLIC_*` ใด ๆ การเปิดใช้งานครั้งแรกทำใน Appwrite และ Google Cloud Console:
+ปุ่ม Google ใช้ Google Identity Services เพื่อรับ ID token พร้อม nonce แล้วส่งตรงให้ Appwrite สร้าง session ผ่าน `/account/sessions/id-token` วิธีนี้ไม่ต้องแลก authorization code ผ่าน browser OAuth ของ Appwrite และไม่ต้องเก็บ Google Client Secret ในเว็บไซต์:
 
 1. ไปที่ **Appwrite Console > Auth > Settings (Social providers) > Google** แล้วคัดลอก redirect URI ที่ Appwrite แสดง
 2. ใน **Google Cloud Console > APIs & Services > Credentials** สร้าง OAuth client แบบ **Web application** และเพิ่ม redirect URI จาก Appwrite เป็น Authorized redirect URI เมื่อ production ใช้ API custom domain ให้เพิ่ม `https://appwrite.your-domain.example/v1/account/sessions/oauth2/callback/google/YOUR_PROJECT_ID` ด้วย โดยเก็บ regional redirect URI เดิมไว้ระหว่างการย้ายระบบ
 3. ใน **Google Auth Platform > Data Access** เพิ่ม scope ที่ Appwrite ใช้ทั้งสามรายการ: `openid`, `https://www.googleapis.com/auth/userinfo.email` และ `https://www.googleapis.com/auth/userinfo.profile`
-4. นำ Google Client ID และ Client Secret ไปกรอกใน Google provider ของ Appwrite แล้วเปิด **Enabled** โดยเก็บ Client Secret ไว้ใน Appwrite เท่านั้น
-5. ตรวจสอบว่า production hostname และ `localhost` ถูกเพิ่มเป็น Appwrite Web platforms; บน deployment แอปจะใช้ origin จาก `NEXT_PUBLIC_SITE_URL` สำหรับ success/failure URL เสมอ ส่วน local development จะใช้ origin ของ `localhost` ตามจริง
+4. ใน Google provider ของ Appwrite เปิด **Native sign-in** และเพิ่ม Web client ID เดิมใน **Web client IDs**; เก็บ **Browser sign-in** และ redirect URI เดิมไว้สำหรับ callback ที่ยังค้างอยู่ ไม่ต้องเปลี่ยน Client Secret
+5. ใน Google Cloud client เดิม เพิ่ม **Authorized JavaScript origins** สำหรับเว็บไซต์ production และการพัฒนา (`http://localhost` และ `http://localhost:3000`) โดยไม่ลบ Authorized redirect URIs เดิม
+6. `NEXT_PUBLIC_GOOGLE_CLIENT_ID` เป็นตัวเลือกสำหรับ public Web client ID หากไม่ระบุ `/api/auth/google/config` จะอ่าน ID จาก redirect ของ provider เดิมโดยไม่ส่ง API key และไม่เปิดเผย secret
+7. ตรวจสอบว่า production hostname และ `localhost` ถูกเพิ่มเป็น Appwrite Web platforms เพื่อให้ Appwrite ยอมรับคำขอสร้าง session จาก browser
 
 ปุ่ม **ดำเนินการต่อด้วย Google** ใช้ได้ทั้งสมัครและเข้าสู่ระบบ ถ้ามี Appwrite session อยู่ OAuth identity จะถูกเชื่อมกับบัญชีที่กำลังใช้งาน ถ้าไม่มี session Appwrite จะจับคู่ email จาก Google กับบัญชีเดิมก่อนและใช้ user ID เดิม ทำให้ row ตารางและ preferences เดิมซิงก์ต่อทันที; ระบบจะสร้าง user ใหม่เฉพาะเมื่อไม่พบบัญชีที่ email ตรงกัน เว็บไซต์ไม่ทำการ merge ผู้ใช้จากฝั่ง browser เอง
 

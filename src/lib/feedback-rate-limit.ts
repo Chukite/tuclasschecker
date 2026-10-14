@@ -1,4 +1,5 @@
 import "server-only";
+import { consumeSharedRateLimit } from "./api-rate-limit";
 
 export interface FeedbackRateLimiter {
   consume(identifier: string, now?: number): Promise<boolean>;
@@ -26,6 +27,9 @@ class InMemoryFeedbackRateLimiter implements FeedbackRateLimiter {
   }
 
   async consume(identifier: string, now = Date.now()) {
+    if (process.env.NODE_ENV === "production") {
+      return consumeSharedRateLimit("feedback", identifier, MAX_SUBMISSIONS, WINDOW_MS, now);
+    }
     if (now >= this.nextSweepAt) this.sweepExpired(now);
     const current = this.attempts.get(identifier);
     if (!current && this.attempts.size >= MAX_IDENTIFIERS) return false;

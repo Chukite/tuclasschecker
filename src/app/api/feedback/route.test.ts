@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 
 import { resetFeedbackRateLimitForTests } from "@/lib/feedback-rate-limit";
+import { resetApiRateLimitsForTests } from "@/lib/api-rate-limit";
 import { POST } from "./route";
 
 function request(body: Record<string, unknown>, ip = "203.0.113.10") {
@@ -31,10 +32,12 @@ describe("Discord feedback relay", () => {
     process.env.DISCORD_FEEDBACK_WEBHOOK_URL = "https://discord.test/api/webhooks/secret";
     process.env.FEEDBACK_RATE_LIMIT_SECRET = "test-rate-limit-secret";
     resetFeedbackRateLimitForTests();
+    resetApiRateLimitsForTests();
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, status: 204 }));
   });
 
   afterEach(() => {
+    vi.unstubAllEnvs();
     vi.useRealTimers();
     vi.unstubAllGlobals();
   });
@@ -92,6 +95,7 @@ describe("Discord feedback relay", () => {
   });
 
   it("accepts a same-origin submission behind the production proxy", async () => {
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://tuclasscheck.chukite.me");
     const proxied = new Request("http://127.0.0.1:3000/api/feedback", {
       method: "POST",
       headers: {

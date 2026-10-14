@@ -1,0 +1,357 @@
+{
+  "scope": "Strong-prefix comparison with full PDF English and Thai code lines, using each row's actual sourceDocument, plus a structural title-cell screen across every raw document row. Reused PDF identities are screened once; HTML-sourced rows are excluded from PDF code-line comparison. Thai code numerals can occur under other prefixes, and repeated course mentions may be notes: every candidate requires rendered source/version review. Unmatched rows are not verified. Reviewed non-title cells are matched to exact rows, fields and source hashes.",
+  "pdfDocuments": 108,
+  "coursesConsidered": 9845,
+  "coursesWithMatchingCodeLine": 7667,
+  "thaiCoursesConsidered": 8571,
+  "thaiCoursesWithMatchingCodeLine": 6781,
+  "candidateCount": 34,
+  "unreviewedCandidateCount": 0,
+  "titleCellAnomalyCount": 0,
+  "rawRowsScreenedForTitleCellAnomalies": 12887,
+  "nonPdfRowsExcludedFromCodeLineScreen": 2934,
+  "skippedDocuments": [],
+  "candidates": [
+    {
+      "sourceDocument": "Architecture-and-Planning/BIA-Interior-Architecture-2566.pdf",
+      "code": "IA352",
+      "page": 11,
+      "field": "nameTh",
+      "currentNameTh": "การฝึกปฏิบัติวิชาชีพสถาปัตยกรรมภายใน",
+      "sourceLineCandidate": "การฝึกปฏิบัติวิชาชีพสถาปัตยกรรมภายใน 1 (ฝึกปฏิบัติไม่น้อยกว่า 240 ชั่วโมง/ภาค)",
+      "status": "reviewed-not-title",
+      "reviewReason": "The 1 is the internship credit and the parenthetical text specifies 240 hours/term, not a sequence number in the title."
+    },
+    {
+      "sourceDocument": "Architecture-and-Planning/BLA-Landscape-Architecture-2566.pdf",
+      "code": "LN333",
+      "page": 10,
+      "field": "nameEn",
+      "currentNameEn": "Practicum in Landscape Architecture",
+      "sourceLineCandidate": "Practicum in Landscape Architecture (ฝกปฏิบัติวิชาชีพไมนอยกวา 240 ชม.)",
+      "status": "reviewed-not-title",
+      "reviewReason": "The Thai text gives the 240-hour internship condition; it is not part of LN333’s English title."
+    },
+    {
+      "sourceDocument": "Architecture-and-Planning/BUP-Urban-Planning-2566.pdf",
+      "code": "UP346",
+      "page": 10,
+      "field": "nameTh",
+      "currentNameTh": "วิทยาการข้อมูลและการวิเคราะห์เชิงพื้นที่สำหรับการวางแผนเมือง",
+      "sourceLineCandidate": "วิทยาการข้อมูลและการวิเคราะห์เชิงพื้นที่สำหรับการวางแผนเมือง3 (2 – 2 – 5)",
+      "status": "reviewed-not-title",
+      "reviewReason": "The attached 3 (2–2–5) is the separate credit/teaching tuple. The complete Thai title is already present."
+    },
+    {
+      "sourceDocument": "Engineering/BEng-Civil-Engineering-2566-Faculty.pdf",
+      "code": "CE592",
+      "page": 14,
+      "field": "nameEn",
+      "currentNameEn": "Long-term Internship in Civil Engineering",
+      "sourceLineCandidate": "Long-term In ternship in Civil Engineering (ไม่น้อยกว่า 480 ชั่วโมงต่อภาคการศึกษา)",
+      "status": "reviewed-not-title",
+      "reviewReason": "The broken spacing in Internship and the 480-hour internship note are not an extended course title."
+    },
+    {
+      "sourceDocument": "Fine-Arts/Textile-and-Fashion-Design-Curriculum.pdf",
+      "code": "CMM124",
+      "page": 211,
+      "field": "nameEn",
+      "currentNameEn": "Developing Entrepreneurial Competencies in the Healthcare professional",
+      "sourceLineCandidate": "Developing Entrepreneurial Competencies in the Healthcare professional นานาชาติจุฬาภรณ์",
+      "status": "reviewed-not-title",
+      "reviewReason": "Rendered own GE row shows the trailing Thai text in the faculty-owner column. It is not part of the English title; retain the complete English text already in the catalog."
+    },
+    {
+      "sourceDocument": "Fine-Arts/Textile-and-Fashion-Design-Curriculum.pdf",
+      "code": "PE240",
+      "page": 211,
+      "field": "nameEn",
+      "currentNameEn": "Volunteerism and social development",
+      "sourceLineCandidate": "Volunteerism and social development ป๋วย อึ๊งภากรณ์",
+      "status": "reviewed-not-title",
+      "reviewReason": "Rendered own GE row shows the trailing Thai text in the faculty-owner column. It is not part of the English title; retain the complete English text already in the catalog."
+    },
+    {
+      "sourceDocument": "Fine-Arts/Textile-and-Fashion-Design-Curriculum.pdf",
+      "code": "CMM123",
+      "page": 216,
+      "field": "nameEn",
+      "currentNameEn": "Understanding yourself and personal development for healthcare professional",
+      "sourceLineCandidate": "Understanding yourself and personal development for healthcare professional นานาชาติ",
+      "status": "reviewed-not-title",
+      "reviewReason": "Rendered own GE row shows the trailing Thai text in the faculty-owner column. It is not part of the English title; retain the complete English text already in the catalog."
+    },
+    {
+      "sourceDocument": "Fine-Arts/Theatre-2566-Current-Curriculum.pdf",
+      "code": "CMM124",
+      "page": 195,
+      "field": "nameEn",
+      "currentNameEn": "Developing Entrepreneurial Competencies in the Healthcare professional",
+      "sourceLineCandidate": "Developing Entrepreneurial Competencies in the Healthcare professional นานาชาติจุฬาภรณ์",
+      "status": "reviewed-not-title",
+      "reviewReason": "Rendered own GE row shows the trailing Thai text in the faculty-owner column. It is not part of the English title; retain the complete English text already in the catalog."
+    },
+    {
+      "sourceDocument": "Fine-Arts/Theatre-2566-Current-Curriculum.pdf",
+      "code": "PE240",
+      "page": 195,
+      "field": "nameEn",
+      "currentNameEn": "Volunteerism and social development",
+      "sourceLineCandidate": "Volunteerism and social development ป๋วย อึ๊งภากรณ์",
+      "status": "reviewed-not-title",
+      "reviewReason": "Rendered own GE row shows the trailing Thai text in the faculty-owner column. It is not part of the English title; retain the complete English text already in the catalog."
+    },
+    {
+      "sourceDocument": "Fine-Arts/Theatre-2566-Current-Curriculum.pdf",
+      "code": "CMM123",
+      "page": 201,
+      "field": "nameEn",
+      "currentNameEn": "Understanding yourself and personal development for healthcare professional",
+      "sourceLineCandidate": "Understanding yourself and personal development for healthcare professional นานาชาติ",
+      "status": "reviewed-not-title",
+      "reviewReason": "Rendered own GE row shows the trailing Thai text in the faculty-owner column. It is not part of the English title; retain the complete English text already in the catalog."
+    },
+    {
+      "sourceDocument": "Interdisciplinary-Studies/PPE-Lampang-Course-Book-2566.pdf",
+      "code": "TU154",
+      "page": 11,
+      "field": "nameTh",
+      "currentNameTh": "คณิตศาสตร์เบื้องต้น",
+      "sourceLineCandidate": "คณิตศาสตร์เบื้องต้น และ",
+      "status": "reviewed-not-title",
+      "reviewReason": "The word และ belongs to the note linking alternative GE choices, not TU154’s title."
+    },
+    {
+      "sourceDocument": "Interdisciplinary-Studies/PPE-Lampang-Course-Book-2566.pdf",
+      "code": "TU103",
+      "page": 11,
+      "field": "nameTh",
+      "currentNameTh": "ชีวิตกับความยั่งยืน",
+      "sourceLineCandidate": "ชีวิตกับความยั่งยืน นักศึกษาเลือก",
+      "status": "reviewed-not-title",
+      "reviewReason": "The words นักศึกษาเลือก begin the GE-choice note, not TU103’s title."
+    },
+    {
+      "sourceDocument": "Interdisciplinary-Studies/PPE-Tha-Prachan-Full-Curriculum-2566.pdf",
+      "code": "TU154",
+      "page": 13,
+      "field": "nameTh",
+      "currentNameTh": "คณิตศาสตร์เบื้องต้น",
+      "sourceLineCandidate": "คณิตศาสตร์เบื้องต้น และ",
+      "status": "reviewed-not-title",
+      "reviewReason": "The word และ belongs to the note linking alternative GE choices, not TU154’s title."
+    },
+    {
+      "sourceDocument": "Interdisciplinary-Studies/PPE-Tha-Prachan-Full-Curriculum-2566.pdf",
+      "code": "TU103",
+      "page": 13,
+      "field": "nameTh",
+      "currentNameTh": "ชีวิตกับความยั่งยืน",
+      "sourceLineCandidate": "ชีวิตกับความยั่งยืน นักศึกษาเลือก",
+      "status": "reviewed-not-title",
+      "reviewReason": "The words นักศึกษาเลือก begin the GE-choice note, not TU103’s title."
+    },
+    {
+      "sourceDocument": "Journalism-and-Mass-Communication/BA-Journalism-2566.pdf",
+      "code": "JC490",
+      "page": 7,
+      "field": "nameEn",
+      "currentNameEn": "Internship",
+      "sourceLineCandidate": "Internship or",
+      "status": "reviewed-not-title",
+      "reviewReason": "The word or connects JC490 and the alternative JC491; it is not part of the title."
+    },
+    {
+      "sourceDocument": "Journalism-and-Mass-Communication/BA-Journalism-2566.pdf",
+      "code": "JC490",
+      "page": 7,
+      "field": "nameTh",
+      "currentNameTh": "ฝึกงานภายนอก",
+      "sourceLineCandidate": "ฝึกงานภายนอก หรือ",
+      "status": "reviewed-not-title",
+      "reviewReason": "หรือ links JC490 and the alternative JC491; it is not part of the title."
+    },
+    {
+      "sourceDocument": "Liberal-Arts/BA-Business-Communication-2021-Current.pdf",
+      "code": "LAS101",
+      "page": 14,
+      "field": "nameTh",
+      "currentNameTh": "การคิด อ่าน และเขียนอย่างมีวิจารณญาณ",
+      "sourceLineCandidate": "การคิด อ่าน และเขียนอย่างมีวิจารณญาณ (บังคับ)",
+      "status": "reviewed-not-title",
+      "reviewReason": "The parenthetical บังคับ states compulsory status; it is not part of LAS101’s title."
+    },
+    {
+      "sourceDocument": "Liberal-Arts/BA-Business-Communication-SIP-Current.pdf",
+      "code": "BUS280",
+      "page": 9,
+      "field": "nameEn",
+      "currentNameEn": "Business Project",
+      "sourceLineCandidate": "Business Project (3 Credits): Mandatory course taken in Year 2, Semester 2.",
+      "status": "reviewed-not-title",
+      "reviewReason": "The trailing 3 is the credit value and the subsequent text is a year-of-study requirement, not the title."
+    },
+    {
+      "sourceDocument": "Liberal-Arts/BA-Business-Communication-SIP-Current.pdf",
+      "code": "BUS281",
+      "page": 9,
+      "field": "nameEn",
+      "currentNameEn": "Short-Term Internship",
+      "sourceLineCandidate": "Short-Term Internship (3 Credits): Mandatory short-term internship completed during the",
+      "status": "reviewed-not-title",
+      "reviewReason": "The trailing 3 is the credit value and the subsequent text is a year-of-study requirement, not the title."
+    },
+    {
+      "sourceDocument": "Liberal-Arts/BA-English-2021-Current.pdf",
+      "code": "EL105",
+      "page": 13,
+      "field": "nameEn",
+      "currentNameEn": "English Communication Skills",
+      "sourceLineCandidate": "English Communication Skills (มีผลบังคับใช้กับนักศึกษารุ่นปีการศึกษา 2568 เป็นต้นไป)",
+      "status": "reviewed-not-title",
+      "reviewReason": "The Thai annotation makes EL105 compulsory for entrants from 2568 onward; it is not part of the title. The cohort-specific requirement is already represented."
+    },
+    {
+      "sourceDocument": "Liberal-Arts/BA-Liberal-Arts-Core-2021-11-Majors.pdf",
+      "code": "AS172",
+      "page": 100,
+      "field": "nameTh",
+      "currentNameTh": "ภาษาเกาหลี 2",
+      "sourceLineCandidate": "ภาษาเกาหลี 2 ได้ ตามประกาศของคณะศิลปศาสตร์",
+      "status": "reviewed-not-title",
+      "reviewReason": "Rendered own PDFp100: the extra words are in the separate TOPIK/placement note below AS172, not the course title."
+    },
+    {
+      "sourceDocument": "Science-and-Technology/BSc-Environmental-Science-2566-Full-Curriculum.pdf",
+      "code": "ES391",
+      "page": 13,
+      "field": "nameTh",
+      "currentNameTh": "การฝึกภาคสนาม",
+      "sourceLineCandidate": "การฝึกภาคสนาม 1 (ไม่น้อยกว่า 180 ชั่วโมง)",
+      "status": "reviewed-not-title",
+      "reviewReason": "The1 is the separate field-training credit and the parenthetical specifies at least180 hours, not a title suffix. Own rendered PDFp13 was read."
+    },
+    {
+      "sourceDocument": "Science-and-Technology/BSc-Agricultural-Technology-2566-Full-Curriculum.pdf",
+      "code": "AT391",
+      "page": 26,
+      "field": "nameTh",
+      "currentNameTh": "ฝึกภาคสนามเฉพาะวิชาเอก",
+      "sourceLineCandidate": "ฝึกภาคสนามเฉพาะวิชาเอก และให้เรียนรายวิชาต่อไปนี้ในกลุ่มวิชาฝึกงานและสหกิจศึกษา",
+      "status": "reviewed-not-title",
+      "reviewReason": "This is a repeated AT391 reference inside the following cooperative-study instruction, not its course-title row."
+    },
+    {
+      "sourceDocument": "Science-and-Technology/BSc-Statistics-2566.pdf",
+      "code": "BA204",
+      "page": 22,
+      "field": "nameTh",
+      "currentNameTh": "สถิติธุรกิจ",
+      "sourceLineCandidate": "สถิติธุรกิจ ถ้าศึกษาโดยเป็นวิชาพื้นฐานของวิชา",
+      "status": "reviewed-not-title",
+      "reviewReason": "This is a repeated BA204 reference in a following footnote; the condition is not part of the course title."
+    },
+    {
+      "sourceDocument": "Thammasat-Business-School/BAcc-International-Accounting-2023.pdf",
+      "code": "FN312",
+      "page": 5,
+      "field": "nameEn",
+      "currentNameEn": "Investments",
+      "sourceLineCandidate": "Investments or",
+      "status": "reviewed-not-title",
+      "reviewReason": "The trailing 3 is the credit value; FN201 and FN211 are prerequisites in the next table column."
+    },
+    {
+      "sourceDocument": "Thammasat-Business-School/BAcc-International-Accounting-2023.pdf",
+      "code": "FN453",
+      "page": 5,
+      "field": "nameEn",
+      "currentNameEn": "Insurance Business Management",
+      "sourceLineCandidate": "Insurance Business Management or",
+      "status": "reviewed-not-title",
+      "reviewReason": "The trailing 3 is the credit value; FN314 is a prerequisite in the next table column."
+    },
+    {
+      "sourceDocument": "Thammasat-Business-School/BBA-International-2566-Full-Official.pdf",
+      "code": "BA335",
+      "page": 84,
+      "field": "nameTh",
+      "currentNameTh": "โอกาสทางธุรกิจในประเทศไทย",
+      "sourceLineCandidate": "โอกาสทางธุรกิจในประเทศไทย (สำหรับนักศึกษาแลกเปลี่ยนจากต่างประเทศเท่านั้น)",
+      "status": "reviewed-not-title",
+      "reviewReason": "The parenthetical is an incoming-foreign-exchange-only eligibility condition, not title text. Own rendered PDFp84 was read; the authored BBA rules already exclude BA335 from ordinary elective/free pools."
+    },
+    {
+      "sourceDocument": "Thammasat-Business-School/BBA-Thai-2566.pdf",
+      "code": "MK327",
+      "page": 25,
+      "field": "nameTh",
+      "currentNameTh": "การโฆษณาดิจิทัล",
+      "sourceLineCandidate": "การโฆษณาดิจิทัล และ",
+      "status": "reviewed-not-title",
+      "reviewReason": "The word และ joins alternatives in the source layout; the rendered MK327 title ends after การโฆษณาดิจิทัล."
+    },
+    {
+      "sourceDocument": "Thammasat-Business-School/BBA-Thai-2566.pdf",
+      "code": "HR322",
+      "page": 34,
+      "field": "nameTh",
+      "currentNameTh": "การฝึกงานด้านการบริหารทรัพยากรมนุษย์",
+      "sourceLineCandidate": "การฝึกงานด้านการบริหารทรัพยากรมนุษย์ 3 (ฝึกงานไม่น้อยกว่า 135 ชั่วโมงต่อภาคการศึกษา)",
+      "status": "reviewed-not-title",
+      "reviewReason": "The 3 is the credit and the parenthetical135-hour condition is separate from the internship title."
+    },
+    {
+      "sourceDocument": "Thammasat-Business-School/BBA-Thai-2566.pdf",
+      "code": "OM319",
+      "page": 40,
+      "field": "nameTh",
+      "currentNameTh": "การฝึกงานด้านการบริหารการปฏิบัติการ",
+      "sourceLineCandidate": "การฝึกงานด้านการบริหารการปฏิบัติการ 3 (ฝึกงานไม่น้อยกว่า 135 ชั่วโมงต่อภาคการศึกษา)",
+      "status": "reviewed-not-title",
+      "reviewReason": "The 3 is the credit and the parenthetical135-hour condition is separate from the internship title."
+    },
+    {
+      "sourceDocument": "Thammasat-Business-School/BBA-Thai-2566.pdf",
+      "code": "OM424",
+      "page": 41,
+      "field": "nameEn",
+      "currentNameEn": "Operational Audits and Risk Management",
+      "sourceLineCandidate": "Operational Audits and Risk Management หรือ",
+      "status": "reviewed-not-title",
+      "reviewReason": "The Thai word หรือ connects alternatives in the neighboring table column; it is not part of OM424’s English title."
+    },
+    {
+      "sourceDocument": "Thammasat-Business-School/BBA-Thai-2566.pdf",
+      "code": "BA335",
+      "page": 188,
+      "field": "nameTh",
+      "currentNameTh": "โอกาสทางธุรกิจในประเทศไทย",
+      "sourceLineCandidate": "โอกาสทางธุรกิจในประเทศไทย (สำหรับนักศึกษาแลกเปลี่ยนจากต่างประเทศเท่านั้น)",
+      "status": "reviewed-not-title",
+      "reviewReason": "The parenthetical limits BA335 to incoming foreign exchange students; it is an eligibility condition, already represented by excluding it from the regular BBA pools, not part of the title."
+    },
+    {
+      "sourceDocument": "Thammasat-Business-School/Integrated-Accounting-Bachelor-Master-2566.pdf",
+      "code": "AI439",
+      "page": 10,
+      "field": "nameTh",
+      "currentNameTh": "การบัญชีภาคปฏิบัติ (ฝึกงาน)",
+      "sourceLineCandidate": "การบัญชีภาคปฏิบัติ (ฝึกงาน) 6 (ฝึกปฏิบัติตามระยะเวลาที่หลักสูตรฯ ก าหนด)",
+      "status": "reviewed-not-title",
+      "reviewReason": "The 6 is the internship credit and the parenthetical gives the program-set duration, not a title suffix."
+    },
+    {
+      "sourceDocument": "Thammasat-Business-School/Integrated-Management-Bachelor-Master-2566.pdf",
+      "code": "BI411",
+      "page": 10,
+      "field": "nameTh",
+      "currentNameTh": "ธุรกิจภาคปฏิบัติ (ฝึกงาน)",
+      "sourceLineCandidate": "ธุรกิจภาคปฏิบัติ (ฝึกงาน) 6 (ฝึกปฏิบัติตามระยะเวลาที่หลักสูตรฯ ก าหนด)",
+      "status": "reviewed-not-title",
+      "reviewReason": "The 6 is the internship credit and the parenthetical gives the program-set duration, not a title suffix."
+    }
+  ],
+  "titleCellAnomalies": []
+}

@@ -3,6 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AuthUser, CloudSchedule } from "@/lib/appwrite";
 import type { PlannedCourse } from "@/lib/types";
 
+vi.mock("@/components/navbar-icon.png", () => ({ default: { src: "/navbar-icon.png", width: 192, height: 192 } }));
+
 const fixtures = vi.hoisted(() => {
   const course = (code: string, id: string) => ({
     id,
@@ -109,6 +111,12 @@ vi.mock("next/link", () => ({
 
 import Planner from "@/components/Planner";
 
+// Persistence fixtures expose plan edits independently of the sharing overlay.
+vi.mock("@/components/Motion", async (importOriginal) => ({
+  ...await importOriginal<typeof import("@/components/Motion")>(),
+  DeferredMount: ({ children }: { children: React.ReactNode }) => children,
+}));
+
 function storageKey(name: string, userId?: string) {
   return `tu-class-check:${name}:${userId ? `user:${encodeURIComponent(userId)}` : "guest"}`;
 }
@@ -151,6 +159,7 @@ async function renderPlanner(expectedUser = "guest") {
   await waitFor(() => expect(screen.getByTestId("auth-user")).toHaveTextContent(expectedUser));
   await waitFor(() => expect(appwrite.getCurrentUser).toHaveBeenCalledTimes(expectedAuthChecks));
   await act(async () => { await Promise.resolve(); await Promise.resolve(); });
+  await screen.findByTestId("seed-courses");
   return view;
 }
 
@@ -158,6 +167,7 @@ describe("Planner local-first persistence", () => {
   beforeEach(() => {
     localStorage.clear();
     sessionStorage.clear();
+    localStorage.setItem("tu-class-check-hide-how-to", "true");
     localStorage.setItem("tu-class-check-acknowledged:guest", "true");
     localStorage.setItem("tu-class-check-acknowledged:account-a", "true");
     localStorage.setItem("tu-class-check-acknowledged:account-b", "true");
@@ -186,24 +196,27 @@ describe("Planner local-first persistence", () => {
   });
 
   it("shows the how-to guide on first visit and lets users reopen it", async () => {
+    localStorage.removeItem("tu-class-check-hide-how-to");
     const view = await renderPlanner();
 
-    expect(await screen.findByRole("alertdialog")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "ค้นหาให้ตรงปี ภาค และกลุ่ม" })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "ถัดไป" }));
-    expect(screen.getByRole("heading", { name: "เลือกชั้นปีและภาคเรียนก่อนเพิ่มวิชา" })).toBeInTheDocument();
+    const guide = await screen.findByRole("dialog", { name: "เริ่มใช้งานใน 5 ขั้นตอน" });
+    expect(guide).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "หาวิชาที่ตรงกับเทอมของคุณ" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "เปิดคู่มือฉบับเต็ม" })).toHaveAttribute("href", "/how-to-use?lang=th");
+    fireEvent.click(within(guide).getByRole("button", { name: "ถัดไป" }));
+    expect(screen.getByRole("heading", { name: "เลือกปี เลือกภาค แล้วเติมแผน" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("checkbox", { name: "ไม่ต้องแสดงหน้านี้อีก" }));
     expect(localStorage.getItem("tu-class-check-hide-how-to")).toBe("true");
 
     fireEvent.click(screen.getByRole("button", { name: "ปิดคำแนะนำการใช้งาน" }));
-    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+    expect(screen.queryByRole("dialog", { name: "เริ่มใช้งานใน 5 ขั้นตอน" })).not.toBeInTheDocument();
 
     view.unmount();
     await renderPlanner();
-    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+    expect(screen.queryByRole("dialog", { name: "เริ่มใช้งานใน 5 ขั้นตอน" })).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "วิธีใช้งาน" }));
-    expect(screen.getByRole("alertdialog")).toBeInTheDocument();
+    expect(screen.getByRole("dialog", { name: "เริ่มใช้งานใน 5 ขั้นตอน" })).toBeInTheDocument();
   });
 
   it("opens seed import when the current plan is empty", async () => {
@@ -399,6 +412,17 @@ describe("Planner local-first persistence", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "ลบวิชา" }));
     await waitFor(() => expect(readLocalCourses()).toEqual([]));
+  });
+
+  it("does not replace an existing cloud schedule with a newer empty local cache on login", async () => {
+    seedLocal(fixtures.userA.$id, [], 2_000);
+    appwrite.loadCloudSchedule.mockResolvedValue(cloudSchedule([fixtures.courseA as PlannedCourse], 1_000));
+    await renderPlanner();
+    fireEvent.click(screen.getByRole("button", { name: "login-a" }));
+    await screen.findByText(/Synced to your account|ซิงก์กับบัญชีแล้ว/);
+    expect(screen.getByTestId("seed-courses")).toHaveTextContent("ACC101");
+    expect(readLocalCourses(fixtures.userA.$id)).toEqual([fixtures.courseA]);
+    expect(appwrite.saveCloudSchedule).not.toHaveBeenCalled();
   });
 
   it("saves authenticated schedule changes locally after cloud loading succeeds", async () => {

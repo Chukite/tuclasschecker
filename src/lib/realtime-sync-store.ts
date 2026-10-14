@@ -1,3 +1,6 @@
+import "server-only";
+import { mutateSharedRealtime, sharedRealtimeLeaseActive, sharedRealtimeStatus } from "./realtime-sync-shared-store";
+
 export const MAX_REALTIME_USERS = 250;
 export const MAX_DEVICES_PER_USER = 2;
 export const SESSION_TTL_MS = 45_000;
@@ -161,5 +164,21 @@ export function leaveRealtimeSession(userId: string, deviceId: string): Realtime
  * Exposed exclusively for testing to ensure isolated test runs.
  */
 export function _resetStoreForTesting() {
-  activeUsers.clear();
+  if (process.env.NODE_ENV === "test") activeUsers.clear();
+}
+
+export async function realtimeStatus(userId?: string) {
+  return process.env.NODE_ENV === "production" ? sharedRealtimeStatus(userId) : getRealtimeSyncStatus(userId);
+}
+
+export async function mutateRealtime(userId: string, deviceId: string, action: "join" | "heartbeat" | "leave") {
+  if (process.env.NODE_ENV === "production") return mutateSharedRealtime(userId, deviceId, action);
+  if (action === "leave") return { ok: true as const, ...leaveRealtimeSession(userId, deviceId) };
+  return action === "join" ? joinRealtimeSession(userId, deviceId) : heartbeatRealtimeSession(userId, deviceId);
+}
+
+export async function realtimeLeaseActive(userId: string, deviceId: string) {
+  if (process.env.NODE_ENV === "production") return sharedRealtimeLeaseActive(userId, deviceId);
+  pruneExpiredSessions();
+  return activeUsers.get(userId)?.devices.has(deviceId) === true;
 }

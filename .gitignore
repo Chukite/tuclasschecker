@@ -40,3 +40,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Python caches used by curriculum maintenance scripts
+__pycache__/
+*.py[cod]

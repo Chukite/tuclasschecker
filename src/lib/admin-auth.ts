@@ -1,6 +1,8 @@
 import "server-only";
 
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
+import { requireVerifiedUser } from "./user-auth";
+import { enforceRequestRateLimit } from "./api-rate-limit";
 
 export const ADMIN_SESSION_COOKIE = process.env.NODE_ENV === "production"
   ? "__Host-tu-class-check-admin-session"
@@ -35,32 +37,19 @@ export function authorizeAdminUser(user: VerifiedAdminUser): VerifiedAdminUser {
 }
 
 export async function getAppwriteUserForJwt(jwt: string): Promise<VerifiedAdminUser> {
-  const endpoint = process.env.APPWRITE_ENDPOINT;
-  const projectId = process.env.APPWRITE_PROJECT_ID;
-  if (!endpoint || !projectId || !jwt || jwt.length > 8_192) throw new AdminAuthorizationError();
-  let response: Response;
   try {
-    response = await fetch(`${endpoint.replace(/\/$/, "")}/account`, {
-      cache: "no-store",
-      headers: {
-        "X-Appwrite-Project": projectId,
-        "X-Appwrite-JWT": jwt,
-      },
-    });
+    return await requireVerifiedUser(jwt);
   } catch {
     throw new AdminAuthorizationError();
   }
-  if (!response.ok) throw new AdminAuthorizationError();
-  const value = await response.json() as Partial<VerifiedAdminUser>;
-  if (typeof value.$id !== "string" || typeof value.email !== "string" || typeof value.emailVerification !== "boolean") {
-    throw new AdminAuthorizationError();
-  }
-  return value as VerifiedAdminUser;
 }
 
 export async function requireAdmin() {
   const cookieStore = await cookies();
   const jwt = cookieStore.get(ADMIN_SESSION_COOKIE)?.value;
   if (!jwt) throw new AdminAuthorizationError();
+  try {
+    await enforceRequestRateLimit(new Request("https://admin-request.invalid", { headers: await headers() }), "admin-auth", 60, 1_000);
+  } catch { throw new AdminAuthorizationError(); }
   return authorizeAdminUser(await getAppwriteUserForJwt(jwt));
 }

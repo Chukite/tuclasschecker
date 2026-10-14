@@ -1,0 +1,18 @@
+{
+  "reviewedAt": "2026-10-09",
+  "scope": "Official undergraduate majors missing from the original local inventory. Existing program ids are preserved.",
+  "programs": [
+    {
+      "facultyId": "liberal-arts",
+      "nameTh": "ศิลปศาสตรบัณฑิต สาขาวิชาการสื่อสารเชิงธุรกิจ วิชาเอกภาษาเกาหลีเชิงธุรกิจ (หลักสูตรนานาชาติ) (BC)",
+      "nameEn": "Bachelor of Arts in Business Communication — Business Korean Communication (International Program)",
+      "sourceLanguage": "th",
+      "sourceUrl": "https://sip.arts.tu.ac.th/bc-international-program/",
+      "evidence": [
+        "Liberal-Arts/BA-Business-Communication-2021-Current.pdf: own cover identifies2566; major section2.2.4 on PDFpp22–24",
+        "https://web.reg.tu.ac.th/registrar/program_info_1.asp?f_cmd=2&facultyid=6&levelid=12&programid=10021667",
+        "https://sip.arts.tu.ac.th/bc-international-program/"
+      ]
+    }
+  ]
+}

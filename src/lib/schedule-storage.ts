@@ -1,8 +1,10 @@
-import type { Course, Language, PlannedCourse } from "./types";
+import { MAX_STUDY_PLAN_YEARS, type Course, type ExemptedCourse, type Language, type PlannedCourse } from "./types";
+import { preserveLocalSchedule } from "./schedule-recovery";
 
-type StoredPlannedCourse = Course & {
+type StoredCourse = Course & {
   planYear?: unknown;
   planTerm?: unknown;
+  exempted?: unknown;
 };
 
 type StorageName = "schedule" | "language" | "plan-year" | "plan-term" | "local-updated-at" | "cloud-updated-at";
@@ -11,6 +13,7 @@ const ACTIVE_OWNER_KEY = "tu-class-check:active-owner";
 
 export type LocalScheduleSnapshot = {
   courses: PlannedCourse[];
+  exemptedCourses?: ExemptedCourse[];
   activePlanYear: PlannedCourse["planYear"];
   activePlanTerm: PlannedCourse["planTerm"];
   language: Language;
@@ -19,7 +22,7 @@ export type LocalScheduleSnapshot = {
 
 export function parsePlanYear(value: unknown): PlannedCourse["planYear"] | null {
   const year = Number(value);
-  return [1, 2, 3, 4].includes(year) ? year as PlannedCourse["planYear"] : null;
+  return Number.isInteger(year) && year >= 1 && year <= MAX_STUDY_PLAN_YEARS ? year : null;
 }
 
 export function parsePlanTerm(value: unknown): PlannedCourse["planTerm"] | null {
@@ -27,20 +30,56 @@ export function parsePlanTerm(value: unknown): PlannedCourse["planTerm"] | null 
   return [1, 2, 3].includes(term) ? term as PlannedCourse["planTerm"] : null;
 }
 
-export function restoreCourses(value: string | null): PlannedCourse[] {
-  if (!value) return [];
-  const parsed: unknown = JSON.parse(value);
-  if (!Array.isArray(parsed)) return [];
+function storedCourses(value: unknown): StoredCourse[] {
+  return Array.isArray(value)
+    ? value.filter((course): course is StoredCourse => typeof course === "object" && course !== null)
+    : [];
+}
 
-  return parsed
-    .filter((course): course is StoredPlannedCourse => typeof course === "object" && course !== null)
-    .map((course) => ({
-      ...course,
-      planYear: parsePlanYear(course.planYear) ?? 1,
-      // Older saved schedules could place a class in a different term from the
-      // one supplied by REG. Keep the class, but move it to its real term.
-      planTerm: parsePlanTerm(course.semester) ?? parsePlanTerm(course.planTerm) ?? 1,
-    }));
+function uniquePlannedCourses(courses: PlannedCourse[]) {
+  return Array.from(new Map(
+    courses.map((course) => [`${course.planYear}:${course.planTerm}:${course.code || course.id}`, course]),
+  ).values());
+}
+
+export function restoreSchedule(value: string | null): { courses: PlannedCourse[]; exemptedCourses: ExemptedCourse[] } {
+  if (!value) return { courses: [], exemptedCourses: [] };
+  const parsed: unknown = JSON.parse(value);
+  const isLegacyArray = Array.isArray(parsed);
+  const record = typeof parsed === "object" && parsed !== null && !isLegacyArray
+    ? parsed as { courses?: unknown; exemptedCourses?: unknown }
+    : null;
+  const savedCourses = storedCourses(isLegacyArray ? parsed : record?.courses);
+  const savedExemptions = [
+    ...storedCourses(record?.exemptedCourses),
+    ...savedCourses.filter((course) => course.exempted === true),
+  ];
+  const plannedCourses = savedCourses.filter((course) => course.exempted !== true);
+
+  return {
+    courses: uniquePlannedCourses(plannedCourses.map((course) => {
+      const plannedCourse = { ...course };
+      delete plannedCourse.exempted;
+      return {
+        ...plannedCourse,
+        planYear: parsePlanYear(course.planYear) ?? 1,
+        // Older saved schedules could place a class in a different term from the
+        // one supplied by REG. Keep the class, but move it to its real term.
+        planTerm: parsePlanTerm(course.semester) ?? parsePlanTerm(course.planTerm) ?? 1,
+      };
+    })),
+    exemptedCourses: savedExemptions.map((course) => {
+      const exemptedCourse = { ...course };
+      delete exemptedCourse.planYear;
+      delete exemptedCourse.planTerm;
+      delete exemptedCourse.exempted;
+      return exemptedCourse as ExemptedCourse;
+    }),
+  };
+}
+
+export function restoreCourses(value: string | null): PlannedCourse[] {
+  return restoreSchedule(value).courses;
 }
 
 export function scopedStorageKey(name: StorageName, userId?: string) {
@@ -50,10 +89,10 @@ export function scopedStorageKey(name: StorageName, userId?: string) {
 export function readLocalSchedule(userId?: string, allowLegacyGuestFallback = false): LocalScheduleSnapshot {
   const scheduleValue = localStorage.getItem(scopedStorageKey("schedule", userId))
     ?? (allowLegacyGuestFallback ? localStorage.getItem("tu-class-check:schedule") : null);
-  let courses: PlannedCourse[] = [];
+  let restored = { courses: [] as PlannedCourse[], exemptedCourses: [] as ExemptedCourse[] };
 
   try {
-    courses = restoreCourses(scheduleValue);
+    restored = restoreSchedule(scheduleValue);
   } catch {
     // Treat an unreadable entry as empty without affecting any other owner.
   }
@@ -64,17 +103,18 @@ export function readLocalSchedule(userId?: string, allowLegacyGuestFallback = fa
     localStorage.getItem(scopedStorageKey("plan-year", userId))
       ?? (allowLegacyGuestFallback ? localStorage.getItem("tu-class-check:plan-year") : null),
   );
-  const activePlanYear = storedPlanYear ?? courses[0]?.planYear ?? 1;
+  const activePlanYear = storedPlanYear ?? restored.courses[0]?.planYear ?? 1;
   const storedPlanTerm = parsePlanTerm(
     localStorage.getItem(scopedStorageKey("plan-term", userId))
       ?? (allowLegacyGuestFallback ? localStorage.getItem("tu-class-check:plan-term") : null),
   );
 
   return {
-    courses,
+    courses: restored.courses,
+    exemptedCourses: restored.exemptedCourses,
     activePlanYear,
     activePlanTerm: storedPlanTerm
-      ?? courses.find((course) => course.planYear === activePlanYear)?.planTerm
+      ?? restored.courses.find((course) => course.planYear === activePlanYear)?.planTerm
       ?? 1,
     language: storedLanguage === "en" ? "en" : "th",
     updatedAt: Number(localStorage.getItem(scopedStorageKey("local-updated-at", userId))) || 0,
@@ -86,7 +126,13 @@ export function writeLocalSchedule(
   snapshot: Omit<LocalScheduleSnapshot, "updatedAt">,
   updatedAt = Date.now(),
 ) {
-  localStorage.setItem(scopedStorageKey("schedule", userId), JSON.stringify(snapshot.courses));
+  const previousValue = localStorage.getItem(scopedStorageKey("schedule", userId));
+  const exemptedCourses = snapshot.exemptedCourses ?? restoreSchedule(previousValue).exemptedCourses;
+  const scheduleValue = JSON.stringify(
+    exemptedCourses.length > 0 ? { courses: snapshot.courses, exemptedCourses } : snapshot.courses,
+  );
+  preserveLocalSchedule(userId, scheduleValue);
+  localStorage.setItem(scopedStorageKey("schedule", userId), scheduleValue);
   localStorage.setItem(scopedStorageKey("language", userId), snapshot.language);
   localStorage.setItem(scopedStorageKey("plan-year", userId), String(snapshot.activePlanYear));
   localStorage.setItem(scopedStorageKey("plan-term", userId), String(snapshot.activePlanTerm));

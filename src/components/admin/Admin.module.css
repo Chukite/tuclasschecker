@@ -24,9 +24,12 @@
 .sidebarBrand div { display: grid; }.sidebarBrand strong { font-size: 15px; }.sidebarBrand small { color: #97a39e; font-size: 9px; }
 .sidebar nav { display: grid; gap: 5px; }
 .sidebar nav button, .logoutButton { min-height: 42px; padding: 0 11px; display: flex; align-items: center; gap: 9px; border: 0; border-radius: 8px; color: #abb5b0; background: transparent; font-size: 12px; font-weight: 750; text-align: left; }
-.sidebar nav button:hover, .sidebar nav .activeNav { color: white; background: #2b3531; }
+.statisticsLink { min-height: 42px; padding: 0 11px; display: flex; align-items: center; gap: 9px; border-radius: 8px; color: #abb5b0; font-size: 12px; font-weight: 750; text-align: left; text-decoration: none; }
+.sidebar nav .activeNav { color: white; background: #2b3531; }
+@media (hover: hover) and (pointer: fine) {
+.sidebar nav button:hover, .statisticsLink:hover { color: white; background: #2b3531; } }
 .sidebar nav button b { margin-left: auto; min-width: 22px; height: 22px; display: grid; place-items: center; border-radius: 99px; color: #d9e0dc; background: #3d4843; font-size: 9px; }
-.logoutButton { margin-top: auto; width: 100%; }.logoutButton:hover { color: #ffc7c0; background: #3a2928; }
+.logoutButton { margin-top: auto; width: 100%; }@media (hover: hover) and (pointer: fine) {.logoutButton:hover { color: #ffc7c0; background: #3a2928; } }
 .adminMain { min-width: 0; padding: 32px clamp(22px, 4vw, 58px) 70px; }
 .adminHeader { min-height: 66px; display: flex; justify-content: space-between; align-items: flex-start; gap: 18px; }
 .adminHeader h1 { margin: 5px 0 0; font-size: 29px; letter-spacing: -.02em; }
@@ -70,7 +73,7 @@
 button:disabled { opacity: .55; }
 
 @media (max-width: 800px) { .adminShell { grid-template-columns: 1fr; }.sidebar { min-height: auto; padding: 10px 12px; position: static; flex-direction: row; align-items: center; overflow-x: auto; }.sidebarBrand { padding: 0 10px 0 0; }.sidebarBrand div { display: none; }.sidebar nav { display: flex; }.sidebar nav button { white-space: nowrap; }.logoutButton { margin: 0 0 0 auto; width: auto; white-space: nowrap; }.adminMain { padding: 24px 15px 50px; }.dashboardGrid { grid-template-columns: 1fr; }.maintenancePanel { grid-template-columns: auto minmax(0, 1fr); }.maintenanceActions { grid-column: 1 / -1; justify-content: flex-start; }.toolbar { align-items: stretch; flex-direction: column; }.toolbar .primaryButton { align-self: flex-start; }.recordActions { align-items: stretch; flex-direction: column; justify-content: center; } }
-@media (max-width: 520px) { .loginShell { padding: 18px; }.backLink { top: 18px; left: 18px; }.loginCard { padding: 28px 20px; }.sidebar nav button { width: 40px; padding: 0; justify-content: center; font-size: 0; }.sidebar nav button b { display: none; }.sidebar nav button svg { flex: 0 0 auto; }.logoutButton { width: 40px; padding: 0; font-size: 0; justify-content: center; }.adminHeader h1 { font-size: 24px; }.maintenancePanel { padding: 19px; grid-template-columns: 1fr; align-items: start; }.maintenanceActions { grid-column: auto; align-items: stretch; flex-direction: column; }.maintenanceActions a, .maintenanceActions button { width: 100%; }.formGrid { grid-template-columns: 1fr; }.fullField { grid-column: auto; }.editor { padding: 17px; }.recordCard { flex-wrap: wrap; }.recordActions { width: 100%; padding-top: 0; flex-direction: row; justify-content: flex-end; }.orderControls { min-height: 112px; }.filterTabs { display: grid; grid-template-columns: repeat(2, 1fr); }.filterTabs button { justify-content: space-between; } }
+@media (max-width: 520px) { .loginShell { padding: 18px; }.backLink { top: 18px; left: 18px; }.loginCard { padding: 28px 20px; }.sidebar nav button { width: 40px; padding: 0; justify-content: center; font-size: 0; }.sidebar nav button b { display: none; }.sidebar nav button svg { flex: 0 0 auto; }.sidebar nav .statisticsLink { width: 40px; padding: 0; justify-content: center; font-size: 0; }.sidebar nav .statisticsLink svg { flex: 0 0 auto; }.logoutButton { width: 40px; padding: 0; font-size: 0; justify-content: center; }.adminHeader h1 { font-size: 24px; }.maintenancePanel { padding: 19px; grid-template-columns: 1fr; align-items: start; }.maintenanceActions { grid-column: auto; align-items: stretch; flex-direction: column; }.maintenanceActions a, .maintenanceActions button { width: 100%; }.formGrid { grid-template-columns: 1fr; }.fullField { grid-column: auto; }.editor { padding: 17px; }.recordCard { flex-wrap: wrap; }.recordActions { width: 100%; padding-top: 0; flex-direction: row; justify-content: flex-end; }.orderControls { min-height: 112px; }.filterTabs { display: grid; grid-template-columns: repeat(2, 1fr); }.filterTabs button { justify-content: space-between; } }
 
 :global(html[data-theme="dark"]) .loginCard,
 :global(html[data-theme="dark"]) .summaryPanel,
@@ -141,13 +144,14 @@ button.viewScheduleBtn {
   box-shadow: 0 2px 6px rgba(23,66,128,.08);
   transition: all 0.15s ease;
 }
+@media (hover: hover) and (pointer: fine) {
 .recordActions button.viewScheduleBtn:hover,
 button.viewScheduleBtn:hover {
   background: #dce7fc !important;
   border-color: #9cbff2 !important;
   transform: translateY(-1px);
   box-shadow: 0 4px 10px rgba(23,66,128,.14);
-}
+} }
 
 .schedulePortalCard {
   padding: 34px 28px;
@@ -221,8 +225,9 @@ button.viewScheduleBtn:hover {
 :global(html[data-theme="dark"]) .schedulePortalHint { background: #132e1e; border-color: #215c38; color: #86efac; }
 :global(html[data-theme="dark"]) .recordActions button.viewScheduleBtn,
 :global(html[data-theme="dark"]) button.viewScheduleBtn { background: #192a44 !important; border-color: #2b4570 !important; color: #9bbff5 !important; }
+@media (hover: hover) and (pointer: fine) {
 :global(html[data-theme="dark"]) .recordActions button.viewScheduleBtn:hover,
-:global(html[data-theme="dark"]) button.viewScheduleBtn:hover { background: #233b60 !important; border-color: #3b5d92 !important; }
+:global(html[data-theme="dark"]) button.viewScheduleBtn:hover { background: #233b60 !important; border-color: #3b5d92 !important; } }
 :global(html[data-theme="dark"]) .scheduleUserBadge { background: var(--surface-muted); color: var(--muted); }
 
 .searchTypePills {
@@ -243,10 +248,11 @@ button.viewScheduleBtn:hover {
   cursor: pointer;
   transition: all 0.15s ease;
 }
+@media (hover: hover) and (pointer: fine) {
 .searchTypePills button:hover {
   border-color: #c98c9b;
   color: var(--tu-red);
-}
+} }
 .searchTypePills button.activePill {
   background: var(--tu-red);
   color: white;
@@ -347,10 +353,11 @@ button.viewScheduleBtn:hover {
   cursor: pointer;
   transition: all 0.12s ease;
 }
+@media (hover: hover) and (pointer: fine) {
 .portalQuickExamples button:hover {
   background: #ffe3ea;
   border-color: #f7a8ba;
-}
+} }
 
 :global(html[data-theme="dark"]) .searchTypePills button { background: var(--surface); border-color: var(--line); color: var(--ink); }
 :global(html[data-theme="dark"]) .searchTypePills button.activePill { background: var(--tu-red); color: white; border-color: var(--tu-red); }
@@ -363,5 +370,6 @@ button.viewScheduleBtn:hover {
 :global(html[data-theme="dark"]) .matchedCourseTerm { background: #13243a; color: #9bbff5; }
 :global(html[data-theme="dark"]) .matchedCourseTime { color: #9ca3af; }
 :global(html[data-theme="dark"]) .portalQuickExamples button { background: var(--surface-muted); border-color: var(--line); color: #ff9fb2; }
-:global(html[data-theme="dark"]) .portalQuickExamples button:hover { background: #3d1721; border-color: #612130; }
+@media (hover: hover) and (pointer: fine) {
+:global(html[data-theme="dark"]) .portalQuickExamples button:hover { background: #3d1721; border-color: #612130; } }
 

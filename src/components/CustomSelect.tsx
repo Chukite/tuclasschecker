@@ -1,8 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { createPortal } from "react-dom";
 import { ChevronDown } from "lucide-react";
+import { MotionPresence } from "@/components/Motion";
 import styles from "./Planner.module.css";
 
 const POPUP_MAX_HEIGHT = 250;
@@ -58,6 +59,11 @@ export default function CustomSelect<T extends string | number>({
   const containerRef = useRef<HTMLDivElement>(null);
   const popupRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const optionRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const initialFocus = useRef<number | null>(null);
+  const typeahead = useRef({ value: "", time: 0 });
+  const popupId = useId();
+  const popupReady = popupLayer === "inline" || placement !== null;
 
   // Dropping the stale placement on the way out keeps the next open from
   // painting a frame at the last position before the effect re-measures.
@@ -79,6 +85,21 @@ export default function CustomSelect<T extends string | number>({
     document.addEventListener("mousedown", handleOutsideClick);
     return () => document.removeEventListener("mousedown", handleOutsideClick);
   }, [isOpen, close]);
+
+  useEffect(() => {
+    if (!isOpen || disabled || !popupReady) return;
+    const selectedIndex = options.findIndex((option) => option.value === value);
+    const index = initialFocus.current ?? Math.max(selectedIndex, 0);
+    optionRefs.current[index]?.focus({ preventScroll: true });
+    optionRefs.current[index]?.scrollIntoView?.({ block: "nearest" });
+    initialFocus.current = null;
+    const handleFocus = (event: FocusEvent) => {
+      const target = event.target as Node;
+      if (!containerRef.current?.contains(target) && !popupRef.current?.contains(target)) close();
+    };
+    document.addEventListener("focusin", handleFocus);
+    return () => document.removeEventListener("focusin", handleFocus);
+  }, [isOpen, disabled, popupReady, options, value, close]);
 
   useEffect(() => {
     if (!isOpen || popupLayer !== "viewport") return;
@@ -113,18 +134,52 @@ export default function CustomSelect<T extends string | number>({
 
   const selectedOption = options.find((opt) => opt.value === value);
 
+  function focusOption(index: number) {
+    const option = optionRefs.current[index];
+    option?.focus({ preventScroll: true });
+    option?.scrollIntoView?.({ block: "nearest" });
+  }
+
+  function handlePopupKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    const index = optionRefs.current.findIndex((option) => option === document.activeElement);
+    if (event.key === "Escape") {
+      event.preventDefault();
+      event.stopPropagation();
+      close();
+      triggerRef.current?.focus();
+    } else if (event.key === "Tab") {
+      close();
+      triggerRef.current?.focus();
+    } else if (["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key) && options.length) {
+      event.preventDefault();
+      const next = event.key === "Home" ? 0 : event.key === "End" ? options.length - 1
+        : (index + (event.key === "ArrowDown" ? 1 : -1) + options.length) % options.length;
+      focusOption(next);
+    } else if (event.key.length === 1 && !event.ctrlKey && !event.altKey && !event.metaKey && event.key !== " ") {
+      event.preventDefault();
+      const now = Date.now();
+      const search = (now - typeahead.current.time < 600 ? typeahead.current.value : "") + event.key.toLocaleLowerCase();
+      typeahead.current = { value: search, time: now };
+      const match = options.findIndex((option) => option.label.toLocaleLowerCase().startsWith(search));
+      if (match >= 0) focusOption(match);
+    }
+  }
+
   const optionList = (
     <>
-      {options.map((option) => (
+      {options.map((option, index) => (
         <button
           key={option.value}
           type="button"
           role="option"
           aria-selected={option.value === value}
+          tabIndex={-1}
+          ref={(element) => { optionRefs.current[index] = element; }}
           className={`${styles.customSelectOption} ${option.value === value ? styles.customSelectOptionActive : ""}`}
           onClick={() => {
             onChange(option.value);
             close();
+            triggerRef.current?.focus();
           }}
         >
           {option.label}
@@ -145,6 +200,7 @@ export default function CustomSelect<T extends string | number>({
           onChange(val as T);
         }}
         disabled={disabled}
+        tabIndex={-1}
         className={styles.visuallyHiddenSelect}
         style={{
           position: "absolute",
@@ -169,25 +225,39 @@ export default function CustomSelect<T extends string | number>({
         ref={triggerRef}
         disabled={disabled}
         onClick={() => (isOpen ? close() : setIsOpen(true))}
+        onKeyDown={(event) => {
+          if (disabled || !options.length) return;
+          if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+            event.preventDefault();
+            initialFocus.current = event.key === "ArrowUp" ? options.length - 1 : Math.max(options.findIndex((option) => option.value === value), 0);
+            setIsOpen(true);
+          } else if (event.key === "Escape") close();
+        }}
         className={`${styles.customSelectTrigger} ${triggerClassName}`}
+        aria-label={ariaLabel}
         aria-haspopup="listbox"
         aria-expanded={isOpen}
+        aria-controls={isOpen ? popupId : undefined}
       >
         <span>{selectedOption ? selectedOption.label : ""}</span>
-        <ChevronDown size={14} className={styles.customSelectChevron} style={{ transform: isOpen ? "rotate(180deg)" : "none", transition: "transform 0.15s ease" }} />
+        <ChevronDown aria-hidden="true" size={14} className={styles.customSelectChevron} style={{ transform: isOpen ? "rotate(180deg)" : "none" }} />
       </button>
 
-      {isOpen && !disabled && popupLayer === "inline" && (
-        <div className={`${styles.customSelectPopup} ${popupClassName}`} ref={popupRef} role="listbox">
+      <MotionPresence kind="popover">{isOpen && !disabled && popupLayer === "inline" && (
+        <div aria-label={ariaLabel} id={popupId} className={`${styles.customSelectPopup} ${popupClassName}`} onKeyDown={handlePopupKeyDown} ref={popupRef} role="listbox">
           {optionList}
         </div>
-      )}
+      )}</MotionPresence>
 
-      {isOpen && !disabled && popupLayer === "viewport" && placement && typeof document !== "undefined" && createPortal(
-        <div
+      {popupLayer === "viewport" && typeof document !== "undefined" && createPortal(
+        <MotionPresence kind="popover">{isOpen && !disabled && placement && <div
           className={`${styles.customSelectPopup} ${styles.customSelectPopupPinned} ${popupClassName}`}
           ref={popupRef}
           role="listbox"
+          aria-label={ariaLabel}
+          id={popupId}
+          onKeyDown={handlePopupKeyDown}
+          data-placement={placement.top === undefined ? "top" : "bottom"}
           style={{
             position: "fixed",
             left: placement.left,
@@ -203,7 +273,7 @@ export default function CustomSelect<T extends string | number>({
           }}
         >
           {optionList}
-        </div>,
+        </div>}</MotionPresence>,
         document.body,
       )}
     </div>

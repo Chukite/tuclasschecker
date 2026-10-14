@@ -8,7 +8,7 @@ const globalSecurityHeaders = [
   { key: "X-Permitted-Cross-Domain-Policies", value: "none" },
   { key: "X-Download-Options", value: "noopen" },
   { key: "Origin-Agent-Cluster", value: "?1" },
-  { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+  { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" },
   {
     key: "Permissions-Policy",
     value: [
@@ -47,6 +47,7 @@ const privatePageHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  allowedDevOrigins: ["100.116.234.15", "192.168.0.116"],
   async headers() {
     return [
       { source: "/:path*", headers: globalSecurityHeaders },
@@ -54,6 +55,7 @@ const nextConfig: NextConfig = {
       { source: "/reset-password", headers: privatePageHeaders },
       { source: "/auth/oauth/callback", headers: privatePageHeaders },
       { source: "/admin/:path*", headers: privatePageHeaders },
+      { source: "/stastic", headers: privatePageHeaders },
       { source: "/api/admin/:path*", headers: privatePageHeaders },
     ];
   },

@@ -1,0 +1,284 @@
+{
+  "reviewedAt": "2026-10-12",
+  "linkedFrom": "https://www.siit.tu.ac.th/page_a.php?cid=86",
+  "curriculumRegister": "https://sites.google.com/view/curriculum-siit/list-of-curriculum/2023-bachelor",
+  "curriculumYear": "2566",
+  "universityApproval": "2023-04-25",
+  "degreeExcludedPreparationCodes": [
+    "SCS140",
+    "GTS401"
+  ],
+  "scope": "Approved 2566 structures, named free-elective offerings and preparation exclusions. Current 2026 catalog supplies EL105 for entry2025 onward; the approved base GE has LAS101. No automatic equivalence for earlier cohorts is asserted.",
+  "majors": {
+    "BA": {
+      "total": 139,
+      "major": 97,
+      "free": 12,
+      "structurePages": [
+        9,
+        10
+      ],
+      "freePages": [
+        18,
+        19
+      ],
+      "freeElectiveCodes": [
+        "BAS410",
+        "BAS412",
+        "BAS413",
+        "BAS414",
+        "BAS415",
+        "BAS416",
+        "BAS417",
+        "BAS419",
+        "BAS420",
+        "BAS421",
+        "BAS422",
+        "BAS424",
+        "BAS430",
+        "BAS431",
+        "BAS432",
+        "BAS440",
+        "BAS490",
+        "BAS493",
+        "GTS351",
+        "GTS352",
+        "GTS451",
+        "GTS452"
+      ],
+      "sourceDocument": "Audit-SIIT-Approved-2026-10-12/SIIT-BA-2566-Full.pdf",
+      "sha256": "2a012d29f655c333200d07c84ad22eaa57b49d0fbd2d26a05e5c97cc85c3c8bd",
+      "url": "https://drive.google.com/file/d/1ujjJWvBr80mFQtqhUabRj-SkVqI-raHh/view",
+      "approvalPages": [
+        3
+      ]
+    },
+    "CE": {
+      "total": 141,
+      "major": 102,
+      "free": 9,
+      "structurePages": [
+        8,
+        9
+      ],
+      "freePages": [
+        14
+      ],
+      "amendmentApproval": "2024-10-29",
+      "freeElectiveCodes": [
+        "GTS351",
+        "GTS352",
+        "GTS451",
+        "GTS452"
+      ],
+      "sourceDocument": "Audit-SIIT-Approved-2026-10-12/SIIT-CE-2566-Full.pdf",
+      "sha256": "7db2089c23ed8143cd6db535aac59ca45b219db5d1b76eb5831f09584d9b47fb",
+      "url": "https://drive.google.com/file/d/1Qg2pM8oGKzzoPHceKrb2x8baStHWJid2/view",
+      "approvalPages": [
+        3
+      ]
+    },
+    "ChE": {
+      "total": 136,
+      "major": 97,
+      "free": 9,
+      "structurePages": [
+        9,
+        10
+      ],
+      "freePages": [
+        15
+      ],
+      "freeElectiveCodes": [],
+      "sourceDocument": "Audit-SIIT-Approved-2026-10-12/SIIT-ChE-2566-Full.pdf",
+      "sha256": "6e589520448c6440dc868c7265653aeb2c922112d4cabc3b4a1f24d61ceda25c",
+      "url": "https://drive.google.com/file/d/13_HF1_yn6O0RbAqQjLxordQxNp63Tzvz/view",
+      "approvalPages": [
+        3
+      ]
+    },
+    "CPE": {
+      "total": 136,
+      "major": 97,
+      "free": 9,
+      "structurePages": [
+        11,
+        12
+      ],
+      "freePages": [
+        19,
+        20
+      ],
+      "freeElectiveCodes": [
+        "CSS496",
+        "GTS351",
+        "GTS352",
+        "GTS451",
+        "GTS452"
+      ],
+      "sourceDocument": "Audit-SIIT-Approved-2026-10-12/SIIT-CPE-2566-Full.pdf",
+      "sha256": "bd94662ebc644c1d3a91b629de2f8b1c7c609332e2f94c5dc4faaa5fc4608414",
+      "url": "https://drive.google.com/file/d/1UxP10_gKRhLHer9QCvsnUo9mLU8ks3DD/view",
+      "approvalPages": [
+        3
+      ]
+    },
+    "DE": {
+      "total": 136,
+      "major": 97,
+      "free": 9,
+      "structurePages": [
+        11
+      ],
+      "freePages": [
+        17,
+        18
+      ],
+      "freeElectiveCodes": [
+        "DES321",
+        "DES323",
+        "DES342",
+        "DES412",
+        "DES413",
+        "DES425",
+        "DES426",
+        "DES427",
+        "DES428",
+        "DES429",
+        "DES442",
+        "DES443",
+        "DES496",
+        "GTS351",
+        "GTS352",
+        "GTS451",
+        "GTS452"
+      ],
+      "sourceDocument": "Audit-SIIT-Approved-2026-10-12/SIIT-DE-2566-Full.pdf",
+      "sha256": "7dbfc80b2a51b950e1ccc754718a5ebfdeedc764436a2171b0b67b837854b3f8",
+      "url": "https://drive.google.com/file/d/1FbTyt_CzSuZMCFakSyxM2udVECTLQxhj/view",
+      "approvalPages": [
+        3
+      ]
+    },
+    "EE": {
+      "total": 138,
+      "major": 99,
+      "free": 9,
+      "structurePages": [
+        9,
+        10,
+        11
+      ],
+      "freePages": [
+        16,
+        17,
+        18
+      ],
+      "freeElectiveCodes": [
+        "EES363",
+        "EES431",
+        "EES432",
+        "EES433",
+        "EES435",
+        "EES436",
+        "EES444",
+        "EES453",
+        "EES454",
+        "EES458",
+        "EES461",
+        "EES462",
+        "EES465",
+        "EES472",
+        "EES481",
+        "EES482",
+        "EES483",
+        "EES491",
+        "EES492",
+        "EES493",
+        "EES494",
+        "EES495",
+        "GTS351",
+        "GTS352",
+        "GTS451",
+        "GTS452"
+      ],
+      "sourceDocument": "Audit-SIIT-Approved-2026-10-12/SIIT-EE-2566-Full.pdf",
+      "sha256": "649727699915bcdbe93a8ae728e2680b9883b5866878692c07580896a5e06a87",
+      "url": "https://drive.google.com/file/d/1bEeeFk5Ltk8bFSiJ43EmdsdiAM1jwi8E/view",
+      "approvalPages": [
+        3
+      ]
+    },
+    "IE": {
+      "total": 138,
+      "major": 99,
+      "free": 9,
+      "structurePages": [
+        10,
+        11
+      ],
+      "freePages": [
+        17
+      ],
+      "restrictedOutsideCourseCodes": [
+        "IES397"
+      ],
+      "freeElectiveCodes": [
+        "GTS351",
+        "GTS352",
+        "GTS451",
+        "GTS452"
+      ],
+      "sourceDocument": "Audit-SIIT-Approved-2026-10-12/SIIT-IE-2566-Full.pdf",
+      "sha256": "2f2e77e7fd3e01cfb746ff5041a171e7f98f1945965070ba017fb4cb5bcb33ca",
+      "url": "https://drive.google.com/file/d/1gdnG4oiAJw_v2OTOGfK5JQnfwbSHXl6p/view",
+      "approvalPages": [
+        3
+      ]
+    },
+    "ME": {
+      "total": 139,
+      "major": 103,
+      "free": 6,
+      "structurePages": [
+        8
+      ],
+      "freePages": [
+        14,
+        15
+      ],
+      "restrictedOutsideCourseCodes": [
+        "MES302"
+      ],
+      "amendmentApproval": "2025-03-25",
+      "freeElectiveCodes": [
+        "MES312",
+        "MES313",
+        "MES407",
+        "MES413",
+        "MES422",
+        "MES434",
+        "MES444",
+        "MES471",
+        "MES473",
+        "MES474",
+        "MES481",
+        "MES483",
+        "MES485",
+        "MES491",
+        "MES494",
+        "MES495",
+        "GTS351",
+        "GTS352",
+        "GTS451",
+        "GTS452"
+      ],
+      "sourceDocument": "Audit-SIIT-Approved-2026-10-12/SIIT-ME-2566-Full.pdf",
+      "sha256": "b6b505811a0b3a44c06c2d2e14bf69388fe649c8883d37fefd155ab90c116815",
+      "url": "https://drive.google.com/file/d/1bEc7fiXeq8uuXCuSlxasKdzcSktOM6Q1/view",
+      "approvalPages": [
+        3
+      ]
+    }
+  }
+}

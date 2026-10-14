@@ -132,6 +132,7 @@ describe("Planner full-search cancellation", () => {
   beforeEach(() => {
     localStorage.clear();
     sessionStorage.clear();
+    localStorage.setItem("tu-class-check-hide-how-to", "true");
     localStorage.setItem("tu-class-check-acknowledged:guest", "true");
     appwrite.getCurrentUser.mockReset().mockResolvedValue(null);
     appwrite.loadCloudSchedule.mockReset().mockResolvedValue(null);

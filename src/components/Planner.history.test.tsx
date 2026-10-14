@@ -99,10 +99,17 @@ vi.mock("next/link", () => ({
 
 import Planner from "@/components/Planner";
 
+// These fixtures expose plan-edit controls outside the real sharing dialog.
+vi.mock("@/components/Motion", async (importOriginal) => ({
+  ...await importOriginal<typeof import("@/components/Motion")>(),
+  DeferredMount: ({ children }: { children: React.ReactNode }) => children,
+}));
+
 async function renderPlanner(expectedUser = "guest") {
   const view = render(<Planner />);
   await waitFor(() => expect(screen.getByTestId("auth-user")).toHaveTextContent(expectedUser));
   await act(async () => { await Promise.resolve(); await Promise.resolve(); });
+  await screen.findByTestId("seed-courses");
   return view;
 }
 
@@ -218,6 +225,24 @@ describe("Planner undo and redo", () => {
 
     fireEvent.click(undoButton());
     expect(screen.getByRole("button", { name: "ภาค 1" })).toHaveAttribute("class", expect.stringContaining("activeTermTab"));
+  });
+
+  it("keeps the semester dropdown and term tabs on the same selected term", async () => {
+    await renderPlanner();
+
+    const termSelect = screen.getByRole("button", { name: "ภาคเรียน" });
+    fireEvent.click(termSelect);
+    const termTwoOption = screen.getAllByRole("option", { name: "2" })
+      .find((option) => option.tagName === "BUTTON");
+    expect(termTwoOption).toBeTruthy();
+    fireEvent.click(termTwoOption as HTMLElement);
+
+    expect(termSelect).toHaveTextContent("2");
+    expect(screen.getByRole("button", { name: "ภาค 2" })).toHaveAttribute("aria-pressed", "true");
+
+    fireEvent.click(screen.getByRole("button", { name: "ฤดูร้อน" }));
+    expect(termSelect).toHaveTextContent("ฤดูร้อน");
+    expect(screen.getByRole("button", { name: "ฤดูร้อน" })).toHaveAttribute("aria-pressed", "true");
   });
 
   it("does not let undo cross a sign-in into the guest schedule", async () => {

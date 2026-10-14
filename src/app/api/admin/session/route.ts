@@ -1,9 +1,12 @@
 import { NextResponse } from "next/server";
 import { ADMIN_SESSION_COOKIE, AdminAuthorizationError, authorizeAdminUser, getAppwriteUserForJwt } from "@/lib/admin-auth";
 import { parseAdminJson, validateAdminMutationRequest } from "@/lib/admin-api";
+import { enforceRequestRateLimit } from "@/lib/api-rate-limit";
+import { RequestSecurityError } from "@/lib/request-security";
 
 export async function POST(request: Request) {
   try {
+    await enforceRequestRateLimit(request, "admin-session", 20, 300);
     const body = await parseAdminJson(request, 10_000) as { jwt?: unknown };
     if (typeof body.jwt !== "string") throw new AdminAuthorizationError();
     const user = authorizeAdminUser(await getAppwriteUserForJwt(body.jwt));
@@ -16,7 +19,10 @@ export async function POST(request: Request) {
       maxAge: 55 * 60,
     });
     return response;
-  } catch {
+  } catch (error) {
+    if (error instanceof RequestSecurityError) return NextResponse.json({ error: "Access unavailable." }, {
+      status: error.status, headers: { "Cache-Control": "no-store", ...(error.status === 429 ? { "Retry-After": "60" } : {}) },
+    });
     return NextResponse.json({ error: "Access unavailable." }, { status: 401 });
   }
 }

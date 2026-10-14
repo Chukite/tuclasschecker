@@ -1,7 +1,8 @@
 "use client";
 
-import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
+import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import {
   AlertTriangle,
   BellRing,
@@ -14,21 +15,16 @@ import {
   CircleAlert,
   CircleHelp,
   Clock3,
-  Download,
   Filter,
   FileInput,
-  GraduationCap,
   Heart,
   KeyRound,
   Languages,
   Lightbulb,
   LoaderCircle,
   MapPin,
-  Plus,
-  Printer,
   Redo2,
   Repeat2,
-  Search,
   Trash2,
   Undo2,
   X,
@@ -37,11 +33,10 @@ import {
 import AuthMenu from "@/components/AuthMenu";
 import AcknowledgementModal from "@/components/AcknowledgementModal";
 import CustomSelect from "@/components/CustomSelect";
-import FeedbackModal from "@/components/FeedbackModal";
-import HowToModal from "@/components/HowToModal";
+import { DeferredMount, MotionPresence, useLayoutMotion, useMotionScene } from "@/components/Motion";
 import { NotificationBanners, NotificationCenter, usePublicNotifications } from "@/components/PublicNotifications";
 import { ScheduleSkeleton } from "@/components/PlannerSkeleton";
-import ScheduleSeedModal from "@/components/ScheduleSeedModal";
+import SiteNavbar from "@/components/SiteNavbar";
 import ThemeToggle from "@/components/ThemeToggle";
 import { DonorShoutouts } from "@/components/SupporterFeedback";
 import {
@@ -50,7 +45,6 @@ import {
   getCurrentUser,
   loadCloudSchedule,
   readCampusPreference,
-  readLiquidGlassPreference,
   readRealtimeSyncPreference,
   readTimetableStyle,
   saveCloudSchedule,
@@ -61,6 +55,7 @@ import {
 import { CAMPUSES, type CampusFilter, type CampusId } from "@/lib/campus";
 import { createICalendar } from "@/lib/ical";
 import { courseNeedsQuotaCheck, findConflicts, parseExams, parseMeetings } from "@/lib/schedule";
+import { courseSectionKey, findSectionRecommendations } from "@/lib/section-recommendations";
 import {
   parsePlanTerm,
   parsePlanYear,
@@ -70,8 +65,18 @@ import {
   setActiveLocalOwner,
   writeLocalSchedule,
 } from "@/lib/schedule-storage";
-import type { Course, Language, PlannedCourse } from "@/lib/types";
+import { type Course, type ExemptedCourse, type Language, type PlannedCourse } from "@/lib/types";
+import { plannerCopy } from "@/lib/planner-copy";
+import PlannerExportActions from "./PlannerExportActions";
+import PlannerSearchFields, { PlannerSearchButton } from "./PlannerSearchFields";
+import PlannerCourseResult from "./PlannerCourseResult";
+import PlannerTimetable from "./PlannerTimetable";
+import { PlannerCredits, PlannerPlanControls, PlannerStatus, PlannerEmptySchedule } from "./PlannerPlanControls";
 import styles from "./Planner.module.css";
+
+const FeedbackModal = dynamic(() => import("@/components/FeedbackModal"), { ssr: false });
+const HowToModal = dynamic(() => import("@/components/HowToModal"), { ssr: false });
+const ScheduleSeedModal = dynamic(() => import("@/components/ScheduleSeedModal"), { ssr: false });
 
 const COURSE_COLORS = ["#A61D3F", "#165D73", "#6C4B93", "#B66416", "#297052", "#91545F", "#3F5F9A"];
 const DAYS_TH = ["จันทร์", "อังคาร", "พุธ", "พฤหัส", "ศุกร์", "เสาร์", "อาทิตย์"];
@@ -85,46 +90,19 @@ const HISTORY_LIMIT = 20;
 const HOW_TO_STORAGE_KEY = "tu-class-check-hide-how-to";
 
 type CourseSuggestion = Pick<Course, "id" | "academicYear" | "semester" | "code" | "nameTh" | "nameEn" | "section" | "studyTime">;
-const LIQUID_GLASS_STORAGE_KEY = "tu-class-check-liquid-glass";
 const ACKNOWLEDGEMENT_STORAGE_PREFIX = "tu-class-check-acknowledged";
 const TIMELINE_HOURS = (END_MINUTES - START_MINUTES) / 60;
-const TIMETABLE_START_MINUTES = 8 * 60;
-const TIMETABLE_END_MINUTES = 21 * 60 + 30;
-const TIMETABLE_PERIOD_MINUTES = 90;
 
 function redirectIfMaintenance(response: Response) {
   if (response.status !== 503 || response.headers.get("X-TUCC-Maintenance") !== "1") return false;
   window.location.assign("/under-update");
   return true;
 }
-// TU periods run back-to-back in 90-minute blocks from 08:00 until 21:30. Each column is
-// labelled with its period's time range; the boundaries between periods carry the grid lines.
-const TIMETABLE_LABELS = Array.from(
-  { length: (TIMETABLE_END_MINUTES - TIMETABLE_START_MINUTES) / TIMETABLE_PERIOD_MINUTES },
-  (_, index) => TIMETABLE_START_MINUTES + index * TIMETABLE_PERIOD_MINUTES,
-);
-const TIMETABLE_BOUNDARIES = [...TIMETABLE_LABELS, TIMETABLE_END_MINUTES];
-// The classic grid is one column per hour across the whole 07:00-23:00 span, so
-// it shows every class the planner can hold. The period grid trades that reach
-// for columns that line up with how TU actually schedules classes.
-const CLASSIC_HOURS = Array.from({ length: TIMELINE_HOURS }, (_, index) => index + START_MINUTES / 60);
 const START_TIME_OPTIONS = Array.from({ length: TIMELINE_HOURS }, (_, index) => START_MINUTES + index * 60);
 const END_TIME_OPTIONS = Array.from({ length: TIMELINE_HOURS }, (_, index) => START_MINUTES + (index + 1) * 60);
 
 function formatTime(minutes: number) {
   return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:00`;
-}
-
-function formatTimelineTime(minutes: number) {
-  return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
-}
-
-function timetablePosition(minutes: number) {
-  return ((minutes - TIMETABLE_START_MINUTES) / (TIMETABLE_END_MINUTES - TIMETABLE_START_MINUTES)) * 100;
-}
-
-function classicPosition(minutes: number) {
-  return ((minutes - START_MINUTES) / (END_MINUTES - START_MINUTES)) * 100;
 }
 
 function sectionProgramLabel(course: Pick<Course, "levelName">, language: Language) {
@@ -137,10 +115,6 @@ function sectionProgramLabel(course: Pick<Course, "levelName">, language: Langua
 
 function courseName(course: Pick<Course, "nameTh" | "nameEn">, language: Language) {
   return (language === "th" ? course.nameTh : course.nameEn) || course.nameTh || course.nameEn || "";
-}
-
-function courseSectionKey(course: Pick<Course, "code" | "academicYear" | "semester">) {
-  return `${course.code}:${course.academicYear}:${course.semester}`;
 }
 
 function isSectionQuery(value: string) {
@@ -157,11 +131,12 @@ function plannedCourseKey(course: PlannedCourse) {
 
 function cloudScheduleSignature(
   courses: PlannedCourse[],
+  exemptedCourses: ExemptedCourse[],
   activePlanYear: PlannedCourse["planYear"],
   activePlanTerm: PlannedCourse["planTerm"],
   language: Language,
 ) {
-  return JSON.stringify([courses, activePlanYear, activePlanTerm, language]);
+  return JSON.stringify([courses, exemptedCourses, activePlanYear, activePlanTerm, language]);
 }
 
 function localOwnerKey(userId?: string) {
@@ -172,292 +147,23 @@ function localOwnerKey(userId?: string) {
 // undoing an edit also returns the planner to the term the edit was made in.
 type ScheduleSnapshot = {
   courses: PlannedCourse[];
+  exemptedCourses: ExemptedCourse[];
   planYear: PlannedCourse["planYear"];
   planTerm: PlannedCourse["planTerm"];
 };
 
 function snapshotSignature(snapshot: ScheduleSnapshot) {
-  return JSON.stringify([snapshot.courses, snapshot.planYear, snapshot.planTerm]);
+  return JSON.stringify([snapshot.courses, snapshot.exemptedCourses, snapshot.planYear, snapshot.planTerm]);
 }
 
 type PlannerConfirmAction =
   | { kind: "replace"; incoming: Course; existing: PlannedCourse }
   | { kind: "duplicate"; incoming: Course; existing: PlannedCourse }
+  | { kind: "restoreExempted"; incoming: Course; existing: ExemptedCourse }
   | { kind: "remove"; course: PlannedCourse }
+  | { kind: "removeExempted"; course: ExemptedCourse }
   | { kind: "clear" };
 
-const copy = {
-  th: {
-    title: "จัดตารางให้ลงตัว\nก่อนกดลงทะเบียนจริง",
-    subtitle: "ค้นหารายวิชาของธรรมศาสตร์ เลือกเซกชัน แล้วเช็กเวลาเรียนและเวลาสอบชนกันในที่เดียว",
-    searchTitle: "ค้นหารายวิชา",
-    searchHint: "ค้นหาด้วยรหัสวิชา ชื่อวิชา หรือรหัสกลุ่ม เช่น EL105, English หรือ 910003",
-    year: "ปีการศึกษา",
-    semester: "ภาคเรียน",
-    courseCode: "วิชา / ชื่อวิชา / กลุ่ม",
-    search: "ค้นหา",
-    searching: "กำลังค้นหา",
-    suggestions: "ลองค้นหา",
-    suggestionTitle: "รายวิชาที่แนะนำ",
-    noSuggestions: "ไม่พบรหัสวิชาที่ใกล้เคียง",
-    results: "ผลการค้นหา",
-    noResults: "ไม่พบรายวิชาในภาคเรียนนี้",
-    noResultsHint: "ตรวจรหัสวิชาหรือเทอมใหม่อีกครั้ง หรือลองใช้ข้อมูลจากปีก่อนหน้าเพื่อวางแผนล่วงหน้า",
-    previousYearResults: "ไม่พบข้อมูลในปีที่เลือก · แสดงข้อมูลจากปีการศึกษา",
-    noClassTime: "ไม่มีข้อมูลเวลาเรียน",
-    section: "กลุ่ม",
-    changeSection: "เปลี่ยนกลุ่ม",
-    chooseSection: "เลือกกลุ่มเรียน",
-    seats: "ที่นั่งว่าง",
-    full: "เต็ม",
-    add: "เพิ่มลงตาราง",
-    selected: "เลือกแล้ว",
-    schedule: "ตารางของฉัน",
-    fourYearPlan: "แผนการเรียน 4 ปี",
-    studyYear: "ชั้นปี",
-    yearShort: "ปี",
-    termShort: "ภาค",
-    summer: "ฤดูร้อน",
-    termCredits: "ภาคนี้",
-    yearCredits: "ปีนี้",
-    allCredits: "รวม 4 ปี",
-    saved: "บันทึกอัตโนมัติในเครื่องนี้",
-    cloudSaved: "ซิงก์กับบัญชีแล้ว",
-    cloudSaving: "กำลังซิงก์ตาราง",
-    cloudError: "ซิงก์ไม่สำเร็จ · ตารางยังอยู่ในเครื่องนี้",
-    share: "คัดลอกรายวิชา",
-    copied: "คัดลอกแล้ว",
-    clear: "ล้างรายวิชาภาคนี้",
-    undo: "ย้อนกลับ",
-    redo: "ทำซ้ำ",
-    filterTitle: "กรองผลการค้นหา",
-    filterDay: "วันเรียน",
-    filterTime: "ช่วงเวลา",
-    filterCampus: "ศูนย์การศึกษา",
-    allCampuses: "ทุกศูนย์",
-    filterLevel: "ระดับการศึกษา",
-    allLevels: "ทุกระดับปริญญาตรี",
-    filterHint: "ตัวกรองจะใช้กับผลการค้นหา",
-    allDays: "ทุกวัน",
-    from: "ตั้งแต่",
-    to: "ถึง",
-    visibleClasses: "ผลลัพธ์ที่แสดง",
-    resetFilter: "ล้างตัวกรอง",
-    filterEmpty: "ไม่พบวิชาในวันหรือช่วงเวลาที่เลือก",
-    filterEmptyHint: "ลองล้างตัวกรองแล้วค้นหาอีกครั้ง",
-    moreInfo: "ข้อมูลเพิ่มเติม",
-    courseDetailTitle: "ข้อมูลรายวิชา",
-    courseDetailHint: "แตะรายวิชาในตารางเพื่อดูข้อมูลทั้งหมด",
-    classTimeLabel: "เวลาเรียน",
-    campusLabel: "ศูนย์การศึกษา",
-    creditsLabel: "หน่วยกิต",
-    closeDetail: "ปิดหน้าต่างข้อมูลรายวิชา",
-    done: "ปิด",
-    noSections: "ยังไม่พบกลุ่มเรียนอื่นของวิชานี้",
-    closeSectionPicker: "ปิดหน้าต่างเลือกกลุ่ม",
-    level: "ระดับการศึกษา",
-    revision: "หลักสูตร",
-    instructorLabel: "ผู้สอน",
-    courseDetailsLabel: "คำอธิบายรายวิชา",
-    programLabel: "โครงการ",
-    noteLabel: "หมายเหตุ",
-    classSetLabel: "กลุ่มชุดวิชา",
-    quotaLabel: "โควตา",
-    reserveLabel: "ที่นั่งสำรอง",
-    ready: "ตารางลงตัว",
-    readyHint: "ยังไม่พบเวลาเรียนหรือเวลาสอบชนกัน",
-    conflict: "พบเวลาชนกัน",
-    conflictHint: "ตรวจสอบคู่รายวิชาด้านล่างก่อนลงทะเบียน",
-    emptyTitle: "ภาคเรียนนี้ยังไม่มีรายวิชา",
-    emptyHint: "ค้นหารหัสวิชาทางซ้าย แล้วเพิ่มลงในชั้นปีและภาคเรียนที่กำลังเปิดอยู่",
-    credit: "หน่วยกิต",
-    courses: "วิชา",
-    selectedCourses: "รายวิชาที่เลือก",
-    examPlan: "กำหนดการสอบ",
-    noExam: "ยังไม่ระบุวันสอบ",
-    midterm: "กลางภาค",
-    final: "ปลายภาค",
-    classConflict: "เวลาเรียนชนกัน",
-    examConflict: "เวลาสอบชนกัน",
-    remove: "นำออก",
-    alreadySelectedTitle: "วิชานี้เลือกแล้ว",
-    alreadySelectedHint: "คุณเลือกวิชานี้อยู่แล้ว ต้องการเลือกกลุ่มนี้อีกครั้งหรือไม่",
-    alreadySelectedElsewhereHint: "วิชานี้ถูกเลือกไว้แล้วในแผนอื่น ต้องการเพิ่มวิชานี้ในแผนที่เปิดอยู่หรือไม่",
-    replaceSectionHint: "ต้องการเปลี่ยนกลุ่มจาก",
-    removeTitle: "ยืนยันการลบวิชา",
-    removeHint: "ต้องการลบวิชานี้ออกจากตารางหรือไม่",
-    clearTitle: "ยืนยันการล้างภาคเรียน",
-    clearHint: "ต้องการลบวิชาทั้งหมดในภาคเรียนนี้ออกจากตารางหรือไม่",
-    cancel: "ยกเลิก",
-    confirmReplace: "เปลี่ยนกลุ่ม",
-    confirmDuplicate: "เพิ่มในแผนนี้",
-    confirmRemove: "ลบวิชา",
-    confirmClear: "ล้างภาคเรียน",
-    privacy: "ตารางถูกเก็บไว้เฉพาะในเบราว์เซอร์ของคุณ",
-    cloudPrivacy: "ตารางส่วนตัวซิงก์กับบัญชีของคุณ",
-    footer: "เครื่องมือช่วยวางแผนสำหรับนักศึกษา มธ. ไม่ได้มีส่วนเกี่ยวกับส่วนกลางของมธ. แต่อย่างใด  โปรดตรวจสอบข้อมูลกับ REG TU อีกครั้งก่อนลงทะเบียน · Credit: ชูเกียรติ ชูพร้อม",
-    showMore: "แสดงเพิ่มเติม",
-    showLess: "แสดงน้อยลง",
-    exportImage: "บันทึกรูปภาพ",
-    exportPdf: "บันทึก PDF",
-    exportCalendar: "ส่งออกปฏิทิน",
-    calendarTitle: "กำหนดช่วงเวลาเรียน",
-    calendarHint: "กรอกวันเริ่มและวันสุดท้ายของช่วงสอน ระบบจะสร้างกิจกรรมรายสัปดาห์โดยไม่เดาวันภาคการศึกษาให้",
-    calendarStart: "วันเริ่มสอน",
-    calendarEnd: "วันสิ้นสุดการสอน",
-    calendarTimezone: "เขตเวลา Asia/Bangkok · UTC+7",
-    calendarDownload: "ดาวน์โหลดไฟล์ .ics",
-    calendarCancel: "ยกเลิก",
-    calendarClose: "ปิดหน้าต่างส่งออกปฏิทิน",
-    calendarTerm: "ช่วงเวลานี้จะใช้กับ",
-    calendarMissingDates: "กรุณาเลือกวันเริ่มและวันสิ้นสุดการสอน",
-    calendarInvalidRange: "วันสิ้นสุดต้องไม่ก่อนวันเริ่มสอน",
-    calendarNoMeetings: "ไม่พบเวลาเรียนที่ส่งออกได้ กรุณาตรวจสอบข้อมูลเวลาเรียนของรายวิชาในเทอมนี้",
-    calendarError: "สร้างไฟล์ปฏิทินไม่สำเร็จ กรุณาตรวจสอบวันที่แล้วลองอีกครั้ง",
-    shareSeed: "ส่งต่อ Seed",
-    importSeed: "นำเข้า Seed",
-    quotaTitle: "ตรวจสอบโควตาก่อนลงทะเบียน",
-    quotaHint: "หมายเหตุของรายวิชาเหล่านี้อาจมีเงื่อนไขหรือกำหนดให้ขอโควตา กรุณาตรวจสอบและยื่นคำร้องผ่าน REG TU",
-    alternativeTitle: "มีกลุ่มเรียนอื่นที่อาจแก้เวลาชน",
-    alternativeHint: "ระบบเปรียบเทียบเวลาเรียนของกลุ่มอื่นแล้วพบตัวเลือกที่ลดจำนวนวิชาชนกัน",
-    switchToSection: "เปลี่ยนเป็นกลุ่ม",
-  },
-  en: {
-    title: "Build a schedule that fits before you register.",
-    subtitle: "Search Thammasat courses, choose sections, and check class and exam conflicts in one place.",
-    searchTitle: "Find a course",
-    searchHint: "Search by course code, name, or section: EL105, English, or 910003",
-    year: "Academic year",
-    semester: "Semester",
-    courseCode: "Course, name, or section",
-    search: "Search",
-    searching: "Searching",
-    suggestions: "Try",
-    suggestionTitle: "Suggested courses",
-    noSuggestions: "No matching course codes",
-    results: "Search results",
-    noResults: "No courses found for this term",
-    noResultsHint: "Check the course code or term, or use an earlier academic year to plan ahead.",
-    previousYearResults: "No data for the selected year · Showing data from academic year",
-    noClassTime: "Class time not announced",
-    section: "Section",
-    changeSection: "Change section",
-    chooseSection: "Choose a section",
-    seats: "Seats left",
-    full: "Full",
-    add: "Add to schedule",
-    selected: "Selected",
-    schedule: "My schedule",
-    fourYearPlan: "Four-year study plan",
-    studyYear: "Study year",
-    yearShort: "Year",
-    termShort: "Term",
-    summer: "Summer",
-    termCredits: "This term",
-    yearCredits: "This year",
-    allCredits: "All 4 years",
-    saved: "Saved automatically on this device",
-    cloudSaved: "Synced to your account",
-    cloudSaving: "Syncing schedule",
-    cloudError: "Sync failed · still saved on this device",
-    share: "Copy course list",
-    copied: "Copied",
-    clear: "Clear this term",
-    undo: "Undo",
-    redo: "Redo",
-    ready: "Schedule looks good",
-    readyHint: "No class or exam conflicts found",
-    conflict: "Conflicts found",
-    conflictHint: "Review the course pairs below before registering",
-    emptyTitle: "No courses in this term yet",
-    emptyHint: "Search on the left, then add a section to the study year and term currently open.",
-    credit: "credits",
-    courses: "courses",
-    selectedCourses: "Selected courses",
-    examPlan: "Exam plan",
-    noExam: "Exam date not announced",
-    midterm: "Midterm",
-    final: "Final",
-    classConflict: "Class time overlap",
-    examConflict: "Exam time overlap",
-    remove: "Remove",
-    alreadySelectedTitle: "Course already selected",
-    alreadySelectedHint: "This course is already selected. Do you want to choose this section again?",
-    alreadySelectedElsewhereHint: "This course is already selected in another plan. Add it to the plan currently open?",
-    replaceSectionHint: "Change section from",
-    removeTitle: "Confirm course removal",
-    removeHint: "Remove this course from your schedule?",
-    clearTitle: "Confirm term clear",
-    clearHint: "Remove all courses from this term?",
-    cancel: "Cancel",
-    confirmReplace: "Change section",
-    confirmDuplicate: "Add to this plan",
-    confirmRemove: "Remove course",
-    confirmClear: "Clear term",
-    privacy: "Your schedule is stored only in this browser",
-    cloudPrivacy: "Private schedule synced to your account",
-    footer: "A planning tool for TU students. Always verify course data with REG TU before registration. · Credit: ชูเกียรติ ชูพร้อม",
-    showMore: "Show more",
-    showLess: "Show less",
-    exportImage: "Export Image",
-    exportPdf: "Export PDF",
-    exportCalendar: "Export Calendar",
-    calendarTitle: "Set the teaching period",
-    calendarHint: "Choose the first and last teaching dates. Weekly events are created from these dates without guessing the academic calendar.",
-    calendarStart: "Teaching starts",
-    calendarEnd: "Teaching ends",
-    calendarTimezone: "Asia/Bangkok timezone · UTC+7",
-    calendarDownload: "Download .ics file",
-    calendarCancel: "Cancel",
-    calendarClose: "Close calendar export",
-    calendarTerm: "These dates apply to",
-    calendarMissingDates: "Choose both the teaching start and end dates.",
-    calendarInvalidRange: "The teaching end date cannot be before the start date.",
-    calendarNoMeetings: "No valid class meetings can be exported. Check the meeting times for this term.",
-    calendarError: "The calendar file could not be created. Check the dates and try again.",
-    shareSeed: "Share Seed",
-    importSeed: "Import Seed",
-    quotaTitle: "Check quota requirements before registration",
-    quotaHint: "These course notes may contain restrictions or quota requirements. Verify them and submit any required request through REG TU.",
-    alternativeTitle: "Another section may resolve the clash",
-    alternativeHint: "Other section times were compared and these options reduce the number of class conflicts.",
-    switchToSection: "Switch to section",
-    filterTitle: "Filter search results",
-    filterDay: "Class day",
-    filterTime: "Time window",
-    filterCampus: "Campus",
-    allCampuses: "All campuses",
-    filterLevel: "Education level",
-    allLevels: "All Undergraduate",
-    filterHint: "Filters apply to search results",
-    allDays: "All days",
-    from: "From",
-    to: "To",
-    visibleClasses: "results shown",
-    resetFilter: "Reset filters",
-    filterEmpty: "No classes match this day and time window.",
-    filterEmptyHint: "Reset the filters to see all search results again.",
-    moreInfo: "More information",
-    courseDetailTitle: "Course details",
-    courseDetailHint: "Tap a course in the timetable to see everything",
-    classTimeLabel: "Class time",
-    campusLabel: "Campus",
-    creditsLabel: "Credits",
-    closeDetail: "Close course details",
-    done: "Close",
-    noSections: "No other sections found for this course",
-    closeSectionPicker: "Close section selector",
-    level: "Study level",
-    revision: "Curriculum",
-    instructorLabel: "Instructor",
-    courseDetailsLabel: "Course description",
-    programLabel: "Program",
-    noteLabel: "Note",
-    classSetLabel: "Class set",
-    quotaLabel: "Quota",
-    reserveLabel: "Reserved seats",
-  },
-};
 
 const DEVICE_ID_KEY = "tu-class-check:device-id";
 function getOrCreateDeviceId(): string {
@@ -480,13 +186,14 @@ export default function Planner() {
   const [language, setLanguage] = useState<Language>("th");
   const publicNotifications = usePublicNotifications();
   const [year, setYear] = useState(2569);
-  const [activePlanYear, setActivePlanYear] = useState<1 | 2 | 3 | 4>(1);
+  const [activePlanYear, setActivePlanYear] = useState<PlannedCourse["planYear"]>(1);
   const [activePlanTerm, setActivePlanTerm] = useState<1 | 2 | 3>(1);
   const [searchTerm, setSearchTerm] = useState("");
   const [results, setResults] = useState<Course[]>([]);
   const [resultsYear, setResultsYear] = useState<number | null>(null);
   const [courseSuggestions, setCourseSuggestions] = useState<CourseSuggestion[]>([]);
   const [selected, setSelected] = useState<PlannedCourse[]>([]);
+  const [exemptedCourses, setExemptedCourses] = useState<ExemptedCourse[]>([]);
   const [isSearching, setIsSearching] = useState(false);
   const [isSuggesting, setIsSuggesting] = useState(false);
   const [showSuggestions, setShowSuggestions] = useState(false);
@@ -518,7 +225,6 @@ export default function Planner() {
   const [calendarEnd, setCalendarEnd] = useState("");
   const [calendarExportError, setCalendarExportError] = useState("");
   const [campusPreference, setCampusPreference] = useState<CampusId | null>(null);
-  const [liquidGlass, setLiquidGlass] = useState(false);
   const [realtimeSync, setRealtimeSync] = useState(false);
   const [realtimeNotice, setRealtimeNotice] = useState<string | null>(null);
   const [timetableStyle, setTimetableStyle] = useState<TimetableStyle>(DEFAULT_TIMETABLE_STYLE);
@@ -530,6 +236,9 @@ export default function Planner() {
   const [searchStartFilter, setSearchStartFilter] = useState(START_MINUTES);
   const [searchEndFilter, setSearchEndFilter] = useState(END_MINUTES);
   const scheduleRef = useRef<HTMLDivElement>(null);
+  const sceneRef = useRef<HTMLDivElement>(null);
+  const selectedGridRef = useRef<HTMLDivElement>(null);
+  useMotionScene(sceneRef);
   const cloudSaveQueue = useRef<Promise<unknown>>(Promise.resolve());
   const cloudOwner = useRef<string | null>(null);
   const lastCloudSnapshot = useRef<string | null>(null);
@@ -538,34 +247,25 @@ export default function Planner() {
   const syncGeneration = useRef(0);
   const activeSearchController = useRef<AbortController | null>(null);
   const activeSearchId = useRef(0);
+  const coursePrefillHandled = useRef(false);
   const acknowledgementOwner = useRef<string | null>(null);
   const previousSnapshot = useRef<ScheduleSnapshot | null>(null);
-  const t = copy[language];
+  const t = plannerCopy[language];
   const semester = activePlanTerm;
   const isSectionSearch = isSectionQuery(searchTerm);
   // A signed-in user's saved campus becomes the resting value of the filter:
   // pre-selected on load and restored by "reset filters", but never enforced.
   const defaultCampusFilter: CampusFilter = campusPreference ?? "all";
-  const isClassicTimetable = timetableStyle === "classic";
-  const dayTimeLabel = language === "th" ? "วัน / เวลา" : "Day / time";
   const detailCourse = detailCourseKey
     ? selected.find((course) => plannedCourseKey(course) === detailCourseKey) ?? null
     : null;
-
-  function applyLiquidGlassPreference(enabled: boolean) {
-    setLiquidGlass(enabled);
-    const isLightTheme = document.documentElement.dataset.theme !== "dark";
-    document.documentElement.dataset.liquidGlass = enabled && isLightTheme ? "on" : "off";
-    try {
-      window.localStorage.setItem(LIQUID_GLASS_STORAGE_KEY, enabled ? "on" : "off");
-    } catch { }
-  }
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
       const guest = readLocalSchedule(undefined, true);
       const guestSignature = cloudScheduleSignature(
         guest.courses,
+        guest.exemptedCourses ?? [],
         guest.activePlanYear,
         guest.activePlanTerm,
         guest.language,
@@ -576,11 +276,13 @@ export default function Planner() {
       // ever writes into the guest namespace.
       writeLocalSchedule(undefined, guest, guest.updatedAt || Date.now());
       setSelected(guest.courses);
+      setExemptedCourses(guest.exemptedCourses ?? []);
       setLanguage(guest.language);
       setActivePlanYear(guest.activePlanYear);
       setActivePlanTerm(guest.activePlanTerm);
       resetHistory({
         courses: guest.courses,
+        exemptedCourses: guest.exemptedCourses ?? [],
         planYear: guest.activePlanYear,
         planTerm: guest.activePlanTerm,
       });
@@ -601,14 +303,14 @@ export default function Planner() {
   // are about to install, which reads here as "no change" and records nothing.
   useEffect(() => {
     if (!hasLoaded) return;
-    const snapshot: ScheduleSnapshot = { courses: selected, planYear: activePlanYear, planTerm: activePlanTerm };
+    const snapshot: ScheduleSnapshot = { courses: selected, exemptedCourses, planYear: activePlanYear, planTerm: activePlanTerm };
     const previous = previousSnapshot.current;
     previousSnapshot.current = snapshot;
     if (!previous || snapshotSignature(previous) === snapshotSignature(snapshot)) return;
 
     setPast((current) => [...current, previous].slice(-HISTORY_LIMIT));
     setFuture([]);
-  }, [selected, activePlanYear, activePlanTerm, hasLoaded]);
+  }, [selected, exemptedCourses, activePlanYear, activePlanTerm, hasLoaded]);
 
   useEffect(() => {
     if (!hasLoaded || isAuthLoading) return;
@@ -619,7 +321,7 @@ export default function Planner() {
     const frame = window.requestAnimationFrame(() => {
       if (window.localStorage.getItem(key) === "true") {
         setShowAcknowledgementModal(false);
-        setShowHowToModal(!window.localStorage.getItem(HOW_TO_STORAGE_KEY));
+        setShowHowToModal((alreadyOpen) => alreadyOpen || !window.localStorage.getItem(HOW_TO_STORAGE_KEY));
       } else {
         setShowHowToModal(false);
         setShowAcknowledgementModal(true);
@@ -660,19 +362,20 @@ export default function Planner() {
     const ownerId = user?.$id;
     if (localOwner.current !== localOwnerKey(ownerId)) return;
 
-    const signature = cloudScheduleSignature(selected, activePlanYear, activePlanTerm, language);
+    const signature = cloudScheduleSignature(selected, exemptedCourses, activePlanYear, activePlanTerm, language);
     if (signature === lastLocalSnapshot.current) return;
 
     // Local storage is the durable first layer. This effect is intentionally
     // independent of cloud readiness and runs before the cloud-save effect.
     writeLocalSchedule(ownerId, {
       courses: selected,
+      exemptedCourses,
       activePlanYear,
       activePlanTerm,
       language,
     });
     lastLocalSnapshot.current = signature;
-  }, [selected, activePlanYear, activePlanTerm, language, hasLoaded, user]);
+  }, [selected, exemptedCourses, activePlanYear, activePlanTerm, language, hasLoaded, user]);
 
   async function synchronizeUser(nextUser: AuthUser) {
     setHasResolvedAcknowledgement(false);
@@ -685,6 +388,7 @@ export default function Planner() {
     const accountLocal = readLocalSchedule(accountId);
     const accountLocalSignature = cloudScheduleSignature(
       accountLocal.courses,
+      accountLocal.exemptedCourses ?? [],
       accountLocal.activePlanYear,
       accountLocal.activePlanTerm,
       accountLocal.language,
@@ -696,16 +400,17 @@ export default function Planner() {
     // Switch to this account's local namespace before waiting for Appwrite.
     // An account with no local data starts empty; guest data is never reused.
     setSelected(accountLocal.courses);
+    setExemptedCourses(accountLocal.exemptedCourses ?? []);
     setActivePlanYear(accountLocal.activePlanYear);
     setActivePlanTerm(accountLocal.activePlanTerm);
     setLanguage(accountLocal.language);
     resetHistory({
       courses: accountLocal.courses,
+      exemptedCourses: accountLocal.exemptedCourses ?? [],
       planYear: accountLocal.activePlanYear,
       planTerm: accountLocal.activePlanTerm,
     });
     applyCampusPreference(readCampusPreference(nextUser));
-    applyLiquidGlassPreference(readLiquidGlassPreference(nextUser));
     setTimetableStyle(readTimetableStyle(nextUser));
     setRealtimeSync(readRealtimeSyncPreference(nextUser));
     setSyncState("saving");
@@ -718,6 +423,7 @@ export default function Planner() {
       // over an older cloud copy.
       const latestLocal = readLocalSchedule(accountId);
       let nextCourses = latestLocal.courses;
+      let nextExemptedCourses = latestLocal.exemptedCourses ?? [];
       let nextPlanYear = latestLocal.activePlanYear;
       let nextPlanTerm = latestLocal.activePlanTerm;
       let nextLanguage = latestLocal.language;
@@ -725,13 +431,21 @@ export default function Planner() {
 
       if (cloud) {
         const cloudCourses = restoreCourses(JSON.stringify(cloud.courses));
-        if (cloud.updatedAt >= latestLocal.updatedAt) {
+        // An empty cache can get a newer timestamp from changing the view or
+        // signing out while the cloud request is pending. It is not proof that
+        // the user intentionally deleted an existing saved schedule.
+        const emptyLocalWouldClearCloud = latestLocal.courses.length === 0
+          && (latestLocal.exemptedCourses?.length ?? 0) === 0
+          && (cloudCourses.length > 0 || (cloud.exemptedCourses?.length ?? 0) > 0);
+        if (cloud.updatedAt >= latestLocal.updatedAt || emptyLocalWouldClearCloud) {
           nextCourses = cloudCourses;
+          nextExemptedCourses = cloud.exemptedCourses ?? [];
           nextPlanYear = parsePlanYear(cloud.activePlanYear) ?? 1;
           nextPlanTerm = parsePlanTerm(cloud.activePlanTerm) ?? 1;
           nextLanguage = cloud.language;
           writeLocalSchedule(accountId, {
             courses: nextCourses,
+            exemptedCourses: nextExemptedCourses,
             activePlanYear: nextPlanYear,
             activePlanTerm: nextPlanTerm,
             language: nextLanguage,
@@ -743,18 +457,20 @@ export default function Planner() {
         }
       }
 
-      const nextSignature = cloudScheduleSignature(nextCourses, nextPlanYear, nextPlanTerm, nextLanguage);
+      const nextSignature = cloudScheduleSignature(nextCourses, nextExemptedCourses, nextPlanYear, nextPlanTerm, nextLanguage);
       lastLocalSnapshot.current = nextSignature;
       setSelected(nextCourses);
+      setExemptedCourses(nextExemptedCourses);
       setActivePlanYear(nextPlanYear);
       setActivePlanTerm(nextPlanTerm);
       setLanguage(nextLanguage);
-      resetHistory({ courses: nextCourses, planYear: nextPlanYear, planTerm: nextPlanTerm });
+      resetHistory({ courses: nextCourses, exemptedCourses: nextExemptedCourses, planYear: nextPlanYear, planTerm: nextPlanTerm });
 
       if (shouldUpload) {
         if (cloudOwner.current !== accountId || syncGeneration.current !== generation) return;
         const row = await saveCloudSchedule(nextUser, {
           courses: nextCourses,
+          exemptedCourses: nextExemptedCourses,
           activePlanYear: nextPlanYear,
           activePlanTerm: nextPlanTerm,
           language: nextLanguage,
@@ -777,6 +493,7 @@ export default function Planner() {
       const latestLocal = readLocalSchedule(accountId);
       lastCloudSnapshot.current = cloudScheduleSignature(
         latestLocal.courses,
+        latestLocal.exemptedCourses ?? [],
         latestLocal.activePlanYear,
         latestLocal.activePlanTerm,
         latestLocal.language,
@@ -798,13 +515,11 @@ export default function Planner() {
       if (cancelled) return;
       if (currentUser) return synchronizeUser(currentUser);
       setActiveLocalOwner();
-      applyLiquidGlassPreference(false);
       setRealtimeSync(false);
       setIsAuthLoading(false);
     }).catch((authError) => {
       console.error("Unable to check the Appwrite session:", authError);
       if (!cancelled) {
-        applyLiquidGlassPreference(false);
         setSyncState("error");
         setIsAuthLoading(false);
       }
@@ -821,11 +536,12 @@ export default function Planner() {
     if (!hasLoaded || !user || !hasCloudLoadSettled) return;
     const snapshot = {
       courses: selected,
+      exemptedCourses,
       activePlanYear,
       activePlanTerm,
       language,
     };
-    const signature = cloudScheduleSignature(selected, activePlanYear, activePlanTerm, language);
+    const signature = cloudScheduleSignature(selected, exemptedCourses, activePlanYear, activePlanTerm, language);
     if (signature === lastCloudSnapshot.current) return;
 
     const timer = window.setTimeout(() => {
@@ -854,7 +570,7 @@ export default function Planner() {
     }, CLOUD_SAVE_DEBOUNCE_MS);
 
     return () => window.clearTimeout(timer);
-  }, [selected, activePlanYear, activePlanTerm, language, hasLoaded, user, hasCloudLoadSettled]);
+  }, [selected, exemptedCourses, activePlanYear, activePlanTerm, language, hasLoaded, user, hasCloudLoadSettled]);
 
     useEffect(() => {
     if (!hasLoaded || !user || !realtimeSync) return;
@@ -864,12 +580,14 @@ export default function Planner() {
     let unsubscribeRealtime: (() => void) | null = null;
     const deviceId = getOrCreateDeviceId();
     let activeJwt: string | null = null;
+    let refreshJwtAt = 0;
 
     async function initRealtime() {
       try {
         const jwtObj = await createUserJwt();
         if (isCancelled) return;
         activeJwt = jwtObj.jwt;
+        refreshJwtAt = Date.now() + 50 * 60_000;
 
         const joinRes = await fetch("/api/realtime-sync/session", {
           method: "POST",
@@ -900,6 +618,7 @@ export default function Planner() {
           if (isCancelled) return;
           const incomingSig = cloudScheduleSignature(
             cloud.courses,
+            cloud.exemptedCourses ?? [],
             cloud.activePlanYear,
             cloud.activePlanTerm,
             cloud.language,
@@ -913,11 +632,13 @@ export default function Planner() {
           localStorage.setItem(scopedStorageKey("cloud-updated-at", accountId), String(cloud.updatedAt));
 
           setSelected(cloud.courses);
+          setExemptedCourses(cloud.exemptedCourses ?? []);
           setActivePlanYear(cloud.activePlanYear);
           setActivePlanTerm(cloud.activePlanTerm);
           setLanguage(cloud.language);
           resetHistory({
             courses: cloud.courses,
+            exemptedCourses: cloud.exemptedCourses ?? [],
             planYear: cloud.activePlanYear,
             planTerm: cloud.activePlanTerm,
           });
@@ -927,16 +648,26 @@ export default function Planner() {
               ? "ตารางอัปเดตแบบเรียลไทม์แล้ว"
               : "Schedule updated in realtime",
           );
-        });
+        }, deviceId);
 
         heartbeatTimer = window.setInterval(async () => {
           if (isCancelled || !activeJwt) return;
           try {
-            await fetch("/api/realtime-sync/session", {
+            if (Date.now() >= refreshJwtAt) {
+              activeJwt = (await createUserJwt()).jwt;
+              refreshJwtAt = Date.now() + 50 * 60_000;
+            }
+            const response = await fetch("/api/realtime-sync/session", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({ action: "heartbeat", deviceId, jwt: activeJwt }),
+              signal: AbortSignal.timeout(15_000),
             });
+            if (!response.ok) {
+              unsubscribeRealtime?.();
+              if (heartbeatTimer !== null) window.clearInterval(heartbeatTimer);
+              setRealtimeNotice(language === "th" ? "ซิงก์หยุดชั่วคราว โปรดเปิดซิงก์อีกครั้ง" : "Sync paused. Please enable sync again.");
+            }
           } catch {}
         }, 20_000);
       } catch (err) {
@@ -1050,23 +781,23 @@ export default function Planner() {
     return () => controller.abort();
   }, [activeCourses, sectionsByCourse]);
 
-  const meetings = useMemo(() => activeCourses.flatMap(parseMeetings), [activeCourses]);
   const hasSearchFilter = searchCampusFilter !== "all" || searchDayFilters.length > 0 || searchStartFilter !== START_MINUTES || searchEndFilter !== END_MINUTES || searchLevelFilter !== "all";
   // Sitting on the saved campus is the resting state, not something to reset.
   const canResetSearchFilter = searchCampusFilter !== defaultCampusFilter || searchDayFilters.length > 0 || searchStartFilter !== START_MINUTES || searchEndFilter !== END_MINUTES || searchLevelFilter !== "all";
+  const resultMeetings = useMemo(() => new Map(results.map((course) => [course, parseMeetings(course)])), [results]);
   const filteredResults = useMemo(() => {
     if (!hasSearchFilter) return results;
     return results.filter((course) => (
       (searchLevelFilter === "all" || course.levelName === searchLevelFilter)
       && (
-        parseMeetings(course).some((meeting) => (
+        resultMeetings.get(course)!.some((meeting) => (
           (searchCampusFilter === "all" || course.campusId === searchCampusFilter)
           &&
           (searchDayFilters.length === 0 || searchDayFilters.includes(meeting.day))
           && meeting.start >= searchStartFilter
           && meeting.end <= searchEndFilter
         )) || (
-          parseMeetings(course).length === 0
+          resultMeetings.get(course)!.length === 0
           && (searchCampusFilter === "all" || course.campusId === searchCampusFilter)
           && searchDayFilters.length === 0
           && searchStartFilter === START_MINUTES
@@ -1074,48 +805,24 @@ export default function Planner() {
         )
       )
     ));
-  }, [results, hasSearchFilter, searchCampusFilter, searchDayFilters, searchStartFilter, searchEndFilter, searchLevelFilter]);
+  }, [results, resultMeetings, hasSearchFilter, searchCampusFilter, searchDayFilters, searchStartFilter, searchEndFilter, searchLevelFilter]);
   const exams = useMemo(() => activeCourses.flatMap(parseExams), [activeCourses]);
+  const examsByType = useMemo(() => ({
+    midterm: exams.filter((exam) => exam.type === "MIDTERM"),
+    final: exams.filter((exam) => exam.type === "FINAL"),
+  }), [exams]);
   const conflicts = useMemo(() => findConflicts(activeCourses), [activeCourses]);
   const quotaCourses = useMemo(() => activeCourses.filter(courseNeedsQuotaCheck), [activeCourses]);
-  const sectionRecommendations = useMemo(() => {
-    const classConflicts = conflicts.filter((conflict) => conflict.kind === "class");
-    if (classConflicts.length === 0) return [];
-    const conflictingCourseCodes = new Set(classConflicts.flatMap((conflict) => [conflict.first, conflict.second]));
-
-    return activeCourses.flatMap((course) => {
-      if (!conflictingCourseCodes.has(course.code)) return [];
-      const sections = sectionsByCourse[courseSectionKey(course)] || [];
-      const alternatives = sections
-        .filter((section) => (
-          section.id !== course.id
-          && section.studyTime !== course.studyTime
-          && parseMeetings(section).length > 0
-          && (section.capacity === 0 || section.available > 0)
-        ))
-        .map((section) => {
-          const candidateCourses = activeCourses.map((activeCourse) => (
-            activeCourse.id === course.id
-              ? { ...section, planYear: course.planYear, planTerm: course.planTerm }
-              : activeCourse
-          ));
-          const remainingConflicts = findConflicts(candidateCourses).filter((conflict) => conflict.kind === "class").length;
-          return { section, remainingConflicts };
-        })
-        .filter((candidate) => candidate.remainingConflicts < classConflicts.length)
-        .sort((first, second) => first.remainingConflicts - second.remainingConflicts || second.section.available - first.section.available);
-
-      return alternatives[0] ? [{
-        course,
-        section: alternatives[0].section,
-        removedConflicts: classConflicts.length - alternatives[0].remainingConflicts,
-      }] : [];
-    });
-  }, [activeCourses, conflicts, sectionsByCourse]);
+  const sectionRecommendations = useMemo(
+    () => findSectionRecommendations(activeCourses, sectionsByCourse, conflicts),
+    [activeCourses, conflicts, sectionsByCourse],
+  );
   const termCredits = activeCourses.reduce((sum, course) => sum + (Number.parseFloat(course.credits) || 0), 0);
   const yearCredits = selected.filter((course) => course.planYear === activePlanYear).reduce((sum, course) => sum + (Number.parseFloat(course.credits) || 0), 0);
-  const allCredits = selected.reduce((sum, course) => sum + (Number.parseFloat(course.credits) || 0), 0);
-  const conflictingCodes = new Set(conflicts.flatMap((item) => [item.first, item.second]));
+  const allCredits = [...selected, ...exemptedCourses].reduce((sum, course) => sum + (Number.parseFloat(course.credits) || 0), 0);
+  const exemptedCredits = exemptedCourses.reduce((sum, course) => sum + (Number.parseFloat(course.credits) || 0), 0);
+  useLayoutMotion(selectedGridRef, `${activePlanYear}-${activePlanTerm}:${activeCourses.map((course) => course.id).join(",")}`);
+  const conflictingCodes = useMemo(() => new Set(conflicts.flatMap((item) => [item.first, item.second])), [conflicts]);
 
   function applyCampusPreference(nextCampusId: CampusId | null) {
     setCampusPreference(nextCampusId);
@@ -1146,11 +853,11 @@ export default function Planner() {
     setSearchDayFilters((current) => current.includes(day) ? current.filter((item) => item !== day) : [...current, day]);
   }
 
-  async function runSearch(
+  const runSearch = useCallback(async (
     code = searchTerm,
     section?: string,
     campusFilter: CampusFilter = searchCampusFilter,
-  ) {
+  ) => {
     const cleanCode = code.trim().toUpperCase();
     if (cleanCode.length < 2) return;
     activeSearchController.current?.abort();
@@ -1238,14 +945,28 @@ export default function Planner() {
         setIsSearching(false);
       }
     }
-  }
+  }, [searchCampusFilter, searchTerm, semester, year]);
 
   function submitSearch(event: FormEvent) {
     event.preventDefault();
     runSearch();
   }
 
-  function addCourse(course: Course) {
+  useEffect(() => {
+    if (!hasLoaded || coursePrefillHandled.current) return;
+    coursePrefillHandled.current = true;
+    const params = new URLSearchParams(window.location.search);
+    const code = params.get("course")?.trim().toUpperCase();
+    if (code && code.length >= 2) {
+      const frame = window.requestAnimationFrame(() => {
+        setSearchTerm(code);
+        void runSearch(code);
+      });
+      return () => window.cancelAnimationFrame(frame);
+    }
+  }, [hasLoaded, runSearch]);
+
+  const addCourse = useCallback((course: Course) => {
     if (course.semester !== activePlanTerm) {
       setError(language === "th" ? "รายวิชานี้อยู่คนละภาคเรียนกับแผนการเรียนที่เลือก" : "This course belongs to a different term from the current study plan.");
       return;
@@ -1259,13 +980,19 @@ export default function Planner() {
     }
 
     const plannedCourse: PlannedCourse = { ...course, planYear: activePlanYear, planTerm: activePlanTerm };
+    setExemptedCourses((current) => current.filter((item) => item.code !== course.code));
     setSelected((current) => [
       ...current.filter((item) => !(item.code === course.code && item.planYear === activePlanYear && item.planTerm === activePlanTerm)),
       plannedCourse,
     ]);
-  }
+  }, [activePlanTerm, language, activeCourses, activePlanYear]);
 
-  function requestAddCourse(course: Course) {
+  const requestAddCourse = useCallback((course: Course) => {
+    const existingExemption = exemptedCourses.find((item) => item.code === course.code);
+    if (existingExemption) {
+      setPendingConfirmAction({ kind: "restoreExempted", incoming: course, existing: existingExemption });
+      return;
+    }
     const existing = selected.find((item) => item.code === course.code);
     if (existing) {
       const isSamePlan = existing.planYear === activePlanYear && existing.planTerm === activePlanTerm;
@@ -1273,12 +1000,20 @@ export default function Planner() {
       return;
     }
     addCourse(course);
-  }
+  }, [exemptedCourses, selected, activePlanYear, activePlanTerm, addCourse]);
+
+  const markCourseExempted = useCallback((course: Course) => {
+    setSelected((current) => current.filter((item) => item.code !== course.code));
+    setExemptedCourses((current) => [
+      ...current.filter((item) => item.code !== course.code),
+      course,
+    ]);
+  }, []);
 
   function confirmPendingAction() {
     if (!pendingConfirmAction) return;
 
-    if (pendingConfirmAction.kind === "replace" || pendingConfirmAction.kind === "duplicate") {
+    if (pendingConfirmAction.kind === "replace" || pendingConfirmAction.kind === "duplicate" || pendingConfirmAction.kind === "restoreExempted") {
       addCourse(pendingConfirmAction.incoming);
     } else if (pendingConfirmAction.kind === "remove") {
       const { course } = pendingConfirmAction;
@@ -1287,6 +1022,9 @@ export default function Planner() {
         && item.planYear === course.planYear
         && item.planTerm === course.planTerm
       )));
+    } else if (pendingConfirmAction.kind === "removeExempted") {
+      const { course } = pendingConfirmAction;
+      setExemptedCourses((current) => current.filter((item) => item.id !== course.id || item.code !== course.code));
     } else {
       setSelected((current) => current.filter((course) => course.planYear !== activePlanYear || course.planTerm !== activePlanTerm));
     }
@@ -1294,10 +1032,10 @@ export default function Planner() {
     setPendingConfirmAction(null);
   }
 
-  function openCourseDetail(course: PlannedCourse) {
+  const openCourseDetail = useCallback((course: PlannedCourse) => {
     setDetailCourseKey(plannedCourseKey(course));
     setIsDetailPickerOpen(false);
-  }
+  }, []);
 
   function closeCourseDetail() {
     setDetailCourseKey(null);
@@ -1307,6 +1045,7 @@ export default function Planner() {
   function applySnapshot(snapshot: ScheduleSnapshot) {
     previousSnapshot.current = snapshot;
     setSelected(snapshot.courses);
+    setExemptedCourses(snapshot.exemptedCourses);
     setActivePlanYear(snapshot.planYear);
     setActivePlanTerm(snapshot.planTerm);
   }
@@ -1324,7 +1063,7 @@ export default function Planner() {
     if (!restored) return;
     setPast((current) => current.slice(0, -1));
     setFuture((current) => [
-      { courses: selected, planYear: activePlanYear, planTerm: activePlanTerm },
+      { courses: selected, exemptedCourses, planYear: activePlanYear, planTerm: activePlanTerm },
       ...current,
     ].slice(0, HISTORY_LIMIT));
     applySnapshot(restored);
@@ -1336,7 +1075,7 @@ export default function Planner() {
     setFuture((current) => current.slice(1));
     setPast((current) => [
       ...current,
-      { courses: selected, planYear: activePlanYear, planTerm: activePlanTerm },
+      { courses: selected, exemptedCourses, planYear: activePlanYear, planTerm: activePlanTerm },
     ].slice(-HISTORY_LIMIT));
     applySnapshot(restored);
   }
@@ -1373,6 +1112,8 @@ export default function Planner() {
   }
 
   function importSeedCourses(courses: PlannedCourse[]) {
+    const importedCodes = new Set(courses.map((course) => course.code));
+    setExemptedCourses((current) => current.filter((course) => !importedCodes.has(course.code)));
     setSelected((current) => Array.from(new Map(
       [...current, ...courses].map((course) => [plannedCourseKey(course), course]),
     ).values()));
@@ -1512,12 +1253,8 @@ export default function Planner() {
   const planTermLabel = activePlanTerm === 3 ? t.summer : `${t.termShort} ${activePlanTerm}`;
 
   return (
-    <div className={styles.appShell}>
-      <header className={styles.header}>
-        <a className={styles.brand} href="#top" aria-label="TU Class Check">
-          <span className={styles.brandMark}><span>TU</span></span>
-          <span><strong>TU class check</strong><small>{language === "th" ? "ตัวช่วยจัดตารางเรียน" : "Schedule planner"}</small></span>
-        </a>
+    <div className={styles.appShell} ref={sceneRef}>
+      <SiteNavbar language={language}>
         <div className={styles.headerActions}>
           <NotificationCenter {...publicNotifications} language={language} />
           <ThemeToggle language={language} />
@@ -1525,10 +1262,8 @@ export default function Planner() {
             campusId={campusPreference}
             isLoading={isAuthLoading}
             language={language}
-            liquidGlass={liquidGlass}
             onAuthenticated={synchronizeUser}
             onCampusChange={applyCampusPreference}
-            onLiquidGlassChange={applyLiquidGlassPreference}
             onTimetableStyleChange={setTimetableStyle}
             onUserUpdated={setUser}
             timetableStyle={timetableStyle}
@@ -1544,6 +1279,7 @@ export default function Planner() {
               if (signedOutUserId) {
                 writeLocalSchedule(signedOutUserId, {
                   courses: selected,
+                  exemptedCourses,
                   activePlanYear,
                   activePlanTerm,
                   language,
@@ -1552,6 +1288,7 @@ export default function Planner() {
               const guest = readLocalSchedule(undefined, true);
               const guestSignature = cloudScheduleSignature(
                 guest.courses,
+                guest.exemptedCourses ?? [],
                 guest.activePlanYear,
                 guest.activePlanTerm,
                 guest.language,
@@ -1560,16 +1297,17 @@ export default function Planner() {
               lastLocalSnapshot.current = guestSignature;
               setActiveLocalOwner();
               setSelected(guest.courses);
+              setExemptedCourses(guest.exemptedCourses ?? []);
               setActivePlanYear(guest.activePlanYear);
               setActivePlanTerm(guest.activePlanTerm);
               setLanguage(guest.language);
               resetHistory({
                 courses: guest.courses,
+                exemptedCourses: guest.exemptedCourses ?? [],
                 planYear: guest.activePlanYear,
                 planTerm: guest.activePlanTerm,
               });
               applyCampusPreference(null);
-              applyLiquidGlassPreference(false);
               setTimetableStyle(DEFAULT_TIMETABLE_STYLE);
               setUser(null);
               setHasCloudLoadSettled(false);
@@ -1577,9 +1315,14 @@ export default function Planner() {
             }}
             user={user}
           />
-          <Link href="/credit" className={styles.creditLink}>
-            <Heart size={16} className={styles.heartIcon} />
-            <span>{language === "th" ? "ผู้จัดทำ" : "Credit"}</span>
+          <Link
+            aria-label={language === "th" ? "สนับสนุน TU Class Check" : "Donate to TU Class Check"}
+            className={styles.creditLink}
+            href="/credit"
+            title={language === "th" ? "สนับสนุน TU Class Check" : "Donate to TU Class Check"}
+          >
+            <Heart aria-hidden="true" size={16} className={styles.heartIcon} />
+            <span>{language === "th" ? "สนับสนุน" : "Donate"}</span>
           </Link>
           <button
             aria-label={language === "th" ? "วิธีใช้งาน" : "How to use"}
@@ -1594,7 +1337,7 @@ export default function Planner() {
             <Languages size={16} /> {language === "th" ? "EN" : "ไทย"}
           </button>
         </div>
-      </header>
+      </SiteNavbar>
 
       <NotificationBanners
         dismiss={publicNotifications.dismiss}
@@ -1605,59 +1348,36 @@ export default function Planner() {
       <main id="top">
         <section className={styles.hero}>
           <div className={styles.heroCopy}>
-            <h1>{t.title}</h1>
+            <h1 aria-label={t.title.replace("\n", " ")}>{t.title.split("\n").map((line, index) => <span aria-hidden="true" className={styles.heroTitleLine} key={index}>{line}</span>)}</h1>
             <p>{t.subtitle}</p>
           </div>
           <div className={styles.heroNote} aria-hidden="true">
-            <span>09:30</span><span className={styles.heroLine} /><span>12:30</span>
-            <strong>{language === "th" ? "ไม่ชน ก็ลงตัว" : "No clash. Good to go."}</strong>
+            <span>09:30</span><span className={styles.heroLine}><span /></span><span>12:30</span>
+            <strong><span className={styles.heroCheck}><Check size={15} strokeWidth={2.5} /></span>{language === "th" ? "ไม่ชน ก็ลงตัว" : "No clash. Good to go."}</strong>
           </div>
         </section>
 
         <section className={styles.workspace}>
-          <aside className={styles.searchPanel}>
+          <aside className={styles.searchPanel} data-motion-reveal="" style={{ "--reveal-delay": "100ms" } as React.CSSProperties}>
             <div className={styles.panelHeading}>
               <div><span className={styles.step}>1</span><h2>{t.searchTitle}</h2></div>
               <p>{language === "th" ? <>ค้นหาด้วยรหัสวิชา ชื่อวิชา หรือรหัสกลุ่ม เช่น <span className={styles.searchHintAccent}>EL105</span>, <span className={styles.searchHintAccent}>English</span> หรือ <span className={styles.searchHintAccent}>910003</span></> : t.searchHint}</p>
             </div>
 
             <form onSubmit={submitSearch} className={styles.searchForm}>
-              <div className={styles.termFields}>
-                <label>{t.year}
-                  <CustomSelect
-                    value={year}
-                    onChange={(val) => setYear(val)}
-                    options={[
-                      { value: 2569, label: "2569" },
-                      { value: 2568, label: "2568" },
-                      { value: 2567, label: "2567" },
-                    ]}
-                    triggerClassName={styles.customSelectLargeTrigger}
-                  />
-                </label>
-                <label>{t.semester}
-                  <CustomSelect
-                    value={semester}
-                    onChange={() => { }}
-                    options={[
-                      { value: 1, label: "1" },
-                      { value: 2, label: "2" },
-                      { value: 3, label: "3" },
-                    ]}
-                    disabled
-                    triggerClassName={styles.customSelectLargeTrigger}
-                  />
-                </label>
-              </div>
-              <label className={styles.searchLabel}>{t.courseCode}
-                <div className={styles.searchControl}>
-                  <span className={styles.searchInputWrap}><Search size={18} /><input value={searchTerm} onChange={(event) => { const value = event.target.value.toUpperCase(); setSearchTerm(value); setShowSuggestions(value.trim().length >= SUGGESTION_MIN_LENGTH); }} onFocus={() => setShowSuggestions(searchTerm.trim().length >= SUGGESTION_MIN_LENGTH)} onBlur={() => window.setTimeout(() => setShowSuggestions(false), 160)} onKeyDown={(event) => { if (event.key === "Escape") setShowSuggestions(false); }} placeholder={language === "th" ? "เช่น EL105, English หรือ 910003" : "EL105, English, or 910003"} autoComplete="off" aria-autocomplete="list" aria-controls="course-suggestions" aria-expanded={showSuggestions} role="combobox" /></span>
+              <PlannerSearchFields language={language} year={year} semester={semester} onYearChange={setYear} onSemesterChange={selectPlanTerm} inputProps={{
+                value: searchTerm,
+                onChange: (event) => { const value = event.target.value.toUpperCase(); setSearchTerm(value); setShowSuggestions(value.trim().length >= SUGGESTION_MIN_LENGTH); },
+                onFocus: () => setShowSuggestions(searchTerm.trim().length >= SUGGESTION_MIN_LENGTH),
+                onBlur: () => window.setTimeout(() => setShowSuggestions(false), 160),
+                onKeyDown: (event) => { if (event.key === "Escape") setShowSuggestions(false); },
+                "aria-autocomplete": "list", "aria-controls": "course-suggestions", "aria-expanded": showSuggestions, role: "combobox",
+              }}>
                   {showSuggestions && <div className={styles.suggestionBox} id="course-suggestions" role="listbox">
                     <div className={styles.suggestionHeading}><span>{t.suggestionTitle}</span>{isSuggesting && <LoaderCircle className={styles.spinner} size={14} />}</div>
                     {!isSuggesting && courseSuggestions.length === 0 ? <p>{t.noSuggestions}</p> : courseSuggestions.map((course) => <button aria-selected="false" key={isSectionSearch ? course.id : course.code} onMouseDown={(event) => event.preventDefault()} onClick={() => runSearch(course.code, isSectionSearch ? course.section : undefined)} role="option" type="button"><span><strong>{isSectionSearch ? `${t.section} ${course.section}` : course.code}</strong><small>{isSectionSearch ? `${course.code} · ${course.studyTime || "—"}` : language === "th" ? course.nameTh || course.nameEn : course.nameEn || course.nameTh}</small></span><ChevronRight size={15} /></button>)}
                   </div>}
-                </div>
-              </label>
+              </PlannerSearchFields>
               <div aria-label={t.filterTitle} className={styles.searchFilters}>
                 <div className={styles.searchFilterHeading}><span><Filter size={15} /></span><div><strong>{t.filterTitle}</strong><small>{hasSearched ? `${filteredResults.length} ${t.visibleClasses}` : t.filterHint}</small></div><button className={styles.filterReset} disabled={!canResetSearchFilter} onClick={resetSearchFilter} type="button">{t.resetFilter}</button></div>
                 <div className={styles.searchFilterControls}>
@@ -1733,9 +1453,7 @@ export default function Planner() {
                   </div>
                 </div>
               </div>
-              <button className={styles.searchButton} disabled={isSearching || searchTerm.trim().length < 2} type="submit">
-                {isSearching ? <LoaderCircle className={styles.spinner} size={18} /> : <Search size={18} />} {isSearching ? t.searching : t.search}
-              </button>
+              <PlannerSearchButton disabled={searchTerm.trim().length < 2} language={language} searching={isSearching} />
             </form>
 
             {!hasSearched && <div className={styles.suggestions}><span>{t.suggestions}</span>{["AC201", "TU100", "CS101"].map((code) => <button key={code} onClick={() => runSearch(code)} type="button">{code}<ChevronRight size={14} /></button>)}</div>}
@@ -1747,44 +1465,11 @@ export default function Planner() {
             {hasSearched && !isSearching && !error && resultsYear && <div className={styles.previousYearNotice}><CalendarDays size={15} /><span>{t.previousYearResults} <strong>{resultsYear}</strong></span></div>}
 
             <div className={styles.resultsList}>
-              {filteredResults.slice(0, isResultsExpanded ? undefined : 3).map((course) => {
+              {filteredResults.slice(0, isResultsExpanded ? undefined : 3).map((course, resultIndex) => {
                 const isSelected = activeCourses.some((item) => item.id === course.id);
                 const hasSelectedCode = activeCourses.some((item) => item.code === course.code);
-                return <article className={`${styles.courseResult} ${isSelected ? styles.resultSelected : ""}`} key={course.id}>
-                  <div className={styles.courseTop}><div><strong>{course.code}</strong><span>{t.section} {course.section}{sectionProgramLabel(course, language) ? ` · ${sectionProgramLabel(course, language)}` : ""}</span></div></div>
-                  <h4>{language === "th" ? course.nameTh || course.nameEn : course.nameEn || course.nameTh}</h4>
-                  {course.revisionCode && <p className={styles.courseCurriculum}><strong>{t.revision}</strong>{course.revisionCode}{course.versionYear ? ` · ${course.versionYear}` : ""}</p>}
-                  <div className={styles.courseMeta}>{course.studyTime ? <span><Clock3 size={14} />{course.studyTime.replace(/\n/g, " · ")}</span> : <span><Clock3 size={14} />—</span>}<span><GraduationCap size={14} />{course.credits} {t.credit}</span></div>
-                  <div className={styles.courseFacts}>
-                    {course.campus && <span><MapPin size={13} />{course.campus}</span>}
-                    {course.levelName && <span><GraduationCap size={13} />{course.levelName}</span>}
-                    {course.instructor && <span><BookOpen size={13} />{course.instructor.replace(/\n/g, " · ")}</span>}
-                  </div>
-                  {(course.courseDetails || course.note || course.program || course.classSetDescription || course.quotaFlag || course.reserve) && <details className={styles.courseDetails}>
-                    <summary>{t.moreInfo}</summary>
-                    <div>
-                      {course.courseDetails && <p><strong>{t.courseDetailsLabel}</strong>{course.courseDetails}</p>}
-                      {course.note && <p><strong>{t.noteLabel}</strong>{course.note}</p>}
-                      {course.levelName && <p><strong>{t.level}</strong>{course.levelName}</p>}
-                      {course.program && <p><strong>{t.programLabel}</strong>{course.program}</p>}
-                      {(course.classSetDescription || course.classSet) && <p><strong>{t.classSetLabel}</strong>{course.classSetDescription || course.classSet}</p>}
-                      {course.quotaFlag && (
-                        <p style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}>
-                          <strong>{t.quotaLabel}</strong>
-                          {course.quotaFlag.trim().toUpperCase() === "Y" ? (
-                            <span style={{ display: "inline-flex", alignItems: "center", color: "var(--success)" }} aria-label="Yes">
-                              <Check size={14} strokeWidth={3} />
-                            </span>
-                          ) : (
-                            <span aria-label="No quota" className={styles.quotaIncorrect}><X size={13} strokeWidth={3} /></span>
-                          )}
-                        </p>
-                      )}
-                      {!!course.reserve && <p><strong>{t.reserveLabel}</strong>{course.reserve}</p>}
-                    </div>
-                  </details>}
-                  <button type="button" onClick={() => requestAddCourse(course)}>{isSelected ? <Check size={16} /> : <Plus size={16} />}{isSelected ? t.selected : hasSelectedCode ? t.changeSection : t.add}</button>
-                </article>;
+                const isExempted = exemptedCourses.some((item) => item.code === course.code);
+                return <PlannerCourseResult course={course} hasSelectedCode={hasSelectedCode} isExempted={isExempted} isSelected={isSelected} key={course.id} language={language} onAdd={requestAddCourse} onExempt={markCourseExempted} resultIndex={resultIndex} />;
               })}
             </div>
 
@@ -1809,113 +1494,33 @@ export default function Planner() {
             )}
           </aside>
 
-          <section className={styles.schedulePanel}>
+          <section className={styles.schedulePanel} data-motion-reveal="" style={{ "--reveal-delay": "180ms" } as React.CSSProperties}>
             <div className={styles.scheduleHeading}>
               <div><span className={styles.step}>2</span><div><h2>{t.schedule}</h2><p>{t.fourYearPlan} · {t.yearShort} {activePlanYear} · {planTermLabel}</p><span className={`${styles.saveState} ${syncState === "error" ? styles.saveError : ""}`}>{syncState === "saving" ? <LoaderCircle className={styles.spinner} size={14} /> : syncState === "error" ? <CircleAlert size={14} /> : <Check size={14} />}{syncState === "saving" ? t.cloudSaving : syncState === "error" ? t.cloudError : user ? t.cloudSaved : t.saved}</span></div></div>
               <div className={styles.scheduleActions}>
-                <div className={styles.scheduleActionMain}>
-                  <button disabled={!activeCourses.length} onClick={handleExportImage} type="button"><Download size={16} />{t.exportImage}</button>
-                  <button disabled={!activeCourses.length} onClick={handlePrintPDF} type="button"><Printer size={16} />{t.exportPdf}</button>
-                  <button disabled={!activeCourses.length} onClick={openCalendarExport} type="button"><CalendarDays size={16} />{t.exportCalendar}</button>
-                </div>
+                <PlannerExportActions disabled={!activeCourses.length} language={language} onExportCalendar={openCalendarExport} onExportImage={handleExportImage} onExportPdf={handlePrintPDF} showStudyReport={Boolean(user)} />
                 <div className={styles.scheduleActionSeeds}>
                   <button aria-label={t.undo} className={styles.historyButton} disabled={!past.length} onClick={undo} title={t.undo} type="button"><Undo2 size={17} /></button>
                   <button aria-label={t.redo} className={styles.historyButton} disabled={!future.length} onClick={redo} title={t.redo} type="button"><Redo2 size={17} /></button>
-                  <button disabled={!selected.length} onClick={() => { setSeedModalMode("export"); setShowSeedModal(true); }} type="button"><KeyRound size={16} />{t.shareSeed}</button>
+                  <button disabled={!selected.length && !exemptedCourses.length} onClick={() => { setSeedModalMode("export"); setShowSeedModal(true); }} type="button"><KeyRound size={16} />{t.shareSeed}</button>
                   <button onClick={() => { setSeedModalMode("import"); setShowSeedModal(true); }} type="button"><FileInput size={16} />{t.importSeed}</button>
                   <button aria-label={t.clear} className={styles.iconButton} disabled={!activeCourses.length} onClick={() => setPendingConfirmAction({ kind: "clear" })} title={t.clear} type="button"><Trash2 size={17} /></button>
                 </div>
               </div>
             </div>
 
-            <div className={styles.planControls}>
-              <div className={styles.yearTabs} aria-label={t.studyYear}>
-                {[1, 2, 3, 4].map((planYear) => <button className={activePlanYear === planYear ? styles.activePlanTab : ""} key={planYear} onClick={() => setActivePlanYear(planYear as 1 | 2 | 3 | 4)} type="button"><small>{t.studyYear}</small><strong>{planYear}</strong></button>)}
-              </div>
-              <div className={styles.termTabs}>
-                {[1, 2, 3].map((planTerm) => <button className={activePlanTerm === planTerm ? styles.activeTermTab : ""} key={planTerm} onClick={() => selectPlanTerm(planTerm as 1 | 2 | 3)} type="button">{planTerm === 3 ? t.summer : `${t.termShort} ${planTerm}`}</button>)}
-              </div>
-            </div>
-
-            <div className={styles.creditSummary}>
-              <div><span>{t.termCredits}</span><strong>{termCredits}</strong><small>{t.credit}</small></div>
-              <div><span>{t.yearCredits}</span><strong>{yearCredits}</strong><small>{t.credit}</small></div>
-              <div><span>{t.allCredits}</span><strong>{allCredits}</strong><small>{t.credit}</small></div>
-            </div>
+            <PlannerPlanControls activePlanTerm={activePlanTerm} activePlanYear={activePlanYear} language={language} planYears={selected.map((course) => course.planYear)} selectPlanTerm={selectPlanTerm} setActivePlanYear={setActivePlanYear} />
+            <PlannerCredits allCredits={allCredits} language={language} termCredits={termCredits} yearCredits={yearCredits} />
 
             {quotaCourses.length > 0 && <aside aria-label={t.quotaTitle} className={styles.quotaNotice}>
               <span className={styles.quotaIcon}><BellRing size={19} /></span>
               <div><strong>{t.quotaTitle}</strong><p>{t.quotaHint}</p><div className={styles.quotaCourses}>{quotaCourses.map((course) => <span key={course.id}><b>{course.code}</b>{course.note}</span>)}</div></div>
             </aside>}
 
-            <div aria-live="polite" className={`${styles.statusCard} ${conflicts.length ? styles.statusConflict : ""}`} role={conflicts.length ? "alert" : undefined}>
-              <span className={styles.statusIcon}>{conflicts.length ? <AlertTriangle size={22} /> : <Check size={22} />}</span>
-              <div><strong>{conflicts.length ? `${t.conflict} · ${conflicts.length}` : t.ready}</strong><span>{conflicts.length ? t.conflictHint : t.readyHint}</span></div>
-              <span className={styles.statusCount}>{conflicts.length || activeCourses.length}</span>
-            </div>
+            <PlannerStatus conflictCount={conflicts.length} courseCount={activeCourses.length} language={language} />
 
-            {!hasLoaded ? <ScheduleSkeleton /> : activeCourses.length === 0 ? <div className={styles.emptySchedule}>
-              <div className={styles.emptyCalendar}><CalendarDays size={34} /><span>+</span></div><strong>{t.emptyTitle}</strong><p>{t.emptyHint}</p>
-            </div> : <>
-              <div className={`${styles.weekScroll} ${isClassicTimetable ? styles.weekScrollClassic : styles.weekScrollPeriod}`} ref={scheduleRef}>
-                <div className={styles.timelineHeader}>
-                  {isClassicTimetable
-                    ? <span className={styles.timelineCorner}>{dayTimeLabel}</span>
-                    : <span className={styles.timelineCorner} aria-label={dayTimeLabel} />}
-                  <div className={styles.timeHeader}>
-                    {isClassicTimetable
-                      ? CLASSIC_HOURS.map((hour) => <span className={styles.timeLabel} key={hour} style={{ left: `${classicPosition(hour * 60 + 30)}%` }}>{formatTime(hour * 60)}</span>)
-                      : <>
-                        {TIMETABLE_LABELS.map((minutes) => <span className={styles.timeLabel} key={minutes} style={{ left: `${timetablePosition(minutes + TIMETABLE_PERIOD_MINUTES / 2)}%` }}>{formatTimelineTime(minutes)}–{formatTimelineTime(minutes + TIMETABLE_PERIOD_MINUTES)}</span>)}
-                        {TIMETABLE_BOUNDARIES.slice(1, -1).map((minutes) => <span aria-hidden="true" className={styles.timeGridLine} key={`header-line-${minutes}`} style={{ left: `${timetablePosition(minutes)}%` }} />)}
-                      </>}
-                  </div>
-                </div>
-                <div className={styles.timelineBody}>
-                  {days.map((day, dayIndex) => {
-                    const dayMeetings = meetings.filter((meeting) => meeting.day === dayIndex);
-                    return <div className={styles.dayRow} key={day}>
-                      <div className={styles.dayLabel}><small>{dayIndex + 1}</small><strong>{day}</strong></div>
-                      <div className={styles.dayTrack}>
-                        {!isClassicTimetable && TIMETABLE_BOUNDARIES.slice(1, -1).map((minutes) => <span aria-hidden="true" className={styles.timeGridLine} key={`day-${dayIndex}-line-${minutes}`} style={{ left: `${timetablePosition(minutes)}%` }} />)}
-                        {dayMeetings.map((meeting) => {
-                          const courseIndex = activeCourses.findIndex((course) => course.id === meeting.courseId);
-                          const course = activeCourses[courseIndex];
-                          // The classic grid spans the planner's whole 07:00-23:00 range, so
-                          // nothing needs clamping; the period grid stops at 21:30 and hides
-                          // anything that falls entirely outside it.
-                          const visibleStart = isClassicTimetable ? meeting.start : Math.max(meeting.start, TIMETABLE_START_MINUTES);
-                          const visibleEnd = isClassicTimetable ? meeting.end : Math.min(meeting.end, TIMETABLE_END_MINUTES);
-                          if (visibleEnd <= visibleStart) return null;
-                          const left = isClassicTimetable ? classicPosition(visibleStart) : timetablePosition(visibleStart);
-                          const blockWidth = (isClassicTimetable ? classicPosition(visibleEnd) : timetablePosition(visibleEnd)) - left;
-                          const overlapping = dayMeetings.filter((other) => meeting.start < other.end && other.start < meeting.end);
-                          const slot = overlapping.findIndex((other) => other.courseId === meeting.courseId && other.start === meeting.start);
-                          const laneHeight = 100 / overlapping.length;
-                          // A small block drops its lower-priority lines, so the full
-                          // details stay reachable on hover.
-                          const blockTitle = [
-                            `${meeting.courseCode} ${courseName(course, language)}`.trim(),
-                            `${meeting.startLabel}–${meeting.endLabel}`,
-                            meeting.room,
-                            `${t.section} ${course.section}`,
-                          ].filter(Boolean).join(" · ");
-                          return <button aria-label={`${t.courseDetailTitle}: ${blockTitle}`} className={`${styles.classBlock} ${conflictingCodes.has(meeting.courseCode) ? styles.blockConflict : ""}`} key={`${meeting.courseId}-${meeting.day}-${meeting.start}`} onClick={() => openCourseDetail(course)} title={blockTitle} type="button" style={{ "--course-color": COURSE_COLORS[courseIndex % COURSE_COLORS.length], left: `${Math.max(0, left)}%`, width: `${Math.max(3, blockWidth)}%`, top: `calc(${slot * laneHeight}% + 3px)`, height: `calc(${laneHeight}% - 6px)` } as React.CSSProperties}>
-                            <strong>{meeting.courseCode}</strong>
-                            <span className={styles.blockName}>{courseName(course, language)}</span>
-                            <span className={styles.blockTime}>
-                              <span className={styles.blockTimeFull}>{meeting.startLabel}–{meeting.endLabel}</span>
-                              <span className={styles.blockTimeShort}>{meeting.startLabel}</span>
-                            </span>
-                            <small className={styles.blockRoom}><MapPin size={9} /><span>{meeting.room}</span></small>
-                            <em className={styles.blockSection}>{t.section} {course.section}</em>
-                          </button>;
-                        })}
-                      </div>
-                    </div>;
-                  })}
-                </div>
-              </div>
+            {!hasLoaded ? <ScheduleSkeleton /> : activeCourses.length === 0 ? <PlannerEmptySchedule language={language} /> : <>
+              <PlannerTimetable conflictingCodes={conflictingCodes} courses={activeCourses} key={`${activePlanYear}-${activePlanTerm}-${timetableStyle}`} language={language} onCourseClick={openCourseDetail} ref={scheduleRef} timetableStyle={timetableStyle} />
             </>}
 
             {conflicts.length > 0 && <div className={styles.conflictList}>{conflicts.map((item) => <div key={item.id}><AlertTriangle size={18} /><span><strong>{item.kind === "class" ? t.classConflict : t.examConflict}</strong><small>{item.first} × {item.second} · {item.detail}</small></span></div>)}</div>}
@@ -1930,13 +1535,13 @@ export default function Planner() {
 
             {activeCourses.length > 0 && <div className={styles.selectedSection}>
               <div className={styles.sectionTitle}><h3>{t.selectedCourses}</h3><span>{user ? t.cloudPrivacy : t.privacy}</span></div>
-              <div className={styles.selectedGrid}>{activeCourses.map((course, index) => {
+              <div className={styles.selectedGrid} ref={selectedGridRef}>{activeCourses.map((course, index) => {
                 const sectionKey = courseSectionKey(course);
                 const sections = sectionsByCourse[sectionKey] || [];
                 const hasMultipleSections = sections.length > 1;
                 const isPickerOpen = sectionPickerCourse === sectionKey;
 
-                return <article key={`${course.id}-${course.planYear}-${course.planTerm}`} style={{ "--course-color": COURSE_COLORS[index % COURSE_COLORS.length] } as React.CSSProperties}>
+                return <article data-motion-key={`${course.id}-${course.planYear}-${course.planTerm}`} key={`${course.id}-${course.planYear}-${course.planTerm}`} style={{ "--course-color": COURSE_COLORS[index % COURSE_COLORS.length], "--item-delay": `${Math.min(index, 5) * 35}ms` } as React.CSSProperties}>
                   <span className={styles.colorBar} /><div><strong>{course.code}</strong><h4>{language === "th" ? course.nameTh || course.nameEn : course.nameEn || course.nameTh}</h4><p>{t.section} {course.section} · {course.studyTime ? course.studyTime.replace(/\n/g, " · ") : t.noClassTime} · {course.credits} {t.credit}</p>{(course.campus || course.instructor) && <small className={styles.selectedCourseInfo}>{[course.campus, course.instructor].filter(Boolean).join(" · ")}</small>}
                     {hasMultipleSections && <div className={styles.sectionSwitch}>
                       <button aria-expanded={isPickerOpen} aria-controls={`sections-${course.id}`} className={styles.sectionSwitchButton} onClick={() => setSectionPickerCourse(isPickerOpen ? null : sectionKey)} type="button"><Repeat2 size={13} />{t.changeSection}<ChevronDown size={13} /></button>
@@ -1950,17 +1555,44 @@ export default function Planner() {
               })}</div>
             </div>}
 
+            <div className={styles.exemptedSection}>
+              <div className={styles.sectionTitle}>
+                <h3>{t.exemptedCourses}</h3>
+                <span>{exemptedCourses.length} {t.courses} · {exemptedCredits} {t.credit}</span>
+              </div>
+              {exemptedCourses.length > 0 && <p className={styles.exemptedNote}>{t.includedInAllCredits}</p>}
+              {exemptedCourses.length > 0 ? <div className={styles.selectedGrid}>{exemptedCourses.map((course, index) => (
+                <article key={`exempted-${course.id}`} style={{ "--course-color": COURSE_COLORS[index % COURSE_COLORS.length] } as React.CSSProperties}>
+                  <span className={styles.colorBar} />
+                  <div>
+                    <strong>{course.code}</strong>
+                    <h4>{language === "th" ? course.nameTh || course.nameEn : course.nameEn || course.nameTh}</h4>
+                    <p>{course.credits} {t.credit} · {t.alreadyExempted}</p>
+                  </div>
+                  <button aria-label={`${t.remove} ${course.code}`} className={styles.removeCourseButton} onClick={() => setPendingConfirmAction({ kind: "removeExempted", course })} title={t.remove} type="button"><X size={17} /></button>
+                </article>
+              ))}</div> : <p className={styles.exemptedEmpty}>{t.exemptedEmpty}</p>}
+            </div>
+
             {activeCourses.length > 0 && <div className={styles.examSection}>
               <div className={styles.sectionTitle}><h3>{t.examPlan}</h3><span>{exams.length}</span></div>
-              {exams.length ? <div className={styles.examList}>{exams.map((exam) => <div key={`${exam.courseId}-${exam.type}`}><span className={styles.examType}>{exam.type === "MIDTERM" ? t.midterm : t.final}</span><strong>{exam.courseCode}</strong><span>{exam.date}</span><span>{exam.timeLabel}</span><small>{exam.room}</small></div>)}</div> : <div className={styles.noExam}><CalendarDays size={18} />{t.noExam}</div>}
+              {exams.length ? <div className={styles.examGroups}>
+                {([
+                  { type: "MIDTERM", label: t.midterm, items: examsByType.midterm },
+                  { type: "FINAL", label: t.final, items: examsByType.final },
+                ] as const).map((group) => <section className={styles.examGroup} key={group.type}>
+                  <div className={styles.examGroupTitle}><h4>{group.label}</h4><span>{group.items.length}</span></div>
+                  {group.items.length ? <div className={styles.examList}>{group.items.map((exam) => <div key={`${exam.courseId}-${exam.type}`}><strong>{exam.courseCode}</strong><span>{exam.date}</span><span>{exam.timeLabel}</span><small>{exam.room}</small></div>)}</div> : <div className={styles.noExam}><CalendarDays size={18} />{t.noExam}</div>}
+                </section>)}
+              </div> : <div className={styles.noExam}><CalendarDays size={18} />{t.noExam}</div>}
             </div>}
           </section>
         </section>
       </main>
 
-      <div className={styles.supporterHome}><DonorShoutouts compact language={language} shoutouts={publicNotifications.shoutouts} /></div>
+      <div className={styles.supporterHome} data-motion-reveal=""><DonorShoutouts compact language={language} shoutouts={publicNotifications.shoutouts} /></div>
 
-      <footer className={styles.footer}>
+      <footer className={styles.footer} data-motion-reveal="">
         <span className={styles.footerMark}>TU</span>
         <div className={styles.footerContent}>
           <p>{t.footer}</p>
@@ -1969,20 +1601,32 @@ export default function Planner() {
               <AlertTriangle size={12} className={styles.footerLinkIcon} />
               <span>{language === "th" ? "แจ้งปัญหาการใช้งาน / ข้อเสนอแนะ" : "Report Bug / Feedback"}</span>
             </button>
-            <Link className={styles.footerLink} href="/terms">
-              <span>{language === "th" ? "ข้อกำหนดการใช้งาน" : "Terms of Service"}</span>
-            </Link>
-            <Link className={styles.footerLink} href="/privacy">
-              <span>{language === "th" ? "นโยบายความเป็นส่วนตัว" : "Privacy Policy"}</span>
-            </Link>
+            <div className={styles.footerLegalLinks}>
+              <Link className={styles.footerLink} href="/update">
+                <span>{language === "th" ? "มีอะไรใหม่" : "What's new"}</span>
+              </Link>
+              <Link className={styles.footerLink} href="/stats" prefetch={false}>
+                <span>{language === "th" ? "สถิติผู้ใช้งาน" : "User stats"}</span>
+              </Link>
+              <Link className={styles.footerLink} href="/terms">
+                <span>{language === "th" ? "ข้อกำหนดการใช้งาน" : "Terms of Service"}</span>
+              </Link>
+              <Link className={styles.footerLink} href="/privacy">
+                <span>{language === "th" ? "นโยบายความเป็นส่วนตัว" : "Privacy Policy"}</span>
+              </Link>
+            </div>
           </div>
         </div>
       </footer>
 
-      {showFeedbackModal && <FeedbackModal language={language} onClose={() => setShowFeedbackModal(false)} />}
+      <DeferredMount active={showFeedbackModal}>
+        <FeedbackModal isOpen={showFeedbackModal} language={language} onClose={() => setShowFeedbackModal(false)} />
+      </DeferredMount>
 
+      <DeferredMount active={showSeedModal}>
       <ScheduleSeedModal
         courses={selected}
+        exemptedCourses={exemptedCourses}
         initialMode={seedModalMode}
         isOpen={showSeedModal}
         key={seedModalMode}
@@ -1990,7 +1634,9 @@ export default function Planner() {
         onClose={() => setShowSeedModal(false)}
         onImport={importSeedCourses}
       />
+      </DeferredMount>
 
+      <DeferredMount active={showHowToModal}>
       <HowToModal
         dontShowAgain={dontShowHowToAgain}
         isOpen={showHowToModal}
@@ -2005,7 +1651,9 @@ export default function Planner() {
           }
         }}
       />
+      </DeferredMount>
 
+      <DeferredMount active={showAcknowledgementModal}>
       <AcknowledgementModal
         isOpen={showAcknowledgementModal}
         key={user?.$id || "guest"}
@@ -2017,8 +1665,9 @@ export default function Planner() {
           if (!dontShowHowToAgain) setShowHowToModal(true);
         }}
       />
+      </DeferredMount>
 
-      {showCalendarModal && (
+      <MotionPresence>{showCalendarModal && (
         <div className={styles.modalOverlay} onMouseDown={(event) => {
           if (event.target === event.currentTarget) closeCalendarExport();
         }}>
@@ -2063,9 +1712,9 @@ export default function Planner() {
             </form>
           </div>
         </div>
-      )}
+      )}</MotionPresence>
 
-      {detailCourse && (() => {
+      <MotionPresence>{detailCourse && (() => {
         const sections = sectionsByCourse[courseSectionKey(detailCourse)] || [];
         const meetingList = parseMeetings(detailCourse);
         const examList = parseExams(detailCourse);
@@ -2173,11 +1822,11 @@ export default function Planner() {
             </div>}
           </div>
         );
-      })()}
+      })()}</MotionPresence>
 
-      {showLimitModal && (
+      <MotionPresence>{showLimitModal && (
         <div className={styles.modalOverlay} onClick={() => setShowLimitModal(false)}>
-          <div className={styles.modalContent} onClick={(e) => e.stopPropagation()}>
+          <div aria-modal="true" aria-label={language === "th" ? "ไม่สามารถเพิ่มวิชาเรียนได้" : "Cannot Add Course"} className={styles.modalContent} onClick={(e) => e.stopPropagation()} role="dialog">
             <div className={styles.modalHeader}>
               <div className={styles.modalIcon}><AlertTriangle size={28} /></div>
               <h3>{language === "th" ? "ไม่สามารถเพิ่มวิชาเรียนได้" : "Cannot Add Course"}</h3>
@@ -2196,9 +1845,9 @@ export default function Planner() {
             </div>
           </div>
         </div>
-      )}
+      )}</MotionPresence>
 
-      {pendingConfirmAction && (
+      <MotionPresence>{pendingConfirmAction && (
         <div className={styles.modalOverlay} onClick={() => setPendingConfirmAction(null)}>
           <div
             aria-describedby="planner-confirm-hint"
@@ -2213,39 +1862,47 @@ export default function Planner() {
               <h3 id="planner-confirm-title">
                 {pendingConfirmAction.kind === "replace" || pendingConfirmAction.kind === "duplicate"
                   ? t.alreadySelectedTitle
-                  : pendingConfirmAction.kind === "remove"
+                  : pendingConfirmAction.kind === "restoreExempted"
+                    ? t.restoreExemptedTitle
+                  : pendingConfirmAction.kind === "remove" || pendingConfirmAction.kind === "removeExempted"
                     ? t.removeTitle
                     : t.clearTitle}
               </h3>
             </div>
             <div className={styles.modalBody}>
               <p id="planner-confirm-hint">
-                {pendingConfirmAction.kind === "replace"
+                {pendingConfirmAction.kind === "restoreExempted"
+                  ? `${pendingConfirmAction.incoming.code} · ${t.restoreExemptedHint}`
+                  : pendingConfirmAction.kind === "replace"
                   ? pendingConfirmAction.existing.id === pendingConfirmAction.incoming.id
                     ? `${pendingConfirmAction.incoming.code} · ${t.alreadySelectedHint}`
                     : `${pendingConfirmAction.incoming.code} · ${t.replaceSectionHint} ${pendingConfirmAction.existing.section} → ${pendingConfirmAction.incoming.section}`
                   : pendingConfirmAction.kind === "duplicate"
                     ? `${pendingConfirmAction.incoming.code} · ${t.alreadySelectedElsewhereHint} (${t.studyYear} ${pendingConfirmAction.existing.planYear} · ${t.termShort} ${pendingConfirmAction.existing.planTerm})`
-                    : pendingConfirmAction.kind === "remove"
-                      ? `${pendingConfirmAction.course.code} · ${t.section} ${pendingConfirmAction.course.section} · ${t.removeHint}`
-                      : t.clearHint}
+                    : pendingConfirmAction.kind === "removeExempted"
+                      ? `${pendingConfirmAction.course.code} · ${t.removeExemptedHint}`
+                      : pendingConfirmAction.kind === "remove"
+                        ? `${pendingConfirmAction.course.code} · ${t.section} ${pendingConfirmAction.course.section} · ${t.removeHint}`
+                        : t.clearHint}
               </p>
             </div>
             <div className={`${styles.modalFooter} ${styles.confirmModalFooter}`}>
               <button className={styles.modalCancelButton} onClick={() => setPendingConfirmAction(null)} type="button">{t.cancel}</button>
               <button onClick={confirmPendingAction} type="button">
-                {pendingConfirmAction.kind === "replace"
+                {pendingConfirmAction.kind === "restoreExempted"
+                  ? t.confirmRestoreExempted
+                  : pendingConfirmAction.kind === "replace"
                   ? t.confirmReplace
                   : pendingConfirmAction.kind === "duplicate"
                     ? t.confirmDuplicate
-                    : pendingConfirmAction.kind === "remove"
+                    : pendingConfirmAction.kind === "remove" || pendingConfirmAction.kind === "removeExempted"
                       ? t.confirmRemove
                       : t.confirmClear}
               </button>
             </div>
           </div>
         </div>
-      )}
+      )}</MotionPresence>
 
       {realtimeNotice && (
         <div aria-live="polite" className={styles.realtimeToast} role="status">

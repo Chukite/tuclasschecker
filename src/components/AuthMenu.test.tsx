@@ -5,14 +5,19 @@ import type { CampusId } from "@/lib/campus";
 
 const appwrite = vi.hoisted(() => ({
   getLinkedGoogleIdentity: vi.fn(),
+  readCourseGroupAssignments: vi.fn(() => ({})),
+  readAcademicProfile: vi.fn(() => ({ facultyId: null, majorId: null, pathwayId: null, currentPlanYear: 1, currentPlanTerm: 1 })),
+  readCourseProgress: vi.fn(() => ({})),
+  saveAcademicProfilePreference: vi.fn(),
+  saveCourseGroupAssignmentsPreference: vi.fn(),
+  saveCourseProgressPreference: vi.fn(),
   saveCampusPreference: vi.fn(),
-  saveLiquidGlassPreference: vi.fn(),
   saveRealtimeSyncPreference: vi.fn(),
   saveTimetableStyle: vi.fn(),
   signIn: vi.fn(),
   signOut: vi.fn(),
   signUp: vi.fn(),
-  startGoogleOAuth: vi.fn(),
+  signInWithGoogleIdToken: vi.fn(),
   unlinkGoogleIdentity: vi.fn(),
   requestPasswordRecovery: vi.fn(),
   getAuthenticationErrorKind: vi.fn(() => "server"),
@@ -24,14 +29,19 @@ vi.mock("@/lib/appwrite", () => ({
   DEFAULT_TIMETABLE_STYLE: "classic",
   MIN_PASSWORD_LENGTH: 8,
   getLinkedGoogleIdentity: appwrite.getLinkedGoogleIdentity,
+  readAcademicProfile: appwrite.readAcademicProfile,
+  readCourseGroupAssignments: appwrite.readCourseGroupAssignments,
+  readCourseProgress: appwrite.readCourseProgress,
+  saveAcademicProfilePreference: appwrite.saveAcademicProfilePreference,
+  saveCourseGroupAssignmentsPreference: appwrite.saveCourseGroupAssignmentsPreference,
+  saveCourseProgressPreference: appwrite.saveCourseProgressPreference,
   saveCampusPreference: appwrite.saveCampusPreference,
-  saveLiquidGlassPreference: appwrite.saveLiquidGlassPreference,
   saveRealtimeSyncPreference: appwrite.saveRealtimeSyncPreference,
   saveTimetableStyle: appwrite.saveTimetableStyle,
   signIn: appwrite.signIn,
   signOut: appwrite.signOut,
   signUp: appwrite.signUp,
-  startGoogleOAuth: appwrite.startGoogleOAuth,
+  signInWithGoogleIdToken: appwrite.signInWithGoogleIdToken,
   unlinkGoogleIdentity: appwrite.unlinkGoogleIdentity,
   requestPasswordRecovery: appwrite.requestPasswordRecovery,
   getAuthenticationErrorKind: appwrite.getAuthenticationErrorKind,
@@ -39,6 +49,20 @@ vi.mock("@/lib/appwrite", () => ({
 }));
 
 import AuthMenu from "@/components/AuthMenu";
+
+vi.mock("@/lib/curriculum-client", async () => {
+  const { CURRICULUM_FACULTIES, CURRICULUM_PROGRAMS } = await import("@/lib/curriculum");
+  return {
+    loadCurriculumCatalog: async () => ({ faculties: CURRICULUM_FACULTIES, programs: CURRICULUM_PROGRAMS }),
+    loadCurriculumProgram: async (id: string) => CURRICULUM_PROGRAMS.find((program) => program.id === id) ?? null,
+  };
+});
+
+vi.mock("@/components/GoogleSignInButton", () => ({
+  default: (props: { label: string; disabled: boolean; onCredential: (token: string, nonce: string) => Promise<void> }) => (
+    <button disabled={props.disabled} onClick={() => void props.onCredential("google-id-token", "google-nonce")} type="button">{props.label}</button>
+  ),
+}));
 
 const user = {
   $id: "account-a",
@@ -50,13 +74,11 @@ const user = {
 function renderMenu(
   campusId: CampusId | null = 2,
   timetableStyle: TimetableStyle = "classic",
-  liquidGlass = false,
   accountUser: AuthUser = user,
   realtimeSync = false,
   language: "en" | "th" = "th",
 ) {
   const onCampusChange = vi.fn<(campusId: CampusId | null) => void>();
-  const onLiquidGlassChange = vi.fn<(enabled: boolean) => void>();
   const onTimetableStyleChange = vi.fn<(style: TimetableStyle) => void>();
   const onRealtimeSyncChange = vi.fn<(enabled: boolean) => void>();
   const onUserUpdated = vi.fn<(updated: AuthUser) => void>();
@@ -64,12 +86,8 @@ function renderMenu(
     <AuthMenu
       campusId={campusId}
       isLoading={false}
-      language={language}
-      liquidGlass={liquidGlass}
-      onAuthenticated={vi.fn()}
-      onCampusChange={onCampusChange}
-      onLiquidGlassChange={onLiquidGlassChange}
-      onSignedOut={vi.fn()}
+      language={language}      onAuthenticated={vi.fn()}
+      onCampusChange={onCampusChange}      onSignedOut={vi.fn()}
       onTimetableStyleChange={onTimetableStyleChange}
       onUserUpdated={onUserUpdated}
       timetableStyle={timetableStyle}
@@ -79,7 +97,7 @@ function renderMenu(
     />,
   );
   fireEvent.click(screen.getByRole("button", { name: accountUser.email }));
-  return { ...view, onCampusChange, onLiquidGlassChange, onTimetableStyleChange, onRealtimeSyncChange, onUserUpdated };
+  return { ...view, onCampusChange, onTimetableStyleChange, onRealtimeSyncChange, onUserUpdated };
 }
 
 function renderLoggedOut(language: "en" | "th" = "th") {
@@ -88,12 +106,8 @@ function renderLoggedOut(language: "en" | "th" = "th") {
     <AuthMenu
       campusId={null}
       isLoading={false}
-      language={language}
-      liquidGlass={false}
-      onAuthenticated={onAuthenticated}
-      onCampusChange={vi.fn()}
-      onLiquidGlassChange={vi.fn()}
-      onSignedOut={vi.fn()}
+      language={language}      onAuthenticated={onAuthenticated}
+      onCampusChange={vi.fn()}      onSignedOut={vi.fn()}
       onTimetableStyleChange={vi.fn()}
       onUserUpdated={vi.fn()}
       timetableStyle="classic"
@@ -118,12 +132,11 @@ describe("AuthMenu account settings", () => {
     document.documentElement.dataset.theme = "light";
     appwrite.getLinkedGoogleIdentity.mockReset().mockResolvedValue(null);
     appwrite.saveCampusPreference.mockReset().mockResolvedValue(user);
-    appwrite.saveLiquidGlassPreference.mockReset().mockResolvedValue(user);
     appwrite.saveTimetableStyle.mockReset().mockResolvedValue(user);
     appwrite.signIn.mockReset();
     appwrite.signOut.mockReset();
     appwrite.signUp.mockReset();
-    appwrite.startGoogleOAuth.mockReset();
+    appwrite.signInWithGoogleIdToken.mockReset().mockResolvedValue(user);
     appwrite.unlinkGoogleIdentity.mockReset().mockResolvedValue(undefined);
     appwrite.requestPasswordRecovery.mockReset().mockResolvedValue(undefined);
     appwrite.getAuthenticationErrorKind.mockReset().mockReturnValue("server");
@@ -193,39 +206,9 @@ describe("AuthMenu account settings", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("บันทึกการตั้งค่าไม่สำเร็จ");
   });
 
-  it("keeps Liquid Glass off by default and saves it from the existing user settings", async () => {
-    const { onLiquidGlassChange } = renderMenu();
-    const liquidGlassSwitch = screen.getByRole("switch", { name: "Liquid Glass" });
-
-    expect(liquidGlassSwitch).not.toBeChecked();
-    expect(screen.getByText("Beta")).toBeInTheDocument();
-    fireEvent.click(liquidGlassSwitch);
-
-    expect(onLiquidGlassChange).toHaveBeenCalledWith(true);
-    await waitFor(() => expect(appwrite.saveLiquidGlassPreference).toHaveBeenCalledWith(user, true));
-  });
-
-  it("disables Liquid Glass in dark mode and explains that it is light-mode only", () => {
-    document.documentElement.dataset.theme = "dark";
-    const { onLiquidGlassChange } = renderMenu(2, "classic", true);
-    const liquidGlassSwitch = screen.getByRole("switch", { name: "Liquid Glass" });
-
-    expect(liquidGlassSwitch).toBeDisabled();
-    expect(liquidGlassSwitch).not.toBeChecked();
-    expect(liquidGlassSwitch).toHaveAccessibleDescription("ใช้ได้เฉพาะโหมดสว่าง เปลี่ยนเป็นโหมดสว่างเพื่อเปิด Liquid Glass");
-    fireEvent.click(liquidGlassSwitch);
-    expect(onLiquidGlassChange).not.toHaveBeenCalled();
-  });
-
-  it("puts the old Liquid Glass setting back when the preference save fails", async () => {
-    appwrite.saveLiquidGlassPreference.mockRejectedValue(new Error("offline"));
-    const { onLiquidGlassChange } = renderMenu(2, "classic", false);
-
-    fireEvent.click(screen.getByRole("switch", { name: "Liquid Glass" }));
-
-    expect(onLiquidGlassChange).toHaveBeenNthCalledWith(1, true);
-    await waitFor(() => expect(onLiquidGlassChange).toHaveBeenNthCalledWith(2, false));
-    expect(await screen.findByRole("alert")).toHaveTextContent("บันทึกการตั้งค่าไม่สำเร็จ");
+  it("omits Liquid Glass even when an older account has the preference enabled", () => {
+    renderMenu(2, "classic", { ...user, prefs: { ...user.prefs, liquidGlass: true } } as AuthUser);
+    expect(screen.queryByRole("switch", { name: "Liquid Glass" })).not.toBeInTheDocument();
   });
 
   // Every prefs write replaces the whole object and is rebuilt from user.prefs,
@@ -245,12 +228,8 @@ describe("AuthMenu account settings", () => {
       <AuthMenu
         campusId={null}
         isLoading={false}
-        language="th"
-        liquidGlass={false}
-        onAuthenticated={vi.fn()}
-        onCampusChange={vi.fn()}
-        onLiquidGlassChange={vi.fn()}
-        onSignedOut={vi.fn()}
+        language="th"        onAuthenticated={vi.fn()}
+        onCampusChange={vi.fn()}        onSignedOut={vi.fn()}
         onTimetableStyleChange={vi.fn()}
         onUserUpdated={vi.fn()}
         timetableStyle="classic"
@@ -261,25 +240,41 @@ describe("AuthMenu account settings", () => {
 
     expect(screen.queryByRole("combobox", { name: "ศูนย์การศึกษาของฉัน" })).not.toBeInTheDocument();
     expect(screen.queryByRole("combobox", { name: "รูปแบบตารางเรียน" })).not.toBeInTheDocument();
+    expect(screen.queryByText("ข้อมูลการศึกษา")).not.toBeInTheDocument();
   });
 
-  it("offers Google for both login and registration through the same safe account flow", () => {
-    const { dialog } = renderLoggedOut("en");
+  it("offers Google for both login and registration through the same safe account flow", async () => {
+    const { dialog, onAuthenticated } = renderLoggedOut("en");
 
     expect(dialog.getByRole("button", { name: "Continue with Google" })).toBeInTheDocument();
     fireEvent.click(dialog.getByRole("button", { name: "New here? Create an account" }));
     fireEvent.click(dialog.getByRole("button", { name: "Continue with Google" }));
 
-    expect(appwrite.startGoogleOAuth).toHaveBeenCalledWith("login", false);
+    expect(appwrite.signInWithGoogleIdToken).toHaveBeenCalledWith("google-id-token", "google-nonce");
     expect(dialog.getByText(/matches an existing account/)).toBeInTheDocument();
+    await waitFor(() => expect(onAuthenticated).toHaveBeenCalledWith(user));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
   it("lets a signed-in user link Google to the current account", async () => {
-    renderMenu();
+    const { onUserUpdated } = renderMenu();
 
     fireEvent.click(await screen.findByRole("button", { name: "เชื่อมบัญชี Google" }));
 
-    expect(appwrite.startGoogleOAuth).toHaveBeenCalledWith("link", false);
+    expect(appwrite.signInWithGoogleIdToken).toHaveBeenCalledWith("google-id-token", "google-nonce");
+    await waitFor(() => expect(onUserUpdated).toHaveBeenCalledWith(user));
+    expect(screen.getByRole("button", { name: "ออกจากระบบ" })).toBeInTheDocument();
+  });
+
+  it("keeps the dialog open and never authenticates when Google session creation fails", async () => {
+    appwrite.signInWithGoogleIdToken.mockRejectedValueOnce(new Error("private provider token"));
+    const { dialog, onAuthenticated } = renderLoggedOut("en");
+    fireEvent.click(dialog.getByRole("button", { name: "Continue with Google" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("temporarily unavailable");
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    expect(onAuthenticated).not.toHaveBeenCalled();
+    expect(document.body.textContent).not.toContain("private provider token");
   });
 
   it("shows the connected Google identity without exposing provider tokens", async () => {
@@ -289,6 +284,15 @@ describe("AuthMenu account settings", () => {
     expect(await screen.findByText(/google@example.test/)).toBeInTheDocument();
     expect(screen.getByText("เชื่อมแล้ว")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "เชื่อมบัญชี Google" })).not.toBeInTheDocument();
+  });
+
+  it("does not blame an email password when Google rejects an ID token", async () => {
+    appwrite.signInWithGoogleIdToken.mockRejectedValueOnce(new Error("private token detail"));
+    appwrite.getAuthenticationErrorKind.mockReturnValueOnce("invalid-credentials");
+    const { dialog, onAuthenticated } = renderLoggedOut("en");
+    fireEvent.click(dialog.getByRole("button", { name: "Continue with Google" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Google sign-in or linking did not complete");
+    expect(onAuthenticated).not.toHaveBeenCalled();
   });
 
   it("requires confirmation and unlinks Google without deleting the account", async () => {
@@ -325,7 +329,7 @@ describe("AuthMenu account settings", () => {
   it("blocks unlinking for a Google-only account and offers password setup", async () => {
     const googleOnlyUser = { ...user, passwordUpdate: "" } as AuthUser;
     appwrite.getLinkedGoogleIdentity.mockResolvedValueOnce({ id: "identity-a", email: "google@example.test" });
-    renderMenu(2, "classic", false, googleOnlyUser);
+    renderMenu(2, "classic", googleOnlyUser);
 
     expect(await screen.findByText(/ต้องตั้งรหัสผ่านก่อน/)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "ยกเลิกการเชื่อม Google" })).not.toBeInTheDocument();
@@ -342,12 +346,8 @@ describe("AuthMenu account settings", () => {
       <AuthMenu
         campusId={null}
         isLoading={false}
-        language="en"
-        liquidGlass={false}
-        onAuthenticated={vi.fn()}
-        onCampusChange={vi.fn()}
-        onLiquidGlassChange={vi.fn()}
-        onSignedOut={vi.fn()}
+        language="en"        onAuthenticated={vi.fn()}
+        onCampusChange={vi.fn()}        onSignedOut={vi.fn()}
         onTimetableStyleChange={vi.fn()}
         onUserUpdated={vi.fn()}
         timetableStyle="classic"
@@ -428,7 +428,7 @@ describe("AuthMenu account settings", () => {
     expect(screen.getByText("ซิงก์ตารางระหว่าง 2 อุปกรณ์ทันทีแบบไม่ต้องรีหน้าเว็บ")).toBeInTheDocument();
 
     thaiMenu.unmount();
-    renderMenu(2, "classic", false, user, false, "en");
+    renderMenu(2, "classic", user, false, "en");
     expect(screen.getByText("Sync schedules instantly between 2 devices without refreshing the webpage")).toBeInTheDocument();
   });
 

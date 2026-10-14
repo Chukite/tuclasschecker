@@ -1,4 +1,6 @@
 import styles from "./PlannerSkeleton.module.css";
+import SiteNavbar from "@/components/SiteNavbar";
+import navbarStyles from "@/components/SiteNavbar.module.css";
 
 // Fixed [left%, width%] pairs per day row: varied enough to read as a real
 // week, deterministic so server and client render the same markup.
@@ -46,18 +48,11 @@ export function ScheduleSkeleton() {
 export default function PlannerSkeleton() {
   return (
     <div aria-label="กำลังโหลด / Loading" className={styles.shell} role="status">
-      <header className={styles.header}>
-        <div className={styles.brand}>
-          <Bone className={styles.brandMark} />
-          <div className={styles.brandLines}>
-            <Bone className={styles.brandTitle} />
-            <Bone className={styles.brandSub} />
-          </div>
-        </div>
-        <div className={styles.headerActions}>
+      <SiteNavbar language="th">
+        <div className={navbarStyles.headerActions}>
           {Array.from({ length: 5 }, (_, index) => <Bone className={styles.pill} key={index} />)}
         </div>
-      </header>
+      </SiteNavbar>
 
       <main>
         <section className={styles.hero}>

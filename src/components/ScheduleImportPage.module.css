@@ -7,7 +7,8 @@
 .brand small { color: var(--muted); font-size: 10px; }
 .topBar nav { display: flex; align-items: center; gap: 8px; }
 .topBar nav a, .topBar nav button { min-height: 36px; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px; display: flex; align-items: center; gap: 7px; color: #4f5a55; background: white; font-size: 11px; font-weight: 750; }
-.topBar nav a:hover, .topBar nav button:hover { border-color: #ba9ca4; color: var(--tu-red); background: #fff8fa; }
+@media (hover: hover) and (pointer: fine) {
+.topBar nav a:hover, .topBar nav button:hover { border-color: #ba9ca4; color: var(--tu-red); background: #fff8fa; } }
 .pageShell main { max-width: 1240px; margin: 0 auto; padding: 0 clamp(20px, 4vw, 50px) 80px; }
 .hero { min-height: 345px; padding: clamp(48px, 7vw, 82px) 0 54px; display: grid; grid-template-columns: minmax(0, 1fr) 330px; align-items: end; gap: clamp(36px, 7vw, 90px); }
 .eyebrow { margin: 0 0 15px !important; display: flex; align-items: center; gap: 8px; color: var(--tu-red) !important; font-size: 11px !important; font-weight: 800; letter-spacing: .055em; text-transform: uppercase; }
@@ -33,7 +34,8 @@
 .errorCard .stateIcon { background: #c44b37; }
 .errorActions { display: grid; gap: 8px; }
 .errorActions a, .errorActions button, .openPlannerButton { min-height: 42px; padding: 0 13px; border: 1px solid #d0d7d3; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 7px; color: #4f5c55; background: white; font-size: 10px; font-weight: 750; }
-.errorActions button:hover, .errorActions a:hover { border-color: #ba9ca4; color: var(--tu-red); }
+@media (hover: hover) and (pointer: fine) {
+.errorActions button:hover, .errorActions a:hover { border-color: #ba9ca4; color: var(--tu-red); } }
 .previewLayout { display: grid; gap: 15px; }
 .cloudWarning { padding: 12px 14px; border: 1px solid #dfc77d; border-left: 5px solid #af8321; border-radius: 11px; display: flex; align-items: flex-start; gap: 9px; color: #6d591d; background: #fffae9; font-size: 10px; line-height: 1.5; }
 .cloudWarning svg { flex: 0 0 auto; }
@@ -44,7 +46,7 @@
 .sectionHeader h2 { margin: 1px 0 0; font-size: 19px; }
 .sectionHeader p { margin: 4px 0 0; color: var(--muted); font-size: 10px; line-height: 1.55; }
 .sectionHeader > b { min-width: 30px; height: 30px; padding: 0 8px; border-radius: 99px; display: grid; place-items: center; color: var(--tu-red); background: #f8e9ed; font: 800 10px ui-monospace, monospace; }
-.summaryGrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; }
+.summaryGrid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 9px; }
 .summaryGrid > div { min-height: 72px; padding: 11px 13px; border: 1px solid var(--line); border-radius: 11px; display: grid; grid-template-columns: auto 1fr; align-items: end; gap: 8px; background: #f9faf8; }
 .summaryGrid strong { color: var(--tu-red); font: 800 28px "Thammasat Bold", sans-serif; line-height: 1; }
 .summaryGrid span { color: #5e6964; font-size: 9px; line-height: 1.35; }
@@ -57,6 +59,8 @@
 .replaceDot { background: #c17c1f; }
 .duplicateDot { background: #73817a; }
 .missingDot { background: #bd4936; }
+.exemptedDot { background: #7354a6; }
+.subcategoryTitle { margin: 14px 0 9px !important; padding-top: 12px; border-top: 1px solid var(--line); }
 .courseList { display: grid; gap: 7px; }
 .courseList article { min-width: 0; padding: 10px; border: 1px solid #e2e6e3; border-radius: 9px; display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #fafbfa; }
 .courseList article > span { color: #67736d; font-size: 9px; text-align: right; }
@@ -97,11 +101,13 @@
 .modeOptions strong { font-size: 12px; }
 .modeOptions small { grid-column: 2 / -1; color: var(--muted); font-family: "Noto Sans Thai", Tahoma, sans-serif; font-size: 9px; font-weight: 400; line-height: 1.5; }
 .modeOptions b { padding: 3px 6px; border-radius: 6px; color: #66726c; background: #e9eeeb; font-size: 8px; white-space: nowrap; }
+.modeOptions b + b { grid-column: 2 / -1; justify-self: start; }
 .modeOptions .modeSelected { border-color: var(--tu-red); background: #fff8fa; box-shadow: 0 0 0 2px rgba(166,29,63,.07); }
 .modeSelected svg, .modeSelected strong { color: var(--tu-red); }
 .modeSelected b { color: var(--tu-red); background: #f7e5e9; }
 .confirmButton { width: 100%; min-height: 47px; margin-top: 12px; border: 0; border-radius: 11px; display: flex; align-items: center; justify-content: center; gap: 8px; color: white; background: var(--tu-red); font-size: 12px; font-weight: 800; box-shadow: inset 0 -3px 0 rgba(0,0,0,.14); }
-.confirmButton:hover:not(:disabled) { background: var(--tu-red-dark); transform: translateY(-1px); }
+@media (hover: hover) and (pointer: fine) {
+.confirmButton:hover:not(:disabled) { background: var(--tu-red-dark); transform: translateY(-1px); } }
 .confirmButton:disabled { opacity: .48; }
 .destructiveConfirm { margin-top: 12px; padding: 14px; border: 1px solid #ddaa9f; border-radius: 11px; display: flex; align-items: flex-start; gap: 11px; color: #873c2e; background: #fff4f1; }
 .destructiveConfirm > svg { flex: 0 0 auto; }
@@ -113,7 +119,8 @@
 .successCard { border-color: #acd3c1; background: #fbfffc; }
 .successCard .stateIcon { background: var(--success); }
 .openPlannerButton { border: 0; color: white; background: var(--tu-red); }
-.openPlannerButton:hover { background: var(--tu-red-dark); }
+@media (hover: hover) and (pointer: fine) {
+.openPlannerButton:hover { background: var(--tu-red-dark); } }
 .srOnly { width: 1px; height: 1px; padding: 0; margin: -1px; position: absolute; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
 
 @media (max-width: 900px) {
@@ -199,8 +206,9 @@
 :global(html[data-theme="dark"]) .errorActions a,
 :global(html[data-theme="dark"]) .errorActions button,
 :global(html[data-theme="dark"]) .destructiveConfirm button { border-color: var(--line); color: var(--ink); background: var(--surface); }
+@media (hover: hover) and (pointer: fine) {
 :global(html[data-theme="dark"]) .topBar nav a:hover,
-:global(html[data-theme="dark"]) .topBar nav button:hover { border-color: var(--tu-red); color: var(--tu-red); background: var(--accent-soft); }
+:global(html[data-theme="dark"]) .topBar nav button:hover { border-color: var(--tu-red); color: var(--tu-red); background: var(--accent-soft); } }
 :global(html[data-theme="dark"]) .routeCard { border-color: var(--line); border-left-color: var(--tu-red); background: var(--surface); box-shadow: 8px 9px 0 #000; }
 :global(html[data-theme="dark"]) .routeCard > span { color: var(--ink); background: var(--soft); }
 :global(html[data-theme="dark"]) .routeCard > span:first-child { color: white; background: var(--tu-red); }
@@ -238,70 +246,3 @@
 :global(html[data-theme="dark"]) .modeOptions b { color: var(--muted); background: var(--soft); }
 :global(html[data-theme="dark"]) .category h3 b,
 :global(html[data-theme="dark"]) .conflictColumns h3 b { color: var(--muted); }
-
-:global(html[data-liquid-glass="on"]) .pageShell { background: transparent; }
-:global(html[data-liquid-glass="on"]) .topBar {
-  border-color: var(--glass-border);
-  background: var(--glass-panel-background);
-  box-shadow: 0 16px 42px rgba(49,69,79,.14), inset 0 2px 0 var(--glass-highlight), inset 0 -1px 0 rgba(75,106,128,.12);
-  backdrop-filter: blur(16px) saturate(150%) contrast(103%);
-}
-:global(html[data-liquid-glass="on"]) .routeCard,
-:global(html[data-liquid-glass="on"]) .stateCard,
-:global(html[data-liquid-glass="on"]) .manifestCard {
-  border-color: var(--glass-border);
-  background: var(--glass-panel-background);
-  box-shadow: var(--glass-shadow);
-  outline: 1px solid color-mix(in srgb, var(--glass-border) 62%, transparent);
-  outline-offset: -3px;
-}
-:global(html[data-liquid-glass="on"]) .routeCard {
-  border-left: 1px solid var(--glass-border);
-  border-radius: 28px 28px 28px 9px;
-  box-shadow: var(--glass-shadow);
-  transform: rotate(.5deg);
-}
-:global(html[data-liquid-glass="on"]) .topBar nav a,
-:global(html[data-liquid-glass="on"]) .topBar nav button,
-:global(html[data-liquid-glass="on"]) .summaryGrid > div,
-:global(html[data-liquid-glass="on"]) .category,
-:global(html[data-liquid-glass="on"]) .courseList article,
-:global(html[data-liquid-glass="on"]) .modeOptions label,
-:global(html[data-liquid-glass="on"]) .errorActions a,
-:global(html[data-liquid-glass="on"]) .errorActions button,
-:global(html[data-liquid-glass="on"]) .destructiveConfirm button {
-  border-color: color-mix(in srgb, var(--glass-border) 70%, var(--line));
-  background: var(--glass-control-background);
-  box-shadow: inset 0 2px 0 var(--glass-highlight), 0 8px 20px rgba(56,76,97,.08);
-}
-:global(html[data-liquid-glass="on"]) .modeCard { border-color: var(--glass-border); background: var(--glass-panel-background); box-shadow: var(--glass-shadow); }
-:global(html[data-liquid-glass="on"]) .cloudWarning,
-:global(html[data-liquid-glass="on"]) .metadataList article > div:last-child span,
-:global(html[data-liquid-glass="on"]) .existingConflictNote {
-  border-color: rgba(255,215,131,.68);
-  border-left-color: rgba(188,126,25,.78);
-  background: var(--glass-warm-background);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 9px 22px rgba(133,92,27,.08);
-}
-:global(html[data-liquid-glass="on"]) .errorCard,
-:global(html[data-liquid-glass="on"]) .conflictList article,
-:global(html[data-liquid-glass="on"]) .destructiveConfirm {
-  border-color: rgba(234,132,145,.68);
-  background: var(--glass-danger-background);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 10px 24px rgba(147,45,72,.09);
-}
-:global(html[data-liquid-glass="on"]) .metadataList article,
-:global(html[data-liquid-glass="on"]) .conflictColumns > section,
-:global(html[data-liquid-glass="on"]) .emptyCategory,
-:global(html[data-liquid-glass="on"]) .sectionHeader > b {
-  border-color: color-mix(in srgb, var(--glass-border) 70%, var(--line));
-  background: var(--glass-control-background);
-  box-shadow: inset 0 1px 0 var(--glass-highlight);
-}
-
-@media (prefers-reduced-transparency: reduce) {
-  :global(html[data-liquid-glass="on"]) .topBar,
-  :global(html[data-liquid-glass="on"]) .routeCard,
-  :global(html[data-liquid-glass="on"]) .stateCard,
-  :global(html[data-liquid-glass="on"]) .manifestCard { background: var(--glass-fallback); backdrop-filter: none; }
-}

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { MotionPresence } from "@/components/Motion";
 import { AlertOctagon, Bell, CheckCircle2, CircleAlert, Info, X } from "lucide-react";
 import {
   localizedNotification,
@@ -23,8 +24,10 @@ export function usePublicNotifications(fetcher: PublicFetch = defaultPublicFetch
   useEffect(() => {
     const controller = new AbortController();
     let lastLoadedAt = 0;
+    let pending = false;
     function load() {
-      if (Date.now() - lastLoadedAt < 1_000) return;
+      if (pending || Date.now() - lastLoadedAt < 1_000) return;
+      pending = true;
       lastLoadedAt = Date.now();
       fetcher("/api/public/notifications", { signal: controller.signal })
         .then((response) => response.ok ? response.json() : Promise.reject(new Error("Unavailable")))
@@ -39,7 +42,8 @@ export function usePublicNotifications(fetcher: PublicFetch = defaultPublicFetch
           }
           setDismissed(stored);
         })
-        .catch(() => undefined);
+        .catch(() => undefined)
+        .finally(() => { pending = false; });
     }
     function refreshVisibleContent() { if (document.visibilityState === "visible") load(); }
     load();
@@ -78,20 +82,21 @@ export function NotificationBanners({ notifications, dismiss, language }: Notifi
   const [sessionHidden, setSessionHidden] = useState<Set<string>>(() => new Set());
   const banners = notifications.filter((notification) => notification.showInBanner ?? notification.placement === "banner");
   const notification = banners.find((item) => !sessionHidden.has(notificationDismissalKey(item)));
-  if (!notification || typeof document === "undefined") return null;
-  const content = localizedNotification(notification, language);
+  if (typeof document === "undefined") return null;
+  const content = notification ? localizedNotification(notification, language) : null;
   const close = () => {
+    if (!notification) return;
     if (notification.isDismissible) dismiss(notification);
     else setSessionHidden((current) => new Set(current).add(notificationDismissalKey(notification)));
   };
   return createPortal(
-    <div className={styles.notificationOverlay} onMouseDown={(event) => { if (event.target === event.currentTarget) close(); }}>
+    <MotionPresence>{notification && content && <div className={styles.notificationOverlay} onMouseDown={(event) => { if (event.target === event.currentTarget) close(); }}>
       <article aria-labelledby={`notification-${notification.id}`} aria-modal="true" className={`${styles.notificationDialog} ${styles[notification.severity]}`} role={notification.severity === "critical" ? "alertdialog" : "dialog"}>
         <header><span className={styles.severityIcon}><SeverityIcon severity={notification.severity} /></span><div><small>{language === "th" ? "ประกาศจากระบบ" : "SITE ANNOUNCEMENT"}</small><strong id={`notification-${notification.id}`}>{content.title}</strong></div><button aria-label={language === "th" ? `ปิดประกาศ ${content.title}` : `Dismiss ${content.title}`} onClick={close} type="button"><X size={18} /></button></header>
         <p>{content.body}</p>
         <footer><button onClick={close} type="button">{language === "th" ? "รับทราบ" : "Got it"}</button></footer>
       </article>
-    </div>,
+    </div>}</MotionPresence>,
     document.body,
   );
 }
@@ -117,7 +122,7 @@ export function NotificationCenter({ notifications, dismiss, language }: Notific
       <button aria-expanded={open} aria-haspopup="dialog" aria-label={language === "th" ? `การแจ้งเตือน ${items.length} รายการ` : `${items.length} notifications`} className={styles.centerTrigger} onClick={() => setOpen((value) => !value)} type="button">
         <Bell size={16} />{items.length > 0 && <b>{items.length > 9 ? "9+" : items.length}</b>}
       </button>
-      {open && <div aria-label={language === "th" ? "ศูนย์การแจ้งเตือน" : "Notification center"} className={styles.centerPanel} role="dialog">
+      <MotionPresence kind="popover">{open && <div aria-label={language === "th" ? "ศูนย์การแจ้งเตือน" : "Notification center"} className={styles.centerPanel} role="dialog">
         <header><div><small>{language === "th" ? "อัปเดตจากระบบ" : "SITE UPDATES"}</small><strong>{language === "th" ? "การแจ้งเตือน" : "Notifications"}</strong></div><button aria-label={language === "th" ? "ปิด" : "Close"} onClick={() => setOpen(false)} type="button"><X size={16} /></button></header>
         <div className={styles.centerList}>{items.length ? items.map((notification) => {
           const content = localizedNotification(notification, language);
@@ -127,7 +132,7 @@ export function NotificationCenter({ notifications, dismiss, language }: Notific
             {notification.isDismissible && <button aria-label={language === "th" ? `ปิด ${content.title}` : `Dismiss ${content.title}`} onClick={() => dismiss(notification)} type="button"><X size={14} /></button>}
           </article>;
         }) : <p className={styles.emptyCenter}>{language === "th" ? "ไม่มีการแจ้งเตือนใหม่" : "You’re all caught up."}</p>}</div>
-      </div>}
+      </div>}</MotionPresence>
     </div>
   );
 }

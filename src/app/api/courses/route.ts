@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { parseCampusId } from "@/lib/campus";
 import { getPublicMaintenanceMode } from "@/lib/content-store";
 import type { Course } from "@/lib/types";
+import { enforceRequestRateLimit } from "@/lib/api-rate-limit";
+import { RequestSecurityError } from "@/lib/request-security";
 
 type AppwriteRow = Record<string, unknown> & { $id: string };
 type AppwriteQuery = {
@@ -168,6 +170,7 @@ async function fetchRows(
 
   return fetch(url, {
     cache: "force-cache",
+    signal: AbortSignal.timeout(8_000),
     headers: {
       "X-Appwrite-Project": projectId,
       "X-Appwrite-Key": apiKey,
@@ -196,9 +199,13 @@ async function findRows(
   return Array.isArray(payload.rows) ? payload.rows as AppwriteRow[] : [];
 }
 
+function uniqueRowsById(rows: AppwriteRow[]) {
+  return Array.from(new Map(rows.map((row) => [row.$id, row])).values());
+}
+
 function courseResponse(rows: AppwriteRow[]) {
   return NextResponse.json(
-    { courses: rows.map(sanitize) },
+    { courses: uniqueRowsById(rows).map(sanitize) },
     { headers: courseCacheHeaders() },
   );
 }
@@ -206,7 +213,7 @@ function courseResponse(rows: AppwriteRow[]) {
 function suggestionResponse(rows: AppwriteRow[]) {
   return NextResponse.json(
     {
-      courses: rows.map((row) => ({
+      courses: uniqueRowsById(rows).map((row) => ({
         id: row.$id,
         academicYear: asNumber(row.academic_year),
         semester: asNumber(row.semester),
@@ -231,6 +238,14 @@ function preferExactRows(rows: AppwriteRow[], attribute: "course_code" | "sectio
 }
 
 export async function GET(request: NextRequest) {
+  try {
+    await enforceRequestRateLimit(request, "course-search");
+  } catch (error) {
+    const status = error instanceof RequestSecurityError ? error.status : 503;
+    return NextResponse.json({ error: "Course search is temporarily unavailable." }, {
+      status, headers: { "Cache-Control": "no-store", ...(status === 429 ? { "Retry-After": "60" } : {}) },
+    });
+  }
   if ((await getPublicMaintenanceMode()).enabled) {
     return NextResponse.json(
       { code: "maintenance", error: "TU Class Check is temporarily under update." },

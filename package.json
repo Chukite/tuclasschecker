@@ -8,14 +8,18 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "setup:content-tables": "node scripts/setup-content-tables.mjs"
+    "setup:content-tables": "node scripts/setup-content-tables.mjs",
+    "setup:security": "node scripts/setup-security.mjs"
   },
   "dependencies": {
+    "@ybouane/liquidglass": "1.0.3",
     "appwrite": "^26.2.0",
+    "fflate": "0.8.3",
     "html-to-image": "^1.11.13",
     "jspdf": "^4.2.1",
+    "lenis": "^1.3.26",
     "lucide-react": "^1.24.0",
-    "next": "16.2.10",
+    "next": "16.3.8",
     "react": "19.2.4",
     "react-dom": "19.2.4",
     "server-only": "^0.0.1"
@@ -27,9 +31,9 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "16.2.10",
+    "eslint-config-next": "16.3.8",
     "jsdom": "^29.1.1",
     "typescript": "^5",
-    "vitest": "^4.1.10"
+    "vitest": "^4.1.11"
   }
 }

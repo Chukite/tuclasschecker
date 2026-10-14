@@ -1,100 +1,59 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { _resetStoreForTesting } from "@/lib/realtime-sync-store";
+import { resetApiRateLimitsForTests } from "@/lib/api-rate-limit";
 import { GET, POST } from "./route";
 
+function request(action = "join", deviceId = "dev-1", token: string | null = "test-jwt") {
+  return new Request("http://localhost/api/realtime-sync/session", {
+    method: "POST", headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    body: JSON.stringify({ action, deviceId }),
+  });
+}
+beforeEach(() => {
+  _resetStoreForTesting(); resetApiRateLimitsForTests();
+  vi.stubEnv("APPWRITE_ENDPOINT", "https://appwrite.test/v1");
+  vi.stubEnv("APPWRITE_PROJECT_ID", "project");
+  vi.stubGlobal("fetch", vi.fn().mockImplementation(async () => Response.json({ $id: "user-abc", email: "user@example.test", emailVerification: true })));
+});
+afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); });
+
 describe("/api/realtime-sync/session route", () => {
-  beforeEach(() => {
-    _resetStoreForTesting();
-  });
-
-  it("GET returns status for unauthenticated caller", async () => {
-    const req = new Request("http://localhost/api/realtime-sync/session");
-    const res = await GET(req);
+  it("GET returns only aggregate status for an unauthenticated caller", async () => {
+    const res = await GET(new Request("http://localhost/api/realtime-sync/session"));
     expect(res.status).toBe(200);
-    const data = await res.json();
-    expect(data.activeUsers).toBe(0);
-    expect(data.maxUsers).toBe(250);
-    expect(data.userActive).toBe(false);
+    expect(await res.json()).toMatchObject({ activeUsers: 0, maxUsers: 250, userActive: false });
   });
-
-  it("POST rejects unauthenticated caller", async () => {
+  it("rejects an unauthenticated caller and the former development bypass", async () => {
+    const req = request("join", "dev-1", null);
+    req.headers.set("X-Test-User-Id", "victim");
+    expect((await POST(req)).status).toBe(401);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+  it("allows a verified user to join, heartbeat and leave", async () => {
+    expect(await (await POST(request())).json()).toMatchObject({ ok: true, activeUsers: 1, deviceCount: 1 });
+    expect((await POST(request("heartbeat"))).status).toBe(200);
+    expect(await (await POST(request("leave"))).json()).toMatchObject({ ok: true, activeUsers: 0 });
+  });
+  it("rejects a third device", async () => {
+    expect((await POST(request("join", "dev-1"))).status).toBe(200);
+    expect((await POST(request("join", "dev-2"))).status).toBe(200);
+    const response = await POST(request("join", "dev-3"));
+    expect(response.status).toBe(409);
+    expect(await response.json()).toMatchObject({ error: "device-limit" });
+  });
+  it("rejects an unverified account even with a valid Appwrite session", async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(Response.json({ $id: "user-abc", email: "user@example.test", emailVerification: false }));
+    expect((await POST(request())).status).toBe(403);
+  });
+  it("rejects oversized JWTs before contacting Appwrite", async () => {
+    expect((await POST(request("join", "dev-1", "x".repeat(8_193)))).status).toBe(401);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+  it("rejects oversized chunked JSON before authentication", async () => {
     const req = new Request("http://localhost/api/realtime-sync/session", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "join", deviceId: "dev-1" }),
+      method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ padding: "x".repeat(11_000) }),
     });
-    const res = await POST(req);
-    expect(res.status).toBe(401);
-  });
-
-  it("POST allows authenticated user to join and leave", async () => {
-    const joinReq = new Request("http://localhost/api/realtime-sync/session", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "X-Test-User-Id": "user-abc",
-      },
-      body: JSON.stringify({ action: "join", deviceId: "dev-1" }),
-    });
-    const joinRes = await POST(joinReq);
-    expect(joinRes.status).toBe(200);
-    const joinData = await joinRes.json();
-    expect(joinData.ok).toBe(true);
-    expect(joinData.activeUsers).toBe(1);
-    expect(joinData.deviceCount).toBe(1);
-
-    // Heartbeat
-    const hbReq = new Request("http://localhost/api/realtime-sync/session", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "X-Test-User-Id": "user-abc",
-      },
-      body: JSON.stringify({ action: "heartbeat", deviceId: "dev-1" }),
-    });
-    const hbRes = await POST(hbReq);
-    expect(hbRes.status).toBe(200);
-
-    // Leave
-    const leaveReq = new Request("http://localhost/api/realtime-sync/session", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "X-Test-User-Id": "user-abc",
-      },
-      body: JSON.stringify({ action: "leave", deviceId: "dev-1" }),
-    });
-    const leaveRes = await POST(leaveReq);
-    expect(leaveRes.status).toBe(200);
-    const leaveData = await leaveRes.json();
-    expect(leaveData.activeUsers).toBe(0);
-  });
-
-  it("POST rejects 3rd device for the same user", async () => {
-    for (const dev of ["dev-1", "dev-2"]) {
-      const req = new Request("http://localhost/api/realtime-sync/session", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "X-Test-User-Id": "user-abc",
-        },
-        body: JSON.stringify({ action: "join", deviceId: dev }),
-      });
-      const res = await POST(req);
-      expect(res.status).toBe(200);
-    }
-
-    const thirdReq = new Request("http://localhost/api/realtime-sync/session", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "X-Test-User-Id": "user-abc",
-      },
-      body: JSON.stringify({ action: "join", deviceId: "dev-3" }),
-    });
-    const thirdRes = await POST(thirdReq);
-    expect(thirdRes.status).toBe(409);
-    const data = await thirdRes.json();
-    expect(data.error).toBe("device-limit");
+    expect((await POST(req)).status).toBe(413);
+    expect(fetch).not.toHaveBeenCalled();
   });
 });

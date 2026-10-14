@@ -1,0 +1,44 @@
+{
+  "sourceDocument": "Thammasat-Business-School/BBA-Thai-2566.pdf",
+  "sha256": "37aede17600483bd79dba29a0f40d28df5b7215bc971a03435d8d000110440f7",
+  "scope": "Single-major2566 structures and current coded choice pools. Own current tables pp15-68, structurep8 and eight official structure forms. Full minor, double-major, grade, approval and non-duplicate-credit conditions are not certified.",
+  "pools": {
+    "finance-options": "FN281 FN351 FN399 FN424 FN451 FN452 FN453 FN454 FN455 FN456 FN461 FN471 FN472 FN491 FN492 FN493 FN499",
+    "finance-outside": "AC311 AC312 AC317 AC411 AC412 EC311 EC312 EC320 EC325 EC415 HR315 IB211 IB321 IS319 IT211 IT361 OM311 OM313 OM315 OM414 OM422 RB211 RB312 RB313 RB414 RB415 ST246 ST247 ST346 ST347 ST349 ST447",
+    "marketing-options": "AC331 EC375 ER211 ER311 ER312 ER313 ER411 ER422 ES237 FN472 IB433 IS281 IS282 IS311 IS312 IS313 IS319 IS361 IS381 IS461 JC201 LA348 LA443 MK321 MK322 MK323 MK324 MK325 MK326 MK327 MK395 MK396 MK495 MK496 MK499 OM311 OM313 OM314 OM315 OM316 OM321 OM324 OM413 OM414 OM421 OM425 PO309 SW213",
+    "mis-options": "BA322 IS281 IS282 IS361 IS381 IS395 IS461 IS462 IS467 IS482 IS491 IS493",
+    "om-options": "AC317 IS312 IS315 IS461 LO444 OM321 OM323 OM324 OM325 OM326 OM327 OM328 OM395 OM421 OM422 OM423 OM424 OM425 OM495 OM496 OM499",
+    "om-minor-options": "ER211 ER311 ER312 ER313 ER314 ER321 ER411 ER422 HR211 HR311 HR312 HR313 HR314 HR315 HR316 HR317 HR422 HR423 HR424 IS314 IS318 IS319 LO212 LO341 LO342 LO442 LO443 MK211 MK312 MK313 MK314 MK315 MK316 MK317 MK319 MK321 MK322 MK323 MK324 MK326 MK411 RB211",
+    "hr-options": "HR321 HR322 HR395 HR421 HR422 HR423 HR424 HR425 HR495",
+    "er-options": "ER321 ER322 ER395 ER421 ER422 ER423 ER495",
+    "hr-outside": "CS103 IB211 JC200 MK211 OM316 PY200 PY380 SO344",
+    "er-outside": "CS103 IB211 JC200 MK211 MK321 OM311 OM316 OM324",
+    "ib-a": "IB321 IB323 IB391 IB392 IB422 IB424 IB433 IB498 IT211",
+    "ib-b": "AC422 ER314 ER321 FN211 FN313 FN461 FN472 HR212 HR423 IB499 IS312 IS319 IS361 IT361 IT373 IT374 IT375 IT376 IT463 IT464 IT471 IT472 LA387 LA388 LO341 LO343 LO442 MK319 MK322 MK325 MK326 MK327 OM311 OM314 OM316 OM321 OM324 OM326 OM327 OM328 OM413 OM421 RB423",
+    "lo-options": "IB321 IB332 IS311 IS312 IT375 LO343 LO444 OM423",
+    "lo-minor-options": "EC381 IB321 IB323 IB324 IB332 IB421 IB422 IB423 IB424 IB431 IB433 IT361 IT371 IT372 IT373 IT374 IT375 IT461 IT462 IT463 IT471 IT472 IT473 LO391 LO392 LO499 OM315 OM412",
+    "it-a": "IB211 IT361 IT463 IT498 LO212",
+    "it-b": "AC422 FN211 FN313 FN461 HR212 HR423 IB332 IS312 IS319 IS361 IT361 IT373 IT374 IT375 IT376 IT391 IT392 IT463 IT464 IT471 IT472 IT499 LO341 LO343 LO442 MK319 MK326 OM311 OM314 OM321 OM413 OM421 RB423",
+    "real-estate-options": "RB332 RB342 RB395 RB422 RB423 RB431 RB441 RB442 RB495"
+  },
+  "poolEvidencePages": {
+    "finance-options": [17,18,19,20], "finance-outside": [20,21,22],
+    "marketing-options": [24,25,26,27,28], "mis-options": [30,31],
+    "om-options": [40,41,42], "om-minor-options": [42,43,44,45],
+    "hr-options": [34], "er-options": [36], "hr-outside": [35], "er-outside": [37],
+    "ib-a": [47], "ib-b": [47,48,49,50,51], "lo-options": [52], "lo-minor-options": [53,54],
+    "it-a": [55], "it-b": [55,56,57,58], "real-estate-options": [65,66]
+  },
+  "majors": [
+    {"key":"finance","nameTh":"การเงิน","nameEn":"Finance","heading":"การเงิน","programIds":["business-76211b8033ef"],"fixed":"FN211 FN311 FN312 FN313 FN314 FN411 FN412","compulsoryCredits":21,"electiveCredits":18,"minorCredits":15,"prefixes":["FN"],"pages":[17,18,19,20,21,22]},
+    {"key":"marketing","nameTh":"การตลาด","nameEn":"Marketing","heading":"การตลาด","programIds":["business-66068ae47474"],"fixed":"MK211 MK311 MK312 MK313 MK314 MK315 MK316 MK317 MK318 MK319 MK411 MK412","compulsoryCredits":36,"electiveCredits":0,"minorCredits":18,"prefixes":["MK"],"pages":[23,24,25,26,27,28]},
+    {"key":"mis","nameTh":"ระบบสารสนเทศเพื่อการจัดการ","nameEn":"Management Information Systems","heading":"ระบบสารสนเทศเพื่อการจัดการ","programIds":["business-e6d641b5ad2e"],"fixed":"IS311 IS312 IS313 IS314 IS315 IS317 IS318 IS319 IS411 IS415 IS416","compulsoryCredits":33,"electiveCredits":9,"minorCredits":12,"prefixes":["IS"],"pages":[30,31,32]},
+    {"key":"operations","nameTh":"บริหารการปฏิบัติการ","nameEn":"Operations Management","heading":"บริหารการปฏิบัติการ","programIds":["business-ada67408ff9f"],"fixed":"OM311 OM312 OM313 OM314 OM315 OM316 OM412 OM413 OM414 OM319","compulsoryCredits":30,"electiveCredits":6,"minorCredits":18,"prefixes":["OM"],"pages":[40,41,42,43,44,45]},
+    {"key":"hr","nameTh":"กลุ่มการบริหารทรัพยากรมนุษย์","nameEn":"Human Resource Management","heading":"การบริหารองค์การ การประกอบการ และทรัพยากรมนุษย์","programIds":["business-bfd270c289df"],"fixed":"HR211 ER211 HR212 HR311 HR312 HR313 HR314 HR315 HR316 HR317 HR411","compulsoryCredits":33,"electiveCredits":3,"minorCredits":18,"prefixes":["HR","ER"],"pages":[33,34,35]},
+    {"key":"entrepreneurship","nameTh":"กลุ่มการเป็นผู้ประกอบการและการบริหาร","nameEn":"Entrepreneurship and Management","heading":"การบริหารองค์การ การประกอบการ และทรัพยากรมนุษย์","programIds":["business-bfd270c289df"],"fixed":"ER211 HR212 HR311 ER311 ER312 ER313 ER314 ER315 ER411 ER412","compulsoryCredits":30,"electiveCredits":6,"minorCredits":18,"prefixes":["HR","ER"],"pages":[35,36,37]},
+    {"key":"international-business","nameTh":"กลุ่มบริหารธุรกิจระหว่างประเทศ","nameEn":"International Business","heading":"บริหารธุรกิจระหว่างประเทศ โลจิสติกส์และการขนส่ง","programIds":["business-19fe22c0870a"],"fixed":"IB211 IB312 IB324 IB332 IB421 IB423","compulsoryCredits":18,"electiveCredits":18,"minorCredits":18,"prefixes":["IB","LO","IT"],"pages":[46,47,48,49,50,51]},
+    {"key":"logistics","nameTh":"กลุ่มโลจิสติกส์","nameEn":"Logistics","heading":"บริหารธุรกิจระหว่างประเทศ โลจิสติกส์และการขนส่ง","programIds":["business-19fe22c0870a"],"fixed":"IT211 IB211 IB312 LO212 LO341 LO342 LO441 LO442 LO443 LO498","compulsoryCredits":30,"electiveCredits":6,"minorCredits":18,"prefixes":["IB","LO","IT"],"pages":[51,52,53,54]},
+    {"key":"international-transport","nameTh":"กลุ่มการขนส่งระหว่างประเทศ","nameEn":"International Transport","heading":"บริหารธุรกิจระหว่างประเทศ โลจิสติกส์และการขนส่ง","programIds":["business-19fe22c0870a"],"fixed":"IT211 IB312 IT371 IT372 IT461 IT462","compulsoryCredits":18,"electiveCredits":18,"minorCredits":18,"prefixes":["IB","LO","IT"],"pages":[54,55,56,57,58]},
+    {"key":"real-estate","nameTh":"ธุรกิจอสังหาริมทรัพย์","nameEn":"Real Estate Business","heading":"ธุรกิจอสังหาริมทรัพย์","programIds":[],"fixed":"RB211 RB212 RB311 RB312 RB313 RB315 RB316 RB411 RB412 RB413 RB414 RB415","compulsoryCredits":36,"electiveCredits":0,"minorCredits":18,"prefixes":["RB"],"pages":[64,65,66]}
+  ]
+}

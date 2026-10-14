@@ -14,7 +14,6 @@ import {
   GraduationCap,
   Info,
   MapPin,
-  ShieldAlert,
   User,
   X,
 } from "lucide-react";
@@ -71,7 +70,7 @@ export default function AdminScheduleViewer({
   onBack,
   language = "th",
 }: AdminScheduleViewerProps) {
-  const [activePlanYear, setActivePlanYear] = useState<1 | 2 | 3 | 4>(schedule.activePlanYear || 1);
+  const [activePlanYear, setActivePlanYear] = useState<number>(schedule.activePlanYear || 1);
   const [activePlanTerm, setActivePlanTerm] = useState<1 | 2 | 3>(schedule.activePlanTerm || 1);
   const [timetableStyle, setTimetableStyle] = useState<"classic" | "period">("classic");
   const [selectedCourseDetail, setSelectedCourseDetail] = useState<PlannedCourse | null>(null);
@@ -99,6 +98,10 @@ export default function AdminScheduleViewer({
   const allCredits = useMemo(() => {
     return schedule.courses.reduce((sum, c) => sum + (parseFloat(c.credits) || 0), 0);
   }, [schedule.courses]);
+  const studyYears = Array.from(
+    { length: Math.max(4, activePlanYear, ...schedule.courses.map((course) => course.planYear)) },
+    (_, index) => index + 1,
+  );
 
   const meetings = useMemo(() => activeCourses.flatMap(parseMeetings), [activeCourses]);
   const exams = useMemo(() => activeCourses.flatMap(parseExams), [activeCourses]);
@@ -175,7 +178,7 @@ export default function AdminScheduleViewer({
       {/* Year & Term Controls Bar */}
       <section className={styles.planControlsBar}>
         <div aria-label="Study year" className={styles.yearTabs}>
-          {([1, 2, 3, 4] as const).map((year) => (
+          {studyYears.map((year) => (
             <button
               className={`${styles.yearTab} ${activePlanYear === year ? styles.activeTab : ""}`}
               key={year}
@@ -370,7 +373,7 @@ export default function AdminScheduleViewer({
                         return (
                           <button
                             className={`${styles.classBlock} ${conflictingCodes.has(meeting.courseCode) ? styles.classBlockConflict : ""}`}
-                            key={`${meeting.courseId}-${meeting.day}-${meeting.start}`}
+                            key={`${meeting.courseId}-${meeting.day}-${meeting.start}-${meeting.end}-${meeting.room}`}
                             onClick={() => setSelectedCourseDetail(course)}
                             style={
                               {

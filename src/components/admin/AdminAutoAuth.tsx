@@ -6,17 +6,25 @@ import { ArrowLeft, LoaderCircle, LogIn, ShieldCheck } from "lucide-react";
 import { createAdminJwt, getCurrentUser, MIN_PASSWORD_LENGTH, signIn, signOut } from "@/lib/appwrite";
 import styles from "./Admin.module.css";
 
-async function authorizeCurrentSession() {
+async function authorizeCurrentSession(accessArea: string) {
   const token = await createAdminJwt();
   const response = await fetch("/api/admin/session", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ jwt: token.jwt }),
   });
-  if (!response.ok) throw new Error("This account is not authorized for the content desk.");
+  if (!response.ok) throw new Error("This account is not authorized for " + accessArea + ".");
 }
 
-export default function AdminAutoAuth() {
+type AdminAutoAuthProps = {
+  destination?: "/admin" | "/stastic";
+};
+
+export default function AdminAutoAuth({ destination = "/admin" }: AdminAutoAuthProps) {
+  const successDestination = destination === "/stastic" ? "/stastic" : "/admin";
+  const accessArea = successDestination === "/stastic" ? "website statistics" : "the content desk";
+  const loginTitle = successDestination === "/stastic" ? "Statistics sign in" : "Administrator sign in";
+  const loginButton = successDestination === "/stastic" ? "Sign in to website statistics" : "Sign in to content desk";
   const [error, setError] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -32,17 +40,17 @@ export default function AdminAutoAuth() {
         if (!active) return;
         if (!user) return;
         setCurrentAccount(user.email);
-        await authorizeCurrentSession();
-        window.location.replace("/admin");
+        await authorizeCurrentSession(accessArea);
+        window.location.replace(successDestination);
       } catch (authorizationError) {
-        if (active) setError(authorizationError instanceof Error ? authorizationError.message : "Admin access is unavailable.");
+        if (active) setError(authorizationError instanceof Error ? authorizationError.message : "Administrator access is unavailable.");
       } finally {
         if (active) setChecking(false);
       }
     }
     void authorize();
     return () => { active = false; };
-  }, []);
+  }, [accessArea, successDestination]);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -52,13 +60,13 @@ export default function AdminAutoAuth() {
     try {
       if (currentAccount) await signOut();
       await signIn(email.trim(), password);
-      await authorizeCurrentSession();
-      window.location.replace("/admin");
+      await authorizeCurrentSession(accessArea);
+      window.location.replace(successDestination);
     } catch {
       await signOut().catch(() => undefined);
       setCurrentAccount("");
       setPassword("");
-      setError("The email or password is incorrect, or this account is not authorized for the content desk.");
+      setError("The email or password is incorrect, or this account is not authorized for " + accessArea + ".");
     } finally {
       setBusy(false);
     }
@@ -83,8 +91,8 @@ export default function AdminAutoAuth() {
       <Link className={styles.backLink} href="/"><ArrowLeft size={15} />Public site</Link>
       <section className={styles.loginCard}>
         <span className={styles.adminMark}><ShieldCheck size={23} /></span>
-        <small>SECURE CONTENT DESK</small>
-        <h1>{checking ? "Checking administrator access" : "Administrator sign in"}</h1>
+        <small>SECURE ADMIN ACCESS</small>
+        <h1>{checking ? "Checking administrator access" : loginTitle}</h1>
         {checking ? (
           <p><LoaderCircle className={styles.spinner} size={18} /> Checking your current TU Class Check session…</p>
         ) : (
@@ -95,7 +103,7 @@ export default function AdminAutoAuth() {
             <form onSubmit={submit}>
               <label htmlFor="admin-email">Email<input autoComplete="username" disabled={busy} id="admin-email" onChange={(event) => setEmail(event.target.value)} required type="email" value={email} /></label>
               <label htmlFor="admin-password">Password<input autoComplete="current-password" disabled={busy} id="admin-password" minLength={MIN_PASSWORD_LENGTH} onChange={(event) => setPassword(event.target.value)} required type="password" value={password} /></label>
-              <button disabled={busy} type="submit">{busy ? <LoaderCircle className={styles.spinner} size={17} /> : <LogIn size={17} />}Sign in to content desk</button>
+              <button disabled={busy} type="submit">{busy ? <LoaderCircle className={styles.spinner} size={17} /> : <LogIn size={17} />}{loginButton}</button>
             </form>
           </>
         )}

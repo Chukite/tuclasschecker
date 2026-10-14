@@ -74,6 +74,7 @@ export async function loadImportScheduleContext(options: {
       localUserId: user.$id,
       schedule: {
         courses: restoreCourses(JSON.stringify(cloud.courses)),
+        exemptedCourses: cloud.exemptedCourses ?? [],
         activePlanYear: cloud.activePlanYear,
         activePlanTerm: cloud.activePlanTerm,
         language: cloud.language,
