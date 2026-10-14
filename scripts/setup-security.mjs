@@ -3,6 +3,8 @@ import { createRequire } from "node:module";
 const require = createRequire(import.meta.resolve("next"));
 require("@next/env").loadEnvConfig(process.cwd(), process.env.NODE_ENV !== "production", { info() {}, error() {} });
 const apply = process.argv.includes("--apply");
+const prepare = process.argv.includes("--prepare");
+if (apply && prepare) throw new Error("Choose either --prepare or --apply.");
 const endpoint = process.env.APPWRITE_ENDPOINT?.replace(/\/$/, "");
 const project = process.env.APPWRITE_PROJECT_ID;
 const key = process.env.APPWRITE_API_KEY;
@@ -38,16 +40,23 @@ async function waitAvailable(path) {
 
 const existingSchedule = await request(schedulePath, "GET", undefined, [404]);
 const existingSecurity = await request(securityPath, "GET", undefined, [404]);
-console.log(`Security setup mode: ${apply ? "APPLY" : "DRY RUN (no changes)"}.`);
-console.log("Schedule data is preserved. Browser database access will be disabled; authenticated server APIs own all schedule access.");
+if (prepare && existingSchedule.status === 404) throw new Error("Prepare mode requires an existing schedule table. Use --apply for a new environment.");
+if (prepare && existingSecurity.status !== 404 && (existingSecurity.value.rowSecurity !== false
+  || !Array.isArray(existingSecurity.value.$permissions) || existingSecurity.value.$permissions.length !== 0 || existingSecurity.value.enabled !== true)) {
+  throw new Error("The existing security table is not private and enabled. Review its configuration before applying the migration.");
+}
+console.log(`Security setup mode: ${apply ? "APPLY" : prepare ? "PREPARE" : "DRY RUN (no changes)"}.`);
+console.log(prepare
+  ? "Shared security storage will be prepared. Existing schedule permissions and saved rows are preserved."
+  : "The full migration disables browser database access; authenticated server APIs own all schedule access.");
 console.log(`Security coordination table: ${existingSecurity.status === 404 ? "will be created" : "will be verified"}; 250 fixed realtime slots.`);
-if (!apply) {
-  console.log("Review docs/security.md, then run pnpm setup:security --apply in the intended deployment environment.");
+if (!apply && !prepare) {
+  console.log("Review docs/security.md. Use --prepare for the shared Vercel development rollout or --apply for the coordinated production cutover.");
   process.exit(0);
 }
 
 if (existingSecurity.status === 404) await request(base, "POST", { tableId: securityId, name: "Security state", permissions: [], rowSecurity: false, enabled: true });
-else await request(securityPath, "PUT", { name: existingSecurity.value.name, permissions: [], rowSecurity: false, enabled: true });
+else if (apply) await request(securityPath, "PUT", { name: existingSecurity.value.name, permissions: [], rowSecurity: false, enabled: true });
 
 const definitions = [
   ["enum", { key: "kind", elements: ["rate", "realtime-user", "realtime-slot"], required: true, array: false }],
@@ -99,7 +108,18 @@ if (existingSchedule.status === 404) {
     await request(`${schedulePath}/columns/integer/active_plan_year`, "PATCH", { required: year.value.required, default: null, min: year.value.min ?? 1, max: 20 });
     await waitAvailable(`${schedulePath}/columns/active_plan_year`);
   }
-  // Disabling row security ignores old per-row grants without rewriting any saved row.
-  await request(schedulePath, "PUT", { name: existingSchedule.value.name, permissions: [], rowSecurity: false, enabled: existingSchedule.value.enabled });
+  if (apply) {
+    // Disabling row security ignores old per-row grants without rewriting any saved row.
+    await request(schedulePath, "PUT", { name: existingSchedule.value.name, permissions: [], rowSecurity: false, enabled: existingSchedule.value.enabled });
+  }
 }
-console.log("Security setup complete. Schedule contents and timestamps were not rewritten.");
+if (prepare) {
+  const schedule = await request(schedulePath);
+  if (schedule.value.rowSecurity !== existingSchedule.value.rowSecurity
+    || JSON.stringify(schedule.value.$permissions) !== JSON.stringify(existingSchedule.value.$permissions)) {
+    throw new Error("Schedule permissions changed during preparation. Review the shared database before continuing.");
+  }
+  console.log("Security preparation complete. Existing schedule permissions, contents and row timestamps were preserved.");
+} else {
+  console.log("Security setup complete. Schedule contents and timestamps were not rewritten.");
+}

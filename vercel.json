@@ -1,5 +1,8 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "fluid": true,
-  "regions": ["sin1"]
+  "regions": ["sin1"],
+  "env": {
+    "APPWRITE_LEGACY_SCHEDULE_COMPATIBILITY": "true"
+  }
 }

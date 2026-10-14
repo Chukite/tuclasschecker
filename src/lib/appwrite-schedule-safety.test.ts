@@ -15,6 +15,8 @@ beforeEach(() => {
   vi.stubEnv("APPWRITE_PROJECT_ID", "project");
   vi.stubEnv("APPWRITE_API_KEY", "test-key");
   vi.stubEnv("APPWRITE_DATABASE_ID", "database");
+  vi.stubEnv("VERCEL", "");
+  vi.stubEnv("APPWRITE_LEGACY_SCHEDULE_COMPATIBILITY", "");
   resetScheduleBoundaryForTests();
   mocks.fetch.mockReset().mockImplementation(async (path: string, init?: RequestInit) => {
     if (path.endsWith("/tables/user_schedules")) return { $permissions: [], rowSecurity: false };
@@ -151,5 +153,65 @@ describe("cloud schedule server write protection", () => {
     vi.stubEnv("NODE_ENV", "production");
     await expect(writeUserSchedule("existing-account", input)).rejects.toMatchObject({ status: 503 });
     expect(mocks.fetch.mock.calls.some(([, init]) => init?.method === "PUT")).toBe(false);
+  });
+
+  it("preserves an existing owner's access during the explicitly enabled Vercel development rollout", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("VERCEL", "1");
+    vi.stubEnv("APPWRITE_LEGACY_SCHEDULE_COMPATIBILITY", "true");
+    const permissions = ['read("user:existing-account")', 'update("user:existing-account")', 'delete("user:existing-account")'];
+    mocks.fetch.mockImplementation(async (path: string, init?: RequestInit) => {
+      if (path.endsWith("/tables/user_schedules")) return { $permissions: ['create("users")'], rowSecurity: true };
+      if (init?.method === "PUT") return { $id: "existing-account", $updatedAt: row.$updatedAt };
+      return { ...row, $id: "existing-account", $permissions: permissions };
+    });
+    expect(await readUserSchedule("existing-account")).toMatchObject({ courses: [] });
+    await writeUserSchedule("existing-account", input);
+    expect(mocks.fetch.mock.calls.at(-1)?.[1]).toMatchObject({ body: { permissions } });
+    expect(mocks.fetch.mock.calls.filter(([, init]) => init?.method)).toHaveLength(1);
+
+    vi.stubEnv("APPWRITE_LEGACY_SCHEDULE_COMPATIBILITY", "false");
+    await expect(readUserSchedule("existing-account")).rejects.toMatchObject({ status: 503 });
+  });
+
+  it("gives a new Vercel development row only its verified owner's permissions", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("VERCEL", "1");
+    vi.stubEnv("APPWRITE_LEGACY_SCHEDULE_COMPATIBILITY", "true");
+    mocks.fetch.mockImplementation(async (path: string, init?: RequestInit) => {
+      if (path.endsWith("/tables/user_schedules")) return { $permissions: ['create("users")'], rowSecurity: true };
+      if (init?.method === "PUT") return { $id: "existing-account", $updatedAt: row.$updatedAt };
+      throw new AppwriteServerError(404, undefined, "row_not_found");
+    });
+    await writeUserSchedule("existing-account", input);
+    expect(mocks.fetch.mock.calls.at(-1)?.[1]).toMatchObject({ body: { permissions: [
+      'read("user:existing-account")', 'update("user:existing-account")', 'delete("user:existing-account")',
+    ] } });
+  });
+
+  it.each([
+    { permissions: ['read("user:attacker")'] },
+    { permissions: ['read("user:existing-account")', 'read("any")'] },
+    { permissions: [] },
+  ])("rejects unsafe row permissions in the Vercel development bridge: $permissions", async ({ permissions }) => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("VERCEL", "1");
+    vi.stubEnv("APPWRITE_LEGACY_SCHEDULE_COMPATIBILITY", "true");
+    mocks.fetch.mockImplementation(async (path: string) => path.endsWith("/tables/user_schedules")
+      ? { $permissions: ['create("users")'], rowSecurity: true }
+      : { ...row, $id: "existing-account", $permissions: permissions });
+    await expect(writeUserSchedule("existing-account", input)).rejects.toMatchObject({ status: 503 });
+    expect(mocks.fetch.mock.calls.some(([, init]) => init?.method === "PUT")).toBe(false);
+  });
+
+  it.each([
+    { vercel: "", compatibility: "true" },
+    { vercel: "1", compatibility: "false" },
+  ])("requires both the Vercel runtime and explicit development compatibility: %s", async ({ vercel, compatibility }) => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("VERCEL", vercel);
+    vi.stubEnv("APPWRITE_LEGACY_SCHEDULE_COMPATIBILITY", compatibility);
+    mocks.fetch.mockResolvedValue({ $permissions: ['create("users")'], rowSecurity: true });
+    await expect(readUserSchedule("existing-account")).rejects.toMatchObject({ status: 503 });
   });
 });

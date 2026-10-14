@@ -28,6 +28,9 @@ beforeEach(() => {
     const method = init.method || "GET";
     const body = init.body || {};
     if (path === "/tablesdb/transactions") {
+      if (typeof body.ttl !== "number" || body.ttl < 60 || body.ttl > 3_600) {
+        throw new AppwriteServerError(400, undefined, "general_argument_invalid");
+      }
       const $id = `tx-${serial++}`; transactions.set($id, { versions: new Map(), rows: new Map() }); return { $id };
     }
     if (path.startsWith("/tablesdb/transactions/")) {

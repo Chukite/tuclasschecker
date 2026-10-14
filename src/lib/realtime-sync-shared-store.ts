@@ -82,7 +82,8 @@ export async function mutateSharedRealtime(userId: string, deviceId: string, act
     } catch (error) { if (!(error instanceof AppwriteServerError) || error.status !== 409) throw error; }
   }
   for (let attempt = 0; attempt < 4; attempt++) {
-    const transaction = await appwriteServerFetch<{ $id: string }>("/tablesdb/transactions", { method: "POST", body: { ttl: 30 } });
+    // Appwrite requires at least 60 seconds, independently of the device lease TTL.
+    const transaction = await appwriteServerFetch<{ $id: string }>("/tablesdb/transactions", { method: "POST", body: { ttl: 60 } });
     const transactionId = transaction.$id;
     let committed = false;
     try {

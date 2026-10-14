@@ -14,17 +14,19 @@ let boundaryCheckedUntil = 0;
 let boundaryKey = "";
 let boundaryAccess: ScheduleAccess = "private";
 
-/** Production requires the migration; local development can retain existing owner ACLs. */
+/** The Vercel development rollout can retain the shared database's owner ACLs. */
 async function scheduleTableAccess(): Promise<ScheduleAccess> {
   const config = getAppwriteServerConfig();
-  const key = `${process.env.NODE_ENV}:${config.endpoint}:${config.projectId}:${config.databaseId}:${config.scheduleTableId}`;
+  const legacyDevelopment = process.env.NODE_ENV === "development"
+    || (process.env.VERCEL === "1" && process.env.APPWRITE_LEGACY_SCHEDULE_COMPATIBILITY === "true");
+  const key = `${process.env.NODE_ENV}:${legacyDevelopment}:${config.endpoint}:${config.projectId}:${config.databaseId}:${config.scheduleTableId}`;
   if (boundaryKey === key && boundaryCheckedUntil > Date.now()) return boundaryAccess;
   const tablePath = tableRowsPath(config.scheduleTableId).replace(/\/rows$/, "");
   const table = await appwriteServerFetch<{ $permissions: string[]; rowSecurity: boolean }>(tablePath);
   const permissions = table.$permissions;
   if (Array.isArray(permissions) && permissions.length === 0 && table.rowSecurity === false) {
     boundaryAccess = "private";
-  } else if (process.env.NODE_ENV === "development" && table.rowSecurity === true
+  } else if (legacyDevelopment && table.rowSecurity === true
     && Array.isArray(permissions) && permissions.every((permission) => permission === 'create("users")')) {
     boundaryAccess = "legacy-development";
   } else {

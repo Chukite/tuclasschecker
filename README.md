@@ -131,7 +131,7 @@ API key ต้องมีสิทธิ์อ่าน TablesDB ตารา�
 
 1. เพิ่ม Web platform สำหรับ hostname ที่ใช้จริงและ `localhost` สำหรับพัฒนา
 2. เปิด Auth > Email/Password
-3. Run `pnpm setup:security` to review the Appwrite migration, then `pnpm setup:security --apply` in the intended deployment environment. Existing schedules are preserved. The migration creates shared security counters and realtime leases, and makes `user_schedules` server-only with no table permissions and **Row security disabled**.
+3. Run `pnpm setup:security` to review the Appwrite migration. For Vercel development sharing the older production database, run `pnpm setup:security --prepare`; it provisions shared security storage and retains production's schedule permissions. `vercel.json` enables the verified-owner compatibility bridge only on Vercel. For the coordinated Appwrite production cutover, run `pnpm setup:security --apply` in the intended environment; it makes `user_schedules` server-only with no table permissions and **Row security disabled**. Both modes preserve existing schedule contents.
 4. เพิ่ม columns ต่อไปนี้:
    - `schedule`: encrypted longtext, required
    - `active_plan_year`: integer, required, min 1, max 20
