@@ -59,6 +59,8 @@ The source manifest and unresolved-source list remain in `E:\Chukite\TU Faculty`
 
 ## Run locally
 
+Use the pinned pnpm 10.34.7 for local and deployment installs. `corepack pnpm install` uses that version without changing your global pnpm. Regenerate and commit `pnpm-lock.yaml` with the pinned version whenever dependency or patch settings change; deployment installs should keep using the frozen lockfile.
+
 ```bash
 pnpm install
 cp .env.example .env.local
