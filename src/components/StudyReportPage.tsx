@@ -11,6 +11,7 @@ import {
   readAcademicProfile,
   type AuthUser,
 } from "@/lib/appwrite";
+import { parseCampusId, RANGSIT_CAMPUS_ID } from "@/lib/campus";
 import { readLocalSchedule, restoreCourses } from "@/lib/schedule-storage";
 import type { ExemptedCourse, Language, PlannedCourse } from "@/lib/types";
 import navbarStyles from "@/components/SiteNavbar.module.css";
@@ -32,6 +33,8 @@ const copy = {
     loading: "กำลังโหลดรายงาน",
     errorTitle: "โหลดรายงานไม่สำเร็จ",
     errorHint: "กรุณากลับไปที่ตัวจัดตารางและลองใหม่อีกครั้ง",
+    unsupportedCampusTitle: "รายงานการเรียนยังไม่รองรับศูนย์นี้",
+    unsupportedCampusHint: "รายงานนี้รองรับเฉพาะศูนย์รังสิต โปรดเลือกศูนย์รังสิตในเมนูบัญชี แล้วเปิดรายงานอีกครั้ง",
     retry: "กลับไปจัดตารางเรียน",
     language: "English",
     print: "พิมพ์รายงานสำหรับอาจารย์ที่ปรึกษา",
@@ -50,13 +53,15 @@ const copy = {
     loading: "Loading report",
     errorTitle: "The report could not be loaded",
     errorHint: "Return to the planner and try again.",
+    unsupportedCampusTitle: "Study report isn’t supported for this campus",
+    unsupportedCampusHint: "The report currently supports Rangsit Campus only. Choose Rangsit Campus in the account menu, then reopen the report.",
     retry: "Back to planner",
     language: "ไทย",
     print: "Print advisor report",
   },
 };
 
-type LoadState = "loading" | "ready" | "signed-out" | "error";
+type LoadState = "loading" | "ready" | "signed-out" | "unsupported-campus" | "error";
 
 export default function StudyReportPage() {
   const [language, setLanguage] = useState<Language>("th");
@@ -79,9 +84,15 @@ export default function StudyReportPage() {
           return;
         }
 
-        const local = readLocalSchedule(currentUser.$id);
         reportOwner.current = currentUser.$id;
         setUser(currentUser);
+        if (parseCampusId(currentUser.prefs?.campusId) !== RANGSIT_CAMPUS_ID) {
+          setLoadState("unsupported-campus");
+          return;
+        }
+
+        const local = readLocalSchedule(currentUser.$id);
+        reportOwner.current = currentUser.$id;
         setCourses(local.courses);
         setExemptedCourses(local.exemptedCourses ?? []);
         setLanguage(local.language);
@@ -130,7 +141,22 @@ export default function StudyReportPage() {
       verifying = true;
       try {
         const currentUser = await getCurrentUser();
-        if (!active || (currentUser && currentUser.$id === userId)) return;
+        if (!active) return;
+        if (currentUser && currentUser.$id === userId) {
+          const currentCampusId = parseCampusId(currentUser.prefs?.campusId);
+          const previousCampusId = parseCampusId(user.prefs?.campusId);
+          if (currentCampusId === RANGSIT_CAMPUS_ID) {
+            if (previousCampusId !== RANGSIT_CAMPUS_ID) window.location.reload();
+            return;
+          }
+          if (previousCampusId !== RANGSIT_CAMPUS_ID) return;
+          reportOwner.current = null;
+          setUser(currentUser);
+          setCourses([]);
+          setExemptedCourses([]);
+          setLoadState("unsupported-campus");
+          return;
+        }
         reportOwner.current = null;
         setUser(null);
         setCourses([]);
@@ -206,6 +232,17 @@ export default function StudyReportPage() {
             <div>
               <h2>{labels.signInTitle}</h2>
               <p>{labels.signInHint}</p>
+              <Link className={styles.stateAction} href="/?account=1">{labels.openAccount}</Link>
+            </div>
+          </div>
+        )}
+
+        {loadState === "unsupported-campus" && (
+          <div aria-live="polite" className={styles.stateCard} role="status">
+            <span className={styles.stateIcon}><TriangleAlert aria-hidden="true" size={21} /></span>
+            <div>
+              <h2>{labels.unsupportedCampusTitle}</h2>
+              <p>{labels.unsupportedCampusHint}</p>
               <Link className={styles.stateAction} href="/?account=1">{labels.openAccount}</Link>
             </div>
           </div>

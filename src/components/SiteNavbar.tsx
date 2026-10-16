@@ -3,8 +3,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Activity } from "lucide-react";
-import { getStatusPageUrl } from "@/lib/status-page-config";
 import navbarIcon from "@/components/navbar-icon.png";
 import type { Language } from "@/lib/types";
 import ScrollMorphHeader from "@/components/ScrollMorphHeader";
@@ -22,11 +20,6 @@ export default function SiteNavbar({ language, children, className }: {
         <span><strong>TU class check</strong><small>{language === "th" ? "ตัวช่วยจัดตารางเรียน" : "Schedule planner"}</small></span>
       </Link>
       <div className={styles.headerActions}>
-        <a aria-label={language === "th" ? "สถานะระบบ (เปิดแท็บใหม่)" : "System status (opens a new tab)"}
-          className={styles.navigationAction} href={getStatusPageUrl()} rel="noreferrer" target="_blank">
-          <Activity aria-hidden="true" size={15} />
-          <span className={styles.navigationActionLabel}>{language === "th" ? "สถานะระบบ" : "Status"}</span>
-        </a>
         {children}
       </div>
     </ScrollMorphHeader>

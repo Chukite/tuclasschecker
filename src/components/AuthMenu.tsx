@@ -31,7 +31,7 @@ import {
   type PasswordAuthResult,
   type TimetableStyle,
 } from "@/lib/appwrite";
-import { type CampusFilter, type CampusId } from "@/lib/campus";
+import { RANGSIT_CAMPUS_ID, type CampusFilter, type CampusId } from "@/lib/campus";
 import {
   consumeGoogleOAuthResult,
   type GoogleOAuthCallback,
@@ -994,13 +994,15 @@ export default function AuthMenu({
                   {settingError && <div aria-live="assertive" className={styles.authError} role="alert">{settingError}</div>}
                 </section>
 
-                <GraduationProgress
-                  courses={[]}
-                  language={language}
-                  mode="settings"
-                  onUserUpdated={onUserUpdated}
-                  user={user}
-                />
+                {campusId === RANGSIT_CAMPUS_ID && (
+                  <GraduationProgress
+                    courses={[]}
+                    language={language}
+                    mode="settings"
+                    onUserUpdated={onUserUpdated}
+                    user={user}
+                  />
+                )}
 
                 <button disabled={isSubmitting} onClick={logout} type="button">
                   {isSubmitting ? <LoaderCircle className={styles.spinner} size={17} /> : <LogOut size={17} />}

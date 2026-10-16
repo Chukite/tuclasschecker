@@ -51,7 +51,7 @@ import StudyReportPage from "./StudyReportPage";
 const user = {
   $id: "student-1",
   email: "student@example.test",
-  prefs: {},
+  prefs: { campusId: 2 },
 } as unknown as AuthUser;
 
 describe("StudyReportPage", () => {

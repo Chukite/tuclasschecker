@@ -39,11 +39,11 @@ export default function PublicStatsPage() {
             <LiveUniqueUserCounts />
           </Suspense>
         </section>
-        <Link className={styles.homeLink} href="/" prefetch={false}>
+        <Link className={`${styles.footerLink} ${styles.homeLink}`} href="/" prefetch={false}>
           <span aria-hidden="true">←</span>
           <span>Back to home</span>
         </Link>
-        <a aria-label="Open system status on Better Stack (opens a new tab)" className={styles.statusLink}
+        <a aria-label="Open system status on Better Stack (opens a new tab)" className={`${styles.footerLink} ${styles.statusLink}`}
           href={getStatusPageUrl()} rel="noreferrer" target="_blank">
           System status <span aria-hidden="true">↗</span>
         </a>

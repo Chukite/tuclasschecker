@@ -53,6 +53,7 @@ import {
   type TimetableStyle,
 } from "@/lib/appwrite";
 import { CAMPUSES, type CampusFilter, type CampusId } from "@/lib/campus";
+import { loadCurriculumCatalog } from "@/lib/curriculum-client";
 import { createICalendar } from "@/lib/ical";
 import { courseNeedsQuotaCheck, findConflicts, parseExams, parseMeetings } from "@/lib/schedule";
 import { courseSectionKey, findSectionRecommendations } from "@/lib/section-recommendations";
@@ -84,12 +85,19 @@ const DAYS_EN = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const START_MINUTES = 7 * 60;
 const END_MINUTES = 23 * 60;
 const MAX_TERM_CREDITS = 22;
-const SUGGESTION_MIN_LENGTH = 4;
+const SUGGESTION_MIN_LENGTH = 2;
+const SEARCH_LEVELS = {
+  all: "all",
+  regular: "ปริญญาตรี โครงการปกติ",
+  special: "ปริญญาตรี โครงการพิเศษ",
+  siit: "ปริญญาตรี SIIT",
+} as const;
 const CLOUD_SAVE_DEBOUNCE_MS = 2_500;
 const HISTORY_LIMIT = 20;
 const HOW_TO_STORAGE_KEY = "tu-class-check-hide-how-to";
 
 type CourseSuggestion = Pick<Course, "id" | "academicYear" | "semester" | "code" | "nameTh" | "nameEn" | "section" | "studyTime">;
+type CurriculumProgramOption = { id: string; facultyId: string; nameTh: string; nameEn: string };
 const ACKNOWLEDGEMENT_STORAGE_PREFIX = "tu-class-check-acknowledged";
 const TIMELINE_HOURS = (END_MINUTES - START_MINUTES) / 60;
 
@@ -111,6 +119,14 @@ function sectionProgramLabel(course: Pick<Course, "levelName">, language: Langua
   if (level.includes("พิเศษ") || level.includes("special")) return language === "th" ? "โครงการพิเศษ" : "Special";
   if (level.includes("ปกติ") || level.includes("regular")) return language === "th" ? "โครงการปกติ" : "Regular";
   return "";
+}
+
+function educationLevelForProgram(program: CurriculumProgramOption | undefined) {
+  if (!program) return SEARCH_LEVELS.all;
+  const programName = `${program.nameTh} ${program.nameEn}`;
+  if (program.facultyId === "siit" || /\bsiit\b/i.test(programName)) return SEARCH_LEVELS.siit;
+  if (/โครงการพิเศษ|special program/i.test(programName)) return SEARCH_LEVELS.special;
+  return SEARCH_LEVELS.regular;
 }
 
 function courseName(course: Pick<Course, "nameTh" | "nameEn">, language: Language) {
@@ -232,7 +248,8 @@ export default function Planner() {
   const [future, setFuture] = useState<ScheduleSnapshot[]>([]);
   const [searchDayFilters, setSearchDayFilters] = useState<number[]>([]);
   const [searchCampusFilter, setSearchCampusFilter] = useState<CampusFilter>("all");
-  const [searchLevelFilter, setSearchLevelFilter] = useState<string>("all");
+  const [levelFilterOverride, setLevelFilterOverride] = useState<{ profileKey: string; value: string } | null>(null);
+  const [curriculumPrograms, setCurriculumPrograms] = useState<CurriculumProgramOption[] | null>(null);
   const [searchStartFilter, setSearchStartFilter] = useState(START_MINUTES);
   const [searchEndFilter, setSearchEndFilter] = useState(END_MINUTES);
   const scheduleRef = useRef<HTMLDivElement>(null);
@@ -252,6 +269,18 @@ export default function Planner() {
   const previousSnapshot = useRef<ScheduleSnapshot | null>(null);
   const t = plannerCopy[language];
   const semester = activePlanTerm;
+  const selectedMajorId = user?.prefs?.majorId?.trim() || null;
+  const selectedFacultyId = user?.prefs?.facultyId?.trim() || null;
+  const levelFilterProfileKey = `${user?.$id ?? "guest"}:${selectedFacultyId ?? ""}:${selectedMajorId ?? ""}`;
+  const majorDefaultLevelFilter = useMemo(() => {
+    if (!selectedMajorId || !curriculumPrograms) return SEARCH_LEVELS.all;
+    const program = curriculumPrograms.find((candidate) => candidate.id === selectedMajorId
+      && (!selectedFacultyId || candidate.facultyId === selectedFacultyId));
+    return educationLevelForProgram(program);
+  }, [curriculumPrograms, selectedFacultyId, selectedMajorId]);
+  const searchLevelFilter = levelFilterOverride?.profileKey === levelFilterProfileKey
+    ? levelFilterOverride.value
+    : majorDefaultLevelFilter;
   const isSectionSearch = isSectionQuery(searchTerm);
   // A signed-in user's saved campus becomes the resting value of the filter:
   // pre-selected on load and restored by "reset filters", but never enforced.
@@ -296,6 +325,18 @@ export default function Planner() {
   useEffect(() => {
     document.documentElement.lang = language;
   }, [language]);
+
+  // Load the small public catalog only after an account has a saved major.
+  useEffect(() => {
+    let cancelled = false;
+    if (!selectedMajorId) return;
+
+    void loadCurriculumCatalog().then(({ programs }) => {
+      if (!cancelled) setCurriculumPrograms(programs);
+    }).catch(() => undefined);
+
+    return () => { cancelled = true; };
+  }, [selectedMajorId]);
 
   // Every schedule edit lands in these three pieces of state, whoever made it,
   // so recording history here covers all of them without wrapping each setter.
@@ -783,7 +824,7 @@ export default function Planner() {
 
   const hasSearchFilter = searchCampusFilter !== "all" || searchDayFilters.length > 0 || searchStartFilter !== START_MINUTES || searchEndFilter !== END_MINUTES || searchLevelFilter !== "all";
   // Sitting on the saved campus is the resting state, not something to reset.
-  const canResetSearchFilter = searchCampusFilter !== defaultCampusFilter || searchDayFilters.length > 0 || searchStartFilter !== START_MINUTES || searchEndFilter !== END_MINUTES || searchLevelFilter !== "all";
+  const canResetSearchFilter = searchCampusFilter !== defaultCampusFilter || searchDayFilters.length > 0 || searchStartFilter !== START_MINUTES || searchEndFilter !== END_MINUTES || searchLevelFilter !== majorDefaultLevelFilter;
   const resultMeetings = useMemo(() => new Map(results.map((course) => [course, parseMeetings(course)])), [results]);
   const filteredResults = useMemo(() => {
     if (!hasSearchFilter) return results;
@@ -831,7 +872,7 @@ export default function Planner() {
 
   function resetSearchFilter() {
     setSearchCampusFilter(defaultCampusFilter);
-    setSearchLevelFilter("all");
+    setLevelFilterOverride(null);
     setSearchDayFilters([]);
     setSearchStartFilter(START_MINUTES);
     setSearchEndFilter(END_MINUTES);
@@ -1402,12 +1443,12 @@ export default function Planner() {
                     <CustomSelect
                       id="level-filter"
                       value={searchLevelFilter}
-                      onChange={(val) => setSearchLevelFilter(val)}
+                      onChange={(val) => setLevelFilterOverride({ profileKey: levelFilterProfileKey, value: val })}
                       options={[
-                        { value: "all", label: t.allLevels },
-                        { value: "ปริญญาตรี โครงการปกติ", label: language === "th" ? "ปริญญาตรี โครงการปกติ" : "Bachelor - Regular" },
-                        { value: "ปริญญาตรี โครงการพิเศษ", label: language === "th" ? "ปริญญาตรี โครงการพิเศษ" : "Bachelor - Special" },
-                        { value: "ปริญญาตรี SIIT", label: language === "th" ? "ปริญญาตรี SIIT" : "Bachelor - SIIT" },
+                        { value: SEARCH_LEVELS.all, label: t.allLevels },
+                        { value: SEARCH_LEVELS.regular, label: language === "th" ? SEARCH_LEVELS.regular : "Bachelor - Regular" },
+                        { value: SEARCH_LEVELS.special, label: language === "th" ? SEARCH_LEVELS.special : "Bachelor - Special" },
+                        { value: SEARCH_LEVELS.siit, label: language === "th" ? SEARCH_LEVELS.siit : "Bachelor - SIIT" },
                       ]}
                       triggerClassName={styles.customSelectSmallTrigger}
                     />
