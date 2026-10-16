@@ -20,6 +20,9 @@ const copy = {
     coveredHint: "ตรวจสถานะรายวิชาและหน่วยกิตแต่ละหมวดต่อด้านล่าง การอยู่ในแผนยังไม่ถือว่าเรียนจบ",
     limited: "หลักสูตรนี้ยังไม่มีรายการวิชาบังคับที่ยืนยันได้ครบถ้วน ตรวจรายละเอียดจากแหล่งข้อมูลหลักสูตรก่อนวางแผน",
     creditHint: "เติมหน่วยกิตด้วยวิชาที่เข้าเกณฑ์ของแต่ละหมวด ยอดเหล่านี้อาจซ้อนกับวิชาบังคับด้านบน จึงไม่ควรบวกยอดเข้าด้วยกัน",
+    creditOptions: "เลือกวิชาให้ครบหน่วยกิตที่ยังขาด ไม่จำเป็นต้องเรียนทุกวิชาในรายการ",
+    creditOpenOptions: "รายการนี้เป็นวิชาในเอกสารสำหรับพิจารณา หมวดนี้อาจใช้วิชาอื่นได้ด้วย ตรวจเกณฑ์จากแหล่งข้อมูลหลักสูตรก่อนเลือกวิชา",
+    creditNoOptions: "ยังไม่มีรหัสวิชาที่แสดงเพิ่มได้ ตรวจเกณฑ์ของหมวดจากแหล่งข้อมูลหลักสูตรและค้นหาวิชาในตัวจัดตาราง",
     review: "ตรวจวิชาที่ยังไม่จัดหมวดในรายการด้านล่างก่อนเพิ่มวิชาใหม่ เพราะอาจนับเข้าหมวดที่ยังขาดได้",
     sourceTitle: "รายวิชาที่พบในเอกสารหลักสูตร",
     sourceHint: "เปรียบเทียบรหัสวิชากับแผนของคุณ ส่วนนี้แสดงวิชาที่มีประเภทจากเอกสารหลักสูตร วิชาที่ไม่มีรหัสอาจต้องตรวจสอบด้วยตนเอง",
@@ -72,6 +75,9 @@ const copy = {
     coveredHint: "Check course statuses and group credits below. Being in your plan does not mean a course is completed.",
     limited: "A complete required-course list is not available for this program. Check the curriculum source before planning.",
     creditHint: "Fill each gap with courses eligible for that group. These gaps may overlap with the required courses above; do not add the totals together.",
+    creditOptions: "Choose enough courses to fill the credit gap. You do not need every subject listed.",
+    creditOpenOptions: "These are listed courses to review. Other courses may also count; check this group’s requirements in the curriculum source before choosing.",
+    creditNoOptions: "No additional course codes are listed here. Check the group’s requirements in the curriculum source and browse courses in the planner.",
     review: "Review unassigned courses below before adding new ones; they may belong to a group that still has a gap.",
     sourceTitle: "Courses found in the curriculum source",
     sourceHint: "Coded courses are compared with your plan. This section shows courses with a source-backed required, choice, or elective type; entries without a code may still need manual review.",
@@ -154,6 +160,66 @@ function sumSubgroupCreditTargets(groups: RequirementGroupProgress[]): number {
   return groups.reduce((total, group) => total + (group.requiredCredits ?? sumSubgroupCreditTargets(group.childGroups)), 0);
 }
 
+function creditGroupCourseOptions(
+  group: RequirementGroupProgress,
+  progress: GraduationProgress,
+  courseList: CurriculumCourseList | null | undefined,
+  plannedCodes: Set<string>,
+  groupsById: Map<string, RequirementGroupProgress>,
+) {
+  const codes = new Set<string>();
+  let openOptions = false;
+  const allowed = (candidate: RequirementGroupProgress, code: string) => {
+    const number = code.match(/^[A-Z]+(\d{3})[A-Z]?$/)?.[1];
+    const level = number ? Math.floor(Number(number) / 100) * 100 : null;
+    const seen = new Set<string>();
+    let current: RequirementGroupProgress | undefined = candidate;
+    while (current && !seen.has(current.id)) {
+      seen.add(current.id);
+      if (current.excludeCourseCodes?.some((excluded) => normalizeCourseCode(excluded) === code)
+        || current.excludeCoursePrefixes?.some((prefix) => code.startsWith(normalizeCourseCode(prefix)))
+        || (level !== null && current.excludeCourseLevels?.includes(level))) return false;
+      if (current.conditionalCourseExclusions?.some((rule) =>
+        rule.excludeCourseCodes.some((excluded) => normalizeCourseCode(excluded) === code)
+          && groupsById.get(rule.whenGroupId)?.matchedCourseCodes.some((matched) =>
+            rule.whenCourseCodes.some((trigger) => normalizeCourseCode(trigger) === normalizeCourseCode(matched))),
+      )) return false;
+      current = current.parentId ? groupsById.get(current.parentId) : undefined;
+    }
+    return true;
+  };
+
+  for (const candidate of flattenRequirementGroups([group])) {
+    const requirements = progress.requirements.filter((requirement) =>
+      (requirement.groupId ?? requirement.id) === candidate.id,
+    );
+    const namedCodes = new Set([
+      ...(candidate.courseCodes ?? []),
+      ...(candidate.exclusiveCourseGroups ?? []).flatMap((route) => route.courseCodes),
+      ...requirements.flatMap((requirement) => requirement.courseCodes ?? []),
+    ].map(normalizeCourseCode).filter(Boolean));
+    const prefixes = [...(candidate.coursePrefixes ?? []), ...requirements.flatMap((requirement) => requirement.coursePrefixes ?? [])]
+      .map(normalizeCourseCode).filter(Boolean);
+    const isOpen = !namedCodes.size && !prefixes.length && !candidate.childGroups.length;
+    openOptions ||= isOpen || Boolean(candidate.allowManualOutsideCourses);
+    const add = (code: string) => {
+      if (!plannedCodes.has(code) && allowed(candidate, code)) codes.add(code);
+    };
+    namedCodes.forEach(add);
+    for (const course of courseList?.courses ?? []) {
+      if (!course.code) continue;
+      const code = normalizeCourseCode(course.code);
+      const number = code.match(/^[A-Z]+(\d{3})[A-Z]?$/)?.[1];
+      const level = number ? Math.floor(Number(number) / 100) * 100 : null;
+      const outsideLevelAllowed = !candidate.manualOutsideCourseLevels?.length
+        || (level !== null && candidate.manualOutsideCourseLevels.includes(level));
+      if (namedCodes.has(code) || prefixes.some((prefix) => code.startsWith(prefix))
+        || (isOpen && outsideLevelAllowed && course.category !== "required" && courseList?.sourceKind !== "course-offering")) add(code);
+    }
+  }
+  return { codes: [...codes], openOptions };
+}
+
 function sourceOptionPoolTarget(courses: CurriculumCourse[], progress: GraduationProgress): SourceOptionPoolTarget | null {
   const courseCodes = courses.flatMap((course) => course.code ? [course.code] : []);
   const headingTarget = courses[0] ? parseCurriculumOptionPoolTarget(courses[0].groupTh, courses[0].groupEn) : null;
@@ -220,30 +286,39 @@ export default function StudyPlanGaps({ progress, language, courseList, sourceHr
   onConfigure?: () => void;
 }) {
   const labels = copy[language];
+  const plannedCodes = new Set(progress.courseProgress.map((course) => normalizeCourseCode(course.code)));
   const courseRequirements = progress.requirements.filter((requirement) => requirement.type === "courses");
   const gaps = courseRequirements.flatMap((requirement) => {
     const codes = [...new Set((requirement.courseCodes ?? []).map(normalizeCourseCode).filter(Boolean))];
     const needed = Math.max((requirement.requiredCourses ?? codes.length) - new Set(requirement.matchedCourseCodes.map(normalizeCourseCode)).size, 0);
     if (!needed) return [];
+    const prefixes = (requirement.coursePrefixes ?? []).map(normalizeCourseCode).filter(Boolean);
+    const matchedCodes = new Set(requirement.matchedCourseCodes.map(normalizeCourseCode));
+    const prefixOptions = (courseList?.courses ?? []).flatMap((course) => {
+      const code = normalizeCourseCode(course.code ?? "");
+      return code && prefixes.some((prefix) => code.startsWith(prefix))
+        && !plannedCodes.has(code) && !matchedCodes.has(code) ? [code] : [];
+    });
     return [{
       ...requirement,
       needed,
       // Prefix-based requirements also allow alternatives beyond named codes.
       isChoice: (requirement.requiredCourses ?? codes.length) < codes.length || Boolean(requirement.coursePrefixes?.length),
-      missing: [...new Set(requirement.missingCourseCodes.map(normalizeCourseCode).filter(Boolean))],
+      missing: [...new Set([...requirement.missingCourseCodes, ...prefixOptions].map(normalizeCourseCode).filter(Boolean))],
     }];
   });
   const required = gaps.filter((gap) => !gap.isChoice && gap.missing.length);
   const choices = gaps.filter((gap) => gap.isChoice);
   const requiredCount = new Set(required.flatMap((gap) => gap.missing)).size;
-  const creditGroups = flattenRequirementGroups(progress.courseGroups).filter((group) =>
+  const allGroups = flattenRequirementGroups(progress.courseGroups);
+  const groupsById = new Map(allGroups.map((group) => [group.id, group]));
+  const creditGroups = allGroups.filter((group) =>
     group.requiredCredits === undefined || sumSubgroupCreditTargets(group.childGroups) < group.requiredCredits,
   ).flatMap((group) => {
     const missing = Math.max((group.requiredCredits ?? 0) - group.completedCredits - group.inProgressCredits - group.plannedCredits, 0);
-    return missing ? [{ ...group, missing }] : [];
+    return missing ? [{ ...group, missing, ...creditGroupCourseOptions(group, progress, courseList, plannedCodes, groupsById) }] : [];
   });
   const name = (item: { nameTh: string; nameEn: string }) => language === "th" ? item.nameTh : item.nameEn;
-  const plannedCodes = new Set(progress.courseProgress.map((course) => normalizeCourseCode(course.code)));
   const optionPools = buildSourceOptionPools(courseList, progress, plannedCodes);
   const sourceCourses = (courseList?.courses ?? []).filter((course) => !course.code || !plannedCodes.has(normalizeCourseCode(course.code)));
   const categoryOrder = { required: 0, choice: 1, elective: 2, listed: 3 };
@@ -511,8 +586,21 @@ export default function StudyPlanGaps({ progress, language, courseList, sourceHr
         <div className={styles.gapSection}>
           <h3>{labels.credits}</h3>
           <p>{labels.creditHint}</p>
-          <ul className={styles.creditGapList}>
-            {creditGroups.map((group) => <li key={group.id}><span>{name(group)}</span><strong>{group.missing} {labels.creditUnit}</strong></li>)}
+          <ul className={styles.gapGrid}>
+            {creditGroups.map((group) => (
+              <li key={group.id}>
+                <details className={styles.gapGroupDisclosure} open>
+                  <summary><strong>{name(group)}</strong><span>{group.missing} {labels.creditUnit}</span><ChevronDown aria-hidden="true" size={16} /></summary>
+                  <p>{group.codes.length ? labels.creditOptions : labels.creditNoOptions}</p>
+                  {group.openOptions && group.codes.length > 0 && <p>{labels.creditOpenOptions}</p>}
+                  {group.codes.length > 0 && <ul className={styles.gapCodes} aria-label={name(group)}>
+                    {group.codes.map((code) => renderMissingCode(code))}
+                  </ul>}
+                  {(group.openOptions || !group.codes.length) && <Link className={styles.sourceLink} href="/">{labels.planner}<ArrowUpRight aria-hidden="true" size={14} /></Link>}
+                  {sourceHref && (group.openOptions || !group.codes.length) && <a className={styles.sourceLink} href={sourceHref} rel="noreferrer" target="_blank">{labels.feasibilitySource}<ArrowUpRight aria-hidden="true" size={14} /></a>}
+                </details>
+              </li>
+            ))}
           </ul>
         </div>
       )}
