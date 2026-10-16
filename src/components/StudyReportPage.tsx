@@ -133,6 +133,7 @@ export default function StudyReportPage() {
   useEffect(() => {
     if (!user) return;
     const userId = user.$id;
+    const previousCampusId = parseCampusId(user.prefs?.campusId);
     let active = true;
     let verifying = false;
 
@@ -144,7 +145,6 @@ export default function StudyReportPage() {
         if (!active) return;
         if (currentUser && currentUser.$id === userId) {
           const currentCampusId = parseCampusId(currentUser.prefs?.campusId);
-          const previousCampusId = parseCampusId(user.prefs?.campusId);
           if (currentCampusId === RANGSIT_CAMPUS_ID) {
             if (previousCampusId !== RANGSIT_CAMPUS_ID) window.location.reload();
             return;
