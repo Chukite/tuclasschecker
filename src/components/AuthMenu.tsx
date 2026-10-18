@@ -1050,7 +1050,7 @@ export default function AuthMenu({
                 </button>
               </div>
             ) : pendingEmailOtp ? (
-              <form className={styles.authForm} onSubmit={submitEmailOtp}>
+              <form className={styles.authForm} data-otp-state={emailOtpState} onSubmit={submitEmailOtp}>
                 <h2 id="auth-title">{labels.emailOtpTitle}</h2>
                 <p>{labels.emailOtpHint} <strong>{pendingEmailOtp.email}</strong>. {labels.emailOtpCheckFolders} {labels.emailOtpExpiry}</p>
                 {!isAppwriteConfigured && <div aria-live="assertive" className={styles.authError} role="alert">{labels.config}</div>}

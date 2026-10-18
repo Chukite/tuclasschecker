@@ -305,6 +305,13 @@
   gap: 14px;
 }
 
+.authForm[data-otp-state="verified"] > button,
+.authForm[data-otp-state="verified"] > button[type="submit"]:disabled {
+  opacity: 0;
+  transform: translateY(3px);
+  pointer-events: none;
+}
+
 .authForm h1,
 .authForm h2,
 .authAccount h2 {
