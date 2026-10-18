@@ -7,6 +7,7 @@ import AccountDisplaySettings from "@/components/AccountDisplaySettings";
 import GoogleSignInButton from "@/components/GoogleSignInButton";
 import GraduationProgress from "@/components/GraduationProgressLoader";
 import { MotionPresence } from "@/components/Motion";
+import OtpInput, { type OtpInputState } from "@/components/OtpInput";
 import {
   getLinkedGoogleIdentity,
   getAuthenticationErrorKind,
@@ -62,6 +63,21 @@ type AuthMenuProps = {
 
 function isEmailOtpChallenge(result: PasswordAuthResult): result is EmailOtpChallenge {
   return "kind" in result && result.kind === "email-verification-required";
+}
+
+function waitForOtpConfirmation(signal: AbortSignal) {
+  return new Promise<void>((resolve) => {
+    const finish = () => {
+      window.clearTimeout(timer);
+      signal.removeEventListener("abort", finish);
+      resolve();
+    };
+    const timer = window.setTimeout(finish,
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? 0 : 1100,
+    );
+    signal.addEventListener("abort", finish, { once: true });
+    if (signal.aborted) finish();
+  });
 }
 
 function GoogleMark() {
@@ -205,6 +221,7 @@ export default function AuthMenu({
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [emailOtp, setEmailOtp] = useState("");
+  const [emailOtpState, setEmailOtpState] = useState<OtpInputState>("idle");
   const [pendingEmailOtp, setPendingEmailOtp] = useState<EmailOtpChallenge | null>(null);
   const [emailOtpResent, setEmailOtpResent] = useState(false);
   const [error, setError] = useState("");
@@ -228,6 +245,9 @@ export default function AuthMenu({
   const dialogRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const wasOpenRef = useRef(false);
+  const otpRequestRef = useRef<AbortController | null>(null);
+
+  useEffect(() => () => otpRequestRef.current?.abort(), []);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -362,6 +382,7 @@ export default function AuthMenu({
       if (isEmailOtpChallenge(result)) {
         setPendingEmailOtp(result);
         setEmailOtp("");
+        setEmailOtpState("idle");
         setEmailOtpResent(false);
         setPassword("");
         return;
@@ -390,13 +411,23 @@ export default function AuthMenu({
 
   async function submitEmailOtp(event: FormEvent) {
     event.preventDefault();
-    if (isSubmitting || !pendingEmailOtp || !/^\d{6}$/.test(emailOtp)) return;
+    if (isSubmitting || otpRequestRef.current || !pendingEmailOtp || !/^\d{6}$/.test(emailOtp)) return;
 
+    const request = new AbortController();
+    otpRequestRef.current = request;
     setIsSubmitting(true);
+    setEmailOtpState("verifying");
     setError("");
     try {
       const nextUser = await verifyEmailOtp(pendingEmailOtp.userId, emailOtp);
+      if (request.signal.aborted) return;
+      setEmailOtpState("verified");
+      // Keep the OTP visible until its confirmation finishes, before the parent
+      // switches to the signed-in account UI. Reduced motion skips this pause.
+      await waitForOtpConfirmation(request.signal);
+      if (request.signal.aborted) return;
       await onAuthenticated(nextUser);
+      if (request.signal.aborted) return;
       setPendingEmailOtp(null);
       setEmailOtp("");
       setPassword("");
@@ -406,13 +437,16 @@ export default function AuthMenu({
         window.location.assign("/admin");
       }
     } catch (otpError) {
+      if (request.signal.aborted) return;
       const errorKind = getAuthenticationErrorKind(otpError);
       if (errorKind === "configuration" || errorKind === "server") {
         console.warn("Email verification did not complete", errorKind);
       }
       setError(emailOtpErrorMessage(errorKind, language));
+      setEmailOtpState("error");
     } finally {
-      setIsSubmitting(false);
+      otpRequestRef.current = null;
+      if (!request.signal.aborted) setIsSubmitting(false);
     }
   }
 
@@ -422,6 +456,7 @@ export default function AuthMenu({
     setIsSubmitting(true);
     setError("");
     setEmailOtpResent(false);
+    setEmailOtpState("idle");
     try {
       await resendEmailOtp(pendingEmailOtp);
       setEmailOtp("");
@@ -442,6 +477,7 @@ export default function AuthMenu({
     setMode("login");
     setPendingEmailOtp(null);
     setEmailOtp("");
+    setEmailOtpState("idle");
     setPassword("");
     setEmailOtpResent(false);
     setError("");
@@ -720,6 +756,8 @@ export default function AuthMenu({
     emailOtpExpiry: "รหัสนี้ใช้ได้ 15 นาที",
     emailOtpLabel: "รหัสยืนยันอีเมล",
     emailOtpSubmit: "ยืนยันอีเมล",
+    emailOtpVerifying: "กำลังยืนยัน...",
+    emailOtpVerified: "ยืนยันแล้ว",
     emailOtpResend: "ส่งรหัสอีกครั้ง",
     emailOtpResent: "ส่งรหัสใหม่แล้ว กรุณาตรวจสอบกล่องจดหมายและโฟลเดอร์สแปม",
     emailOtpBack: "กลับไปเข้าสู่ระบบ",
@@ -787,6 +825,8 @@ export default function AuthMenu({
     emailOtpExpiry: "The code is valid for 15 minutes.",
     emailOtpLabel: "Email verification code",
     emailOtpSubmit: "Verify email",
+    emailOtpVerifying: "Verifying...",
+    emailOtpVerified: "Verified",
     emailOtpResend: "Resend code",
     emailOtpResent: "A new code was sent. Check your inbox and spam folder.",
     emailOtpBack: "Back to login",
@@ -1014,24 +1054,22 @@ export default function AuthMenu({
                 <h2 id="auth-title">{labels.emailOtpTitle}</h2>
                 <p>{labels.emailOtpHint} <strong>{pendingEmailOtp.email}</strong>. {labels.emailOtpCheckFolders} {labels.emailOtpExpiry}</p>
                 {!isAppwriteConfigured && <div aria-live="assertive" className={styles.authError} role="alert">{labels.config}</div>}
-                {error && <div aria-live="assertive" className={styles.authError} role="alert">{error}</div>}
+                {error && <div aria-live="assertive" className={styles.authError} id="auth-email-otp-error" role="alert">{error}</div>}
                 {emailOtpResent && <div aria-live="polite" className={styles.authSuccess} role="status">{labels.emailOtpResent}</div>}
-                <label htmlFor="auth-email-otp">{labels.emailOtpLabel}<input
-                  autoComplete="one-time-code"
-                  data-auth-autofocus
+                <label htmlFor="auth-email-otp">{labels.emailOtpLabel}</label>
+                <OtpInput
+                  errorId="auth-email-otp-error"
                   id="auth-email-otp"
-                  inputMode="numeric"
-                  maxLength={6}
-                  minLength={6}
-                  onChange={(event) => setEmailOtp(event.target.value.replace(/\D/g, "").slice(0, 6))}
-                  pattern="[0-9]{6}"
-                  required
-                  type="text"
+                  onChange={(value) => { setEmailOtp(value); setEmailOtpState("idle"); setError(""); }}
+                  readOnly={isSubmitting}
+                  state={emailOtpState}
                   value={emailOtp}
-                /></label>
+                  verifiedLabel={labels.emailOtpVerified}
+                  verifyingLabel={labels.emailOtpVerifying}
+                />
                 <button disabled={isSubmitting || !isAppwriteConfigured || emailOtp.length !== 6} type="submit">
-                  {isSubmitting ? <LoaderCircle className={styles.spinner} size={17} /> : <Mail size={17} />}
-                  {isSubmitting ? labels.sending : labels.emailOtpSubmit}
+                  {emailOtpState === "verified" ? <BadgeCheck size={17} /> : isSubmitting ? <LoaderCircle className={styles.spinner} size={17} /> : <Mail size={17} />}
+                  {emailOtpState === "verified" ? labels.emailOtpVerified : emailOtpState === "verifying" ? labels.emailOtpVerifying : isSubmitting ? labels.sending : labels.emailOtpSubmit}
                 </button>
                 <button className={styles.authSwitch} disabled={isSubmitting || !isAppwriteConfigured} onClick={() => void resendOtp()} type="button">
                   {labels.emailOtpResend}

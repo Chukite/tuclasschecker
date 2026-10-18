@@ -1,0 +1,181 @@
+.field {
+  position: relative;
+  width: min(100%, 296px);
+  height: 58px;
+  margin: 8px auto 12px;
+  direction: ltr;
+}
+
+.field .input {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  cursor: text;
+  font-size: 16px;
+}
+
+.slots {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+  height: 100%;
+}
+
+.slot {
+  display: grid;
+  position: relative;
+  place-items: center;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  color: var(--ink);
+  background: var(--input-bg);
+  box-shadow: 0 2px 3px var(--shadow-color);
+  font-family: "Noto Sans Thai", Tahoma, Arial, sans-serif;
+  font-size: 24px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  transition: transform 560ms var(--ease-spring), border-radius 400ms var(--ease-out),
+    border-color 160ms var(--ease-out), box-shadow 160ms var(--ease-out), opacity 160ms var(--ease-out);
+}
+
+.slot:nth-child(1) { --offset: 2.5; }
+.slot:nth-child(2) { --offset: 1.5; }
+.slot:nth-child(3) { --offset: .5; }
+.slot:nth-child(4) { --offset: -.5; }
+.slot:nth-child(5) { --offset: -1.5; }
+.slot:nth-child(6) { --offset: -2.5; }
+
+.field:focus-within[data-state="idle"] .slot[data-active="true"],
+.field:focus-within[data-state="idle"] .slot[data-selected="true"] {
+  border-color: var(--tu-red);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--tu-red) 12%, transparent);
+}
+
+.caret {
+  width: 2px;
+  height: 22px;
+  border-radius: 1px;
+  background: var(--tu-red);
+  opacity: 0;
+}
+
+.field:focus-within[data-state="idle"] .slot[data-active="true"] .caret {
+  opacity: 1;
+}
+
+.digit {
+  animation: digitIn 240ms var(--ease-spring) both;
+  transition: opacity 120ms ease-out, transform 180ms ease-out, filter 180ms ease-out;
+}
+
+.verified {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: min(100%, 196px);
+  margin: auto;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--ink);
+  background: var(--input-bg);
+  box-shadow: 0 2px 3px var(--shadow-color);
+  font-size: 16px;
+  opacity: 0;
+  transform: scale(.92);
+  pointer-events: none;
+}
+
+.verified > span {
+  opacity: 0;
+  transform: translateY(5px);
+}
+
+.check {
+  flex: 0 0 auto;
+  color: var(--success);
+}
+
+.check path {
+  stroke-dasharray: 32;
+  stroke-dashoffset: 32;
+}
+
+.field[data-state="verified"] .slot {
+  border-radius: 999px;
+  border-color: transparent;
+  box-shadow: none;
+  opacity: 0;
+  transform: translateX(calc(var(--offset) * 20px));
+  transition: transform 560ms var(--ease-spring), border-radius 400ms var(--ease-out),
+    border-color 200ms ease-out, box-shadow 200ms ease-out, opacity 180ms ease-out 260ms;
+}
+
+.field[data-state="verified"] .digit {
+  animation: none;
+  opacity: 0;
+  filter: blur(3px);
+  transform: translateY(-5px);
+}
+
+.field[data-state="verified"] .verified {
+  opacity: 1;
+  transform: scale(1);
+  transition: opacity 220ms ease-out 200ms, transform 560ms var(--ease-spring) 160ms;
+}
+
+.field[data-state="verified"] .verified > span {
+  opacity: 1;
+  transform: none;
+  transition: opacity 240ms ease-out 350ms, transform 320ms var(--ease-out) 350ms;
+}
+
+.field[data-state="verified"] .check path {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 320ms ease-out 320ms;
+}
+
+.field[data-state="error"] .slots {
+  animation: codeError 360ms ease-out;
+}
+
+.field[data-state="error"] .slot {
+  border-color: var(--warning);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@keyframes digitIn {
+  from { opacity: 0; filter: blur(3px); transform: translateY(8px) scale(.85); }
+  to { opacity: 1; filter: blur(0); transform: none; }
+}
+
+@keyframes codeError {
+  20%, 60% { transform: translateX(-4px); }
+  40%, 80% { transform: translateX(4px); }
+  100% { transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .field *,
+  .field[data-state="verified"] * {
+    animation: none;
+    transition: none;
+  }
+}

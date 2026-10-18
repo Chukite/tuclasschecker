@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AuthUser, TimetableStyle } from "@/lib/appwrite";
 import type { CampusId } from "@/lib/campus";
@@ -20,6 +20,8 @@ const appwrite = vi.hoisted(() => ({
   signInWithGoogleIdToken: vi.fn(),
   unlinkGoogleIdentity: vi.fn(),
   requestPasswordRecovery: vi.fn(),
+  resendEmailOtp: vi.fn(),
+  verifyEmailOtp: vi.fn(),
   getAuthenticationErrorKind: vi.fn(() => "server"),
   getPasswordRecoveryErrorKind: vi.fn(() => "server"),
 }));
@@ -44,6 +46,8 @@ vi.mock("@/lib/appwrite", () => ({
   signInWithGoogleIdToken: appwrite.signInWithGoogleIdToken,
   unlinkGoogleIdentity: appwrite.unlinkGoogleIdentity,
   requestPasswordRecovery: appwrite.requestPasswordRecovery,
+  resendEmailOtp: appwrite.resendEmailOtp,
+  verifyEmailOtp: appwrite.verifyEmailOtp,
   getAuthenticationErrorKind: appwrite.getAuthenticationErrorKind,
   getPasswordRecoveryErrorKind: appwrite.getPasswordRecoveryErrorKind,
 }));
@@ -102,7 +106,7 @@ function renderMenu(
 
 function renderLoggedOut(language: "en" | "th" = "th") {
   const onAuthenticated = vi.fn();
-  render(
+  const view = render(
     <AuthMenu
       campusId={null}
       isLoading={false}
@@ -115,7 +119,19 @@ function renderLoggedOut(language: "en" | "th" = "th") {
     />,
   );
   fireEvent.click(screen.getByRole("button", { name: language === "th" ? "เข้าสู่ระบบ" : "Log in" }));
-  return { dialog: within(screen.getByRole("dialog")), onAuthenticated };
+  return { ...view, dialog: within(screen.getByRole("dialog")), onAuthenticated };
+}
+
+async function openEmailOtp(language: "en" | "th" = "en") {
+  appwrite.signIn.mockResolvedValueOnce({
+    kind: "email-verification-required", userId: user.$id, email: user.email,
+  });
+  const menu = renderLoggedOut(language);
+  fireEvent.change(menu.dialog.getByLabelText(language === "th" ? "อีเมล" : "Email"), { target: { value: user.email } });
+  fireEvent.change(menu.dialog.getByLabelText(language === "th" ? "รหัสผ่าน" : "Password"), { target: { value: "test-password" } });
+  fireEvent.submit(menu.dialog.getByLabelText(language === "th" ? "รหัสผ่าน" : "Password").closest("form")!);
+  const input = await menu.dialog.findByRole("textbox", { name: language === "th" ? "รหัสยืนยันอีเมล" : "Email verification code" });
+  return { ...menu, input };
 }
 
 function campusSelect() {
@@ -139,6 +155,8 @@ describe("AuthMenu account settings", () => {
     appwrite.signInWithGoogleIdToken.mockReset().mockResolvedValue(user);
     appwrite.unlinkGoogleIdentity.mockReset().mockResolvedValue(undefined);
     appwrite.requestPasswordRecovery.mockReset().mockResolvedValue(undefined);
+    appwrite.resendEmailOtp.mockReset().mockResolvedValue(undefined);
+    appwrite.verifyEmailOtp.mockReset().mockResolvedValue(user);
     appwrite.getAuthenticationErrorKind.mockReset().mockReturnValue("server");
     appwrite.getPasswordRecoveryErrorKind.mockReset().mockReturnValue("server");
     vi.spyOn(console, "error").mockImplementation(() => undefined);
@@ -146,7 +164,81 @@ describe("AuthMenu account settings", () => {
   });
 
   afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
     vi.restoreAllMocks();
+  });
+
+  it("waits for the real OTP result, then shows confirmation before completing login", async () => {
+    let finishVerification!: (verifiedUser: AuthUser) => void;
+    appwrite.verifyEmailOtp.mockImplementationOnce(() => new Promise<AuthUser>((resolve) => { finishVerification = resolve; }));
+    const { dialog, input, onAuthenticated } = await openEmailOtp();
+    vi.useFakeTimers();
+
+    fireEvent.change(input, { target: { value: "12 34-56" } });
+    expect(input).toHaveValue("123456");
+    fireEvent.click(dialog.getByRole("button", { name: "Verify email" }));
+    expect(appwrite.verifyEmailOtp).toHaveBeenCalledWith(user.$id, "123456");
+    expect(dialog.getByRole("status")).toHaveTextContent("Verifying...");
+    expect(input).toHaveAttribute("readonly");
+    expect(onAuthenticated).not.toHaveBeenCalled();
+
+    await act(async () => { finishVerification(user); });
+    expect(dialog.getByRole("status")).toHaveTextContent("Verified");
+    expect(onAuthenticated).not.toHaveBeenCalled();
+    await act(async () => { await vi.advanceTimersByTimeAsync(1100); });
+    expect(onAuthenticated).toHaveBeenCalledExactlyOnceWith(user);
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("keeps a rejected code editable and resets confirmation when resending", async () => {
+    appwrite.verifyEmailOtp.mockRejectedValueOnce(new Error("invalid code"));
+    appwrite.getAuthenticationErrorKind.mockReturnValueOnce("invalid-credentials");
+    const { dialog, input, onAuthenticated } = await openEmailOtp();
+    fireEvent.change(input, { target: { value: "123456" } });
+    fireEvent.click(dialog.getByRole("button", { name: "Verify email" }));
+
+    expect(await dialog.findByRole("alert")).toHaveTextContent("incorrect or expired");
+    expect(input).toHaveValue("123456");
+    expect(input).toHaveAttribute("aria-invalid", "true");
+    expect(input).not.toHaveAttribute("readonly");
+    expect(dialog.getByRole("status")).toBeEmptyDOMElement();
+    expect(onAuthenticated).not.toHaveBeenCalled();
+
+    fireEvent.change(input, { target: { value: "654321" } });
+    expect(dialog.queryByRole("alert")).not.toBeInTheDocument();
+    expect(input).not.toHaveAttribute("aria-invalid");
+    fireEvent.click(dialog.getByRole("button", { name: "Resend code" }));
+    await waitFor(() => expect(input).toHaveValue(""));
+    expect(appwrite.resendEmailOtp).toHaveBeenCalledWith({
+      kind: "email-verification-required", userId: user.$id, email: user.email,
+    });
+    expect(dialog.getByText(/A new code was sent/)).toBeInTheDocument();
+  });
+
+  it("uses Thai confirmation and skips the animation pause for reduced motion", async () => {
+    vi.stubGlobal("matchMedia", vi.fn(() => ({ matches: true })));
+    const { dialog, input, onAuthenticated } = await openEmailOtp("th");
+    vi.useFakeTimers();
+    fireEvent.change(input, { target: { value: "123456" } });
+    fireEvent.click(dialog.getByRole("button", { name: "ยืนยันอีเมล" }));
+    await act(async () => {});
+    expect(dialog.getByRole("status")).toHaveTextContent("ยืนยันแล้ว");
+    await act(async () => { await vi.advanceTimersByTimeAsync(0); });
+    expect(onAuthenticated).toHaveBeenCalledExactlyOnceWith(user);
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("cancels pending confirmation when the OTP screen unmounts", async () => {
+    const { dialog, input, onAuthenticated, unmount } = await openEmailOtp();
+    vi.useFakeTimers();
+    fireEvent.change(input, { target: { value: "123456" } });
+    fireEvent.click(dialog.getByRole("button", { name: "Verify email" }));
+    await act(async () => {});
+    expect(dialog.getByRole("status")).toHaveTextContent("Verified");
+    unmount();
+    await act(async () => { await vi.runAllTimersAsync(); });
+    expect(onAuthenticated).not.toHaveBeenCalled();
   });
 
   it("shows the saved campus for a signed-in user", () => {
