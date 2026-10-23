@@ -1,9 +1,10 @@
 "use client";
 
-import { FormEvent, useEffect, useRef, useState } from "react";
+import { FormEvent, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { BadgeCheck, Cloud, LoaderCircle, LogIn, LogOut, Mail, Radio, TriangleAlert, Unlink2, UserRound, X } from "lucide-react";
 import AccountDisplaySettings from "@/components/AccountDisplaySettings";
+import AuthPasswordFields from "@/components/AuthPasswordFields";
 import GoogleSignInButton from "@/components/GoogleSignInButton";
 import GraduationProgress from "@/components/GraduationProgressLoader";
 import { MotionPresence } from "@/components/Motion";
@@ -40,6 +41,7 @@ import {
 } from "@/lib/oauth-callback";
 import type { Language } from "@/lib/types";
 import styles from "./Planner.module.css";
+import authStyles from "./AuthMenu.module.css";
 
 type AuthMenuProps = {
   language: Language;
@@ -220,6 +222,8 @@ export default function AuthMenu({
   const [mode, setMode] = useState<"login" | "recovery" | "signup">("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [confirmationTouched, setConfirmationTouched] = useState(false);
   const [emailOtp, setEmailOtp] = useState("");
   const [emailOtpState, setEmailOtpState] = useState<OtpInputState>("idle");
   const [pendingEmailOtp, setPendingEmailOtp] = useState<EmailOtpChallenge | null>(null);
@@ -243,6 +247,7 @@ export default function AuthMenu({
   const [googleActionNotice, setGoogleActionNotice] = useState<"password-setup-sent" | "unlinked" | null>(null);
   const [oauthCallback, setOauthCallback] = useState<GoogleOAuthCallback | null>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
+  const dialogHeightRef = useRef<number | null>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const wasOpenRef = useRef(false);
   const otpRequestRef = useRef<AbortController | null>(null);
@@ -265,6 +270,31 @@ export default function AuthMenu({
 
   const isDialogOpen = isOpen
     || Boolean(oauthCallback && !isLoading);
+
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current;
+    if (!isDialogOpen || user || !dialog) {
+      dialogHeightRef.current = null;
+      return;
+    }
+    const height = dialog.getBoundingClientRect().height;
+    const previousHeight = dialogHeightRef.current;
+    const media = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+    dialogHeightRef.current = height;
+    if (previousHeight === null || previousHeight === height
+      || media?.matches) return;
+
+    const animation = dialog.animate?.(
+      [{ height: `${previousHeight}px` }, { height: `${height}px` }],
+      { duration: 420, easing: "cubic-bezier(.22, 1, .36, 1)" },
+    );
+    const onPreferenceChange = () => { if (media?.matches) animation?.cancel(); };
+    media?.addEventListener?.("change", onPreferenceChange);
+    return () => {
+      animation?.cancel();
+      media?.removeEventListener?.("change", onPreferenceChange);
+    };
+  }, [isDialogOpen, mode, pendingEmailOtp, recoverySent, user]);
 
   const signedInUserId = user?.$id ?? null;
   useEffect(() => {
@@ -317,6 +347,9 @@ export default function AuthMenu({
       if (event.key === "Escape" && !isSubmitting) {
         setIsOpen(false);
         setError("");
+        setPassword("");
+        setConfirmPassword("");
+        setConfirmationTouched(false);
         setOauthCallback(null);
         setIsGoogleUnlinkConfirming(false);
         setGoogleActionNotice(null);
@@ -366,12 +399,19 @@ export default function AuthMenu({
 
   async function submit(event: FormEvent) {
     event.preventDefault();
+    if (isSubmitting) return;
     setError("");
     const authMode = mode === "signup" ? "signup" : "login";
     if (authMode === "signup" && password.length < MIN_PASSWORD_LENGTH) {
       setError(language === "th"
         ? `รหัสผ่านต้องมีอย่างน้อย ${MIN_PASSWORD_LENGTH} ตัวอักษร`
         : `Password must contain at least ${MIN_PASSWORD_LENGTH} characters.`);
+      document.getElementById("auth-password")?.focus();
+      return;
+    }
+    if (authMode === "signup" && confirmPassword !== password) {
+      setConfirmationTouched(true);
+      document.getElementById("auth-confirm-password")?.focus();
       return;
     }
     setIsSubmitting(true);
@@ -385,6 +425,8 @@ export default function AuthMenu({
         setEmailOtpState("idle");
         setEmailOtpResent(false);
         setPassword("");
+        setConfirmPassword("");
+        setConfirmationTouched(false);
         return;
       }
       const nextUser = result;
@@ -707,6 +749,9 @@ export default function AuthMenu({
 
   function showLogin() {
     setMode("login");
+    setPassword("");
+    setConfirmPassword("");
+    setConfirmationTouched(false);
     setError("");
     setRecoverySent(false);
   }
@@ -715,6 +760,9 @@ export default function AuthMenu({
     if (isSubmitting) return;
     setIsOpen(false);
     setError("");
+    setPassword("");
+    setConfirmPassword("");
+    setConfirmationTouched(false);
     setOauthCallback(null);
     setIsGoogleUnlinkConfirming(false);
     setGoogleActionNotice(null);
@@ -744,10 +792,12 @@ export default function AuthMenu({
     login: "เข้าสู่ระบบ",
     signup: "สร้างบัญชี",
     titleLogin: "เข้าสู่ระบบเพื่อซิงก์ตาราง",
-    titleSignup: "สร้างบัญชีเพื่อเก็บตาราง",
+    titleSignup: "สร้างบัญชีของคุณ",
     hint: "ไม่จำเป็นต้องเข้าสู่ระบบ คุณยังใช้และบันทึกตารางในเครื่องนี้ได้ตามปกติ",
     email: "อีเมล",
     password: "รหัสผ่าน",
+    loggingIn: "กำลังเข้าสู่ระบบ...",
+    creatingAccount: "กำลังสร้างบัญชี...",
     switchLogin: "มีบัญชีแล้ว? เข้าสู่ระบบ",
     switchSignup: "ยังไม่มีบัญชี? สร้างบัญชี",
     emailOtpTitle: "ยืนยันอีเมลของคุณ",
@@ -813,10 +863,12 @@ export default function AuthMenu({
     login: "Log in",
     signup: "Create account",
     titleLogin: "Log in to sync your schedule",
-    titleSignup: "Create an account to save your schedule",
+    titleSignup: "Create your account",
     hint: "Login is optional. You can keep using the planner and save on this device without an account.",
     email: "Email",
     password: "Password",
+    loggingIn: "Logging in...",
+    creatingAccount: "Creating account...",
     switchLogin: "Already have an account? Log in",
     switchSignup: "New here? Create an account",
     emailOtpTitle: "Verify your email",
@@ -910,9 +962,11 @@ export default function AuthMenu({
         <MotionPresence>{isDialogOpen && <div className={styles.authOverlay} onMouseDown={(event) => {
           if (event.target === event.currentTarget) closeDialog();
         }}>
-          <div aria-labelledby="auth-title" aria-modal="true" className={styles.authDialog} ref={dialogRef} role="dialog">
+          <div aria-labelledby="auth-title" aria-modal="true" className={`${styles.authDialog} ${!user ? authStyles.dialog : ""}`} ref={dialogRef} role="dialog">
             <button aria-label={labels.close} className={styles.authClose} disabled={isSubmitting} onClick={closeDialog} type="button"><X size={18} /></button>
-            <span className={styles.authIcon}><Cloud size={24} /></span>
+            <span aria-hidden="true" className={`${styles.authIcon} ${authStyles.icon}`} data-state={pendingEmailOtp ? emailOtpState : "idle"}>
+              {pendingEmailOtp ? emailOtpState === "verified" ? <BadgeCheck key="verified" size={24} /> : <Mail key="email" size={24} /> : <Cloud key="cloud" size={24} />}
+            </span>
 
             {user ? (
               <div className={styles.authAccount}>
@@ -1050,13 +1104,17 @@ export default function AuthMenu({
                 </button>
               </div>
             ) : pendingEmailOtp ? (
-              <form className={styles.authForm} data-otp-state={emailOtpState} onSubmit={submitEmailOtp}>
+              <form className={`${styles.authForm} ${authStyles.form}`} data-otp-state={emailOtpState} key="email-otp" onSubmit={submitEmailOtp}>
                 <h2 id="auth-title">{labels.emailOtpTitle}</h2>
-                <p>{labels.emailOtpHint} <strong>{pendingEmailOtp.email}</strong>. {labels.emailOtpCheckFolders} {labels.emailOtpExpiry}</p>
+                <div className={authStyles.otpIntro}>
+                  <span>{labels.emailOtpHint}</span>
+                  <strong className={authStyles.otpEmail}><Mail aria-hidden="true" size={14} />{pendingEmailOtp.email}</strong>
+                  <p className={authStyles.otpNote}>{labels.emailOtpCheckFolders} {labels.emailOtpExpiry}</p>
+                </div>
                 {!isAppwriteConfigured && <div aria-live="assertive" className={styles.authError} role="alert">{labels.config}</div>}
                 {error && <div aria-live="assertive" className={styles.authError} id="auth-email-otp-error" role="alert">{error}</div>}
                 {emailOtpResent && <div aria-live="polite" className={styles.authSuccess} role="status">{labels.emailOtpResent}</div>}
-                <label htmlFor="auth-email-otp">{labels.emailOtpLabel}</label>
+                <label className={authStyles.otpLabel} htmlFor="auth-email-otp">{labels.emailOtpLabel}</label>
                 <OtpInput
                   errorId="auth-email-otp-error"
                   id="auth-email-otp"
@@ -1067,9 +1125,9 @@ export default function AuthMenu({
                   verifiedLabel={labels.emailOtpVerified}
                   verifyingLabel={labels.emailOtpVerifying}
                 />
-                <button disabled={isSubmitting || !isAppwriteConfigured || emailOtp.length !== 6} type="submit">
+                <button aria-busy={emailOtpState === "verifying"} disabled={isSubmitting || !isAppwriteConfigured || emailOtp.length !== 6} type="submit">
                   {emailOtpState === "verified" ? <BadgeCheck size={17} /> : isSubmitting ? <LoaderCircle className={styles.spinner} size={17} /> : <Mail size={17} />}
-                  {emailOtpState === "verified" ? labels.emailOtpVerified : emailOtpState === "verifying" ? labels.emailOtpVerifying : isSubmitting ? labels.sending : labels.emailOtpSubmit}
+                  <span key={emailOtpState}>{emailOtpState === "verified" ? labels.emailOtpVerified : emailOtpState === "verifying" ? labels.emailOtpVerifying : isSubmitting ? labels.sending : labels.emailOtpSubmit}</span>
                 </button>
                 <button className={styles.authSwitch} disabled={isSubmitting || !isAppwriteConfigured} onClick={() => void resendOtp()} type="button">
                   {labels.emailOtpResend}
@@ -1079,7 +1137,7 @@ export default function AuthMenu({
                 </button>
               </form>
             ) : mode === "recovery" ? (
-              <form className={styles.authForm} onSubmit={submitRecovery}>
+              <form className={`${styles.authForm} ${authStyles.form}`} key="recovery" onSubmit={submitRecovery}>
                 <h2 id="auth-title">{labels.recoveryTitle}</h2>
                 <p>{labels.recoveryHint}</p>
                 {!isAppwriteConfigured && <div aria-live="assertive" className={styles.authError} role="alert">{labels.recoveryConfig}</div>}
@@ -1105,7 +1163,7 @@ export default function AuthMenu({
                 )}
               </form>
             ) : (
-              <form className={styles.authForm} onSubmit={submit}>
+              <form className={`${styles.authForm} ${authStyles.form}`} key={mode} onSubmit={submit}>
                 <h2 id="auth-title">{mode === "login" ? labels.titleLogin : labels.titleSignup}</h2>
                 <p>{labels.hint}</p>
                 {!isAppwriteConfigured && <div aria-live="assertive" className={styles.authError} role="alert">{labels.config}</div>}
@@ -1114,16 +1172,33 @@ export default function AuthMenu({
                 <GoogleSignInButton disabled={isSubmitting || !isAppwriteConfigured} label={labels.continueWithGoogle} language={language} onCredential={completeGoogleSignIn} onError={googleSignInUnavailable} />
                 <small className={styles.googleAutoLinkHint}>{labels.googleAutoLink}</small>
                 <div aria-hidden="true" className={styles.authDivider}><span>{labels.orWithEmail}</span></div>
-                <label htmlFor="auth-email">{labels.email}<input autoComplete="email" id="auth-email" onChange={(event) => setEmail(event.target.value)} required type="email" value={email} /></label>
-                <label htmlFor="auth-password">{labels.password}<input autoComplete={mode === "login" ? "current-password" : "new-password"} id="auth-password" minLength={mode === "signup" ? MIN_PASSWORD_LENGTH : undefined} onChange={(event) => setPassword(event.target.value)} required type="password" value={password} /></label>
-                <button disabled={isSubmitting || !isAppwriteConfigured} type="submit">
+                <label htmlFor="auth-email">{labels.email}<input autoComplete="email" data-auth-autofocus disabled={isSubmitting} id="auth-email" name="email" onChange={(event) => setEmail(event.target.value)} required type="email" value={email} /></label>
+                <AuthPasswordFields
+                  confirmation={confirmPassword}
+                  confirmationTouched={confirmationTouched}
+                  disabled={isSubmitting}
+                  email={email}
+                  isSignup={mode === "signup"}
+                  language={language}
+                  onConfirmationBlur={() => setConfirmationTouched(true)}
+                  onConfirmationChange={setConfirmPassword}
+                  onPasswordChange={setPassword}
+                  password={password}
+                />
+                <button aria-busy={isSubmitting} disabled={isSubmitting || !isAppwriteConfigured} type="submit">
                   {isSubmitting ? <LoaderCircle className={styles.spinner} size={17} /> : <LogIn size={17} />}
-                  {mode === "login" ? labels.login : labels.signup}
+                  <span key={isSubmitting ? "submitting" : mode}>{isSubmitting ? mode === "login" ? labels.loggingIn : labels.creatingAccount : mode === "login" ? labels.login : labels.signup}</span>
                 </button>
-                <button className={styles.authSwitch} onClick={() => { setMode(mode === "login" ? "signup" : "login"); setError(""); }} type="button">
+                <button className={styles.authSwitch} disabled={isSubmitting} onClick={() => {
+                  setMode(mode === "login" ? "signup" : "login");
+                  setPassword("");
+                  setConfirmPassword("");
+                  setConfirmationTouched(false);
+                  setError("");
+                }} type="button">
                   {mode === "login" ? labels.switchSignup : labels.switchLogin}
                 </button>
-                {mode === "login" && <button className={styles.authForgot} onClick={() => { setMode("recovery"); setError(""); setRecoverySent(false); }} type="button">{labels.forgotPassword}</button>}
+                {mode === "login" && <button className={styles.authForgot} disabled={isSubmitting} onClick={() => { setMode("recovery"); setPassword(""); setError(""); setRecoverySent(false); }} type="button">{labels.forgotPassword}</button>}
               </form>
             )}
           </div>

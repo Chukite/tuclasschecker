@@ -1,6 +1,8 @@
 .field {
   --otp-progress: 0;
   --otp-spring: 0;
+  --otp-filled: 0;
+  --otp-accent: var(--tu-red);
   --otp-tile: var(--surface-raised);
   --otp-tray: color-mix(in srgb, var(--soft) 70%, var(--surface));
   position: relative;
@@ -21,6 +23,26 @@
   background: var(--otp-tray);
   opacity: calc(1 - var(--otp-progress));
 }
+
+.field::after {
+  content: "";
+  position: absolute;
+  inset: auto 3px -7px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--otp-accent);
+  opacity: calc(.6 * (1 - var(--otp-progress)));
+  transform: scaleX(calc(var(--otp-filled) / 6));
+  transform-origin: left;
+  transition: transform 320ms cubic-bezier(.22, 1, .36, 1), background-color 220ms ease-out, opacity 180ms ease-out;
+}
+
+.field:has(.slot:nth-child(1) .digit) { --otp-filled: 1; }
+.field:has(.slot:nth-child(2) .digit) { --otp-filled: 2; }
+.field:has(.slot:nth-child(3) .digit) { --otp-filled: 3; }
+.field:has(.slot:nth-child(4) .digit) { --otp-filled: 4; }
+.field:has(.slot:nth-child(5) .digit) { --otp-filled: 5; }
+.field:has(.slot:nth-child(6) .digit) { --otp-filled: 6; --otp-accent: var(--success); }
 
 .field .input {
   position: absolute;
@@ -68,12 +90,24 @@
   transition: box-shadow 180ms cubic-bezier(.2, .8, .2, 1), background-color 180ms ease-out;
 }
 
-.slot:nth-child(1) { --offset: 2.5; }
-.slot:nth-child(2) { --offset: 1.5; }
-.slot:nth-child(3) { --offset: .5; }
-.slot:nth-child(4) { --offset: -.5; }
-.slot:nth-child(5) { --offset: -1.5; }
-.slot:nth-child(6) { --offset: -2.5; }
+.slot:nth-child(1) { --offset: 2.5; --otp-order: 0; }
+.slot:nth-child(2) { --offset: 1.5; --otp-order: 1; }
+.slot:nth-child(3) { --offset: .5; --otp-order: 2; }
+.slot:nth-child(4) { --offset: -.5; --otp-order: 3; }
+.slot:nth-child(5) { --offset: -1.5; --otp-order: 4; }
+.slot:nth-child(6) { --offset: -2.5; --otp-order: 5; }
+
+.field[data-state="idle"] .slot:has(.digit) {
+  background: color-mix(in srgb, var(--otp-accent) 4%, transparent);
+}
+
+.field[data-state="verifying"] .slot {
+  animation: codeChecking 1100ms ease-in-out calc(var(--otp-order) * 65ms) infinite;
+}
+
+.field[data-state="verified"] {
+  --otp-tile: color-mix(in srgb, var(--success) 9%, var(--surface-raised));
+}
 
 .field:focus-within[data-state="idle"] .slot[data-active="true"],
 .field:focus-within[data-state="idle"] .slot[data-selected="true"] {
@@ -105,7 +139,7 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  color: var(--ink);
+  color: var(--success);
   font-size: 16px;
   font-weight: 500;
   letter-spacing: -.3px;
@@ -156,6 +190,10 @@
   box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--warning) 70%, transparent);
 }
 
+.field[data-state="error"]::after {
+  background: var(--warning);
+}
+
 .srOnly {
   position: absolute;
   width: 1px;
@@ -170,11 +208,20 @@
   --otp-tile: color-mix(in srgb, var(--surface-raised) 92%, var(--ink));
 }
 
+:global(html[data-theme="dark"]) .field[data-state="verified"] {
+  --otp-tile: color-mix(in srgb, var(--success) 9%, var(--surface-raised));
+}
+
 @keyframes digitIn {
   0% { opacity: 0; filter: blur(3px); transform: translateY(7px) scale(.94); }
   50% { opacity: 1; filter: blur(0); transform: translateY(-1px) scale(1.025); }
   75% { transform: translateY(.3px) scale(.995); }
   100% { opacity: 1; filter: none; transform: none; }
+}
+
+@keyframes codeChecking {
+  0%, 65%, 100% { transform: translateY(0); }
+  30% { transform: translateY(-3px); }
 }
 
 @keyframes checkIn {
@@ -197,6 +244,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .field,
+  .field::after,
   .field *,
   .field[data-state="verified"] * {
     animation: none;

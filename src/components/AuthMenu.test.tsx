@@ -493,10 +493,79 @@ describe("AuthMenu account settings", () => {
 
     fireEvent.change(dialog.getByLabelText("Email"), { target: { value: "student@example.test" } });
     fireEvent.change(dialog.getByLabelText("Password"), { target: { value: "valid-password" } });
+    fireEvent.change(dialog.getByLabelText("Confirm password"), { target: { value: "valid-password" } });
     fireEvent.click(dialog.getByRole("button", { name: "Create account" }));
 
     expect(await dialog.findByRole("alert")).toHaveTextContent("An account already uses this email");
     expect(console.error).not.toHaveBeenCalled();
+  });
+
+  it("requires matching passwords before creating an account and keeps feedback current", async () => {
+    appwrite.signUp.mockResolvedValueOnce({ kind: "email-verification-required", userId: user.$id, email: user.email });
+    const { dialog } = renderLoggedOut("en");
+    fireEvent.click(dialog.getByRole("button", { name: "New here? Create an account" }));
+    const password = dialog.getByLabelText("Password");
+    const confirmation = dialog.getByLabelText("Confirm password");
+    fireEvent.change(dialog.getByLabelText("Email"), { target: { value: user.email } });
+    fireEvent.change(password, { target: { value: "RiverMeadow9!" } });
+    fireEvent.change(confirmation, { target: { value: "RiverMeadow8!" } });
+    expect(confirmation).not.toHaveAttribute("aria-invalid");
+    fireEvent.submit(password.closest("form")!);
+    expect(appwrite.signUp).not.toHaveBeenCalled();
+    expect(dialog.getByRole("alert")).toHaveTextContent("Passwords do not match");
+    expect(confirmation).toHaveAttribute("aria-invalid", "true");
+    expect(confirmation).toHaveFocus();
+
+    fireEvent.change(confirmation, { target: { value: "RiverMeadow9!" } });
+    expect(dialog.queryByRole("alert")).not.toBeInTheDocument();
+    expect(dialog.getByRole("status")).toHaveTextContent("Passwords match");
+    fireEvent.change(password, { target: { value: "RiverMeadow7!" } });
+    expect(confirmation).toHaveAttribute("aria-invalid", "true");
+    fireEvent.change(confirmation, { target: { value: "RiverMeadow7!" } });
+    fireEvent.click(dialog.getByRole("button", { name: "Create account" }));
+    expect(appwrite.signUp).toHaveBeenCalledExactlyOnceWith(user.email, "RiverMeadow7!");
+    expect(await dialog.findByRole("textbox", { name: "Email verification code" })).toHaveValue("");
+    expect(dialog.queryByLabelText("Confirm password")).not.toBeInTheDocument();
+  });
+
+  it("shows password strength only during registration and supports visibility controls", () => {
+    const { dialog } = renderLoggedOut("en");
+    expect(dialog.queryByRole("meter")).not.toBeInTheDocument();
+    expect(dialog.queryByLabelText("Confirm password")).not.toBeInTheDocument();
+    fireEvent.click(dialog.getByRole("button", { name: "New here? Create an account" }));
+    const password = dialog.getByLabelText("Password");
+    const confirmation = dialog.getByLabelText("Confirm password");
+    expect(dialog.getByRole("meter", { name: "Password strength" })).toHaveAttribute("aria-valuenow", "0");
+    fireEvent.change(password, { target: { value: "password123!" } });
+    expect(dialog.getByRole("meter")).toHaveAttribute("aria-valuetext", "Weak");
+    fireEvent.change(password, { target: { value: "RiverMeadow9!" } });
+    expect(dialog.getByRole("meter")).toHaveAttribute("aria-valuetext", "Strong");
+    fireEvent.click(dialog.getByRole("button", { name: "Show password" }));
+    expect(password).toHaveAttribute("type", "text");
+    expect(confirmation).toHaveAttribute("type", "password");
+    fireEvent.click(dialog.getByRole("button", { name: "Show confirmed password" }));
+    expect(confirmation).toHaveAttribute("type", "text");
+    fireEvent.click(dialog.getByRole("button", { name: "Hide password" }));
+    expect(password).toHaveAttribute("type", "password");
+    expect(password).toHaveAttribute("autocomplete", "new-password");
+    expect(confirmation).toHaveAttribute("autocomplete", "new-password");
+
+    fireEvent.click(dialog.getByRole("button", { name: "Already have an account? Log in" }));
+    expect(dialog.queryByRole("meter")).not.toBeInTheDocument();
+    expect(dialog.getByLabelText("Password")).toHaveValue("");
+    fireEvent.click(dialog.getByRole("button", { name: "New here? Create an account" }));
+    expect(dialog.getByLabelText("Confirm password")).toHaveValue("");
+  });
+
+  it("explains password strength and confirmation errors in Thai", () => {
+    const { dialog } = renderLoggedOut("th");
+    fireEvent.click(dialog.getByRole("button", { name: "ยังไม่มีบัญชี? สร้างบัญชี" }));
+    fireEvent.change(dialog.getByLabelText("รหัสผ่าน"), { target: { value: "RiverMeadow9!" } });
+    expect(dialog.getByRole("meter", { name: "ความแข็งแรงของรหัสผ่าน" })).toHaveAttribute("aria-valuetext", "แข็งแรง");
+    const confirmation = dialog.getByLabelText("ยืนยันรหัสผ่าน");
+    fireEvent.change(confirmation, { target: { value: "another-password" } });
+    fireEvent.blur(confirmation);
+    expect(dialog.getByRole("alert")).toHaveTextContent("รหัสผ่านไม่ตรงกัน");
   });
   it("keeps realtime sync off by default and saves it when toggled", async () => {
     appwrite.saveRealtimeSyncPreference.mockResolvedValueOnce({
