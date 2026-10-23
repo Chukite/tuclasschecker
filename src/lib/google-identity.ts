@@ -8,10 +8,10 @@ export type GoogleIdentity = {
     callback: (response: { credential?: string }) => void;
   }) => void;
   renderButton: (element: HTMLElement, options: {
-    theme: "outline";
+    theme: "outline" | "outline_dark";
     size: "large";
     text: "continue_with";
-    shape: "rectangular";
+    shape: "pill";
     width: number;
     locale: string;
   }) => void;
