@@ -612,6 +612,89 @@ describe("AuthMenu account settings", () => {
       else Reflect.deleteProperty(document, "startViewTransition");
     }
   });
+
+  it("morphs to recovery and back without replacing the form, email, or submit button", () => {
+    const { dialog } = renderLoggedOut("en");
+    const email = dialog.getByLabelText("Email");
+    const form = email.closest("form");
+    const submitButton = dialog.getByRole("button", { name: "Log in" });
+    const googleButton = dialog.getByRole("button", { name: "Continue with Google" });
+    fireEvent.change(email, { target: { value: user.email } });
+
+    for (let index = 0; index < 3; index++) {
+      fireEvent.change(dialog.getByLabelText("Password"), { target: { value: "old-password" } });
+      fireEvent.click(dialog.getByRole("button", { name: "Forgot password" }));
+      expect(dialog.getByRole("heading", { name: "Forgot password" })).toBeInTheDocument();
+      expect(dialog.getByLabelText("Email")).toBe(email);
+      expect(email.closest("form")).toBe(form);
+      expect(email).toHaveValue(user.email);
+      expect(dialog.getByRole("button", { name: "Send reset link" })).toBe(submitButton);
+      expect(dialog.getByRole("button", { name: "Continue with Google" })).toBe(googleButton);
+      expect(dialog.queryByLabelText("Password")).not.toBeInTheDocument();
+
+      fireEvent.click(dialog.getByRole("button", { name: "Back to login" }));
+      expect(dialog.getByRole("button", { name: "Log in" })).toBe(submitButton);
+      expect(dialog.getByLabelText("Email")).toBe(email);
+      expect(dialog.getByLabelText("Password")).toHaveValue("");
+      expect(dialog.getByLabelText("Password")).toBeEnabled();
+    }
+  });
+
+  it("allows recovery during the password exit animation and prevents duplicate requests", async () => {
+    vi.stubGlobal("matchMedia", vi.fn(() => ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() })));
+    vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(120);
+    vi.spyOn(window, "requestAnimationFrame").mockReturnValue(1);
+    let finishRecovery!: () => void;
+    appwrite.requestPasswordRecovery.mockImplementationOnce(() => new Promise<void>((resolve) => { finishRecovery = resolve; }));
+    const { dialog, onAuthenticated } = renderLoggedOut("en");
+    const email = dialog.getByLabelText("Email");
+    const password = dialog.getByLabelText("Password");
+    const form = email.closest("form")!;
+    fireEvent.change(email, { target: { value: user.email } });
+    fireEvent.click(dialog.getByRole("button", { name: "Forgot password" }));
+
+    expect(password).toBeInTheDocument();
+    expect(password).toBeDisabled();
+    expect(password.closest("[inert]")).not.toBeNull();
+    expect(form.checkValidity()).toBe(true);
+    fireEvent.submit(form);
+    fireEvent.submit(form);
+    expect(appwrite.requestPasswordRecovery).toHaveBeenCalledExactlyOnceWith(user.email);
+    expect(dialog.getByRole("button", { name: "Sending..." })).toBeDisabled();
+    expect(dialog.getByRole("button", { name: "Back to login" })).toBeDisabled();
+
+    await act(async () => { finishRecovery(); });
+    expect(dialog.getByRole("status")).toHaveTextContent("If an account exists");
+    expect(dialog.getByRole("button", { name: "Check your email" })).toBeDisabled();
+    fireEvent.submit(form);
+    expect(appwrite.requestPasswordRecovery).toHaveBeenCalledTimes(1);
+    expect(appwrite.signIn).not.toHaveBeenCalled();
+    expect(appwrite.signUp).not.toHaveBeenCalled();
+    expect(onAuthenticated).not.toHaveBeenCalled();
+    fireEvent.click(dialog.getByRole("button", { name: "Back to login" }));
+    expect(dialog.getByLabelText("Email")).toBe(email);
+    expect(email).toBeEnabled();
+    expect(dialog.getByRole("button", { name: "Log in" })).toBeEnabled();
+  });
+
+  it("keeps recovery editable after a network failure and shows the same success for an unknown email", async () => {
+    appwrite.requestPasswordRecovery.mockRejectedValueOnce(new Error("offline"));
+    appwrite.getPasswordRecoveryErrorKind.mockReturnValueOnce("network");
+    const { dialog } = renderLoggedOut("en");
+    const email = dialog.getByLabelText("Email");
+    fireEvent.change(email, { target: { value: user.email } });
+    fireEvent.click(dialog.getByRole("button", { name: "Forgot password" }));
+    fireEvent.click(dialog.getByRole("button", { name: "Send reset link" }));
+    expect(await dialog.findByRole("alert")).toHaveTextContent("Check your connection");
+    expect(email).toBeEnabled();
+    appwrite.requestPasswordRecovery.mockRejectedValueOnce(new Error("missing account"));
+    appwrite.getPasswordRecoveryErrorKind.mockReturnValueOnce("not-found");
+    fireEvent.click(dialog.getByRole("button", { name: "Send reset link" }));
+    expect(await dialog.findByRole("status")).toHaveTextContent("If an account exists");
+    expect(dialog.queryByRole("alert")).not.toBeInTheDocument();
+    await waitFor(() => expect(dialog.getByRole("button", { name: "Back to login" })).toHaveFocus());
+  });
+
   it("keeps realtime sync off by default and saves it when toggled", async () => {
     appwrite.saveRealtimeSyncPreference.mockResolvedValueOnce({
       ...user,

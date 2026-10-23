@@ -24,7 +24,8 @@ export default function AuthFormReveal({ open, children, className = "" }: {
     if (!present || !wrapper || !content) return;
     const media = window.matchMedia?.("(prefers-reduced-motion: reduce)");
     const destination = open ? 1 : 0;
-    let height = content.getBoundingClientRect().height;
+    // Measure layout size: the dialog's entrance scale must not clip its fields.
+    let height = content.offsetHeight;
     let frame = 0;
     let previousTime = performance.now();
     const started = previousTime;
@@ -38,6 +39,7 @@ export default function AuthFormReveal({ open, children, className = "" }: {
       window.cancelAnimationFrame(frame);
       spring.current = { value: destination, velocity: 0 };
       paint();
+      if (open) wrapper.style.height = "auto";
       if (!open) setPresent(false);
     };
     if (!media || media.matches || !height) {
@@ -63,8 +65,8 @@ export default function AuthFormReveal({ open, children, className = "" }: {
         || (Math.abs(spring.current.value - destination) < .0005 && Math.abs(spring.current.velocity) < .005)) finish();
       else frame = window.requestAnimationFrame(tick);
     };
-    const resize = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => {
-      height = content.getBoundingClientRect().height;
+    const resize = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(([entry]) => {
+      height = entry?.borderBoxSize?.[0]?.blockSize ?? content.offsetHeight;
       paint();
     });
     const onPreferenceChange = () => { if (media.matches) finish(); };

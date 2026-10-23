@@ -751,6 +751,16 @@ export default function AuthMenu({
     setRecoverySent(false);
   }
 
+  function showRecovery() {
+    if (isSubmitting) return;
+    setMode("recovery");
+    setPassword("");
+    setConfirmPassword("");
+    setConfirmationTouched(false);
+    setError("");
+    setRecoverySent(false);
+  }
+
   function switchAuthMode() {
     if (isSubmitting) return;
     setMode((current) => current === "login" ? "signup" : "login");
@@ -819,6 +829,7 @@ export default function AuthMenu({
     recoveryTitle: "ลืมรหัสผ่าน",
     recoveryHint: "กรอกอีเมลที่ใช้สมัครบัญชีเพื่อรับลิงก์ตั้งรหัสผ่านใหม่",
     sendResetLink: "ส่งลิงก์ตั้งรหัสผ่านใหม่",
+    resetLinkSent: "ตรวจสอบอีเมลของคุณ",
     sending: "กำลังส่ง...",
     backToLogin: "กลับไปเข้าสู่ระบบ",
     recoverySuccess: "หากมีบัญชีที่ใช้อีเมลนี้ ระบบได้ส่งลิงก์ตั้งรหัสผ่านใหม่แล้ว กรุณาตรวจสอบกล่องจดหมายและโฟลเดอร์สแปม",
@@ -890,6 +901,7 @@ export default function AuthMenu({
     recoveryTitle: "Forgot password",
     recoveryHint: "Enter the email address you used to create your account.",
     sendResetLink: "Send reset link",
+    resetLinkSent: "Check your email",
     sending: "Sending...",
     backToLogin: "Back to login",
     recoverySuccess: "If an account exists for this email address, a password reset link has been sent. Please check your inbox and spam folder.",
@@ -1140,75 +1152,65 @@ export default function AuthMenu({
                   {labels.emailOtpBack}
                 </button>
               </form>
-            ) : mode === "recovery" ? (
-              <form className={`${styles.authForm} ${authStyles.form}`} key="recovery" onSubmit={submitRecovery}>
-                <h2 id="auth-title">{labels.recoveryTitle}</h2>
-                <p>{labels.recoveryHint}</p>
-                {!isAppwriteConfigured && <div aria-live="assertive" className={styles.authError} role="alert">{labels.recoveryConfig}</div>}
-                {error && <div aria-live="assertive" className={styles.authError} role="alert">{error}</div>}
-                {recoverySent ? (
-                  <>
-                    <div aria-live="polite" className={styles.authSuccess} role="status">{labels.recoverySuccess}</div>
-                    <button className={styles.authSwitch} data-auth-autofocus onClick={showLogin} type="button">
-                      {labels.backToLogin}
-                    </button>
-                  </>
-                ) : (
-                  <>
-                    <label htmlFor="recovery-email">{labels.email}<input autoComplete="email" data-auth-autofocus id="recovery-email" onChange={(event) => setEmail(event.target.value)} required type="email" value={email} /></label>
-                    <button disabled={isSubmitting || !isAppwriteConfigured} type="submit">
-                      {isSubmitting ? <LoaderCircle className={styles.spinner} size={17} /> : <Mail size={17} />}
-                      {isSubmitting ? labels.sending : labels.sendResetLink}
-                    </button>
-                    <button className={styles.authSwitch} onClick={showLogin} type="button">
-                      {labels.backToLogin}
-                    </button>
-                  </>
-                )}
-              </form>
             ) : (
-              <form className={`${styles.authForm} ${authStyles.form}`} data-auth-view={mode} key="password-auth" onSubmit={submit}>
+              <form className={`${styles.authForm} ${authStyles.form}`} data-auth-view={mode} key="password-auth" onSubmit={mode === "recovery" ? submitRecovery : submit}>
                 <h2 className={authStyles.modeText} id="auth-title">
                   <span aria-hidden={mode !== "login"} data-active={mode === "login"}>{labels.titleLogin}</span>
                   <span aria-hidden={mode !== "signup"} data-active={mode === "signup"}>{labels.titleSignup}</span>
+                  <span aria-hidden={mode !== "recovery"} data-active={mode === "recovery"}>{labels.recoveryTitle}</span>
                 </h2>
-                <p>{labels.hint}</p>
-                {!isAppwriteConfigured && <div aria-live="assertive" className={styles.authError} role="alert">{labels.config}</div>}
+                <p className={authStyles.modeText}>
+                  <span aria-hidden={mode === "recovery"} data-active={mode !== "recovery"}>{labels.hint}</span>
+                  <span aria-hidden={mode !== "recovery"} data-active={mode === "recovery"}>{labels.recoveryHint}</span>
+                </p>
+                {!isAppwriteConfigured && <div aria-live="assertive" className={styles.authError} role="alert">{mode === "recovery" ? labels.recoveryConfig : labels.config}</div>}
                 {oauthNotice && <div aria-live="assertive" className={styles.authError} role="alert">{oauthNotice}</div>}
                 {error && <div aria-live="assertive" className={styles.authError} role="alert">{error}</div>}
                 <GoogleSignInButton disabled={isSubmitting || !isAppwriteConfigured} label={labels.continueWithGoogle} language={language} onCredential={completeGoogleSignIn} onError={googleSignInUnavailable} />
                 <small className={styles.googleAutoLinkHint}>{labels.googleAutoLink}</small>
                 <div aria-hidden="true" className={styles.authDivider}><span>{labels.orWithEmail}</span></div>
-                <label htmlFor="auth-email">{labels.email}<input autoComplete="email" data-auth-autofocus disabled={isSubmitting} id="auth-email" name="email" onChange={(event) => setEmail(event.target.value)} required type="email" value={email} /></label>
-                <AuthPasswordFields
-                  confirmation={confirmPassword}
-                  confirmationTouched={confirmationTouched}
-                  disabled={isSubmitting}
-                  email={email}
-                  isSignup={mode === "signup"}
-                  language={language}
-                  onConfirmationBlur={() => setConfirmationTouched(true)}
-                  onConfirmationChange={setConfirmPassword}
-                  onPasswordChange={setPassword}
-                  password={password}
-                />
-                <button aria-busy={isSubmitting} disabled={isSubmitting || !isAppwriteConfigured} type="submit">
-                  {isSubmitting ? <><LoaderCircle className={styles.spinner} size={17} /><span>{mode === "login" ? labels.loggingIn : labels.creatingAccount}</span></> : (
+                <div className={authStyles.credentials}>
+                  <label htmlFor="auth-email">{labels.email}<input autoComplete="email" data-auth-autofocus={recoverySent ? undefined : true} disabled={isSubmitting || recoverySent} id="auth-email" name="email" onChange={(event) => setEmail(event.target.value)} required type="email" value={email} /></label>
+                  <AuthFormReveal className={authStyles.credentialReveal} open={mode !== "recovery"}>
+                    <AuthPasswordFields
+                      confirmation={confirmPassword}
+                      confirmationTouched={confirmationTouched}
+                      disabled={isSubmitting || mode === "recovery"}
+                      email={email}
+                      isSignup={mode === "signup"}
+                      language={language}
+                      onConfirmationBlur={() => setConfirmationTouched(true)}
+                      onConfirmationChange={setConfirmPassword}
+                      onPasswordChange={setPassword}
+                      password={password}
+                    />
+                  </AuthFormReveal>
+                  <AuthFormReveal className={authStyles.credentialReveal} open={mode === "recovery" && recoverySent}>
+                    <div aria-live="polite" className={styles.authSuccess} role="status">{labels.recoverySuccess}</div>
+                  </AuthFormReveal>
+                </div>
+                <button aria-busy={isSubmitting} disabled={isSubmitting || !isAppwriteConfigured || recoverySent} type="submit">
+                  {isSubmitting ? <><LoaderCircle className={styles.spinner} size={17} /><span>{mode === "recovery" ? labels.sending : mode === "login" ? labels.loggingIn : labels.creatingAccount}</span></> : (
                     <span className={authStyles.modeText}>
                       <span aria-hidden={mode !== "login"} className={authStyles.actionText} data-active={mode === "login"}><LogIn aria-hidden="true" size={17} />{labels.login}</span>
                       <span aria-hidden={mode !== "signup"} className={authStyles.actionText} data-active={mode === "signup"}><LogIn aria-hidden="true" size={17} />{labels.signup}</span>
+                      <span aria-hidden={mode !== "recovery"} className={authStyles.actionText} data-active={mode === "recovery"}>
+                        {recoverySent ? <BadgeCheck aria-hidden="true" size={17} /> : <Mail aria-hidden="true" size={17} />}
+                        {recoverySent ? labels.resetLinkSent : labels.sendResetLink}
+                      </span>
                     </span>
                   )}
                 </button>
                 <div className={authStyles.formFooter}>
-                  <button className={styles.authSwitch} disabled={isSubmitting} onClick={switchAuthMode} type="button">
+                  <button className={styles.authSwitch} data-auth-autofocus={recoverySent || undefined} disabled={isSubmitting} onClick={mode === "recovery" ? showLogin : switchAuthMode} type="button">
                     <span className={authStyles.modeText}>
                       <span aria-hidden={mode !== "login"} data-active={mode === "login"}>{labels.switchSignup}</span>
                       <span aria-hidden={mode !== "signup"} data-active={mode === "signup"}>{labels.switchLogin}</span>
+                      <span aria-hidden={mode !== "recovery"} data-active={mode === "recovery"}>{labels.backToLogin}</span>
                     </span>
                   </button>
                   <AuthFormReveal className={authStyles.forgotReveal} open={mode === "login"}>
-                    <button className={styles.authForgot} disabled={isSubmitting || mode !== "login"} onClick={() => { setMode("recovery"); setPassword(""); setError(""); setRecoverySent(false); }} type="button">{labels.forgotPassword}</button>
+                    <button className={styles.authForgot} disabled={isSubmitting || mode !== "login"} onClick={showRecovery} type="button">{labels.forgotPassword}</button>
                   </AuthFormReveal>
                 </div>
               </form>

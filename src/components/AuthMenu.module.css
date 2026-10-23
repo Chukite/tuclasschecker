@@ -46,7 +46,8 @@
   pointer-events: none;
 }
 
-.passwordFields {
+.passwordFields,
+.credentials {
   display: grid;
   gap: 0;
 }
@@ -74,7 +75,8 @@
   gap: 7px;
 }
 
-.forgotReveal > .revealContent {
+.forgotReveal > .revealContent,
+.credentialReveal > .revealContent {
   padding-top: 16px;
 }
 

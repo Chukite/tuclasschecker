@@ -8,7 +8,8 @@ function motion(reduced = false) {
   const frames = new Map<number, FrameRequestCallback>();
   vi.stubGlobal("matchMedia", vi.fn(() => ({ matches: reduced, addEventListener: vi.fn(), removeEventListener: vi.fn() })));
   vi.spyOn(performance, "now").mockImplementation(() => now);
-  vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({ height: 120 } as DOMRect);
+  vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(120);
+  vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({ height: 100 } as DOMRect);
   vi.spyOn(window, "requestAnimationFrame").mockImplementation((callback) => { frames.set(++id, callback); return id; });
   vi.spyOn(window, "cancelAnimationFrame").mockImplementation((frame) => { frames.delete(frame); });
   return {
@@ -52,7 +53,7 @@ describe("auth form layout morph", () => {
     expect(parseFloat(wrapper.style.height)).toBeCloseTo(collapsingHeight);
     expect(screen.getByLabelText("Confirmation")).toBe(input);
     animation.advance(70);
-    expect(wrapper.style.height).toBe("120px");
+    expect(wrapper.style.height).toBe("auto");
     expect(wrapper).not.toHaveAttribute("inert");
 
     view.rerender(<AuthFormReveal open={false}>{content}</AuthFormReveal>);
@@ -66,7 +67,7 @@ describe("auth form layout morph", () => {
     const animation = motion(true);
     const view = render(<AuthFormReveal open={false}><input aria-label="Confirmation" /></AuthFormReveal>);
     view.rerender(<AuthFormReveal open><input aria-label="Confirmation" /></AuthFormReveal>);
-    expect(view.container.firstElementChild).toHaveStyle({ height: "120px" });
+    expect(view.container.firstElementChild).toHaveStyle({ height: "auto" });
     view.rerender(<AuthFormReveal open={false}><input aria-label="Confirmation" /></AuthFormReveal>);
     expect(screen.queryByLabelText("Confirmation")).not.toBeInTheDocument();
     expect(animation.frames.size).toBe(0);
