@@ -568,47 +568,31 @@ describe("AuthMenu account settings", () => {
     expect(dialog.getByRole("alert")).toHaveTextContent("รหัสผ่านไม่ตรงกัน");
   });
 
-  it("keeps the latest mode when a native transition is interrupted before its update", async () => {
-    const original = Object.getOwnPropertyDescriptor(document, "startViewTransition");
-    const transitions: { update: () => void; finish: () => void; skip: ReturnType<typeof vi.fn> }[] = [];
-    Object.defineProperty(document, "startViewTransition", {
-      configurable: true,
-      value: vi.fn((update: () => void) => {
-        let finish!: () => void;
-        const finished = new Promise<void>((resolve) => { finish = resolve; });
-        const skip = vi.fn(() => finish());
-        transitions.push({ update, finish, skip });
-        return { finished, ready: Promise.resolve(), skipTransition: skip };
-      }),
-    });
-    try {
-      const { dialog } = renderLoggedOut("en");
-      const googleButton = dialog.getByRole("button", { name: "Continue with Google" });
-      fireEvent.change(dialog.getByLabelText("Email"), { target: { value: user.email } });
-      fireEvent.change(dialog.getByLabelText("Password"), { target: { value: "sample-password" } });
-      fireEvent.click(dialog.getByRole("button", { name: "New here? Create an account" }));
-      expect(document.documentElement.dataset.authDirection).toBe("signup");
-      fireEvent.click(dialog.getByRole("button", { name: "New here? Create an account" }));
-      expect(transitions[0].skip).toHaveBeenCalledOnce();
+  it("keeps the same form, email, password, and Google control through repeated mode changes", () => {
+    const { dialog } = renderLoggedOut("en");
+    const email = dialog.getByLabelText("Email");
+    const password = dialog.getByLabelText("Password");
+    const form = password.closest("form");
+    const googleButton = dialog.getByRole("button", { name: "Continue with Google" });
+    fireEvent.change(email, { target: { value: user.email } });
+    fireEvent.change(password, { target: { value: "sample-password" } });
+    fireEvent.click(dialog.getByRole("button", { name: "Show password" }));
 
-      await act(async () => {
-        transitions[0].update();
-        transitions[1].update();
-      });
+    for (let index = 0; index < 3; index++) {
+      fireEvent.click(dialog.getByRole("button", { name: "New here? Create an account" }));
+      expect(dialog.getByLabelText("Email")).toBe(email);
+      expect(dialog.getByLabelText("Password")).toBe(password);
+      expect(password.closest("form")).toBe(form);
+      expect(password).toHaveAttribute("type", "password");
+      expect(dialog.getByLabelText("Confirm password")).toBeInTheDocument();
+      fireEvent.click(dialog.getByRole("button", { name: "Already have an account? Log in" }));
+      expect(dialog.getByLabelText("Password")).toBe(password);
       expect(dialog.queryByLabelText("Confirm password")).not.toBeInTheDocument();
-      expect(dialog.getByLabelText("Email")).toHaveValue(user.email);
-      expect(dialog.getByLabelText("Password")).toHaveValue("");
       expect(dialog.getByRole("button", { name: "Continue with Google" })).toBe(googleButton);
-      expect(document.documentElement.dataset.authDirection).toBe("login");
-
-      await act(async () => transitions[1].finish());
-      expect(document.documentElement).not.toHaveAttribute("data-auth-direction");
-    } finally {
-      if (original) Object.defineProperty(document, "startViewTransition", original);
-      else Reflect.deleteProperty(document, "startViewTransition");
     }
+    expect(email).toHaveValue(user.email);
+    expect(password).toHaveValue("");
   });
-
   it("switches modes immediately with reduced motion and keeps Google sign-in mounted", () => {
     const original = Object.getOwnPropertyDescriptor(document, "startViewTransition");
     const startTransition = vi.fn();

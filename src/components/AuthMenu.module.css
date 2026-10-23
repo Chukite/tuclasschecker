@@ -5,6 +5,9 @@
   border-radius: 26px;
   background: var(--surface);
   scrollbar-gutter: stable;
+  align-self: start;
+  margin-block-start: var(--auth-anchor-top, 0px);
+  max-height: calc(100% - var(--auth-anchor-top, 0px));
 }
 
 .icon {
@@ -27,86 +30,52 @@
   animation: formIn 360ms cubic-bezier(.22, 1, .36, 1) both;
 }
 
-.form[data-auth-view="signup"] {
-  animation: registerIn 640ms cubic-bezier(.16, 1, .3, 1) both;
+.modeText {
+  display: inline-grid;
+  align-items: center;
 }
 
-.form[data-auth-view="login"] {
-  animation: loginIn 640ms cubic-bezier(.16, 1, .3, 1) both;
+.modeText > span {
+  grid-area: 1 / 1;
+  transition: opacity 180ms ease-out, transform 480ms cubic-bezier(.22, 1, .36, 1);
 }
 
-.form[data-auth-motion="native"],
-.icon[data-auth-motion="native"] > svg {
-  animation: none;
+.modeText > span[data-active="false"] {
+  opacity: 0;
+  transform: translateY(-5px);
+  pointer-events: none;
 }
 
-/* Separate browser snapshots let the surface morph while its content changes. */
-.modeTransition {
-  --auth-arrive: 48px;
-  --auth-leave: -28px;
-  --auth-morph-ease: cubic-bezier(.2, .85, .25, 1.025);
+.passwordFields {
+  display: grid;
+  gap: 0;
 }
 
-.modeTransition[data-auth-direction="login"] {
-  --auth-arrive: -48px;
-  --auth-leave: 28px;
-}
-
-.modeTransition .dialog { view-transition-name: tu-auth-dialog; }
-.modeTransition .form { view-transition-name: tu-auth-form; }
-.modeTransition .icon { view-transition-name: tu-auth-icon; }
-
-.modeTransition:global(::view-transition-group(root)),
-.modeTransition:global(::view-transition-old(root)),
-.modeTransition:global(::view-transition-new(root)) {
-  animation: none;
-}
-
-.modeTransition::view-transition-group(tu-auth-dialog),
-.modeTransition::view-transition-group(tu-auth-form),
-.modeTransition::view-transition-group(tu-auth-icon) {
-  animation-duration: 740ms;
-  animation-timing-function: var(--auth-morph-ease);
-}
-
-.modeTransition::view-transition-old(tu-auth-dialog),
-.modeTransition::view-transition-new(tu-auth-dialog) {
-  height: 100%;
-  mix-blend-mode: normal;
-  animation: none;
-}
-
-.modeTransition::view-transition-image-pair(tu-auth-form) {
+.reveal {
+  height: 0;
   overflow: clip;
 }
 
-.modeTransition::view-transition-old(tu-auth-form),
-.modeTransition::view-transition-new(tu-auth-form) {
-  height: auto;
-  transform-origin: 50% 0;
-  mix-blend-mode: normal;
+.revealContent {
+  display: grid;
+  gap: 16px;
+  padding-top: 12px;
 }
 
-.modeTransition::view-transition-old(tu-auth-form) {
-  animation: formLeave 180ms cubic-bezier(.4, 0, 1, 1) both;
+.formFooter {
+  display: grid;
+  gap: 0;
 }
 
-.modeTransition::view-transition-new(tu-auth-form) {
-  animation: formArrive 640ms cubic-bezier(.16, 1, .3, 1) 70ms both;
+.modeText > .actionText {
+  display: flex;
+  align-items: center;
+  justify-self: center;
+  gap: 7px;
 }
 
-.modeTransition::view-transition-old(tu-auth-icon) {
-  animation: iconLeave 150ms ease-in both;
-}
-
-.modeTransition::view-transition-new(tu-auth-icon) {
-  animation: iconArrive 650ms var(--auth-morph-ease) 80ms both;
-}
-
-@supports (animation-timing-function: linear(0, 1)) {
-  .modeTransition {
-    --auth-morph-ease: linear(0, .10449, .31528, .53415, .71633, .84882, .93504, .985, 1.00979, 1.01891, 1.01946, 1.01612, 1.01168, 1.00758, 1.00437, 1.00216, 1.00078, 1.00003, .9997, .9996, .99964, .99972, .9998, .99988, 1);
-  }
+.forgotReveal > .revealContent {
+  padding-top: 16px;
 }
 
 .form h2 {
@@ -335,34 +304,6 @@
   to { opacity: 1; transform: translateY(0); }
 }
 
-@keyframes registerIn {
-  from { opacity: 0; filter: blur(5px); transform: translate3d(32px, 4px, 0) scale(.98); }
-  to { opacity: 1; filter: blur(0); transform: none; }
-}
-
-@keyframes loginIn {
-  from { opacity: 0; filter: blur(5px); transform: translate3d(-32px, 4px, 0) scale(.98); }
-  to { opacity: 1; filter: blur(0); transform: none; }
-}
-
-@keyframes formLeave {
-  to { opacity: 0; filter: blur(5px); transform: translate3d(var(--auth-leave), -3px, 0) scale(.975); }
-}
-
-@keyframes formArrive {
-  from { opacity: 0; filter: blur(7px); transform: translate3d(var(--auth-arrive), 6px, 0) scale(.975); }
-  to { opacity: 1; filter: blur(0); transform: none; }
-}
-
-@keyframes iconLeave {
-  to { opacity: 0; transform: scale(.72) rotate(-14deg); }
-}
-
-@keyframes iconArrive {
-  from { opacity: 0; transform: scale(.65) rotate(14deg); }
-  to { opacity: 1; transform: none; }
-}
-
 @keyframes settleIn {
   from { opacity: 0; transform: translateY(3px) scale(.97); }
   to { opacity: 1; transform: translateY(0) scale(1); }
@@ -383,10 +324,4 @@
     transition: none !important;
   }
 
-  .modeTransition:global(::view-transition-group(*)),
-  .modeTransition:global(::view-transition-old(*)),
-  .modeTransition:global(::view-transition-new(*)) {
-    animation-duration: 0s !important;
-    animation-delay: 0s !important;
-  }
 }

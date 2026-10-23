@@ -1,9 +1,10 @@
 "use client";
 
 import { FormEvent, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { createPortal, flushSync } from "react-dom";
+import { createPortal } from "react-dom";
 import { BadgeCheck, Cloud, LoaderCircle, LogIn, LogOut, Mail, Radio, TriangleAlert, Unlink2, UserRound, X } from "lucide-react";
 import AccountDisplaySettings from "@/components/AccountDisplaySettings";
+import AuthFormReveal from "@/components/AuthFormReveal";
 import AuthPasswordFields from "@/components/AuthPasswordFields";
 import GoogleSignInButton from "@/components/GoogleSignInButton";
 import GraduationProgress from "@/components/GraduationProgressLoader";
@@ -220,7 +221,6 @@ export default function AuthMenu({
 }: AuthMenuProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [mode, setMode] = useState<"login" | "recovery" | "signup">("login");
-  const [modeMotion, setModeMotion] = useState<"native" | "fallback">("fallback");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -248,25 +248,11 @@ export default function AuthMenu({
   const [googleActionNotice, setGoogleActionNotice] = useState<"password-setup-sent" | "unlinked" | null>(null);
   const [oauthCallback, setOauthCallback] = useState<GoogleOAuthCallback | null>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
-  const dialogHeightRef = useRef<number | null>(null);
-  const modeTransitionRef = useRef<ViewTransition | null>(null);
-  const modeTransitionVersionRef = useRef(0);
-  const modeTargetRef = useRef<"login" | "signup" | null>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const wasOpenRef = useRef(false);
   const otpRequestRef = useRef<AbortController | null>(null);
 
   useEffect(() => () => otpRequestRef.current?.abort(), []);
-
-  useEffect(() => () => {
-    modeTransitionVersionRef.current += 1;
-    const transition = modeTransitionRef.current;
-    if (!transition) return;
-    modeTransitionRef.current = null;
-    transition.skipTransition();
-    document.documentElement.classList.remove(authStyles.modeTransition);
-    delete document.documentElement.dataset.authDirection;
-  }, []);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -287,29 +273,23 @@ export default function AuthMenu({
 
   useLayoutEffect(() => {
     const dialog = dialogRef.current;
-    if (!isDialogOpen || user || !dialog) {
-      dialogHeightRef.current = null;
-      modeTransitionRef.current?.skipTransition();
-      return;
-    }
-    const height = dialog.getBoundingClientRect().height;
-    const previousHeight = dialogHeightRef.current;
-    const media = window.matchMedia?.("(prefers-reduced-motion: reduce)");
-    dialogHeightRef.current = height;
-    if (previousHeight === null || previousHeight === height
-      || media?.matches || modeTransitionRef.current) return;
-
-    const animation = dialog.animate?.(
-      [{ height: `${previousHeight}px` }, { height: `${height}px` }],
-      { duration: 420, easing: "cubic-bezier(.22, 1, .36, 1)" },
-    );
-    const onPreferenceChange = () => { if (media?.matches) animation?.cancel(); };
-    media?.addEventListener?.("change", onPreferenceChange);
-    return () => {
-      animation?.cancel();
-      media?.removeEventListener?.("change", onPreferenceChange);
+    const overlay = dialog?.parentElement;
+    if (!isDialogOpen || user || !dialog || !overlay) return;
+    const initialHeight = dialog.offsetHeight;
+    let previousWidth = 0;
+    let previousHeight = 0;
+    const anchor = () => {
+      if (overlay.clientWidth === previousWidth && overlay.clientHeight === previousHeight) return;
+      previousWidth = overlay.clientWidth;
+      previousHeight = overlay.clientHeight;
+      const style = getComputedStyle(overlay);
+      const available = overlay.clientHeight - parseFloat(style.paddingTop || "0") - parseFloat(style.paddingBottom || "0");
+      dialog.style.setProperty("--auth-anchor-top", `${Math.max(0, (available - initialHeight) / 2)}px`);
     };
-  }, [isDialogOpen, mode, pendingEmailOtp, recoverySent, user]);
+    anchor();
+    window.addEventListener("resize", anchor);
+    return () => window.removeEventListener("resize", anchor);
+  }, [isDialogOpen, user]);
 
   const signedInUserId = user?.$id ?? null;
   useEffect(() => {
@@ -773,49 +753,11 @@ export default function AuthMenu({
 
   function switchAuthMode() {
     if (isSubmitting) return;
-    const nextMode = (modeTargetRef.current ?? mode) === "login" ? "signup" : "login";
-    const version = ++modeTransitionVersionRef.current;
-    const media = window.matchMedia?.("(prefers-reduced-motion: reduce)");
-    const native = typeof document.startViewTransition === "function" && !media?.matches;
-    const root = document.documentElement;
-    modeTargetRef.current = nextMode;
-    modeTransitionRef.current?.skipTransition();
-    modeTransitionRef.current = null;
-
-    const update = () => {
-      // A superseded snapshot may still call its update after being skipped.
-      if (modeTransitionVersionRef.current !== version) return;
-      setMode(nextMode);
-      setModeMotion(native ? "native" : "fallback");
-      setPassword("");
-      setConfirmPassword("");
-      setConfirmationTouched(false);
-      setError("");
-    };
-
-    if (!native) {
-      root.classList.remove(authStyles.modeTransition);
-      delete root.dataset.authDirection;
-      modeTargetRef.current = null;
-      update();
-      return;
-    }
-
-    root.classList.add(authStyles.modeTransition);
-    root.dataset.authDirection = nextMode;
-    const transition = document.startViewTransition(() => flushSync(update));
-    modeTransitionRef.current = transition;
-    const onPreferenceChange = () => { if (media?.matches) transition.skipTransition(); };
-    media?.addEventListener?.("change", onPreferenceChange);
-    void transition.ready.catch(() => transition.skipTransition());
-    void transition.finished.catch(() => undefined).finally(() => {
-      media?.removeEventListener?.("change", onPreferenceChange);
-      if (modeTransitionRef.current !== transition) return;
-      modeTransitionRef.current = null;
-      modeTargetRef.current = null;
-      root.classList.remove(authStyles.modeTransition);
-      delete root.dataset.authDirection;
-    });
+    setMode((current) => current === "login" ? "signup" : "login");
+    setPassword("");
+    setConfirmPassword("");
+    setConfirmationTouched(false);
+    setError("");
   }
 
   function closeDialog() {
@@ -1026,8 +968,8 @@ export default function AuthMenu({
         }}>
           <div aria-labelledby="auth-title" aria-modal="true" className={`${styles.authDialog} ${!user ? authStyles.dialog : ""}`} ref={dialogRef} role="dialog">
             <button aria-label={labels.close} className={styles.authClose} disabled={isSubmitting} onClick={closeDialog} type="button"><X size={18} /></button>
-            <span aria-hidden="true" className={`${styles.authIcon} ${authStyles.icon}`} data-auth-motion={modeMotion} data-state={pendingEmailOtp ? emailOtpState : "idle"}>
-              {pendingEmailOtp ? emailOtpState === "verified" ? <BadgeCheck key="verified" size={24} /> : <Mail key="email" size={24} /> : !user && mode === "signup" ? <UserRound key="signup" size={24} /> : <Cloud key="cloud" size={24} />}
+            <span aria-hidden="true" className={`${styles.authIcon} ${authStyles.icon}`} data-state={pendingEmailOtp ? emailOtpState : "idle"}>
+              {pendingEmailOtp ? emailOtpState === "verified" ? <BadgeCheck key="verified" size={24} /> : <Mail key="email" size={24} /> : <Cloud key="cloud" size={24} />}
             </span>
 
             {user ? (
@@ -1225,8 +1167,11 @@ export default function AuthMenu({
                 )}
               </form>
             ) : (
-              <form className={`${styles.authForm} ${authStyles.form}`} data-auth-motion={modeMotion} data-auth-view={mode} key="password-auth" onSubmit={submit}>
-                <h2 id="auth-title">{mode === "login" ? labels.titleLogin : labels.titleSignup}</h2>
+              <form className={`${styles.authForm} ${authStyles.form}`} data-auth-view={mode} key="password-auth" onSubmit={submit}>
+                <h2 className={authStyles.modeText} id="auth-title">
+                  <span aria-hidden={mode !== "login"} data-active={mode === "login"}>{labels.titleLogin}</span>
+                  <span aria-hidden={mode !== "signup"} data-active={mode === "signup"}>{labels.titleSignup}</span>
+                </h2>
                 <p>{labels.hint}</p>
                 {!isAppwriteConfigured && <div aria-live="assertive" className={styles.authError} role="alert">{labels.config}</div>}
                 {oauthNotice && <div aria-live="assertive" className={styles.authError} role="alert">{oauthNotice}</div>}
@@ -1236,7 +1181,6 @@ export default function AuthMenu({
                 <div aria-hidden="true" className={styles.authDivider}><span>{labels.orWithEmail}</span></div>
                 <label htmlFor="auth-email">{labels.email}<input autoComplete="email" data-auth-autofocus disabled={isSubmitting} id="auth-email" name="email" onChange={(event) => setEmail(event.target.value)} required type="email" value={email} /></label>
                 <AuthPasswordFields
-                  key={mode}
                   confirmation={confirmPassword}
                   confirmationTouched={confirmationTouched}
                   disabled={isSubmitting}
@@ -1249,13 +1193,24 @@ export default function AuthMenu({
                   password={password}
                 />
                 <button aria-busy={isSubmitting} disabled={isSubmitting || !isAppwriteConfigured} type="submit">
-                  {isSubmitting ? <LoaderCircle className={styles.spinner} size={17} /> : <LogIn size={17} />}
-                  <span key={isSubmitting ? "submitting" : mode}>{isSubmitting ? mode === "login" ? labels.loggingIn : labels.creatingAccount : mode === "login" ? labels.login : labels.signup}</span>
+                  {isSubmitting ? <><LoaderCircle className={styles.spinner} size={17} /><span>{mode === "login" ? labels.loggingIn : labels.creatingAccount}</span></> : (
+                    <span className={authStyles.modeText}>
+                      <span aria-hidden={mode !== "login"} className={authStyles.actionText} data-active={mode === "login"}><LogIn aria-hidden="true" size={17} />{labels.login}</span>
+                      <span aria-hidden={mode !== "signup"} className={authStyles.actionText} data-active={mode === "signup"}><LogIn aria-hidden="true" size={17} />{labels.signup}</span>
+                    </span>
+                  )}
                 </button>
-                <button className={styles.authSwitch} disabled={isSubmitting} onClick={switchAuthMode} type="button">
-                  {mode === "login" ? labels.switchSignup : labels.switchLogin}
-                </button>
-                {mode === "login" && <button className={styles.authForgot} disabled={isSubmitting} onClick={() => { setMode("recovery"); setPassword(""); setError(""); setRecoverySent(false); }} type="button">{labels.forgotPassword}</button>}
+                <div className={authStyles.formFooter}>
+                  <button className={styles.authSwitch} disabled={isSubmitting} onClick={switchAuthMode} type="button">
+                    <span className={authStyles.modeText}>
+                      <span aria-hidden={mode !== "login"} data-active={mode === "login"}>{labels.switchSignup}</span>
+                      <span aria-hidden={mode !== "signup"} data-active={mode === "signup"}>{labels.switchLogin}</span>
+                    </span>
+                  </button>
+                  <AuthFormReveal className={authStyles.forgotReveal} open={mode === "login"}>
+                    <button className={styles.authForgot} disabled={isSubmitting || mode !== "login"} onClick={() => { setMode("recovery"); setPassword(""); setError(""); setRecoverySent(false); }} type="button">{labels.forgotPassword}</button>
+                  </AuthFormReveal>
+                </div>
               </form>
             )}
           </div>

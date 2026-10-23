@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Check, Eye, EyeOff, Info } from "lucide-react";
+import AuthFormReveal from "@/components/AuthFormReveal";
 import { MIN_PASSWORD_LENGTH } from "@/lib/appwrite";
 import { getPasswordStrength } from "@/lib/password-strength";
 import type { Language } from "@/lib/types";
@@ -24,8 +25,10 @@ export default function AuthPasswordFields({
   language, isSignup, email, password, confirmation, confirmationTouched, disabled,
   onPasswordChange, onConfirmationChange, onConfirmationBlur,
 }: AuthPasswordFieldsProps) {
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmation, setShowConfirmation] = useState(false);
+  const [visibility, setVisibility] = useState({ mode: isSignup, password: false, confirmation: false });
+  if (visibility.mode !== isSignup) setVisibility({ mode: isSignup, password: false, confirmation: false });
+  const showPassword = visibility.mode === isSignup && visibility.password;
+  const showConfirmation = visibility.mode === isSignup && visibility.confirmation;
   const strength = getPasswordStrength(password, email, MIN_PASSWORD_LENGTH);
   const matches = Boolean(password && confirmation === password);
   const mismatch = confirmationTouched && confirmation !== password;
@@ -54,7 +57,7 @@ export default function AuthPasswordFields({
   };
 
   return (
-    <>
+    <div className={styles.passwordFields}>
       <div className={styles.passwordField}>
         <label htmlFor="auth-password">{labels.password}</label>
         <div className={styles.passwordControl}>
@@ -76,13 +79,14 @@ export default function AuthPasswordFields({
             aria-pressed={showPassword}
             className={styles.visibilityToggle}
             disabled={disabled}
-            onClick={() => setShowPassword(!showPassword)}
+            onClick={() => setVisibility({ mode: isSignup, password: !showPassword, confirmation: showConfirmation })}
             type="button"
           >
             {showPassword ? <EyeOff aria-hidden="true" size={17} /> : <Eye aria-hidden="true" size={17} />}
           </button>
         </div>
-        {isSignup && (
+      </div>
+      <AuthFormReveal open={isSignup}>
           <div className={styles.strength} data-strength={strength}>
             <div className={styles.strengthHeading} id="auth-password-strength">
               <span>{labels.strength}</span>
@@ -103,9 +107,6 @@ export default function AuthPasswordFields({
               {password.length < MIN_PASSWORD_LENGTH ? labels.minimum : strength < 4 ? labels.improve : labels.strong}
             </p>
           </div>
-        )}
-      </div>
-      {isSignup && (
         <div className={styles.passwordField}>
           <label htmlFor="auth-confirm-password">{labels.confirmation}</label>
           <div className={styles.passwordControl} data-match={matches} data-invalid={mismatch}>
@@ -113,12 +114,12 @@ export default function AuthPasswordFields({
               aria-describedby="auth-password-confirmation-hint"
               aria-invalid={mismatch || undefined}
               autoComplete="new-password"
-              disabled={disabled}
+              disabled={disabled || !isSignup}
               id="auth-confirm-password"
               name="confirmPassword"
               onBlur={onConfirmationBlur}
               onChange={(event) => onConfirmationChange(event.target.value)}
-              required
+              required={isSignup}
               type={showConfirmation ? "text" : "password"}
               value={confirmation}
             />
@@ -127,8 +128,8 @@ export default function AuthPasswordFields({
               aria-label={showConfirmation ? labels.hideConfirmation : labels.showConfirmation}
               aria-pressed={showConfirmation}
               className={styles.visibilityToggle}
-              disabled={disabled}
-              onClick={() => setShowConfirmation(!showConfirmation)}
+              disabled={disabled || !isSignup}
+              onClick={() => setVisibility({ mode: isSignup, password: showPassword, confirmation: !showConfirmation })}
               type="button"
             >
               {showConfirmation ? <EyeOff aria-hidden="true" size={17} /> : <Eye aria-hidden="true" size={17} />}
@@ -148,7 +149,7 @@ export default function AuthPasswordFields({
             </span>
           </p>
         </div>
-      )}
-    </>
+      </AuthFormReveal>
+    </div>
   );
 }
