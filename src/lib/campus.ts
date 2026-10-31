@@ -6,6 +6,8 @@ export type CampusId = (typeof CAMPUS_IDS)[number];
 
 export type CampusFilter = CampusId | "all";
 
+export const RANGSIT_CAMPUS_ID: CampusId = 2;
+
 export const CAMPUSES: { id: CampusId; th: string; en: string }[] = [
   { id: 1, th: "ศูนย์ท่าพระจันทร์", en: "Tha Prachan Campus" },
   { id: 2, th: "ศูนย์รังสิต", en: "Rangsit Campus" },

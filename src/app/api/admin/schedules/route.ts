@@ -11,8 +11,15 @@ export async function GET(request: Request) {
     const course = url.searchParams.get("course") || undefined;
     const searchType = (url.searchParams.get("type") as "auto" | "course" | "user" | null) || undefined;
     const limit = url.searchParams.get("limit") ? Number(url.searchParams.get("limit")) : undefined;
+    const recent = url.searchParams.get("recent") === "true";
 
-    const result = await listAdminUserSchedules({ search, course, searchType, limit });
+    const result = await listAdminUserSchedules({
+      search,
+      course,
+      searchType,
+      limit,
+      ...(recent ? { recent: true } : {}),
+    });
     return NextResponse.json(result, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     return adminApiError(error);

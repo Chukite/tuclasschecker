@@ -120,13 +120,14 @@ describe("public content filtering", () => {
       $createdAt: "2026-09-02T00:00:00.000Z",
       $updatedAt: "2026-09-02T01:00:00.000Z",
       enabled: true,
+      message: "Please return at 18:00.",
       created_by: "private-admin-id",
       updated_by: "private-admin-id",
     });
 
     const result = await getPublicMaintenanceMode();
 
-    expect(result).toEqual({ enabled: true, updatedAt: "2026-09-02T01:00:00.000Z" });
+    expect(result).toEqual({ enabled: true, message: "Please return at 18:00.", updatedAt: "2026-09-02T01:00:00.000Z" });
     expect(result).not.toHaveProperty("updatedBy");
     expect(appwrite.fetch).toHaveBeenCalledWith(
       "/tables/site_settings/rows/maintenance",
@@ -154,6 +155,25 @@ describe("public content filtering", () => {
       method: "POST",
       body: expect.objectContaining({ rowId: "maintenance", permissions: [] }),
     }));
+    expect(cache.revalidateTag).toHaveBeenCalledWith("public-maintenance-mode-v1", { expire: 0 });
+  });
+
+  it("saves and clears the update message without changing the switch", async () => {
+    appwrite.fetch.mockResolvedValue({
+      $id: "maintenance",
+      $createdAt: "2026-09-02T00:00:00.000Z",
+      $updatedAt: "2026-09-02T01:00:00.000Z",
+      enabled: false,
+      message: null,
+      updated_by: "admin-id",
+    });
+
+    await updateMaintenanceMode({ enabled: false, message: "" }, "admin-id");
+
+    expect(appwrite.fetch).toHaveBeenCalledWith(
+      "/tables/site_settings/rows/maintenance",
+      expect.objectContaining({ method: "PATCH", body: { data: { enabled: false, message: null, updated_by: "admin-id" } } }),
+    );
     expect(cache.revalidateTag).toHaveBeenCalledWith("public-maintenance-mode-v1", { expire: 0 });
   });
 

@@ -37,11 +37,11 @@ describe("admin update-mode API", () => {
   });
 
   it("persists an explicit switch value for the verified administrator", async () => {
-    const response = await PATCH(request({ enabled: true }));
+    const response = await PATCH(request({ enabled: true, message: "Back at 18:00" }));
 
     expect(response.status).toBe(200);
     expect(response.headers.get("Cache-Control")).toBe("no-store");
-    expect(mocks.updateMaintenanceMode).toHaveBeenCalledWith({ enabled: true }, "admin-id");
+    expect(mocks.updateMaintenanceMode).toHaveBeenCalledWith({ enabled: true, message: "Back at 18:00" }, "admin-id");
   });
 
   it("rejects non-boolean switch values", async () => {

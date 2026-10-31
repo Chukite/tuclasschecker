@@ -47,6 +47,7 @@ const privatePageHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  allowedDevOrigins: ["100.116.234.15", "192.168.0.116"],
   async headers() {
     return [
       { source: "/:path*", headers: globalSecurityHeaders },
@@ -54,6 +55,7 @@ const nextConfig: NextConfig = {
       { source: "/reset-password", headers: privatePageHeaders },
       { source: "/auth/oauth/callback", headers: privatePageHeaders },
       { source: "/admin/:path*", headers: privatePageHeaders },
+      { source: "/stastic", headers: privatePageHeaders },
       { source: "/api/admin/:path*", headers: privatePageHeaders },
     ];
   },

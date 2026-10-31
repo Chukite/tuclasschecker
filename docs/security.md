@@ -29,11 +29,17 @@ The application also sends MIME-sniffing, clickjacking, referrer, HSTS, opener-i
 ## Server and data boundaries
 
 - `APPWRITE_API_KEY`, the Discord webhook, administrator identifiers, and rate-limit salts are server-only and must never use a `NEXT_PUBLIC_` prefix.
+- Cloudflare analytics credentials, account IDs, and zone IDs are also server-only. The `/stastic` page requires the existing admin authorization, and `/api/admin/analytics` authorizes before reading its internal cache or contacting Cloudflare.
+- Private analytics API results are normalized aggregates, returned with `Cache-Control: private, no-store`, and are not persisted in browser storage. The Cloudflare token should have read-only analytics access scoped to the intended zone.
+- `/stats` and its unchanged `/api/stats` publish only three whole-zone unique-IP estimates for 1, 7, and 30 days. This fixed projection takes no filters and exposes no private analytics, account IDs, zone IDs, or tokens. Its status button is an ordinary external link to Better Stack, with no status polling, iframe, provider script, application proxy or database health route. The existing CSP needs no Better Stack exception.
+- The public `NEXT_PUBLIC_STATUS_PAGE_URL` is validated against fixed trusted HTTPS status hostnames, with no credentials, path, query or fragment. No Better Stack management token or monitoring credential is needed. All Appwrite-facing monitors are paused; the independent page is used for manual incident and maintenance updates. See [status operations](status-operations.md).
 - Administrator authorization repeats the Appwrite account lookup, verified-email check, email allowlist, and optional stable user-ID check on every protected operation.
 - The admin session is an HttpOnly, Secure, SameSite=Strict `__Host-` cookie in production.
 - Admin mutations enforce same-origin browser metadata, JSON media type, declared size, and actual streamed body size.
 - Public APIs return explicit DTOs rather than raw Appwrite rows. Upstream service errors are logged only by type and become generic client messages.
-- User schedule rows retain owner-only row permissions. Content tables retain row security and no browser permissions.
+- Private schedules use `/api/schedule`; each operation validates a verified Appwrite JWT and derives the row ID from that account. The browser's expected owner must also match before a write, preventing account-switch races. The production migration gives the schedule table no client permissions and **Row security disabled**, so legacy row grants cannot expose data or permit direct subscriptions. During the shared Vercel development rollout, the compatibility bridge below checks existing owner grants instead. Content tables retain their existing row-security settings.
+- Background schedule updates poll the private API every 12 seconds with a device lease. Production leases and fixed capacity slots live in Appwrite; transactions enforce the two-device/250-user limits across instances. Direct browser Appwrite subscriptions are removed. JWTs renew before expiration.
+- Production API and feedback limits use atomic counters in the private `security_state` table. Only an authenticated proxy or Vercel's platform-owned header supplies a client address; arbitrary forwarded headers cannot reset the quota. Provider failures fail closed. Expired counter cleanup is restricted to counter rows, excluding schedules and realtime leases.
 - Feedback strips URL query strings, neutralizes Discord mentions, rejects cross-site browser requests, limits body size, uses a honeypot/minimum-fill-time check, and rate-limits submissions.
 
 ## Required production configuration
@@ -49,11 +55,34 @@ The application also sends MIME-sniffing, clickjacking, referrer, HSTS, opener-i
 - Set `ADMIN_USER_ID` as well as `ADMIN_EMAIL` for the administrator.
 - Set a random `FEEDBACK_RATE_LIMIT_SECRET`; do not reuse the Appwrite project ID.
 - Keep Appwrite password minimum length at 8 or higher (the app enforces `MIN_PASSWORD_LENGTH`) and enable password dictionary, password history, and personal-data checks in Auth security settings.
+- Enable Appwrite Email OTP in Auth settings. Email/password registration and unverified email/password logins use Appwrite's six-digit email token before the application accepts a session; Appwrite tokens expire after 15 minutes.
 - Give the Appwrite server API key only the scopes required by the course/content tables.
-- Keep Cloudflare or the deployment proxy rate limits on authentication, feedback, and course-search paths. The in-process feedback limiter is defense in depth, not a distributed global quota.
+- Keep Cloudflare or deployment-proxy request limits as additional protection. Application counters are shared in production; the process-local implementation is restricted to development and tests.
 - Rotate the Discord webhook and Appwrite API key immediately if either appears in logs, source control, or browser bundles.
 
 ## Release verification
+
+### Private-data and shared-limit migration
+
+Appwrite production requires schema and permission changes before enabling the new server APIs. Deployed handlers fail closed if shared security storage is unavailable. Appwrite production also requires the private schedule-table boundary.
+
+Local `pnpm dev` and the explicitly enabled Vercel development bridge can load and save against the legacy schedule table while Appwrite production still needs its existing permissions. This compatibility path requires row security, permits only the legacy table-level `create("users")` grant, and checks that every existing row grant belongs exclusively to the verified account before reading or writing. New development rows retain that owner's read/update/delete grants so the older deployment can still use them. Table permissions are never changed by a request. Broad read/update grants and foreign, public or missing row ownership are rejected.
+
+`vercel.json` enables the server-only `APPWRITE_LEGACY_SCHEDULE_COMPATIBILITY=true` flag for development hosting. The bridge additionally requires the platform's `VERCEL=1`; setting the compatibility flag on Appwrite production cannot enable it. Vercel builds have `NODE_ENV=production`, so checking `NODE_ENV=development` alone does not cover a deployed development site. Shared rate limits and realtime leases still use Appwrite in this mode. The bridge preserves the legacy deployment's access model until a coordinated production migration; it does not provide the final server-only database boundary.
+
+For the shared Vercel development rollout, run `pnpm setup:security --prepare` before deploying. This creates and verifies the private `security_state` table, its index and 250 fixed realtime slots, and widens the existing study-year column to 20. It preserves existing schedule table permissions, row security, saved contents and row timestamps. It refuses a missing schedule table or an existing security table with unsafe permissions. The default command remains read-only. Remove the Vercel compatibility flag after the full production cutover below.
+
+1. Run `pnpm setup:security` against the intended environment. Its default mode only reads table metadata and prints the planned changes.
+2. Review the result, coordinate the application rollout, then run `pnpm setup:security --apply` in that environment. It creates the private `security_state` table and 250 fixed realtime slots, then removes schedule table permissions and disables its row security. An older four-year active-plan column is widened to match the application's supported 20 years. Existing schedule contents and timestamps are preserved; existing active slots are not reset on reruns.
+3. The runtime key needs table metadata reads, row reads/writes, and transaction reads/writes. Use a separate setup key for table, column and index administration; remove its schema-administration scopes from the runtime key. Preserve existing read-only scopes required by other admin features.
+4. Vercel automatically supplies a trusted client address. Other proxies must overwrite `x-tucc-proxy-secret` with `TRUSTED_PROXY_SECRET` (a random secret of at least 32 characters) and overwrite the address header named by `TRUSTED_CLIENT_IP_HEADER`. Keep both secrets server-side. Without a trusted address, callers share an anonymous quota; arbitrary visitor headers are ignored.
+5. Verify a normal verified user can save, load and synchronize an existing plan. An unverified session, another account's expected owner, expired device lease, and direct browser database access must all be rejected. Check the third-device and capacity limits with non-sensitive test accounts.
+
+The migration changes only the Appwrite project selected by its server environment. It does not deploy the application or modify Vercel/Cloudflare configuration.
+
+### Dependency patch
+
+Framework and transitive dependencies are updated to patched versions. `braces@3.0.3` has no published fix for GHSA-vfj7-8cjw-p6xm, so `patches/braces@3.0.3.patch` limits its parsed AST depth to 64 before recursive processing. `pnpm` applies this patch reproducibly through the lockfile. Regression tests exercise both compilation and expansion of nested brace/parenthesis patterns and ordinary glob expansion. The registry audit still reports this advisory because the package version has not changed; do not suppress it or remove the patch until a fixed upstream release replaces it.
 
 Run the following before deploying:
 

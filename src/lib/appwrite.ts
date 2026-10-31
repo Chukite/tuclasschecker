@@ -1,23 +1,18 @@
 import {
   Account,
   AppwriteException,
-  Channel,
   Client,
   ID,
   Models,
   OAuthProvider,
-  Permission,
-  Role,
-  TablesDB,
 } from "appwrite";
 import { parseCampusId, type CampusId } from "./campus";
-import { parseStoredSchedule } from "./schedule-storage";
-import type { Language, PlannedCourse } from "./types";
+import { normalizeCourseCode, normalizeCourseGroupAssignmentKey } from "./course-code";
+import type { AcademicProfile, CourseGroupAssignments } from "./curriculum";
+import { MAX_STUDY_PLAN_YEARS, type AcademicHistoryEntry, type CourseProgressStatus, type ExemptedCourse, type Language, type PlannedCourse } from "./types";
 
 const endpoint = process.env.NEXT_PUBLIC_APPWRITE_ENDPOINT;
 const projectId = process.env.NEXT_PUBLIC_APPWRITE_PROJECT_ID;
-const databaseId = process.env.NEXT_PUBLIC_APPWRITE_DATABASE_ID || "tu_classes";
-const scheduleTableId = process.env.NEXT_PUBLIC_APPWRITE_SCHEDULE_TABLE_ID || "user_schedules";
 
 const client = new Client();
 
@@ -29,7 +24,6 @@ if (endpoint && projectId) {
 }
 
 export const account = new Account(client);
-const tables = new TablesDB(client);
 
 export type TimetableStyle = "classic" | "period";
 
@@ -37,8 +31,30 @@ export type TimetableStyle = "classic" | "period";
 // default; the TU period grid is opt-in.
 export const DEFAULT_TIMETABLE_STYLE: TimetableStyle = "classic";
 
+function isStudyYearPreference(value: unknown): value is AcademicProfile["currentPlanYear"] {
+  return typeof value === "number" && Number.isInteger(value) && value >= 1 && value <= MAX_STUDY_PLAN_YEARS;
+}
+
+function isStudyTermPreference(value: unknown): value is AcademicProfile["currentPlanTerm"] {
+  return value === 1 || value === 2 || value === 3;
+}
+
+function isCourseProgressStatusPreference(value: unknown): value is CourseProgressStatus {
+  return value === "completed" || value === "in-progress" || value === "planned";
+}
+
 export type UserPreferences = Models.Preferences & {
   campusId?: CampusId;
+  facultyId?: string;
+  majorId?: string;
+  pathwayId?: string;
+  /** Optional major-specific emphasis, concentration, track, or focus. */
+  focusId?: string;
+  currentPlanYear?: AcademicProfile["currentPlanYear"];
+  currentPlanTerm?: AcademicProfile["currentPlanTerm"];
+  courseProgress?: Record<string, CourseProgressStatus>;
+  courseGroupAssignments?: CourseGroupAssignments;
+  academicHistory?: AcademicHistoryEntry[];
   liquidGlass?: boolean;
   timetableStyle?: TimetableStyle;
   realtimeScheduleSync?: boolean;
@@ -48,7 +64,7 @@ export type AuthUser = Models.User<UserPreferences>;
 
 export type CloudSchedule = {
   courses: PlannedCourse[];
-  payloadExtras?: Record<string, unknown>;
+  exemptedCourses?: ExemptedCourse[];
   activePlanYear: PlannedCourse["planYear"];
   activePlanTerm: PlannedCourse["planTerm"];
   language: Language;
@@ -68,32 +84,71 @@ function requireConfiguration() {
   }
 }
 
-export async function getCurrentUser(): Promise<AuthUser | null> {
+export async function getCurrentUser(options: { allowUnverified?: boolean } = {}): Promise<AuthUser | null> {
   if (!isAppwriteConfigured) return null;
 
   try {
-    return await account.get<UserPreferences>();
+    const user = await account.get<UserPreferences>();
+    return options.allowUnverified || user.emailVerification === true ? user : null;
   } catch (error) {
     if (error instanceof AppwriteException && error.code === 401) return null;
     throw error;
   }
 }
 
-export async function signUp(email: string, password: string) {
+export type EmailOtpChallenge = {
+  kind: "email-verification-required";
+  userId: string;
+  email: string;
+};
+
+export type PasswordAuthResult = AuthUser | EmailOtpChallenge;
+
+function isEmailVerified(user: AuthUser) {
+  return user.emailVerification === true;
+}
+
+async function sendEmailOtp(userId: string, email: string) {
+  await account.createEmailToken({ userId, email, phrase: false });
+}
+
+export async function signUp(email: string, password: string): Promise<EmailOtpChallenge> {
   requireConfiguration();
   if (password.length < MIN_PASSWORD_LENGTH) {
     throw new Error("Password does not meet the minimum length requirement.");
   }
-  await account.create({ userId: ID.unique(), email, password });
-  await account.createEmailPasswordSession({ email, password });
-  await account.createVerification({ url: `${window.location.origin}/verify-email` });
-  return account.get<UserPreferences>();
+  const user = await account.create<UserPreferences>({ userId: ID.unique(), email, password });
+  await sendEmailOtp(user.$id, user.email);
+  return { kind: "email-verification-required", userId: user.$id, email: user.email };
 }
 
-export async function signIn(email: string, password: string) {
+export async function signIn(email: string, password: string): Promise<PasswordAuthResult> {
   requireConfiguration();
   await account.createEmailPasswordSession({ email, password });
-  return account.get<UserPreferences>();
+  const user = await account.get<UserPreferences>();
+  if (isEmailVerified(user)) return user;
+
+  // Appwrite allows password sessions for unverified accounts. Drop that
+  // session and require proof of inbox access before the app accepts login.
+  await account.deleteSession({ sessionId: "current" });
+  await sendEmailOtp(user.$id, user.email);
+  return { kind: "email-verification-required", userId: user.$id, email: user.email };
+}
+
+export async function resendEmailOtp(challenge: EmailOtpChallenge) {
+  requireConfiguration();
+  await sendEmailOtp(challenge.userId, challenge.email);
+}
+
+export async function verifyEmailOtp(userId: string, secret: string): Promise<AuthUser> {
+  requireConfiguration();
+  await account.createSession({ userId, secret });
+  const user = await account.get<UserPreferences>();
+  if (user.$id !== userId || !isEmailVerified(user)) {
+    await account.deleteSession({ sessionId: "current" });
+    throw new Error("Email OTP did not verify the account email.");
+  }
+  return user;
 }
 
 export async function signInWithGoogleIdToken(idToken: string, nonce: string): Promise<AuthUser> {
@@ -107,7 +162,12 @@ export async function signInWithGoogleIdToken(idToken: string, nonce: string): P
     "content-type": "application/json",
     accept: "application/json",
   }, { provider: OAuthProvider.Google, idToken, nonce });
-  return account.get<UserPreferences>();
+  const user = await getCurrentUser();
+  if (!user) {
+    await account.deleteSession({ sessionId: "current" }).catch(() => undefined);
+    throw new AppwriteException("Verify your email before signing in.", 403, "user_email_not_verified");
+  }
+  return user;
 }
 
 export type GoogleOAuthIntent = "link" | "login";
@@ -198,6 +258,7 @@ export async function unlinkGoogleIdentity(identityId: string) {
 
 export async function signOut() {
   requireConfiguration();
+  scheduleToken = null;
   await account.deleteSession({ sessionId: "current" });
 }
 
@@ -275,6 +336,103 @@ export function readCampusPreference(user: AuthUser | null): CampusId | null {
   return parseCampusId(user?.prefs?.campusId);
 }
 
+export function readAcademicProfile(user: AuthUser | null): AcademicProfile {
+  const facultyId = typeof user?.prefs?.facultyId === "string" && user.prefs.facultyId.trim()
+    ? user.prefs.facultyId
+    : null;
+  const majorId = typeof user?.prefs?.majorId === "string" && user.prefs.majorId.trim()
+    ? user.prefs.majorId
+    : null;
+  const pathwayId = typeof user?.prefs?.pathwayId === "string" && user.prefs.pathwayId.trim()
+    ? user.prefs.pathwayId
+    : null;
+  const focusId = typeof user?.prefs?.focusId === "string" && user.prefs.focusId.trim()
+    ? user.prefs.focusId
+    : null;
+  return {
+    facultyId,
+    majorId,
+    pathwayId,
+    focusId,
+    currentPlanYear: isStudyYearPreference(user?.prefs?.currentPlanYear) ? user.prefs.currentPlanYear : 1,
+    currentPlanTerm: isStudyTermPreference(user?.prefs?.currentPlanTerm) ? user.prefs.currentPlanTerm : 1,
+  };
+}
+
+export function readCourseProgress(user: AuthUser | null): Record<string, CourseProgressStatus> {
+  const raw = user?.prefs?.courseProgress;
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
+
+  return Object.entries(raw).reduce<Record<string, CourseProgressStatus>>((result, [code, status]) => {
+    const normalizedCode = normalizeCourseCode(code);
+    if (normalizedCode && isCourseProgressStatusPreference(status)) result[normalizedCode] = status;
+    return result;
+  }, {});
+}
+
+export function readAcademicHistory(user: AuthUser | null): AcademicHistoryEntry[] {
+  const raw = user?.prefs?.academicHistory;
+  if (!Array.isArray(raw)) return [];
+
+  return raw.flatMap((item, index) => {
+    if (!item || typeof item !== "object") return [];
+    const record = item as Partial<AcademicHistoryEntry>;
+    const name = typeof record.name === "string" ? record.name.trim() : "";
+    const credits = Number(record.credits);
+    if (!name || !Number.isFinite(credits) || credits <= 0) return [];
+    if (record.status !== "completed" && record.status !== "transfer" && record.status !== "unsuccessful") return [];
+    const code = typeof record.code === "string" ? normalizeCourseCode(record.code) : "";
+    const academicYear = Number(record.academicYear);
+    const term = Number(record.term);
+    return [{
+      id: typeof record.id === "string" && record.id.trim() ? record.id.trim() : `history-${index + 1}`,
+      ...(code ? { code } : {}),
+      name,
+      credits,
+      status: record.status,
+      origin: record.origin === "planner" ? "planner" : "manual",
+      ...(Number.isInteger(academicYear) && academicYear > 0 ? { academicYear } : {}),
+      ...(Number.isInteger(record.studyYear) && Number(record.studyYear) > 0 && Number(record.studyYear) <= MAX_STUDY_PLAN_YEARS ? { studyYear: Number(record.studyYear) } : {}),
+      ...(term === 1 || term === 2 || term === 3 ? { term } : {}),
+    }];
+  });
+}
+
+function normalizeAcademicHistory(entries: AcademicHistoryEntry[]) {
+  return entries.flatMap((entry, index) => {
+    const name = entry.name.trim();
+    const credits = Number(entry.credits);
+    if (!name || !Number.isFinite(credits) || credits <= 0) return [];
+    if (entry.status !== "completed" && entry.status !== "transfer" && entry.status !== "unsuccessful") return [];
+    const code = entry.code ? normalizeCourseCode(entry.code) : "";
+    if (entry.status !== "transfer" && !code) return [];
+    return [{
+      id: entry.id.trim() || `history-${index + 1}`,
+      ...(code ? { code } : {}),
+      name,
+      credits,
+      status: entry.status,
+      origin: entry.origin === "planner" ? "planner" as const : "manual" as const,
+      ...(Number.isInteger(entry.academicYear) && entry.academicYear! > 0 ? { academicYear: entry.academicYear } : {}),
+      ...(Number.isInteger(entry.studyYear) && entry.studyYear! > 0 && entry.studyYear! <= MAX_STUDY_PLAN_YEARS ? { studyYear: entry.studyYear } : {}),
+      ...(entry.term === 1 || entry.term === 2 || entry.term === 3 ? { term: entry.term } : {}),
+    }];
+  });
+}
+
+export function readCourseGroupAssignments(user: AuthUser | null): CourseGroupAssignments {
+  const raw = user?.prefs?.courseGroupAssignments;
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
+
+  return Object.entries(raw).reduce<CourseGroupAssignments>((result, [code, groupId]) => {
+    const assignmentKey = normalizeCourseGroupAssignmentKey(code);
+    if (assignmentKey && typeof groupId === "string" && groupId.trim()) {
+      result[assignmentKey] = groupId.trim();
+    }
+    return result;
+  }, {});
+}
+
 export function readTimetableStyle(user: AuthUser | null): TimetableStyle {
   return user?.prefs?.timetableStyle === "period" ? "period" : DEFAULT_TIMETABLE_STYLE;
 }
@@ -294,6 +452,70 @@ export async function saveCampusPreference(user: AuthUser, campusId: CampusId | 
   else prefs.campusId = campusId;
 
   return account.updatePrefs<UserPreferences>({ prefs });
+}
+
+export async function saveAcademicProfilePreference(user: AuthUser, profile: AcademicProfile) {
+  requireConfiguration();
+  const prefs: UserPreferences = {
+    ...user.prefs,
+    currentPlanYear: profile.currentPlanYear,
+    currentPlanTerm: profile.currentPlanTerm,
+  };
+  if (profile.facultyId) prefs.facultyId = profile.facultyId;
+  else delete prefs.facultyId;
+  if (profile.majorId) prefs.majorId = profile.majorId;
+  else delete prefs.majorId;
+  if (profile.pathwayId) prefs.pathwayId = profile.pathwayId;
+  else delete prefs.pathwayId;
+  if (profile.focusId) prefs.focusId = profile.focusId;
+  else delete prefs.focusId;
+
+  return account.updatePrefs<UserPreferences>({ prefs });
+}
+
+export async function saveCourseProgressPreference(
+  user: AuthUser,
+  statuses: Record<string, CourseProgressStatus>,
+  academicHistory?: AcademicHistoryEntry[],
+) {
+  requireConfiguration();
+  const courseProgress = Object.entries(statuses).reduce<Record<string, CourseProgressStatus>>((result, [code, status]) => {
+    const normalizedCode = normalizeCourseCode(code);
+    if (normalizedCode && isCourseProgressStatusPreference(status)) result[normalizedCode] = status;
+    return result;
+  }, {});
+  return account.updatePrefs<UserPreferences>({
+    prefs: {
+      ...user.prefs,
+      courseProgress,
+      ...(academicHistory ? { academicHistory: normalizeAcademicHistory(academicHistory) } : {}),
+    },
+  });
+}
+
+export async function saveAcademicHistoryPreference(user: AuthUser, entries: AcademicHistoryEntry[]) {
+  requireConfiguration();
+  const academicHistory = normalizeAcademicHistory(entries);
+  return account.updatePrefs<UserPreferences>({
+    prefs: { ...user.prefs, academicHistory },
+  });
+}
+
+export async function saveCourseGroupAssignmentsPreference(
+  user: AuthUser,
+  assignments: CourseGroupAssignments,
+) {
+  requireConfiguration();
+  const courseGroupAssignments = Object.entries(assignments).reduce<CourseGroupAssignments>((result, [code, groupId]) => {
+    const assignmentKey = normalizeCourseGroupAssignmentKey(code);
+    if (assignmentKey && typeof groupId === "string" && groupId.trim()) {
+      result[assignmentKey] = groupId.trim();
+    }
+    return result;
+  }, {});
+  return account.updatePrefs<UserPreferences>({
+    prefs: { ...user.prefs, courseGroupAssignments },
+  });
 }
 
 export async function saveTimetableStyle(user: AuthUser, timetableStyle: TimetableStyle) {
@@ -400,90 +622,78 @@ export function getPasswordRecoveryErrorKind(error: unknown): PasswordRecoveryEr
   return "server";
 }
 
-export async function loadCloudSchedule(userId: string): Promise<CloudSchedule | null> {
+let scheduleToken: { userId: string; jwt: string; expiresAt: number } | null = null;
+
+async function scheduleRequest(userId: string, options: { schedule?: Omit<CloudSchedule, "updatedAt">; deviceId?: string; signal?: AbortSignal } = {}) {
   requireConfiguration();
-
-  try {
-    const row = await tables.getRow<ScheduleRow>({
-      databaseId,
-      tableId: scheduleTableId,
-      rowId: userId,
-    });
-
-    const parsed = parseStoredSchedule(row.schedule);
-    return {
-      courses: parsed.courses as PlannedCourse[],
-      payloadExtras: parsed.payloadExtras,
-      activePlanYear: row.active_plan_year as PlannedCourse["planYear"],
-      activePlanTerm: row.active_plan_term as PlannedCourse["planTerm"],
-      language: row.language === "en" ? "en" : "th",
-      updatedAt: Date.parse(row.$updatedAt),
-    };
-  } catch (error) {
-    if (error instanceof AppwriteException && error.code === 404
-      && (error.type === "row_not_found" || error.type === "document_not_found")) return null;
-    throw error;
+  if (!scheduleToken || scheduleToken.userId !== userId || scheduleToken.expiresAt <= Date.now()) {
+    const token = await createUserJwt();
+    scheduleToken = { userId, jwt: token.jwt, expiresAt: Date.now() + 50 * 60_000 };
   }
-}
-
-export async function saveCloudSchedule(
-  user: AuthUser,
-  schedule: Omit<CloudSchedule, "updatedAt">,
-) {
-  requireConfiguration();
-  // A failed/unsupported read must never become a blind upsert that destroys
-  // a saved schedule. This also protects older production code from a newer
-  // preview's storage format.
-  const existing = await loadCloudSchedule(user.$id);
-  const payloadExtras = { ...existing?.payloadExtras, ...schedule.payloadExtras };
-  const owner = Role.user(user.$id);
-
-  return tables.upsertRow<ScheduleRow>({
-    databaseId,
-    tableId: scheduleTableId,
-    rowId: user.$id,
-    data: {
-      schedule: JSON.stringify(Object.keys(payloadExtras).length
-        ? { ...payloadExtras, courses: schedule.courses } : schedule.courses),
-      active_plan_year: schedule.activePlanYear,
-      active_plan_term: schedule.activePlanTerm,
-      language: schedule.language,
-    },
-    permissions: [
-      Permission.read(owner),
-      Permission.update(owner),
-      Permission.delete(owner),
-    ],
+  const response = await fetch(`/api/schedule${options.deviceId ? `?deviceId=${encodeURIComponent(options.deviceId)}` : ""}`, {
+    method: options.schedule ? "PUT" : "GET",
+    cache: "no-store",
+    signal: options.signal ? AbortSignal.any([options.signal, AbortSignal.timeout(15_000)]) : AbortSignal.timeout(15_000),
+    headers: { Authorization: `Bearer ${scheduleToken.jwt}`, "X-Schedule-Owner": userId, ...(options.schedule ? { "Content-Type": "application/json" } : {}) },
+    ...(options.schedule ? { body: JSON.stringify(options.schedule) } : {}),
   });
+  if (!response.ok) {
+    if (response.status === 401 || response.status === 403) scheduleToken = null;
+    throw new AppwriteException("Cloud sync is paused. Your local plan is preserved.", response.status, "schedule_sync_unavailable");
+  }
+  const payload = await response.json() as { userId?: unknown; schedule?: CloudSchedule | null; row?: Pick<ScheduleRow, "$id" | "$updatedAt"> };
+  if (payload.userId !== userId) {
+    scheduleToken = null;
+    throw new AppwriteException("The signed-in account changed. Cloud sync is paused.", 403, "session_changed");
+  }
+  return payload;
 }
 
+export async function loadCloudSchedule(userId: string): Promise<CloudSchedule | null> {
+  const payload = await scheduleRequest(userId);
+  if (payload.schedule === null) return null;
+  if (!payload.schedule || !Array.isArray(payload.schedule.courses) || !Number.isFinite(payload.schedule.updatedAt)) {
+    throw new Error("Saved schedule format is not supported by this version. Cloud sync is paused.");
+  }
+  return payload.schedule;
+}
+
+export async function saveCloudSchedule(user: AuthUser, schedule: Omit<CloudSchedule, "updatedAt">) {
+  const payload = await scheduleRequest(user.$id, { schedule });
+  if (!payload.row || payload.row.$id !== user.$id || typeof payload.row.$updatedAt !== "string") {
+    throw new Error("Cloud sync did not confirm the saved schedule.");
+  }
+  return payload.row;
+}
+
+/** Private rows never subscribe directly to Appwrite; every update checks the server lease. */
 export function subscribeScheduleRealtime(
   userId: string,
   onUpdate: (schedule: CloudSchedule) => void,
+  deviceId: string,
 ): () => void {
-  if (!isAppwriteConfigured) return () => {};
-
-  const tableChannel = Channel.tablesdb(databaseId).table(scheduleTableId).row(userId);
-
-  return client.subscribe(tableChannel, (response) => {
+  if (!isAppwriteConfigured || !deviceId) return () => {};
+  let stopped = false;
+  let inFlight = false;
+  let lastUpdatedAt: number | null = null;
+  const controller = new AbortController();
+  const poll = async () => {
+    if (stopped || inFlight) return;
+    inFlight = true;
     try {
-      const payload = response.payload as Partial<ScheduleRow> | undefined;
-      if (!payload || typeof payload.schedule !== "string") return;
-
-      const parsed = parseStoredSchedule(payload.schedule);
-      const updatedAt = payload.$updatedAt ? Date.parse(payload.$updatedAt) : Date.now();
-      const updatedSchedule: CloudSchedule = {
-        courses: parsed.courses as PlannedCourse[],
-        payloadExtras: parsed.payloadExtras,
-        activePlanYear: (payload.active_plan_year ?? 1) as PlannedCourse["planYear"],
-        activePlanTerm: (payload.active_plan_term ?? 1) as PlannedCourse["planTerm"],
-        language: payload.language === "en" ? "en" : "th",
-        updatedAt: Number.isNaN(updatedAt) ? Date.now() : updatedAt,
-      };
-
-      onUpdate(updatedSchedule);
-    } catch (parseError) {
-      console.warn("Unable to parse realtime schedule update:", parseError);
-    }
-  });
+      const { schedule } = await scheduleRequest(userId, { deviceId, signal: controller.signal });
+      if (!stopped && schedule && schedule.updatedAt !== lastUpdatedAt) {
+        lastUpdatedAt = schedule.updatedAt;
+        onUpdate(schedule);
+      }
+    } catch (error) {
+      if (error instanceof AppwriteException && [401, 403].includes(error.code)) {
+        stopped = true;
+        window.clearInterval(timer);
+      }
+    } finally { inFlight = false; }
+  };
+  const timer = window.setInterval(() => void poll(), 12_000);
+  void poll();
+  return () => { stopped = true; controller.abort(); window.clearInterval(timer); };
 }

@@ -21,3 +21,4 @@ describe("schedule storage version compatibility", () => {
     expect(localStorage.getItem(scopedStorageKey("schedule", "different-owner"))).toBeNull();
   });
 });
+

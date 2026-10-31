@@ -1,12 +1,17 @@
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AuthUser, TimetableStyle } from "@/lib/appwrite";
 import type { CampusId } from "@/lib/campus";
 
 const appwrite = vi.hoisted(() => ({
   getLinkedGoogleIdentity: vi.fn(),
+  readCourseGroupAssignments: vi.fn(() => ({})),
+  readAcademicProfile: vi.fn(() => ({ facultyId: null, majorId: null, pathwayId: null, currentPlanYear: 1, currentPlanTerm: 1 })),
+  readCourseProgress: vi.fn(() => ({})),
+  saveAcademicProfilePreference: vi.fn(),
+  saveCourseGroupAssignmentsPreference: vi.fn(),
+  saveCourseProgressPreference: vi.fn(),
   saveCampusPreference: vi.fn(),
-  saveLiquidGlassPreference: vi.fn(),
   saveRealtimeSyncPreference: vi.fn(),
   saveTimetableStyle: vi.fn(),
   signIn: vi.fn(),
@@ -15,6 +20,8 @@ const appwrite = vi.hoisted(() => ({
   signInWithGoogleIdToken: vi.fn(),
   unlinkGoogleIdentity: vi.fn(),
   requestPasswordRecovery: vi.fn(),
+  resendEmailOtp: vi.fn(),
+  verifyEmailOtp: vi.fn(),
   getAuthenticationErrorKind: vi.fn(() => "server"),
   getPasswordRecoveryErrorKind: vi.fn(() => "server"),
 }));
@@ -24,8 +31,13 @@ vi.mock("@/lib/appwrite", () => ({
   DEFAULT_TIMETABLE_STYLE: "classic",
   MIN_PASSWORD_LENGTH: 8,
   getLinkedGoogleIdentity: appwrite.getLinkedGoogleIdentity,
+  readAcademicProfile: appwrite.readAcademicProfile,
+  readCourseGroupAssignments: appwrite.readCourseGroupAssignments,
+  readCourseProgress: appwrite.readCourseProgress,
+  saveAcademicProfilePreference: appwrite.saveAcademicProfilePreference,
+  saveCourseGroupAssignmentsPreference: appwrite.saveCourseGroupAssignmentsPreference,
+  saveCourseProgressPreference: appwrite.saveCourseProgressPreference,
   saveCampusPreference: appwrite.saveCampusPreference,
-  saveLiquidGlassPreference: appwrite.saveLiquidGlassPreference,
   saveRealtimeSyncPreference: appwrite.saveRealtimeSyncPreference,
   saveTimetableStyle: appwrite.saveTimetableStyle,
   signIn: appwrite.signIn,
@@ -34,11 +46,21 @@ vi.mock("@/lib/appwrite", () => ({
   signInWithGoogleIdToken: appwrite.signInWithGoogleIdToken,
   unlinkGoogleIdentity: appwrite.unlinkGoogleIdentity,
   requestPasswordRecovery: appwrite.requestPasswordRecovery,
+  resendEmailOtp: appwrite.resendEmailOtp,
+  verifyEmailOtp: appwrite.verifyEmailOtp,
   getAuthenticationErrorKind: appwrite.getAuthenticationErrorKind,
   getPasswordRecoveryErrorKind: appwrite.getPasswordRecoveryErrorKind,
 }));
 
 import AuthMenu from "@/components/AuthMenu";
+
+vi.mock("@/lib/curriculum-client", async () => {
+  const { CURRICULUM_FACULTIES, CURRICULUM_PROGRAMS } = await import("@/lib/curriculum");
+  return {
+    loadCurriculumCatalog: async () => ({ faculties: CURRICULUM_FACULTIES, programs: CURRICULUM_PROGRAMS }),
+    loadCurriculumProgram: async (id: string) => CURRICULUM_PROGRAMS.find((program) => program.id === id) ?? null,
+  };
+});
 
 vi.mock("@/components/GoogleSignInButton", () => ({
   default: (props: { label: string; disabled: boolean; onCredential: (token: string, nonce: string) => Promise<void> }) => (
@@ -56,13 +78,11 @@ const user = {
 function renderMenu(
   campusId: CampusId | null = 2,
   timetableStyle: TimetableStyle = "classic",
-  liquidGlass = false,
   accountUser: AuthUser = user,
   realtimeSync = false,
   language: "en" | "th" = "th",
 ) {
   const onCampusChange = vi.fn<(campusId: CampusId | null) => void>();
-  const onLiquidGlassChange = vi.fn<(enabled: boolean) => void>();
   const onTimetableStyleChange = vi.fn<(style: TimetableStyle) => void>();
   const onRealtimeSyncChange = vi.fn<(enabled: boolean) => void>();
   const onUserUpdated = vi.fn<(updated: AuthUser) => void>();
@@ -70,12 +90,8 @@ function renderMenu(
     <AuthMenu
       campusId={campusId}
       isLoading={false}
-      language={language}
-      liquidGlass={liquidGlass}
-      onAuthenticated={vi.fn()}
-      onCampusChange={onCampusChange}
-      onLiquidGlassChange={onLiquidGlassChange}
-      onSignedOut={vi.fn()}
+      language={language}      onAuthenticated={vi.fn()}
+      onCampusChange={onCampusChange}      onSignedOut={vi.fn()}
       onTimetableStyleChange={onTimetableStyleChange}
       onUserUpdated={onUserUpdated}
       timetableStyle={timetableStyle}
@@ -85,21 +101,17 @@ function renderMenu(
     />,
   );
   fireEvent.click(screen.getByRole("button", { name: accountUser.email }));
-  return { ...view, onCampusChange, onLiquidGlassChange, onTimetableStyleChange, onRealtimeSyncChange, onUserUpdated };
+  return { ...view, onCampusChange, onTimetableStyleChange, onRealtimeSyncChange, onUserUpdated };
 }
 
 function renderLoggedOut(language: "en" | "th" = "th") {
   const onAuthenticated = vi.fn();
-  render(
+  const view = render(
     <AuthMenu
       campusId={null}
       isLoading={false}
-      language={language}
-      liquidGlass={false}
-      onAuthenticated={onAuthenticated}
-      onCampusChange={vi.fn()}
-      onLiquidGlassChange={vi.fn()}
-      onSignedOut={vi.fn()}
+      language={language}      onAuthenticated={onAuthenticated}
+      onCampusChange={vi.fn()}      onSignedOut={vi.fn()}
       onTimetableStyleChange={vi.fn()}
       onUserUpdated={vi.fn()}
       timetableStyle="classic"
@@ -107,7 +119,19 @@ function renderLoggedOut(language: "en" | "th" = "th") {
     />,
   );
   fireEvent.click(screen.getByRole("button", { name: language === "th" ? "เข้าสู่ระบบ" : "Log in" }));
-  return { dialog: within(screen.getByRole("dialog")), onAuthenticated };
+  return { ...view, dialog: within(screen.getByRole("dialog")), onAuthenticated };
+}
+
+async function openEmailOtp(language: "en" | "th" = "en") {
+  appwrite.signIn.mockResolvedValueOnce({
+    kind: "email-verification-required", userId: user.$id, email: user.email,
+  });
+  const menu = renderLoggedOut(language);
+  fireEvent.change(menu.dialog.getByLabelText(language === "th" ? "อีเมล" : "Email"), { target: { value: user.email } });
+  fireEvent.change(menu.dialog.getByLabelText(language === "th" ? "รหัสผ่าน" : "Password"), { target: { value: "test-password" } });
+  fireEvent.submit(menu.dialog.getByLabelText(language === "th" ? "รหัสผ่าน" : "Password").closest("form")!);
+  const input = await menu.dialog.findByRole("textbox", { name: language === "th" ? "รหัสยืนยันอีเมล" : "Email verification code" });
+  return { ...menu, input };
 }
 
 function campusSelect() {
@@ -124,7 +148,6 @@ describe("AuthMenu account settings", () => {
     document.documentElement.dataset.theme = "light";
     appwrite.getLinkedGoogleIdentity.mockReset().mockResolvedValue(null);
     appwrite.saveCampusPreference.mockReset().mockResolvedValue(user);
-    appwrite.saveLiquidGlassPreference.mockReset().mockResolvedValue(user);
     appwrite.saveTimetableStyle.mockReset().mockResolvedValue(user);
     appwrite.signIn.mockReset();
     appwrite.signOut.mockReset();
@@ -132,6 +155,8 @@ describe("AuthMenu account settings", () => {
     appwrite.signInWithGoogleIdToken.mockReset().mockResolvedValue(user);
     appwrite.unlinkGoogleIdentity.mockReset().mockResolvedValue(undefined);
     appwrite.requestPasswordRecovery.mockReset().mockResolvedValue(undefined);
+    appwrite.resendEmailOtp.mockReset().mockResolvedValue(undefined);
+    appwrite.verifyEmailOtp.mockReset().mockResolvedValue(user);
     appwrite.getAuthenticationErrorKind.mockReset().mockReturnValue("server");
     appwrite.getPasswordRecoveryErrorKind.mockReset().mockReturnValue("server");
     vi.spyOn(console, "error").mockImplementation(() => undefined);
@@ -139,7 +164,81 @@ describe("AuthMenu account settings", () => {
   });
 
   afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
     vi.restoreAllMocks();
+  });
+
+  it("waits for the real OTP result, then shows confirmation before completing login", async () => {
+    let finishVerification!: (verifiedUser: AuthUser) => void;
+    appwrite.verifyEmailOtp.mockImplementationOnce(() => new Promise<AuthUser>((resolve) => { finishVerification = resolve; }));
+    const { dialog, input, onAuthenticated } = await openEmailOtp();
+    vi.useFakeTimers();
+
+    fireEvent.change(input, { target: { value: "12 34-56" } });
+    expect(input).toHaveValue("123456");
+    fireEvent.click(dialog.getByRole("button", { name: "Verify email" }));
+    expect(appwrite.verifyEmailOtp).toHaveBeenCalledWith(user.$id, "123456");
+    expect(dialog.getByRole("status")).toHaveTextContent("Verifying...");
+    expect(input).toHaveAttribute("readonly");
+    expect(onAuthenticated).not.toHaveBeenCalled();
+
+    await act(async () => { finishVerification(user); });
+    expect(dialog.getByRole("status")).toHaveTextContent("Verified");
+    expect(onAuthenticated).not.toHaveBeenCalled();
+    await act(async () => { await vi.advanceTimersByTimeAsync(1100); });
+    expect(onAuthenticated).toHaveBeenCalledExactlyOnceWith(user);
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("keeps a rejected code editable and resets confirmation when resending", async () => {
+    appwrite.verifyEmailOtp.mockRejectedValueOnce(new Error("invalid code"));
+    appwrite.getAuthenticationErrorKind.mockReturnValueOnce("invalid-credentials");
+    const { dialog, input, onAuthenticated } = await openEmailOtp();
+    fireEvent.change(input, { target: { value: "123456" } });
+    fireEvent.click(dialog.getByRole("button", { name: "Verify email" }));
+
+    expect(await dialog.findByRole("alert")).toHaveTextContent("incorrect or expired");
+    expect(input).toHaveValue("123456");
+    expect(input).toHaveAttribute("aria-invalid", "true");
+    expect(input).not.toHaveAttribute("readonly");
+    expect(dialog.getByRole("status")).toBeEmptyDOMElement();
+    expect(onAuthenticated).not.toHaveBeenCalled();
+
+    fireEvent.change(input, { target: { value: "654321" } });
+    expect(dialog.queryByRole("alert")).not.toBeInTheDocument();
+    expect(input).not.toHaveAttribute("aria-invalid");
+    fireEvent.click(dialog.getByRole("button", { name: "Resend code" }));
+    await waitFor(() => expect(input).toHaveValue(""));
+    expect(appwrite.resendEmailOtp).toHaveBeenCalledWith({
+      kind: "email-verification-required", userId: user.$id, email: user.email,
+    });
+    expect(dialog.getByText(/A new code was sent/)).toBeInTheDocument();
+  });
+
+  it("uses Thai confirmation and skips the animation pause for reduced motion", async () => {
+    vi.stubGlobal("matchMedia", vi.fn(() => ({ matches: true })));
+    const { dialog, input, onAuthenticated } = await openEmailOtp("th");
+    vi.useFakeTimers();
+    fireEvent.change(input, { target: { value: "123456" } });
+    fireEvent.click(dialog.getByRole("button", { name: "ยืนยันอีเมล" }));
+    await act(async () => {});
+    expect(dialog.getByRole("status")).toHaveTextContent("ยืนยันแล้ว");
+    await act(async () => { await vi.advanceTimersByTimeAsync(0); });
+    expect(onAuthenticated).toHaveBeenCalledExactlyOnceWith(user);
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("cancels pending confirmation when the OTP screen unmounts", async () => {
+    const { dialog, input, onAuthenticated, unmount } = await openEmailOtp();
+    vi.useFakeTimers();
+    fireEvent.change(input, { target: { value: "123456" } });
+    fireEvent.click(dialog.getByRole("button", { name: "Verify email" }));
+    await act(async () => {});
+    expect(dialog.getByRole("status")).toHaveTextContent("Verified");
+    unmount();
+    await act(async () => { await vi.runAllTimersAsync(); });
+    expect(onAuthenticated).not.toHaveBeenCalled();
   });
 
   it("shows the saved campus for a signed-in user", () => {
@@ -199,39 +298,9 @@ describe("AuthMenu account settings", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("บันทึกการตั้งค่าไม่สำเร็จ");
   });
 
-  it("keeps Liquid Glass off by default and saves it from the existing user settings", async () => {
-    const { onLiquidGlassChange } = renderMenu();
-    const liquidGlassSwitch = screen.getByRole("switch", { name: "Liquid Glass" });
-
-    expect(liquidGlassSwitch).not.toBeChecked();
-    expect(screen.getByText("Beta")).toBeInTheDocument();
-    fireEvent.click(liquidGlassSwitch);
-
-    expect(onLiquidGlassChange).toHaveBeenCalledWith(true);
-    await waitFor(() => expect(appwrite.saveLiquidGlassPreference).toHaveBeenCalledWith(user, true));
-  });
-
-  it("disables Liquid Glass in dark mode and explains that it is light-mode only", () => {
-    document.documentElement.dataset.theme = "dark";
-    const { onLiquidGlassChange } = renderMenu(2, "classic", true);
-    const liquidGlassSwitch = screen.getByRole("switch", { name: "Liquid Glass" });
-
-    expect(liquidGlassSwitch).toBeDisabled();
-    expect(liquidGlassSwitch).not.toBeChecked();
-    expect(liquidGlassSwitch).toHaveAccessibleDescription("ใช้ได้เฉพาะโหมดสว่าง เปลี่ยนเป็นโหมดสว่างเพื่อเปิด Liquid Glass");
-    fireEvent.click(liquidGlassSwitch);
-    expect(onLiquidGlassChange).not.toHaveBeenCalled();
-  });
-
-  it("puts the old Liquid Glass setting back when the preference save fails", async () => {
-    appwrite.saveLiquidGlassPreference.mockRejectedValue(new Error("offline"));
-    const { onLiquidGlassChange } = renderMenu(2, "classic", false);
-
-    fireEvent.click(screen.getByRole("switch", { name: "Liquid Glass" }));
-
-    expect(onLiquidGlassChange).toHaveBeenNthCalledWith(1, true);
-    await waitFor(() => expect(onLiquidGlassChange).toHaveBeenNthCalledWith(2, false));
-    expect(await screen.findByRole("alert")).toHaveTextContent("บันทึกการตั้งค่าไม่สำเร็จ");
+  it("omits Liquid Glass even when an older account has the preference enabled", () => {
+    renderMenu(2, "classic", { ...user, prefs: { ...user.prefs, liquidGlass: true } } as AuthUser);
+    expect(screen.queryByRole("switch", { name: "Liquid Glass" })).not.toBeInTheDocument();
   });
 
   // Every prefs write replaces the whole object and is rebuilt from user.prefs,
@@ -251,12 +320,8 @@ describe("AuthMenu account settings", () => {
       <AuthMenu
         campusId={null}
         isLoading={false}
-        language="th"
-        liquidGlass={false}
-        onAuthenticated={vi.fn()}
-        onCampusChange={vi.fn()}
-        onLiquidGlassChange={vi.fn()}
-        onSignedOut={vi.fn()}
+        language="th"        onAuthenticated={vi.fn()}
+        onCampusChange={vi.fn()}        onSignedOut={vi.fn()}
         onTimetableStyleChange={vi.fn()}
         onUserUpdated={vi.fn()}
         timetableStyle="classic"
@@ -267,6 +332,7 @@ describe("AuthMenu account settings", () => {
 
     expect(screen.queryByRole("combobox", { name: "ศูนย์การศึกษาของฉัน" })).not.toBeInTheDocument();
     expect(screen.queryByRole("combobox", { name: "รูปแบบตารางเรียน" })).not.toBeInTheDocument();
+    expect(screen.queryByText("ข้อมูลการศึกษา")).not.toBeInTheDocument();
   });
 
   it("offers Google for both login and registration through the same safe account flow", async () => {
@@ -355,7 +421,7 @@ describe("AuthMenu account settings", () => {
   it("blocks unlinking for a Google-only account and offers password setup", async () => {
     const googleOnlyUser = { ...user, passwordUpdate: "" } as AuthUser;
     appwrite.getLinkedGoogleIdentity.mockResolvedValueOnce({ id: "identity-a", email: "google@example.test" });
-    renderMenu(2, "classic", false, googleOnlyUser);
+    renderMenu(2, "classic", googleOnlyUser);
 
     expect(await screen.findByText(/ต้องตั้งรหัสผ่านก่อน/)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "ยกเลิกการเชื่อม Google" })).not.toBeInTheDocument();
@@ -372,12 +438,8 @@ describe("AuthMenu account settings", () => {
       <AuthMenu
         campusId={null}
         isLoading={false}
-        language="en"
-        liquidGlass={false}
-        onAuthenticated={vi.fn()}
-        onCampusChange={vi.fn()}
-        onLiquidGlassChange={vi.fn()}
-        onSignedOut={vi.fn()}
+        language="en"        onAuthenticated={vi.fn()}
+        onCampusChange={vi.fn()}        onSignedOut={vi.fn()}
         onTimetableStyleChange={vi.fn()}
         onUserUpdated={vi.fn()}
         timetableStyle="classic"
@@ -431,11 +493,208 @@ describe("AuthMenu account settings", () => {
 
     fireEvent.change(dialog.getByLabelText("Email"), { target: { value: "student@example.test" } });
     fireEvent.change(dialog.getByLabelText("Password"), { target: { value: "valid-password" } });
+    fireEvent.change(dialog.getByLabelText("Confirm password"), { target: { value: "valid-password" } });
     fireEvent.click(dialog.getByRole("button", { name: "Create account" }));
 
     expect(await dialog.findByRole("alert")).toHaveTextContent("An account already uses this email");
     expect(console.error).not.toHaveBeenCalled();
   });
+
+  it("requires matching passwords before creating an account and keeps feedback current", async () => {
+    appwrite.signUp.mockResolvedValueOnce({ kind: "email-verification-required", userId: user.$id, email: user.email });
+    const { dialog } = renderLoggedOut("en");
+    fireEvent.click(dialog.getByRole("button", { name: "New here? Create an account" }));
+    const password = dialog.getByLabelText("Password");
+    const confirmation = dialog.getByLabelText("Confirm password");
+    fireEvent.change(dialog.getByLabelText("Email"), { target: { value: user.email } });
+    fireEvent.change(password, { target: { value: "RiverMeadow9!" } });
+    fireEvent.change(confirmation, { target: { value: "RiverMeadow8!" } });
+    expect(confirmation).not.toHaveAttribute("aria-invalid");
+    fireEvent.submit(password.closest("form")!);
+    expect(appwrite.signUp).not.toHaveBeenCalled();
+    expect(dialog.getByRole("alert")).toHaveTextContent("Passwords do not match");
+    expect(confirmation).toHaveAttribute("aria-invalid", "true");
+    expect(confirmation).toHaveFocus();
+
+    fireEvent.change(confirmation, { target: { value: "RiverMeadow9!" } });
+    expect(dialog.queryByRole("alert")).not.toBeInTheDocument();
+    expect(dialog.getByRole("status")).toHaveTextContent("Passwords match");
+    fireEvent.change(password, { target: { value: "RiverMeadow7!" } });
+    expect(confirmation).toHaveAttribute("aria-invalid", "true");
+    fireEvent.change(confirmation, { target: { value: "RiverMeadow7!" } });
+    fireEvent.click(dialog.getByRole("button", { name: "Create account" }));
+    expect(appwrite.signUp).toHaveBeenCalledExactlyOnceWith(user.email, "RiverMeadow7!");
+    expect(await dialog.findByRole("textbox", { name: "Email verification code" })).toHaveValue("");
+    expect(dialog.queryByLabelText("Confirm password")).not.toBeInTheDocument();
+  });
+
+  it("shows password strength only during registration and supports visibility controls", () => {
+    const { dialog } = renderLoggedOut("en");
+    expect(dialog.queryByRole("meter")).not.toBeInTheDocument();
+    expect(dialog.queryByLabelText("Confirm password")).not.toBeInTheDocument();
+    fireEvent.click(dialog.getByRole("button", { name: "New here? Create an account" }));
+    const password = dialog.getByLabelText("Password");
+    const confirmation = dialog.getByLabelText("Confirm password");
+    expect(dialog.getByRole("meter", { name: "Password strength" })).toHaveAttribute("aria-valuenow", "0");
+    fireEvent.change(password, { target: { value: "password123!" } });
+    expect(dialog.getByRole("meter")).toHaveAttribute("aria-valuetext", "Weak");
+    fireEvent.change(password, { target: { value: "RiverMeadow9!" } });
+    expect(dialog.getByRole("meter")).toHaveAttribute("aria-valuetext", "Strong");
+    fireEvent.click(dialog.getByRole("button", { name: "Show password" }));
+    expect(password).toHaveAttribute("type", "text");
+    expect(confirmation).toHaveAttribute("type", "password");
+    fireEvent.click(dialog.getByRole("button", { name: "Show confirmed password" }));
+    expect(confirmation).toHaveAttribute("type", "text");
+    fireEvent.click(dialog.getByRole("button", { name: "Hide password" }));
+    expect(password).toHaveAttribute("type", "password");
+    expect(password).toHaveAttribute("autocomplete", "new-password");
+    expect(confirmation).toHaveAttribute("autocomplete", "new-password");
+
+    fireEvent.click(dialog.getByRole("button", { name: "Already have an account? Log in" }));
+    expect(dialog.queryByRole("meter")).not.toBeInTheDocument();
+    expect(dialog.getByLabelText("Password")).toHaveValue("");
+    fireEvent.click(dialog.getByRole("button", { name: "New here? Create an account" }));
+    expect(dialog.getByLabelText("Confirm password")).toHaveValue("");
+  });
+
+  it("explains password strength and confirmation errors in Thai", () => {
+    const { dialog } = renderLoggedOut("th");
+    fireEvent.click(dialog.getByRole("button", { name: "ยังไม่มีบัญชี? สร้างบัญชี" }));
+    fireEvent.change(dialog.getByLabelText("รหัสผ่าน"), { target: { value: "RiverMeadow9!" } });
+    expect(dialog.getByRole("meter", { name: "ความแข็งแรงของรหัสผ่าน" })).toHaveAttribute("aria-valuetext", "แข็งแรง");
+    const confirmation = dialog.getByLabelText("ยืนยันรหัสผ่าน");
+    fireEvent.change(confirmation, { target: { value: "another-password" } });
+    fireEvent.blur(confirmation);
+    expect(dialog.getByRole("alert")).toHaveTextContent("รหัสผ่านไม่ตรงกัน");
+  });
+
+  it("keeps the same form, email, password, and Google control through repeated mode changes", () => {
+    const { dialog } = renderLoggedOut("en");
+    const email = dialog.getByLabelText("Email");
+    const password = dialog.getByLabelText("Password");
+    const form = password.closest("form");
+    const googleButton = dialog.getByRole("button", { name: "Continue with Google" });
+    fireEvent.change(email, { target: { value: user.email } });
+    fireEvent.change(password, { target: { value: "sample-password" } });
+    fireEvent.click(dialog.getByRole("button", { name: "Show password" }));
+
+    for (let index = 0; index < 3; index++) {
+      fireEvent.click(dialog.getByRole("button", { name: "New here? Create an account" }));
+      expect(dialog.getByLabelText("Email")).toBe(email);
+      expect(dialog.getByLabelText("Password")).toBe(password);
+      expect(password.closest("form")).toBe(form);
+      expect(password).toHaveAttribute("type", "password");
+      expect(dialog.getByLabelText("Confirm password")).toBeInTheDocument();
+      fireEvent.click(dialog.getByRole("button", { name: "Already have an account? Log in" }));
+      expect(dialog.getByLabelText("Password")).toBe(password);
+      expect(dialog.queryByLabelText("Confirm password")).not.toBeInTheDocument();
+      expect(dialog.getByRole("button", { name: "Continue with Google" })).toBe(googleButton);
+    }
+    expect(email).toHaveValue(user.email);
+    expect(password).toHaveValue("");
+  });
+  it("switches modes immediately with reduced motion and keeps Google sign-in mounted", () => {
+    const original = Object.getOwnPropertyDescriptor(document, "startViewTransition");
+    const startTransition = vi.fn();
+    Object.defineProperty(document, "startViewTransition", { configurable: true, value: startTransition });
+    vi.stubGlobal("matchMedia", vi.fn(() => ({ matches: true })));
+    try {
+      const { dialog } = renderLoggedOut("en");
+      const googleButton = dialog.getByRole("button", { name: "Continue with Google" });
+      fireEvent.click(dialog.getByRole("button", { name: "New here? Create an account" }));
+      expect(dialog.getByLabelText("Confirm password")).toBeInTheDocument();
+      fireEvent.click(dialog.getByRole("button", { name: "Already have an account? Log in" }));
+      expect(dialog.queryByLabelText("Confirm password")).not.toBeInTheDocument();
+      expect(startTransition).not.toHaveBeenCalled();
+      expect(dialog.getByRole("button", { name: "Continue with Google" })).toBe(googleButton);
+    } finally {
+      if (original) Object.defineProperty(document, "startViewTransition", original);
+      else Reflect.deleteProperty(document, "startViewTransition");
+    }
+  });
+
+  it("morphs to recovery and back without replacing the form, email, or submit button", () => {
+    const { dialog } = renderLoggedOut("en");
+    const email = dialog.getByLabelText("Email");
+    const form = email.closest("form");
+    const submitButton = dialog.getByRole("button", { name: "Log in" });
+    const googleButton = dialog.getByRole("button", { name: "Continue with Google" });
+    fireEvent.change(email, { target: { value: user.email } });
+
+    for (let index = 0; index < 3; index++) {
+      fireEvent.change(dialog.getByLabelText("Password"), { target: { value: "old-password" } });
+      fireEvent.click(dialog.getByRole("button", { name: "Forgot password" }));
+      expect(dialog.getByRole("heading", { name: "Forgot password" })).toBeInTheDocument();
+      expect(dialog.getByLabelText("Email")).toBe(email);
+      expect(email.closest("form")).toBe(form);
+      expect(email).toHaveValue(user.email);
+      expect(dialog.getByRole("button", { name: "Send reset link" })).toBe(submitButton);
+      expect(dialog.getByRole("button", { name: "Continue with Google" })).toBe(googleButton);
+      expect(dialog.queryByLabelText("Password")).not.toBeInTheDocument();
+
+      fireEvent.click(dialog.getByRole("button", { name: "Back to login" }));
+      expect(dialog.getByRole("button", { name: "Log in" })).toBe(submitButton);
+      expect(dialog.getByLabelText("Email")).toBe(email);
+      expect(dialog.getByLabelText("Password")).toHaveValue("");
+      expect(dialog.getByLabelText("Password")).toBeEnabled();
+    }
+  });
+
+  it("allows recovery during the password exit animation and prevents duplicate requests", async () => {
+    vi.stubGlobal("matchMedia", vi.fn(() => ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() })));
+    vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(120);
+    vi.spyOn(window, "requestAnimationFrame").mockReturnValue(1);
+    let finishRecovery!: () => void;
+    appwrite.requestPasswordRecovery.mockImplementationOnce(() => new Promise<void>((resolve) => { finishRecovery = resolve; }));
+    const { dialog, onAuthenticated } = renderLoggedOut("en");
+    const email = dialog.getByLabelText("Email");
+    const password = dialog.getByLabelText("Password");
+    const form = email.closest("form")!;
+    fireEvent.change(email, { target: { value: user.email } });
+    fireEvent.click(dialog.getByRole("button", { name: "Forgot password" }));
+
+    expect(password).toBeInTheDocument();
+    expect(password).toBeDisabled();
+    expect(password.closest("[inert]")).not.toBeNull();
+    expect(form.checkValidity()).toBe(true);
+    fireEvent.submit(form);
+    fireEvent.submit(form);
+    expect(appwrite.requestPasswordRecovery).toHaveBeenCalledExactlyOnceWith(user.email);
+    expect(dialog.getByRole("button", { name: "Sending..." })).toBeDisabled();
+    expect(dialog.getByRole("button", { name: "Back to login" })).toBeDisabled();
+
+    await act(async () => { finishRecovery(); });
+    expect(dialog.getByRole("status")).toHaveTextContent("If an account exists");
+    expect(dialog.getByRole("button", { name: "Check your email" })).toBeDisabled();
+    fireEvent.submit(form);
+    expect(appwrite.requestPasswordRecovery).toHaveBeenCalledTimes(1);
+    expect(appwrite.signIn).not.toHaveBeenCalled();
+    expect(appwrite.signUp).not.toHaveBeenCalled();
+    expect(onAuthenticated).not.toHaveBeenCalled();
+    fireEvent.click(dialog.getByRole("button", { name: "Back to login" }));
+    expect(dialog.getByLabelText("Email")).toBe(email);
+    expect(email).toBeEnabled();
+    expect(dialog.getByRole("button", { name: "Log in" })).toBeEnabled();
+  });
+
+  it("keeps recovery editable after a network failure and shows the same success for an unknown email", async () => {
+    appwrite.requestPasswordRecovery.mockRejectedValueOnce(new Error("offline"));
+    appwrite.getPasswordRecoveryErrorKind.mockReturnValueOnce("network");
+    const { dialog } = renderLoggedOut("en");
+    const email = dialog.getByLabelText("Email");
+    fireEvent.change(email, { target: { value: user.email } });
+    fireEvent.click(dialog.getByRole("button", { name: "Forgot password" }));
+    fireEvent.click(dialog.getByRole("button", { name: "Send reset link" }));
+    expect(await dialog.findByRole("alert")).toHaveTextContent("Check your connection");
+    expect(email).toBeEnabled();
+    appwrite.requestPasswordRecovery.mockRejectedValueOnce(new Error("missing account"));
+    appwrite.getPasswordRecoveryErrorKind.mockReturnValueOnce("not-found");
+    fireEvent.click(dialog.getByRole("button", { name: "Send reset link" }));
+    expect(await dialog.findByRole("status")).toHaveTextContent("If an account exists");
+    expect(dialog.queryByRole("alert")).not.toBeInTheDocument();
+    await waitFor(() => expect(dialog.getByRole("button", { name: "Back to login" })).toHaveFocus());
+  });
+
   it("keeps realtime sync off by default and saves it when toggled", async () => {
     appwrite.saveRealtimeSyncPreference.mockResolvedValueOnce({
       ...user,
@@ -458,7 +717,7 @@ describe("AuthMenu account settings", () => {
     expect(screen.getByText("ซิงก์ตารางระหว่าง 2 อุปกรณ์ทันทีแบบไม่ต้องรีหน้าเว็บ")).toBeInTheDocument();
 
     thaiMenu.unmount();
-    renderMenu(2, "classic", false, user, false, "en");
+    renderMenu(2, "classic", user, false, "en");
     expect(screen.getByText("Sync schedules instantly between 2 devices without refreshing the webpage")).toBeInTheDocument();
   });
 

@@ -1,0 +1,117 @@
+.slot {
+  --morph-duration: var(--motion-spring);
+  --morph-ease: var(--ease-spring-bounded);
+  --morph-settle: var(--ease-spring);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flow-root;
+  pointer-events: none;
+}
+
+/* This holds the original header's space throughout the morph. */
+.measure {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.slot .shell {
+  pointer-events: auto;
+}
+
+.slot .shell[data-morphing="true"] {
+  overflow: hidden;
+  will-change: width, height, border-radius;
+  transition:
+    width var(--morph-duration) var(--morph-ease),
+    height var(--morph-duration) var(--morph-settle),
+    right var(--morph-duration) var(--morph-ease),
+    top var(--morph-duration) var(--morph-ease),
+    border-radius var(--morph-duration) var(--morph-settle),
+    box-shadow var(--morph-duration) ease;
+}
+
+.slot .shell[data-collapsed="true"] {
+  --morph-duration: var(--motion-slow);
+  overflow: hidden;
+  box-shadow: 0 8px 24px rgba(20, 27, 24, .12), 0 2px 5px rgba(20, 27, 24, .04), inset 0 1px 0 rgba(255, 255, 255, .5);
+}
+
+.content {
+  display: contents;
+}
+
+/* Freeze the expanded layout so the logo and buttons never squeeze or wrap. */
+.shell[data-ready="true"] .content {
+  position: absolute;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transform-origin: right top;
+  opacity: 1;
+  transform: none;
+  filter: none;
+  transition: opacity 220ms ease 160ms, transform 500ms var(--morph-ease), filter 220ms ease 160ms;
+}
+
+.shell[data-collapsed="true"] .content {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(16px) scale(.97);
+  filter: blur(3px);
+  transition: opacity 100ms ease, transform 240ms ease, filter 100ms ease;
+}
+
+.trigger {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 62px;
+  height: 46px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: inherit;
+  color: var(--ink);
+  background: transparent;
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: scale(.72);
+  filter: blur(2px);
+  transition: opacity 70ms ease, transform 180ms ease, filter 70ms ease, visibility 0s linear 70ms;
+}
+
+.shell[data-collapsed="true"] .trigger {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: scale(1);
+  filter: blur(0);
+  transition: opacity 160ms ease 220ms, transform 300ms var(--morph-settle) 180ms, filter 160ms ease 220ms;
+}
+
+.trigger svg {
+  transition: transform 160ms ease;
+}
+
+.trigger:active svg {
+  transform: scale(.9);
+}
+
+.trigger:focus-visible {
+  outline: 2px solid var(--tu-red);
+  outline-offset: -5px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slot .shell,
+  .slot .shell .content,
+  .slot .shell .trigger,
+  .slot .shell .trigger svg {
+    transition: none;
+  }
+}

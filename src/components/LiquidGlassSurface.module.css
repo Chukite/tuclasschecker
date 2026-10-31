@@ -1,0 +1,35 @@
+.surface {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+:global(html[data-liquid-glass="on"]) .surface[data-ready="true"] {
+  visibility: visible;
+}
+
+.stage,
+.backdrop,
+.lens {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.stage,
+.lens {
+  isolation: isolate;
+}
+
+.lens {
+  z-index: 1;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .surface { display: none; }
+}

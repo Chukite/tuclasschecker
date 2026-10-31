@@ -50,7 +50,7 @@ function optionalMoney(value: unknown, label: string) {
 
 export type NotificationInput = Omit<AdminSiteNotification, "id" | "createdAt" | "updatedAt" | "createdBy" | "updatedBy">;
 export type DonorShoutoutInput = Omit<AdminDonorShoutout, "id" | "createdAt" | "updatedAt" | "createdBy" | "updatedBy">;
-export type MaintenanceModeInput = { enabled: boolean };
+export type MaintenanceModeInput = { enabled: boolean; message?: string };
 
 export function validateNotificationInput(input: unknown): NotificationInput {
   if (!input || typeof input !== "object" || Array.isArray(input)) {
@@ -117,5 +117,10 @@ export function validateMaintenanceModeInput(input: unknown): MaintenanceModeInp
     throw new ContentValidationError("Invalid update mode data.");
   }
   const value = input as Record<string, unknown>;
-  return { enabled: requiredBoolean(value.enabled, "Update mode") };
+  const enabled = requiredBoolean(value.enabled, "Update mode");
+  if (value.message === undefined) return { enabled };
+  if (typeof value.message !== "string") throw new ContentValidationError("Update message must be text.");
+  const message = sanitizePlainText(value.message, 501);
+  if (message.length > 500) throw new ContentValidationError("Update message must be 500 characters or fewer.");
+  return { enabled, message };
 }

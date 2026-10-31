@@ -1,13 +1,5 @@
 .appShell {
   min-height: 100vh;
-  opacity: 0;
-  animation: fadeInApp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-@keyframes fadeInApp {
-  to {
-    opacity: 1;
-  }
 }
 
 .header {
@@ -17,17 +9,34 @@
   align-items: center;
   justify-content: space-between;
   border-bottom: 1px solid var(--line);
-  background: rgba(255, 255, 255, .92);
+  background: var(--surface);
   position: sticky;
   top: 0;
   z-index: 50;
-  backdrop-filter: blur(14px);
 }
 
 .brand {
   display: flex;
   align-items: center;
   gap: 12px;
+}
+
+/* Keep the supplied site mark in the same footprint as the navbar badge. */
+.siteLogo {
+  position: relative;
+  display: block;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 auto;
+}
+
+.siteLogo img {
+  position: absolute;
+  width: 42px;
+  height: 42px;
+  max-width: none;
+  left: 0;
+  top: 0;
 }
 
 .brandMark {
@@ -72,6 +81,37 @@
   gap: 10px;
 }
 
+.navigationAction {
+  min-height: 40px;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  background: var(--surface);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color .18s ease, border-color .18s ease, background .18s ease, transform .18s ease;
+}
+
+.navigationAction:hover {
+  border-color: color-mix(in srgb, var(--tu-red) 48%, var(--line));
+  color: var(--tu-red);
+  background: var(--accent-soft);
+}
+
+.navigationAction:focus-visible {
+  outline: 2px solid var(--tu-red);
+  outline-offset: 2px;
+}
+
 .dataBadge,
 .languageToggle,
 .creditLink,
@@ -109,9 +149,12 @@
   color: var(--ink);
 }
 
+@media (hover: hover) and (pointer: fine) {
+
 .languageToggle:hover {
   border-color: #aeb5b1;
   background: var(--soft);
+}
 }
 
 .creditLink {
@@ -120,14 +163,25 @@
   display: flex;
   align-items: center;
   gap: 7px;
+  border-color: color-mix(in srgb, var(--tu-red) 34%, var(--line));
   color: var(--tu-red);
+  background: var(--accent-soft);
+  font-weight: 700;
   text-decoration: none;
 }
+
+.creditLink:focus-visible {
+  outline: 2px solid var(--tu-red);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
 
 .creditLink:hover {
   border-color: var(--tu-red);
   background: #fdf5f6;
   color: var(--tu-red-dark);
+}
 }
 
 .helpButton {
@@ -139,10 +193,13 @@
   color: var(--ink);
 }
 
+@media (hover: hover) and (pointer: fine) {
+
 .helpButton:hover {
   border-color: #b58a95;
   color: var(--tu-red);
   background: #fdf5f6;
+}
 }
 
 .heartIcon {
@@ -165,10 +222,13 @@
   white-space: nowrap;
 }
 
+@media (hover: hover) and (pointer: fine) {
+
 .authTrigger:hover:not(:disabled) {
   border-color: #b58a95;
   color: var(--tu-red);
   background: #fdf5f6;
+}
 }
 
 .authTrigger:disabled {
@@ -202,7 +262,7 @@
   border-radius: 20px;
   background: #fff;
   box-shadow: 0 24px 70px rgba(19, 27, 23, .22);
-  animation: slideUp .24s ease-out;
+  animation: slideUp var(--motion-spring) var(--ease-spring) backwards;
 }
 
 .authClose {
@@ -219,9 +279,12 @@
   background: transparent;
 }
 
+@media (hover: hover) and (pointer: fine) {
+
 .authClose:hover {
   color: var(--ink);
   background: var(--soft);
+}
 }
 
 .authIcon {
@@ -240,6 +303,13 @@
 .authAccount {
   display: grid;
   gap: 14px;
+}
+
+.authForm[data-otp-state="verified"] > button,
+.authForm[data-otp-state="verified"] > button[type="submit"]:disabled {
+  opacity: 0;
+  transform: translateY(3px);
+  pointer-events: none;
 }
 
 .authForm h1,
@@ -298,9 +368,12 @@
   box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .12);
 }
 
+@media (hover: hover) and (pointer: fine) {
+
 .authForm>button[type="submit"]:hover:not(:disabled),
 .authAccount>button:hover:not(:disabled) {
   background: var(--tu-red-dark);
+}
 }
 
 .authForm>button[type="submit"]:disabled,
@@ -316,8 +389,11 @@
   font-weight: 750;
 }
 
+@media (hover: hover) and (pointer: fine) {
+
 .authForm .authSwitch:hover {
   text-decoration: underline;
+}
 }
 
 .authForgot {
@@ -334,10 +410,13 @@
   text-decoration: none;
 }
 
+@media (hover: hover) and (pointer: fine) {
+
 .authForgot:hover {
   border-color: #d1a3ae;
   color: var(--tu-red);
   background: #fff8fa;
+}
 }
 
 .googleAuthButton {
@@ -357,10 +436,13 @@
   box-shadow: 0 2px 7px rgba(24, 35, 29, .06);
 }
 
+@media (hover: hover) and (pointer: fine) {
+
 .googleAuthButton:hover:not(:disabled) {
   border-color: #aeb7b1;
   background: #f8faf9;
   box-shadow: 0 4px 12px rgba(24, 35, 29, .09);
+}
 }
 
 .googleAuthButton:disabled {
@@ -471,10 +553,13 @@
   font-weight: 750;
 }
 
+@media (hover: hover) and (pointer: fine) {
+
 .authProviderLink:hover:not(:disabled) {
   border-color: #b58a95;
   color: var(--tu-red);
   background: #fff8fa;
+}
 }
 
 .authProviderLink:disabled {
@@ -497,9 +582,12 @@
   font-weight: 750;
 }
 
+@media (hover: hover) and (pointer: fine) {
+
 .authProviderUnlink:hover:not(:disabled) {
   border-color: var(--tu-red);
   background: #fff0f4;
+}
 }
 
 .authProviderUnlink:disabled {
@@ -548,9 +636,12 @@
   font-weight: 750;
 }
 
+@media (hover: hover) and (pointer: fine) {
+
 .authProviderSafety>button:hover:not(:disabled) {
   border-color: #b68b2e;
   background: #fffdf7;
+}
 }
 
 .authProviderSafety>button:disabled {
@@ -585,8 +676,11 @@
   font-weight: 750;
 }
 
+@media (hover: hover) and (pointer: fine) {
+
 .authProviderConfirm>div>button:hover:not(:disabled) {
   border-color: #b68b2e;
+}
 }
 
 .authProviderConfirm>div>button:disabled {
@@ -599,8 +693,11 @@
   background: var(--tu-red);
 }
 
+@media (hover: hover) and (pointer: fine) {
+
 .authProviderConfirm>div>.authProviderDanger:hover:not(:disabled) {
   background: var(--tu-red-dark);
+}
 }
 
 .authSettings {
@@ -610,6 +707,67 @@
   border: 1px solid var(--line);
   border-radius: 11px;
   background: var(--soft);
+}
+
+.accountAcademicProfile {
+  padding: 11px;
+  border: 1px solid color-mix(in srgb, var(--tu-red) 24%, var(--line));
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--tu-red) 3%, var(--surface));
+}
+
+.accountAcademicProfileHeader {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.accountAcademicProfileHeader>span {
+  width: 29px;
+  height: 29px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  color: white;
+  background: var(--tu-red);
+}
+
+.accountAcademicProfileHeader>div {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.accountAcademicProfileHeader strong {
+  color: var(--ink);
+  font-size: 11px;
+}
+
+.accountAcademicProfileHeader small {
+  color: var(--muted);
+  font-size: 8px;
+  line-height: 1.45;
+}
+
+.accountAcademicProfile .academicProfileEditor {
+  margin-top: 11px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.accountAcademicProfile .academicProfileFields,
+.accountAcademicProfile .academicProfileFieldsWithPathway {
+  grid-template-columns: 1fr;
+}
+
+.accountAcademicProfile .academicProfileActions {
+  justify-content: stretch;
+}
+
+.accountAcademicProfile .academicProfileSave {
+  width: 100%;
 }
 
 .authSettingHeading {
@@ -721,9 +879,12 @@
   right: -8px;
 }
 
+@media (hover: hover) and (pointer: fine) {
+
 .authSwitchControl:hover:not(:disabled) {
   background: color-mix(in srgb, var(--ink) 19%, var(--surface-raised));
   border-color: rgba(0, 0, 0, .16);
+}
 }
 
 .authSwitchControl:focus-visible {
@@ -738,7 +899,7 @@
   background: #ffffff;
   box-shadow: 0 1px 2px rgba(0, 0, 0, .18), 0 2px 5px rgba(0, 0, 0, .14);
   transform: translateX(0);
-  transition: transform .24s cubic-bezier(.34, 1.45, .64, 1),
+  transition: transform var(--motion-slow) var(--ease-spring),
               width .16s ease,
               box-shadow .2s ease;
   will-change: transform;
@@ -756,10 +917,13 @@
   box-shadow: 0 2px 8px rgba(166, 29, 63, .36), inset 0 1px 0 rgba(255, 255, 255, .22);
 }
 
+@media (hover: hover) and (pointer: fine) {
+
 .authSwitchControlOn:hover:not(:disabled) {
   border-color: #8c1432;
   background: linear-gradient(135deg, #e02851 0%, #b32145 100%);
   box-shadow: 0 3px 10px rgba(166, 29, 63, .45), inset 0 1px 0 rgba(255, 255, 255, .26);
+}
 }
 
 .authSwitchControlOn>span {
@@ -783,9 +947,12 @@
   box-shadow: inset 0 1px 2px rgba(0, 0, 0, .45);
 }
 
+@media (hover: hover) and (pointer: fine) {
+
 :global(html[data-theme="dark"]) .authSwitchControl:hover:not(:disabled) {
   background: rgba(255, 255, 255, .22);
   border-color: rgba(255, 255, 255, .2);
+}
 }
 
 :global(html[data-theme="dark"]) .authSwitchControlOn {
@@ -794,9 +961,12 @@
   box-shadow: 0 2px 10px rgba(244, 63, 94, .42), inset 0 1px 0 rgba(255, 255, 255, .28);
 }
 
+@media (hover: hover) and (pointer: fine) {
+
 :global(html[data-theme="dark"]) .authSwitchControlOn:hover:not(:disabled) {
   background: linear-gradient(135deg, #fb7185 0%, #e11d48 100%);
   box-shadow: 0 3px 14px rgba(244, 63, 94, .52), inset 0 1px 0 rgba(255, 255, 255, .32);
+}
 }
 
 .authError {
@@ -839,8 +1009,8 @@
 }
 
 .recoveryPage {
-  min-height: 100dvh;
-  padding: 82px 20px 40px;
+  min-height: calc(100dvh - 86px);
+  padding: 24px 20px 40px;
   position: relative;
   display: grid;
   place-items: center;
@@ -895,10 +1065,13 @@
   font-weight: 750;
 }
 
+@media (hover: hover) and (pointer: fine) {
+
 .recoveryLanguage:hover {
   border-color: #b58a95;
   color: var(--tu-red);
   background: #fdf5f6;
+}
 }
 
 .recoveryPrimaryLink {
@@ -914,8 +1087,11 @@
   box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .12);
 }
 
+@media (hover: hover) and (pointer: fine) {
+
 .recoveryPrimaryLink:hover {
   background: var(--tu-red-dark);
+}
 }
 
 .recoveryHint {
@@ -949,6 +1125,9 @@
   animation: fadeIn .18s ease-out;
 }
 
+.seedInline { width: min(100%, 560px); }
+.seedInline .seedDialog { width: 100%; max-height: none; margin: 0; }
+
 .seedDialog {
   width: min(100%, 560px);
   max-height: calc(100dvh - 40px);
@@ -960,12 +1139,12 @@
   border-radius: 20px;
   background: white;
   box-shadow: 0 24px 70px rgba(19, 27, 23, .24);
-  animation: slideUp .24s ease-out;
+  animation: slideUp var(--motion-spring) var(--ease-spring) backwards;
 }
 
 .seedClose {
-  width: 34px;
-  height: 34px;
+  width: 40px;
+  height: 40px;
   position: absolute;
   top: 14px;
   right: 14px;
@@ -977,9 +1156,12 @@
   background: transparent;
 }
 
+@media (hover: hover) and (pointer: fine) {
+
 .seedClose:hover {
   color: var(--ink);
   background: var(--soft);
+}
 }
 
 .seedHeading {
@@ -1009,7 +1191,7 @@
 .seedHeading p {
   margin: 5px 0 0;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 13px;
   line-height: 1.55;
 }
 
@@ -1025,7 +1207,7 @@
 }
 
 .seedTabs button {
-  min-height: 38px;
+  min-height: 42px;
   border: 0;
   border-radius: 7px;
   display: flex;
@@ -1034,7 +1216,7 @@
   gap: 6px;
   color: #66706b;
   background: transparent;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 750;
 }
 
@@ -1042,6 +1224,17 @@
   color: var(--tu-red);
   background: white;
   box-shadow: 0 2px 7px rgba(25, 35, 31, .08);
+}
+
+.seedTabIndicator {
+  border-radius: 7px;
+  background: var(--surface-raised);
+  box-shadow: 0 2px 7px var(--shadow-color);
+}
+
+.seedTabs[data-indicator-ready="true"] .seedTabActive {
+  background: transparent;
+  box-shadow: none;
 }
 
 .seedPanel {
@@ -1053,14 +1246,15 @@
 .seedPanel>p {
   margin: 0;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 13px;
+  line-height: 1.55;
 }
 
 .seedPanel label {
   display: grid;
   gap: 7px;
   color: #59635f;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 750;
 }
 
@@ -1074,7 +1268,7 @@
   outline: 0;
   color: #45504b;
   background: #f8f9f7;
-  font: 650 9px/1.55 ui-monospace, monospace;
+  font: 500 12px/1.6 ui-monospace, monospace;
   overflow-wrap: anywhere;
 }
 
@@ -1084,7 +1278,8 @@
 }
 
 .seedPrimary {
-  min-height: 43px;
+  min-height: 44px;
+  padding: 8px 12px;
   border: 0;
   border-radius: 10px;
   display: flex;
@@ -1093,13 +1288,16 @@
   gap: 7px;
   color: white;
   background: var(--tu-red);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 750;
   box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .12);
 }
 
+@media (hover: hover) and (pointer: fine) {
+
 .seedPrimary:hover:not(:disabled) {
   background: var(--tu-red-dark);
+}
 }
 
 .seedPrimary:disabled {
@@ -1112,14 +1310,9 @@
   gap: 8px;
 }
 
-.seedActionGrid>button:only-child,
-.seedActionGrid>button:last-child:nth-child(3) {
-  grid-column: 1 / -1;
-}
-
 .seedSecondary {
-  min-height: 43px;
-  padding: 0 10px;
+  min-height: 44px;
+  padding: 8px 12px;
   border: 1px solid #d1d8d4;
   border-radius: 10px;
   display: flex;
@@ -1128,14 +1321,17 @@
   gap: 7px;
   color: #53605a;
   background: white;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 750;
 }
+
+@media (hover: hover) and (pointer: fine) {
 
 .seedSecondary:hover:not(:disabled) {
   border-color: #b998a1;
   color: var(--tu-red);
   background: #fff8fa;
+}
 }
 
 .seedSecondary:disabled {
@@ -1167,7 +1363,7 @@
   border-radius: 8px;
   color: #28644a;
   background: #eaf6ef;
-  font-size: 10px;
+  font-size: 13px;
   line-height: 1.45;
   text-align: center;
 }
@@ -1175,6 +1371,28 @@
 .seedMessageError {
   color: #963d2c;
   background: #fff3f0;
+}
+
+.seedPanel .seedReady {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--success);
+  font-weight: 700;
+}
+
+.seedClose:focus-visible,
+.seedTabs button:focus-visible,
+.seedPrimary:focus-visible,
+.seedSecondary:focus-visible {
+  outline: 3px solid var(--tu-red);
+  outline-offset: 3px;
+}
+
+@media (max-width: 420px) {
+  .seedActionGrid {
+    grid-template-columns: 1fr;
+  }
 }
 
 .hero {
@@ -1188,7 +1406,7 @@
 }
 
 .heroCopy {
-  max-width: 820px;
+  max-width: 920px;
 }
 
 .eyebrow {
@@ -1204,7 +1422,7 @@
 
 .hero h1 {
   margin: 0;
-  max-width: 800px;
+  max-width: 920px;
   font-family: "Thammasat Bold", "Noto Sans Thai", sans-serif;
   font-size: clamp(42px, 5.7vw, 78px);
   font-weight: 700;
@@ -1447,9 +1665,15 @@
   text-align: left;
 }
 
-.suggestionBox>button:hover,
 .suggestionBox>button:focus-visible {
   background: #f6ecef;
+}
+
+@media (hover: hover) and (pointer: fine) {
+
+.suggestionBox>button:hover {
+  background: #f6ecef;
+}
 }
 
 .suggestionBox>button>span {
@@ -1492,9 +1716,12 @@
   box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .12);
 }
 
+@media (hover: hover) and (pointer: fine) {
+
 .searchButton:hover:not(:disabled) {
   background: var(--tu-red-dark);
   transform: translateY(-1px);
+}
 }
 
 .searchButton:disabled {
@@ -1539,9 +1766,12 @@
   font: 700 11px ui-monospace, monospace;
 }
 
+@media (hover: hover) and (pointer: fine) {
+
 .suggestions button:hover {
   border-color: #bfc6c2;
   background: var(--soft);
+}
 }
 
 .resultsHeader,
@@ -1583,9 +1813,12 @@
   transition: border-color .15s, transform .15s;
 }
 
+@media (hover: hover) and (pointer: fine) {
+
 .courseResult:hover {
   border-color: #bcc4bf;
   transform: translateY(-1px);
+}
 }
 
 .courseResult.resultSelected {
@@ -1705,10 +1938,17 @@
   color: var(--ink);
 }
 
-.courseResult>button {
+.courseResultActions {
+  margin-top: 12px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.courseResultActions>button {
   width: 100%;
   height: 35px;
-  margin-top: 12px;
+  min-width: 0;
   border: 1px solid #d4dad6;
   border-radius: 8px;
   display: flex;
@@ -1721,15 +1961,24 @@
   font-weight: 750;
 }
 
-.courseResult>button:hover:not(:disabled) {
+@media (hover: hover) and (pointer: fine) {
+
+.courseResultActions>button:hover:not(:disabled) {
   color: white;
   border-color: var(--tu-red);
   background: var(--tu-red);
 }
+}
 
-.courseResult>button:disabled {
+.courseResultActions>.exemptCourseButton {
+  color: #315f4d;
+  border-color: #c8ddd1;
+  background: #f2f8f4;
+}
+
+.courseResultActions>button:disabled {
   color: var(--success);
-  border-color: transparent;
+  border-color: #c8ddd1;
   background: #e7f4ed;
 }
 
@@ -1828,6 +2077,11 @@
   justify-self: end;
 }
 
+.scheduleActionMain > *,
+.scheduleActionSeeds > * {
+  flex: 0 0 auto;
+}
+
 .saveState {
   margin-top: 5px;
   color: var(--success);
@@ -1839,6 +2093,32 @@
 
 .saveError {
   color: #a13e2b;
+}
+
+/* The report entry is a link, but it should read as one of the schedule
+   actions beside Export image/PDF/calendar rather than as loose text. */
+.studyProgressLink {
+  height: 36px;
+  padding: 0 11px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--tu-red);
+  border-radius: 9px;
+  color: var(--tu-red);
+  background: color-mix(in srgb, var(--tu-red) 5%, var(--surface));
+  font-size: 11px;
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+@media (hover: hover) and (pointer: fine) {
+
+.studyProgressLink:hover {
+  color: white;
+  background: var(--tu-red);
+}
 }
 
 .scheduleActions button {
@@ -1853,11 +2133,15 @@
   color: #4e5954;
   font-size: 11px;
   font-weight: 700;
+  white-space: nowrap;
 }
+
+@media (hover: hover) and (pointer: fine) {
 
 .scheduleActions button:hover:not(:disabled) {
   border-color: #b8c0bb;
   background: var(--soft);
+}
 }
 
 .scheduleActions button:disabled {
@@ -1890,13 +2174,21 @@
 }
 
 .yearTabs {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(70px, 1fr));
+  display: flex;
+  min-width: 0;
+  overflow-x: auto;
   gap: 7px;
+  scrollbar-width: none;
+}
+
+.yearTabs::-webkit-scrollbar {
+  display: none;
 }
 
 .yearTabs button {
   min-height: 48px;
+  min-width: 78px;
+  flex: 1 1 0;
   padding: 6px 12px;
   border: 1px solid transparent;
   border-radius: 9px;
@@ -1908,9 +2200,12 @@
   background: transparent;
 }
 
-.yearTabs button:hover {
+@media (hover: hover) and (pointer: fine) {
+
+.yearTabs button:hover:not(.activePlanTab) {
   background: white;
   border-color: var(--line);
+}
 }
 
 .yearTabs small {
@@ -1927,12 +2222,6 @@
   border-color: var(--tu-red);
   background: var(--tu-red);
   box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .12);
-}
-
-.yearTabs .activePlanTab:hover {
-  color: white;
-  border-color: var(--tu-red-dark);
-  background: var(--tu-red-dark);
 }
 
 .termTabs {
@@ -1958,9 +2247,12 @@
   white-space: nowrap;
 }
 
+@media (hover: hover) and (pointer: fine) {
+
 .termTabs button:hover {
   color: var(--ink);
   background: var(--soft);
+}
 }
 
 .termTabs .activeTermTab {
@@ -1991,7 +2283,7 @@
   background: #fff8fa;
 }
 
-.creditSummary span {
+.creditSummary>div>span {
   grid-column: 1 / -1;
   color: var(--muted);
   font-size: 9px;
@@ -2011,6 +2303,1509 @@
 .creditSummary small {
   color: var(--muted);
   font-size: 8px;
+}
+
+.graduationPanel {
+  margin-top: 12px;
+  padding: 16px;
+  border: 1px solid color-mix(in srgb, var(--tu-red) 24%, var(--line));
+  border-radius: 16px;
+  background:
+    radial-gradient(circle at 100% 0, color-mix(in srgb, var(--tu-red) 8%, transparent), transparent 32%),
+    var(--surface-muted);
+}
+
+.graduationHeader,
+.graduationTitle,
+.graduationTitle>span,
+.graduationEditButton,
+.academicProfileActions,
+.academicProfileActions button,
+.requirementAudit summary,
+.requirementAudit summary>span,
+.courseProgressAudit summary,
+.courseProgressAudit summary>span,
+.requirementHeading,
+.requirementCreditLine,
+.requirementCodes>div,
+.curriculumCoverageNotice,
+.curriculumSource,
+.curriculumSource a {
+  display: flex;
+  align-items: center;
+}
+
+.graduationHeader {
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.graduationTitle {
+  min-width: 0;
+  gap: 10px;
+}
+
+.graduationTitle>span {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 auto;
+  justify-content: center;
+  border-radius: 12px 12px 12px 4px;
+  color: white;
+  background: var(--tu-red);
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .16);
+}
+
+.graduationTitle>div {
+  min-width: 0;
+}
+
+.graduationTitle small {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--tu-red);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.graduationTitle h3 {
+  margin: 0;
+  color: var(--ink);
+  font: 800 18px/1.2 "Thammasat Bold", "Noto Sans Thai", sans-serif;
+  text-wrap: balance;
+}
+
+.graduationEditButton {
+  min-height: 40px;
+  padding: 0 12px;
+  flex: 0 0 auto;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid color-mix(in srgb, var(--tu-red) 30%, var(--line));
+  border-radius: 10px;
+  color: var(--tu-red);
+  background: var(--surface);
+  font-size: 10px;
+  font-weight: 800;
+}
+
+@media (hover: hover) and (pointer: fine) {
+
+.graduationEditButton:hover {
+  border-color: var(--tu-red);
+  background: var(--accent-soft);
+}
+}
+
+.curriculumConfigureButton {
+  width: fit-content;
+  margin-top: 5px;
+  padding: 0;
+  border: 0;
+  color: var(--tu-red);
+  background: transparent;
+  font-size: 9px;
+  font-weight: 800;
+  text-align: left;
+}
+
+@media (hover: hover) and (pointer: fine) {
+
+.curriculumConfigureButton:hover {
+  color: var(--tu-red-dark);
+  text-decoration: underline;
+}
+}
+
+.academicProfileEditor {
+  margin-top: 14px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--surface);
+}
+
+.academicProfileIntro {
+  margin-bottom: 13px;
+  display: grid;
+  gap: 3px;
+}
+
+.academicProfileIntro strong {
+  color: var(--ink);
+  font-size: 12px;
+}
+
+.academicProfileIntro span,
+.academicProfileHint {
+  color: var(--muted);
+  font-size: 9px;
+  line-height: 1.55;
+}
+
+.academicProfileFields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr) minmax(110px, .55fr) minmax(110px, .55fr);
+  gap: 10px;
+}
+
+.academicProfileFieldsWithPathway {
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+}
+
+.academicProfileFields>label {
+  min-width: 0;
+  display: grid;
+  align-content: start;
+  gap: 6px;
+}
+
+.academicProfileFields>label>span {
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 750;
+}
+
+.academicProfileChoiceHint {
+  color: var(--muted);
+  font-size: 8px;
+  line-height: 1.45;
+}
+
+.graduationSelectTrigger {
+  width: 100%;
+  min-height: 44px;
+  padding-inline: 11px;
+  border-radius: 9px;
+  font-size: 10px;
+}
+
+.academicProfileHint {
+  margin: 10px 0 0;
+}
+
+.academicProfileActions {
+  margin-top: 12px;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.academicProfileActions button {
+  min-height: 40px;
+  padding: 0 13px;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  color: var(--muted);
+  background: var(--surface-muted);
+  font-size: 10px;
+  font-weight: 800;
+}
+
+@media (hover: hover) and (pointer: fine) {
+
+.academicProfileActions button:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--tu-red) 42%, var(--line));
+  color: var(--tu-red);
+}
+}
+
+.academicProfileActions .academicProfileSave {
+  border-color: var(--tu-red);
+  color: white;
+  background: var(--tu-red);
+}
+
+@media (hover: hover) and (pointer: fine) {
+
+.academicProfileActions .academicProfileSave:hover:not(:disabled) {
+  color: white;
+  background: var(--tu-red-dark);
+}
+}
+
+.academicProfileActions button:disabled {
+  opacity: .46;
+  cursor: not-allowed;
+}
+
+.graduationError {
+  margin-top: 10px;
+  padding: 8px 10px;
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  border: 1px solid color-mix(in srgb, var(--warning) 42%, var(--line));
+  border-radius: 8px;
+  color: var(--warning);
+  background: color-mix(in srgb, var(--warning) 8%, var(--surface));
+  font-size: 9px;
+  font-weight: 650;
+}
+
+.graduationError svg {
+  flex: 0 0 auto;
+}
+
+.academicProfileSummary {
+  margin-top: 14px;
+  padding: 12px 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 0;
+  border-block: 1px solid var(--line);
+}
+
+.academicProfileSummary>div {
+  min-width: 0;
+  padding-inline: 13px;
+  display: grid;
+  align-content: start;
+  gap: 3px;
+  border-left: 1px solid var(--line);
+}
+
+.academicProfileSummary>div:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.academicProfileSummary>div:last-child {
+  padding-right: 0;
+}
+
+.academicProfileSummary span {
+  color: var(--muted);
+  font-size: 8px;
+  font-weight: 750;
+}
+
+.academicProfileSummary strong {
+  overflow-wrap: anywhere;
+  color: var(--ink);
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+.graduationOverview {
+  margin-top: 14px;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 14px;
+}
+
+.graduationPercent {
+  display: grid;
+  align-items: baseline;
+  grid-template-columns: auto auto;
+  gap: 6px;
+}
+
+.graduationPercent strong {
+  color: var(--tu-red);
+  font: 800 29px/1 "Thammasat Bold", sans-serif;
+}
+
+.graduationPercent span {
+  max-width: 120px;
+  color: var(--muted);
+  font-size: 9px;
+  line-height: 1.3;
+}
+
+.graduationBar {
+  min-width: 0;
+  height: 10px;
+  overflow: hidden;
+  display: flex;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--soft);
+}
+
+.graduationBar>div {
+  min-width: 0;
+  height: 100%;
+}
+
+.graduationBarCompleted {
+  background: var(--tu-red);
+}
+
+.graduationBarInProgress {
+  background: #26788d;
+}
+
+.graduationBarPlanned {
+  background: #b47922;
+}
+
+.graduationMetrics {
+  margin-top: 13px;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.graduationMetrics>div {
+  min-width: 0;
+  min-height: 70px;
+  padding: 9px 10px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.graduationMetrics span {
+  grid-column: 1 / -1;
+  align-self: start;
+  color: var(--muted);
+  font-size: 8px;
+  font-weight: 750;
+  line-height: 1.3;
+}
+
+.graduationMetrics strong {
+  color: var(--ink);
+  font: 800 21px/1 "Thammasat Bold", sans-serif;
+}
+
+.graduationMetrics>div:nth-child(2) strong {
+  color: var(--tu-red);
+}
+
+.graduationMetrics small {
+  color: var(--muted);
+  font-size: 7px;
+}
+
+.requirementAudit {
+  margin-top: 14px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.requirementAudit summary {
+  min-height: 48px;
+  padding: 10px 12px;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.requirementAudit summary::-webkit-details-marker {
+  display: none;
+}
+
+.requirementAudit summary>span {
+  gap: 7px;
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.requirementAudit summary>span svg {
+  color: var(--tu-red);
+}
+
+.requirementAudit summary>b {
+  color: var(--muted);
+  font-size: 8px;
+  font-weight: 750;
+}
+
+.requirementAudit[open] summary {
+  border-bottom: 1px solid var(--line);
+}
+
+.requirementAudit ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.requirementRow {
+  padding: 11px 12px;
+  display: grid;
+  grid-template-columns: 25px minmax(0, 1fr);
+  gap: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.requirementRow:first-child {
+  border-top: 0;
+}
+
+.requirementIcon {
+  width: 25px;
+  height: 25px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  color: var(--muted);
+  background: var(--soft);
+}
+
+.requirement-completed .requirementIcon {
+  color: var(--success);
+  background: color-mix(in srgb, var(--success) 12%, var(--surface));
+}
+
+.requirement-in-progress .requirementIcon {
+  color: #26788d;
+  background: color-mix(in srgb, #26788d 12%, var(--surface));
+}
+
+.requirement-planned .requirementIcon {
+  color: #9a6519;
+  background: color-mix(in srgb, #b47922 13%, var(--surface));
+}
+
+.requirement-missing .requirementIcon {
+  color: var(--warning);
+  background: color-mix(in srgb, var(--warning) 10%, var(--surface));
+}
+
+.requirementRow>div {
+  min-width: 0;
+}
+
+.requirementHeading {
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.requirementHeading strong {
+  color: var(--ink);
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+.requirementHeading span {
+  flex: 0 0 auto;
+  padding: 3px 6px;
+  border-radius: 999px;
+  color: var(--muted);
+  background: var(--soft);
+  font-size: 7px;
+  font-weight: 800;
+}
+
+.requirement-completed .requirementHeading span {
+  color: var(--success);
+  background: color-mix(in srgb, var(--success) 10%, var(--surface));
+}
+
+.requirement-in-progress .requirementHeading span {
+  color: #26788d;
+  background: color-mix(in srgb, #26788d 10%, var(--surface));
+}
+
+.requirement-planned .requirementHeading span {
+  color: #8b5c18;
+  background: color-mix(in srgb, #b47922 12%, var(--surface));
+}
+
+.requirement-missing .requirementHeading span {
+  color: var(--warning);
+  background: color-mix(in srgb, var(--warning) 9%, var(--surface));
+}
+
+.requirementRow>div>small {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 8px;
+}
+
+.requirementCreditLine {
+  margin-top: 7px;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.requirementCreditLine span {
+  padding: 3px 6px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--muted);
+  background: var(--surface-muted);
+  font-size: 7px;
+  font-weight: 700;
+}
+
+.requirementCodes {
+  margin-top: 7px;
+  display: grid;
+  gap: 5px;
+}
+
+.requirementCodes>span {
+  color: var(--muted);
+  font-size: 7px;
+  font-weight: 700;
+}
+
+.requirementCodes>div {
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.requirementCodes b {
+  min-height: 22px;
+  padding: 0 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--warning);
+  background: color-mix(in srgb, var(--warning) 5%, var(--surface));
+  font: 750 7px/1 "Noto Sans Thai", sans-serif;
+}
+
+.requirementCodes .requirementCodeMatched {
+  color: var(--success);
+  background: color-mix(in srgb, var(--success) 7%, var(--surface));
+}
+
+.requirementCodes .requirementCodeCompleted {
+  color: var(--success);
+  border-color: color-mix(in srgb, var(--success) 34%, var(--line));
+  background: color-mix(in srgb, var(--success) 8%, var(--surface));
+}
+
+.requirementCodes .requirementCodeInProgress {
+  color: #26788d;
+  border-color: color-mix(in srgb, #26788d 34%, var(--line));
+  background: color-mix(in srgb, #26788d 8%, var(--surface));
+}
+
+.requirementCodes .requirementCodePlanned {
+  color: #8b5c18;
+  border-color: color-mix(in srgb, #b47922 34%, var(--line));
+  background: color-mix(in srgb, #b47922 9%, var(--surface));
+}
+
+.curriculumCoverageNotice {
+  margin-top: 13px;
+  padding: 10px 11px;
+  align-items: flex-start;
+  gap: 8px;
+  border: 1px solid color-mix(in srgb, #b47922 34%, var(--line));
+  border-radius: 10px;
+  color: #8b5c18;
+  background: color-mix(in srgb, #b47922 7%, var(--surface));
+}
+
+.curriculumCoverageNotice svg {
+  margin-top: 1px;
+  flex: 0 0 auto;
+}
+
+.curriculumCoverageNotice>div {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.curriculumCoverageNotice strong {
+  color: var(--ink);
+  font-size: 9px;
+}
+
+.curriculumCoverageNotice span {
+  color: var(--muted);
+  font-size: 8px;
+  line-height: 1.5;
+}
+
+.curriculumSource {
+  margin-top: 10px;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--muted);
+  font-size: 7px;
+}
+
+.curriculumSource>span {
+  min-width: 0;
+}
+
+.curriculumSource a {
+  min-height: 32px;
+  flex: 0 0 auto;
+  gap: 4px;
+  color: var(--tu-red);
+  font-weight: 750;
+  text-decoration: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+
+.curriculumSource a:hover {
+  color: var(--tu-red-dark);
+  text-decoration: underline;
+}
+}
+
+/* The report is a full page now, so it can use a more readable scale than
+   the compact planner surfaces that originally hosted this panel. */
+.graduationPanelReport {
+  margin-top: 0;
+  padding: clamp(24px, 2.4vw, 36px);
+  border-radius: 22px;
+}
+
+.graduationPanelReport .graduationTitle {
+  gap: 14px;
+}
+
+.graduationPanelReport .graduationTitle>span {
+  width: 54px;
+  height: 54px;
+  border-radius: 16px 16px 16px 5px;
+}
+
+.graduationPanelReport .graduationTitle small {
+  margin-bottom: 4px;
+  font-size: 11px;
+}
+
+.graduationPanelReport .graduationTitle h3 {
+  font-size: clamp(24px, 2vw, 30px);
+}
+
+.graduationPanelReport .graduationEditButton {
+  min-height: 48px;
+  padding-inline: 16px;
+  border-radius: 12px;
+  font-size: 12px;
+}
+
+.graduationPanelReport .academicProfileSummary {
+  margin-top: 20px;
+  padding-block: 17px;
+}
+
+.graduationPanelReport .academicProfileSummary span {
+  font-size: 10px;
+}
+
+.graduationPanelReport .academicProfileSummary strong {
+  font-size: 13px;
+}
+
+.graduationPanelReport .graduationOverview {
+  margin-top: 22px;
+  gap: 20px;
+}
+
+.graduationPanelReport .graduationPercent {
+  gap: 8px;
+}
+
+.graduationPanelReport .graduationPercent strong {
+  font-size: 44px;
+}
+
+.graduationPanelReport .graduationPercent span {
+  max-width: 150px;
+  font-size: 12px;
+}
+
+.graduationPanelReport .graduationBar {
+  height: 14px;
+}
+
+.graduationPanelReport .graduationMetrics {
+  margin-top: 20px;
+  gap: 12px;
+}
+
+.graduationPanelReport .graduationMetrics>div {
+  min-height: 104px;
+  padding: 14px 16px;
+  border-radius: 13px;
+}
+
+.graduationPanelReport .graduationMetrics span {
+  font-size: 11px;
+}
+
+.graduationPanelReport .graduationMetrics strong {
+  font-size: 32px;
+}
+
+.graduationPanelReport .graduationMetrics small {
+  font-size: 10px;
+}
+
+.graduationPanelReport .requirementAudit {
+  margin-top: 20px;
+  border-radius: 16px;
+}
+
+.graduationPanelReport .requirementAudit summary {
+  min-height: 64px;
+  padding: 14px 16px;
+}
+
+.graduationPanelReport .requirementAudit summary>span {
+  gap: 9px;
+  font-size: 14px;
+}
+
+.graduationPanelReport .requirementAudit summary>b {
+  font-size: 10px;
+}
+
+.graduationPanelReport .requirementRow {
+  padding: 17px 16px;
+  grid-template-columns: 34px minmax(0, 1fr);
+  gap: 12px;
+}
+
+.graduationPanelReport .requirementIcon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+}
+
+.graduationPanelReport .requirementHeading strong {
+  font-size: 13px;
+}
+
+.graduationPanelReport .requirementHeading span {
+  padding: 4px 8px;
+  font-size: 10px;
+}
+
+.graduationPanelReport .requirementRow>div>small {
+  font-size: 10px;
+}
+
+.graduationPanelReport .requirementCreditLine,
+.graduationPanelReport .requirementCodes {
+  margin-top: 9px;
+}
+
+.graduationPanelReport .requirementCreditLine span,
+.graduationPanelReport .requirementCodes>span {
+  font-size: 10px;
+}
+
+.graduationPanelReport .requirementCodes b {
+  min-height: 28px;
+  padding-inline: 8px;
+  border-radius: 8px;
+  font-size: 10px;
+}
+
+.graduationPanelReport .courseGroupHeader {
+  min-height: 68px;
+  padding: 14px 16px;
+  gap: 13px;
+}
+
+.graduationPanelReport .courseGroupHeader > .requirementIcon {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+}
+
+.graduationPanelReport .courseGroupHeading strong {
+  font-size: 14px;
+}
+
+.graduationPanelReport .courseGroupHeading small {
+  font-size: 11px;
+}
+
+.graduationPanelReport .courseGroupStatus {
+  padding: 7px 10px;
+  font-size: 11px;
+}
+
+.graduationPanelReport .courseAuditRow {
+  min-height: 72px;
+  padding: 13px 16px;
+  gap: 18px;
+}
+
+.graduationPanelReport .courseAuditCourse {
+  gap: 13px;
+}
+
+.graduationPanelReport .courseAuditCourse code {
+  min-width: 76px;
+  padding: 7px 8px;
+  font-size: 11px;
+}
+
+.graduationPanelReport .courseAuditCourse strong {
+  font-size: 13px;
+  white-space: normal;
+}
+
+.graduationPanelReport .courseAuditCourse small {
+  font-size: 10px;
+  white-space: normal;
+}
+
+.graduationPanelReport .courseAuditCredits {
+  font-size: 11px;
+}
+
+.graduationPanelReport .courseAuditStatus {
+  min-height: 38px;
+  padding: 7px 10px;
+  font-size: 11px;
+}
+
+.graduationPanelReport .courseAuditStatus .customSelectContainer,
+.graduationPanelReport .courseStatusSelectTrigger {
+  min-width: 152px;
+}
+
+.graduationPanelReport .courseStatusSelectTrigger {
+  min-height: 34px;
+  font-size: 11px;
+}
+
+.graduationPanelReport .courseMissingList li {
+  min-height: 50px;
+  padding: 10px 16px;
+}
+
+.graduationPanelReport .courseMissingCode {
+  font-size: 11px;
+}
+
+.graduationPanelReport .courseMissingStatus {
+  font-size: 10px;
+}
+
+.graduationPanelReport .courseStatusSaving {
+  font-size: 9px;
+}
+
+.graduationPanelReport .courseGroupAssignmentHint {
+  font-size: 10px;
+}
+
+.graduationPanelReport .courseGroupAssignTrigger {
+  min-width: 186px;
+  font-size: 10px;
+}
+
+.courseProgressAudit {
+  margin-top: 20px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+.courseProgressAudit summary {
+  min-height: 64px;
+  padding: 14px 16px;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.courseProgressAudit summary::-webkit-details-marker {
+  display: none;
+}
+
+.courseProgressAudit summary>span {
+  gap: 9px;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.courseProgressAudit summary>span svg {
+  color: var(--tu-red);
+}
+
+.courseProgressAudit summary>b {
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 750;
+}
+
+.courseProgressAudit[open] summary {
+  border-bottom: 1px solid var(--line);
+}
+
+.courseProgressHint {
+  margin: 0;
+  padding: 12px 16px 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.courseStatusHint {
+  margin: 5px 16px 0;
+  color: var(--ink);
+  font-size: 10px;
+  font-weight: 750;
+  line-height: 1.45;
+}
+
+.courseStatusLegend {
+  margin: 4px 16px 0;
+  color: var(--muted);
+  font-size: 9px;
+  line-height: 1.45;
+}
+
+.courseStatusError {
+  margin: 8px 16px 0;
+  padding: 8px 10px;
+  border: 1px solid color-mix(in srgb, var(--warning) 35%, var(--line));
+  border-radius: 8px;
+  color: var(--warning);
+  background: color-mix(in srgb, var(--warning) 8%, var(--surface));
+  font-size: 10px;
+  line-height: 1.45;
+}
+
+.courseGroupTree,
+.courseGroupChildren,
+.courseAuditList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.courseGroupTree {
+  padding: 14px 16px 16px;
+}
+
+.courseGroupNode {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--surface-muted);
+}
+
+.courseGroupNode + .courseGroupNode {
+  margin-top: 10px;
+}
+
+.courseGroupChildren {
+  margin: 0 10px 10px;
+  padding-left: 12px;
+  border-left: 2px solid color-mix(in srgb, var(--tu-red) 22%, var(--line));
+}
+
+.courseGroupChildren > .courseGroupNode {
+  background: var(--surface);
+}
+
+.courseGroupChildren > .courseGroupNode + .courseGroupNode {
+  margin-top: 8px;
+}
+
+.courseGroupHeader {
+  min-height: 58px;
+  padding: 11px 13px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.courseGroupHeader > .requirementIcon {
+  width: 32px;
+  height: 32px;
+  flex: 0 0 auto;
+  border-radius: 9px;
+}
+
+.courseGroupHeading {
+  min-width: 0;
+  flex: 1 1 auto;
+  display: grid;
+  gap: 3px;
+}
+
+.courseGroupHeading strong {
+  color: var(--ink);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.courseGroupHeading small {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.courseGroupStatus,
+.courseAuditStatus {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 5px 8px;
+  border-radius: 999px;
+  color: var(--muted);
+  background: var(--soft);
+  font-size: 10px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.courseGroupStatus.requirement-completed,
+.courseAuditStatus.requirement-completed {
+  color: var(--success);
+  background: color-mix(in srgb, var(--success) 10%, var(--surface));
+}
+
+.courseGroupStatus.requirement-in-progress,
+.courseAuditStatus.requirement-in-progress {
+  color: #26788d;
+  background: color-mix(in srgb, #26788d 10%, var(--surface));
+}
+
+.courseGroupStatus.requirement-planned,
+.courseAuditStatus.requirement-planned {
+  color: #8b5c18;
+  background: color-mix(in srgb, #b47922 12%, var(--surface));
+}
+
+.courseGroupStatus.requirement-missing,
+.courseAuditStatus.requirement-missing {
+  color: var(--warning);
+  background: color-mix(in srgb, var(--warning) 9%, var(--surface));
+}
+
+.courseAuditList {
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.courseMissingList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px dashed color-mix(in srgb, var(--warning) 35%, var(--line));
+  background: color-mix(in srgb, var(--warning) 3%, var(--surface));
+}
+
+.courseMissingList li {
+  min-height: 42px;
+  padding: 8px 13px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-top: 1px solid color-mix(in srgb, var(--warning) 13%, var(--line));
+}
+
+.courseMissingList li:first-child {
+  border-top: 0;
+}
+
+.courseMissingCode {
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--warning);
+  font: 800 10px/1.35 ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+
+.courseMissingCode svg {
+  flex: 0 0 auto;
+}
+
+.courseMissingStatus {
+  flex: 0 0 auto;
+  color: var(--warning);
+  font-size: 9px;
+  font-weight: 800;
+}
+
+.courseAuditRow {
+  min-height: 58px;
+  padding: 10px 13px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.courseAuditRow:first-child {
+  border-top: 0;
+}
+
+.courseAuditCourse {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.courseAuditCourse code {
+  min-width: 62px;
+  padding: 5px 6px;
+  border-radius: 6px;
+  color: var(--tu-red);
+  background: color-mix(in srgb, var(--tu-red) 8%, var(--surface));
+  font: 800 10px/1.2 ui-monospace, SFMono-Regular, Consolas, monospace;
+  text-align: center;
+}
+
+.courseAuditCourse > div {
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+
+.courseAuditCourse strong {
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 750;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.courseAuditCourse small {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 9px;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.courseAuditCredits {
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.courseAuditStatus {
+  min-height: 30px;
+}
+
+.courseAuditStatus .customSelectContainer {
+  width: auto;
+  min-width: 126px;
+}
+
+.courseStatusSelectTrigger {
+  width: auto;
+  min-width: 126px;
+  min-height: 28px;
+  padding: 0 4px;
+  border: 0;
+  color: var(--ink);
+  background: transparent;
+  font: inherit;
+}
+
+.courseStatusSelectTrigger:focus-visible {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--surface) 75%, transparent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+
+.courseStatusSelectTrigger:hover:not(:disabled) {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--surface) 75%, transparent);
+}
+}
+
+.courseStatusPopup {
+  min-width: 154px;
+  border-color: color-mix(in srgb, var(--tu-red) 24%, var(--line));
+  box-shadow: 0 12px 28px rgba(31, 47, 39, .14);
+}
+
+.courseAuditStatus .customSelectTrigger:disabled {
+  cursor: wait;
+  opacity: .72;
+}
+
+.courseStatusSaving {
+  color: inherit;
+  font-size: 8px;
+  font-weight: 700;
+}
+
+.courseGroupAssignmentHint {
+  margin: 0;
+  padding: 0 13px 10px;
+  color: var(--muted);
+  font-size: 9px;
+  line-height: 1.45;
+}
+
+.courseGroupAssignTrigger {
+  width: auto;
+  min-width: 164px;
+  min-height: 28px;
+  padding: 0 5px;
+  border: 1px solid color-mix(in srgb, var(--tu-red) 22%, var(--line));
+  border-radius: 7px;
+  color: var(--tu-red);
+  background: color-mix(in srgb, var(--tu-red) 4%, var(--surface));
+  font-size: 9px;
+  font-weight: 750;
+}
+
+.courseGroupAssignTrigger:focus-visible {
+  border-color: var(--tu-red);
+  background: var(--accent-soft);
+}
+
+@media (hover: hover) and (pointer: fine) {
+
+.courseGroupAssignTrigger:hover:not(:disabled) {
+  border-color: var(--tu-red);
+  background: var(--accent-soft);
+}
+}
+
+.courseGroupAssignPopup {
+  min-width: 230px;
+  border-color: color-mix(in srgb, var(--tu-red) 24%, var(--line));
+  box-shadow: 0 12px 28px rgba(31, 47, 39, .14);
+}
+
+.courseAuditStatus svg {
+  width: 14px;
+  height: 14px;
+}
+
+.courseGroupEmpty {
+  margin: 0;
+  padding: 12px 13px 14px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.graduationPanelReport .curriculumCoverageNotice {
+  margin-top: 18px;
+  padding: 14px 16px;
+  gap: 10px;
+  border-radius: 12px;
+}
+
+.graduationPanelReport .curriculumCoverageNotice strong {
+  font-size: 11px;
+}
+
+.graduationPanelReport .curriculumCoverageNotice span {
+  font-size: 10px;
+}
+
+.graduationPanelReport .curriculumSource {
+  margin-top: 16px;
+  font-size: 10px;
+}
+
+@media (max-width: 980px) {
+  .academicProfileFields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .graduationMetrics,
+  .graduationPanelReport .graduationMetrics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 590px) {
+  .graduationPanel {
+    padding: 13px;
+    border-radius: 14px;
+  }
+
+  .graduationPanelReport {
+    padding: 18px;
+    border-radius: 16px;
+  }
+
+  .graduationPanelReport .graduationTitle>span {
+    width: 46px;
+    height: 46px;
+  }
+
+  .graduationPanelReport .graduationTitle h3 {
+    font-size: 22px;
+  }
+
+  .graduationPanelReport .graduationPercent strong {
+    font-size: 38px;
+  }
+
+  .graduationPanelReport .graduationHeader {
+    align-items: flex-start;
+  }
+
+  .graduationPanelReport .graduationEditButton {
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
+    padding: 0;
+    border-radius: 11px;
+  }
+
+  .graduationPanelReport .graduationEditButton:not(:focus-visible) {
+    font-size: 0;
+    gap: 0;
+  }
+
+  .graduationPanelReport .academicProfileSummary,
+  .graduationPanelReport .graduationOverview {
+    grid-template-columns: 1fr;
+  }
+
+  .graduationPanelReport .graduationOverview {
+    gap: 8px;
+  }
+
+  .graduationHeader {
+    align-items: flex-start;
+  }
+
+  .graduationEditButton {
+    width: 40px;
+    height: 40px;
+    min-height: 40px;
+    padding: 0;
+    border-radius: 10px;
+  }
+
+  .graduationEditButton:not(:focus-visible) {
+    font-size: 0;
+    gap: 0;
+  }
+
+  .academicProfileFields,
+  .academicProfileSummary {
+    grid-template-columns: 1fr;
+  }
+
+  .academicProfileSummary>div,
+  .academicProfileSummary>div:first-child,
+  .academicProfileSummary>div:last-child {
+    padding: 8px 0;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .academicProfileSummary>div:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .academicProfileSummary>div:last-child {
+    padding-bottom: 0;
+  }
+
+  .graduationOverview {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .graduationMetrics,
+  .graduationPanelReport .graduationMetrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .requirementHeading {
+    align-items: flex-start;
+  }
+
+  .requirementAudit summary {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .courseProgressAudit summary {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .courseGroupTree {
+    padding: 10px;
+  }
+
+  .courseGroupHeader {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    padding: 10px;
+  }
+
+  .courseGroupStatus {
+    margin-left: 42px;
+    margin-top: -4px;
+  }
+
+  .courseAuditRow {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 7px 10px;
+  }
+
+  .courseAuditCourse {
+    grid-column: 1 / -1;
+  }
+
+  .courseAuditCredits {
+    grid-column: 1;
+  }
+
+  .courseAuditStatus {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .courseAuditStatus .customSelectContainer,
+  .courseStatusSelectTrigger,
+  .courseGroupAssignTrigger,
+  .graduationPanelReport .courseAuditStatus .customSelectContainer,
+  .graduationPanelReport .courseStatusSelectTrigger,
+  .graduationPanelReport .courseGroupAssignTrigger {
+    min-width: 0;
+    max-width: 150px;
+  }
+
+  .courseMissingList li {
+    padding-inline: 10px;
+  }
+
+  .curriculumSource {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 2px;
+  }
 }
 
 .searchFilters {
@@ -2068,10 +3863,13 @@
   white-space: nowrap;
 }
 
+@media (hover: hover) and (pointer: fine) {
+
 .filterReset:hover:not(:disabled) {
   border-color: #b8a0a8;
   color: var(--tu-red);
   background: #fff8fa;
+}
 }
 
 .filterReset:disabled {
@@ -2148,9 +3946,12 @@
   transition: .18s ease;
 }
 
+@media (hover: hover) and (pointer: fine) {
+
 .dayFilterList button:hover {
   border-color: #bda6ae;
   color: var(--tu-red);
+}
 }
 
 .dayFilterList .activeFilterDay {
@@ -2444,7 +4245,7 @@
   border: 2px solid #d64a35;
   background: #fff0ec;
   box-shadow: 0 0 0 4px rgba(214, 74, 53, .12), 0 12px 28px rgba(157, 50, 32, .12);
-  animation: conflictReveal .46s ease-out;
+  animation: var(--motion-content-enter);
 }
 
 .statusConflict .statusIcon {
@@ -2539,7 +4340,7 @@
 
 .timelineHeader,
 .dayRow {
-  min-width: 1120px;
+  min-width: var(--timetable-min-width, 1120px);
   display: grid;
 }
 
@@ -2557,7 +4358,7 @@
 }
 
 .timelineBody {
-  min-width: 1120px;
+  min-width: var(--timetable-min-width, 1120px);
 }
 
 .dayRow:first-child {
@@ -2579,7 +4380,7 @@
 
 .weekScrollClassic .timelineHeader,
 .weekScrollClassic .dayRow {
-  grid-template-columns: 94px minmax(0, 1fr);
+  grid-template-columns: var(--timetable-day-width, 94px) minmax(0, 1fr);
 }
 
 .weekScrollClassic .timelineHeader {
@@ -2743,10 +4544,13 @@
   transition: box-shadow .15s, transform .15s;
 }
 
+@media (hover: hover) and (pointer: fine) {
+
 .classBlock:hover {
   z-index: 3;
   transform: translateY(-1px);
   box-shadow: 0 5px 12px rgba(21, 31, 27, .16);
+}
 }
 
 .classBlock:focus-visible {
@@ -3009,12 +4813,16 @@
   font-weight: 800;
 }
 
+@media (hover: hover) and (pointer: fine) {
+
 .recommendationList article button:hover {
   color: white;
   background: #165d73;
 }
+}
 
 .selectedSection,
+.exemptedSection,
 .examSection {
   margin-top: 24px;
   padding-top: 20px;
@@ -3022,6 +4830,7 @@
 }
 
 .selectedGrid {
+  position: relative;
   margin-top: 11px;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -3036,6 +4845,11 @@
   grid-template-columns: 5px minmax(0, 1fr) auto;
   overflow: visible;
   background: #fbfcfb;
+}
+
+.selectedGrid .sectionPickerOwner {
+  position: relative;
+  z-index: 2;
 }
 
 .colorBar {
@@ -3086,9 +4900,12 @@
   background: transparent;
 }
 
+@media (hover: hover) and (pointer: fine) {
+
 .removeCourseButton:hover {
   color: #9d3d2b;
   background: #f7eae6;
+}
 }
 
 .sectionSwitch {
@@ -3159,8 +4976,11 @@
   border-radius: 3px;
 }
 
+@media (hover: hover) and (pointer: fine) {
+
 .sectionPicker::-webkit-scrollbar-thumb:hover {
   background-color: #94a3b8;
+}
 }
 
 .selectedGrid .sectionPicker button {
@@ -3194,9 +5014,12 @@
   font-weight: 500;
 }
 
+@media (hover: hover) and (pointer: fine) {
+
 .selectedGrid .sectionPicker button:hover:not(:disabled) {
   color: #0f172a;
   background: #f1f5f9;
+}
 }
 
 .selectedGrid .sectionPicker button:disabled {
@@ -3214,10 +5037,49 @@
   background: #fff1f4;
 }
 
+.examGroups {
+  margin-top: 10px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.examGroup {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+}
+
+.examGroupTitle {
+  margin-bottom: 9px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.examGroupTitle h4 {
+  margin: 0;
+  color: var(--tu-red);
+  font-size: 12px;
+}
+
+.examGroupTitle>span {
+  padding: 3px 8px;
+  border-radius: 99px;
+  color: var(--muted);
+  background: var(--soft);
+  font-size: 10px;
+}
+
 .examList {
   margin-top: 10px;
   display: grid;
   gap: 6px;
+}
+
+.examGroup .examList {
+  margin-top: 0;
 }
 
 .examList>div {
@@ -3227,19 +5089,14 @@
   border: 1px solid var(--line);
   border-radius: 9px;
   display: grid;
-  grid-template-columns: 75px 90px 95px 95px minmax(34px, 1fr);
+  grid-template-columns: minmax(0, 1fr) max-content max-content minmax(34px, max-content);
   align-items: center;
   gap: 8px;
   font-size: 10px;
 }
 
-.examType {
-  color: var(--tu-red);
-  font-weight: 800;
-}
-
 .examList strong,
-.examList>div>span:not(.examType) {
+.examList>div>span {
   min-width: 0;
 }
 
@@ -3266,6 +5123,10 @@
   color: var(--muted);
   background: var(--soft);
   font-size: 10px;
+}
+
+.examGroup .noExam {
+  margin-top: 0;
 }
 
 .footer {
@@ -3312,6 +5173,14 @@
   gap: 8px 12px;
 }
 
+.footerLegalLinks {
+  flex: 0 0 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
 .footerLink {
   width: fit-content;
   padding: 0;
@@ -3326,9 +5195,12 @@
   transition: color .2s ease;
 }
 
+@media (hover: hover) and (pointer: fine) {
+
 .footerLink:hover {
   color: var(--tu-red-dark);
   text-decoration: underline;
+}
 }
 
 .footerLinkIcon {
@@ -3340,9 +5212,44 @@
 }
 
 
+@media (max-width: 1280px) {
+  .scheduleHeading {
+    display: grid;
+    gap: 14px;
+  }
+
+  .scheduleHeading>div:first-child,
+  .scheduleHeading>div:first-child>div {
+    min-width: 0;
+  }
+
+  .scheduleHeading h2 {
+    white-space: normal;
+  }
+
+  .scheduleActions {
+    width: 100%;
+    justify-content: start;
+  }
+
+  .scheduleActionMain,
+  .scheduleActionSeeds {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .scheduleActionSeeds {
+    justify-self: stretch;
+  }
+}
+
 @media (max-width: 1120px) {
   .workspace {
     grid-template-columns: 340px minmax(0, 1fr);
+  }
+
+  .examGroups {
+    grid-template-columns: 1fr;
   }
 
   .hero {
@@ -3351,10 +5258,6 @@
 
   .saveState {
     display: none;
-  }
-
-  .scheduleHeading {
-    align-items: flex-start;
   }
 }
 
@@ -3427,6 +5330,16 @@
     height: 36px;
   }
 
+  .siteLogo {
+    width: 36px;
+    height: 36px;
+  }
+
+  .siteLogo img {
+    width: 36px;
+    height: 36px;
+  }
+
   .brand strong {
     font-size: 15px;
   }
@@ -3437,6 +5350,11 @@
 
   .headerActions {
     gap: 6px;
+    flex: 0 0 auto;
+  }
+
+  .headerActions>* {
+    flex: 0 0 auto;
   }
 
   .authTrigger {
@@ -3452,8 +5370,8 @@
   }
 
   .creditLink {
-    width: 32px;
-    padding: 0;
+    width: 36px;
+    padding: 0 2px;
     justify-content: center;
   }
 
@@ -3548,12 +5466,7 @@
   }
 
   .scheduleActionSeeds {
-    justify-self: start;
-  }
-
-  .scheduleActionMain button:first-child {
-    flex: 1;
-    justify-content: center;
+    justify-self: stretch;
   }
 
   .planControls {
@@ -3652,33 +5565,30 @@
   }
 
   .selectedGrid {
+    position: relative;
     grid-template-columns: 1fr;
   }
 
   .examList>div {
     min-height: 61px;
-    grid-template-columns: 64px minmax(0, 1fr) max-content;
+    grid-template-columns: minmax(0, 1fr) max-content;
     grid-template-areas:
-      "type code date"
-      "type time room";
+      "code date"
+      "time room";
     align-items: center;
     column-gap: 8px;
     row-gap: 4px;
-  }
-
-  .examList>div>span:nth-of-type(1) {
-    grid-area: type;
   }
 
   .examList>div>strong {
     grid-area: code;
   }
 
-  .examList>div>span:nth-of-type(2) {
+  .examList>div>span:nth-of-type(1) {
     grid-area: date;
   }
 
-  .examList>div>span:nth-of-type(3) {
+  .examList>div>span:nth-of-type(2) {
     grid-area: time;
   }
 
@@ -3686,7 +5596,7 @@
     grid-area: room;
   }
 
-  .examList>div>span:not(.examType),
+  .examList>div>span,
   .examList>div>small {
     white-space: nowrap;
   }
@@ -3703,7 +5613,7 @@
   }
 }
 
-@media (max-width: 440px) {
+@media (max-width: 500px) {
   .brand>span:last-child {
     display: none;
   }
@@ -3792,7 +5702,7 @@
     font-size: 11px;
   }
 
-  .courseResult>button {
+  .courseResultActions>button {
     height: 39px;
     font-size: 12px;
   }
@@ -3830,7 +5740,7 @@
     font-size: 28px;
   }
 
-  .creditSummary span {
+  .creditSummary>div>span {
     font-size: 10px;
   }
 
@@ -3899,7 +5809,7 @@
   border-radius: 20px;
   background: #fff;
   box-shadow: 0 24px 70px rgba(19, 27, 23, .24);
-  animation: slideUp .24s ease-out;
+  animation: slideUp var(--motion-spring) var(--ease-spring) backwards;
 }
 
 .calendarDialogHeader {
@@ -3952,9 +5862,12 @@
   background: transparent;
 }
 
+@media (hover: hover) and (pointer: fine) {
+
 .calendarDialogClose:hover {
   color: var(--ink);
   background: rgba(255, 255, 255, .78);
+}
 }
 
 .calendarForm {
@@ -4074,8 +5987,11 @@
   background: #fff;
 }
 
+@media (hover: hover) and (pointer: fine) {
+
 .calendarDialogActions button:first-child:hover {
   background: var(--soft);
+}
 }
 
 .calendarDialogActions button:last-child {
@@ -4085,8 +6001,11 @@
   box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .13);
 }
 
+@media (hover: hover) and (pointer: fine) {
+
 .calendarDialogActions button:last-child:hover {
   background: var(--tu-red-dark);
+}
 }
 
 .howToOverlay {
@@ -4114,7 +6033,7 @@
   border-radius: 22px;
   background: #fff;
   box-shadow: 0 28px 80px rgba(19, 27, 23, .3);
-  animation: slideUp .24s ease-out;
+  animation: slideUp var(--motion-spring) var(--ease-spring) backwards;
 }
 
 .howToHeader {
@@ -4194,9 +6113,12 @@
   background: transparent;
 }
 
+@media (hover: hover) and (pointer: fine) {
+
 .howToClose:hover {
   color: var(--ink);
   background: var(--soft);
+}
 }
 
 .howToProgress {
@@ -4235,9 +6157,12 @@
   font: 800 8px ui-monospace, monospace;
 }
 
+@media (hover: hover) and (pointer: fine) {
+
 .howToProgress button:hover {
   color: var(--ink);
   background: var(--soft);
+}
 }
 
 .howToProgress .howToProgressActive {
@@ -4262,7 +6187,7 @@
   grid-template-columns: minmax(0, 1.18fr) minmax(330px, .82fr);
   align-items: stretch;
   gap: 22px;
-  animation: guideStepIn .2s ease-out;
+  animation: var(--motion-content-enter);
 }
 
 .howToVisual {
@@ -4428,8 +6353,11 @@
   font-weight: 800;
 }
 
+@media (hover: hover) and (pointer: fine) {
+
 .howToPrimary:hover {
   background: var(--tu-red-dark);
+}
 }
 
 .howToActions {
@@ -4453,9 +6381,12 @@
   font-weight: 800;
 }
 
+@media (hover: hover) and (pointer: fine) {
+
 .howToActions>button:hover:not(:disabled) {
   color: var(--ink);
   background: var(--soft);
+}
 }
 
 .howToActions>button:disabled {
@@ -4469,9 +6400,12 @@
   background: var(--tu-red);
 }
 
+@media (hover: hover) and (pointer: fine) {
+
 .howToActions>.howToPrimary:hover {
   color: #fff;
   background: var(--tu-red-dark);
+}
 }
 
 .acknowledgementOverlay {
@@ -4489,31 +6423,31 @@
 }
 
 .acknowledgementDialog {
-  width: min(100%, 760px);
+  width: min(100%, 840px);
   max-height: calc(100dvh - 40px);
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, .8);
-  border-radius: 22px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
-  background: white;
+  background: var(--surface);
   box-shadow: 0 30px 90px rgba(19, 27, 23, .34);
-  animation: slideUp .24s ease-out;
+  animation: slideUp var(--motion-spring) var(--ease-spring) backwards;
 }
 
 .acknowledgementHeader {
-  padding: 22px 25px 19px;
+  padding: 23px 28px 20px;
   display: grid;
-  grid-template-columns: 52px minmax(0, 1fr);
-  gap: 14px;
+  grid-template-columns: 56px minmax(0, 1fr);
+  gap: 16px;
   border-bottom: 1px solid #eadfe2;
   background: linear-gradient(112deg, #fff6f8 0%, #fff 66%, #f4f8f5 100%);
 }
 
 .acknowledgementHeader>span {
-  width: 52px;
-  height: 52px;
-  border-radius: 14px 14px 14px 4px;
+  width: 56px;
+  height: 56px;
+  border-radius: 17px 17px 17px 5px;
   display: grid;
   place-items: center;
   color: white;
@@ -4532,63 +6466,214 @@
 
 .acknowledgementHeader h2 {
   margin: 0;
-  font-size: 23px;
-  line-height: 1.25;
+  color: var(--ink);
+  font-size: 25px;
+  line-height: 1.22;
 }
 
 .acknowledgementHeader p {
-  margin: 5px 0 0;
+  margin: 7px 0 0;
   color: var(--muted);
-  font-size: 11px;
-  line-height: 1.5;
+  font-size: 12px;
+  line-height: 1.55;
 }
 
 .acknowledgementBody {
-  padding: 19px 25px;
+  padding: 20px 28px;
   overflow-y: auto;
   display: grid;
-  gap: 12px;
+  align-content: start;
+  gap: 16px;
   scrollbar-width: thin;
+}
+
+.acknowledgementDocuments {
+  padding: 15px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: var(--surface-muted);
+}
+
+.acknowledgementDocumentsHeading {
+  margin: 0 0 12px;
+}
+
+.acknowledgementDocumentsHeading h3,
+.acknowledgementSummary h3 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.acknowledgementDocumentLinks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.acknowledgementDocumentLink {
+  min-width: 0;
+  min-height: 66px;
+  padding: 11px 12px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) 16px;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
+  background: var(--surface);
+  text-decoration: none;
+  transition: border-color .16s ease, color .16s ease, background-color .16s ease;
+}
+
+.acknowledgementDocumentLink:hover {
+  border-color: var(--tu-red);
+  color: var(--tu-red);
+}
+
+.acknowledgementDocumentLink:focus-visible,
+.acknowledgementCheckbox input:focus-visible,
+.acknowledgementFooter button:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--tu-red) 45%, transparent);
+  outline-offset: 3px;
+}
+
+.acknowledgementDocumentLink > span {
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+
+.acknowledgementDocumentLink strong {
+  overflow: hidden;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.acknowledgementDocumentLink small {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 10px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.acknowledgementDocumentLink > svg:last-child {
+  color: var(--muted);
+}
+
+.acknowledgementSummary h3 {
+  margin-bottom: 4px;
+}
+
+.acknowledgementSummary ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.acknowledgementSummary li {
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr);
+  align-items: start;
+  gap: 11px;
+}
+
+.acknowledgementSummary li:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.acknowledgementSummary li > span {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  color: var(--tu-red);
+  background: var(--accent-soft);
+  font-size: 9px;
+  font-weight: 850;
 }
 
 .acknowledgementBody p {
   margin: 0;
-  color: #4f5c56;
+  color: var(--ink);
   font-size: 12px;
-  line-height: 1.72;
-}
-
-.acknowledgementBody p:last-child {
-  padding: 11px 12px;
-  border-left: 4px solid var(--tu-red);
-  border-radius: 3px 9px 9px 3px;
-  color: #692238;
-  background: #fff5f7;
-  font-weight: 750;
+  line-height: 1.58;
 }
 
 .acknowledgementFooter {
-  min-height: 76px;
-  padding: 15px 25px;
+  min-height: 112px;
+  padding: 16px 28px;
   border-top: 1px solid var(--line);
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  background: #fafbfa;
+  gap: 20px;
+  background: var(--surface-muted);
 }
 
-.acknowledgementFooter>span {
-  color: #7a686e;
+.acknowledgementConsent {
+  min-width: 0;
+  display: grid;
+  gap: 9px;
+}
+
+.acknowledgementCountdown {
+  min-height: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
   font-size: 10px;
+  font-weight: 700;
+}
+
+.acknowledgementCountdown i {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: var(--tu-red);
+}
+
+.acknowledgementCheckbox {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  align-items: start;
+  gap: 10px;
+  color: var(--ink);
+  font-size: 11px;
+  line-height: 1.5;
+  cursor: pointer;
+}
+
+.acknowledgementCheckbox[data-disabled="true"] {
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
+.acknowledgementCheckbox input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--tu-red);
+  cursor: inherit;
 }
 
 .acknowledgementFooter button {
-  min-width: 190px;
-  min-height: 44px;
-  padding: 0 17px;
+  min-width: 205px;
+  min-height: 48px;
+  padding: 0 18px;
   border: 0;
-  border-radius: 10px;
+  border-radius: 12px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -4598,10 +6683,14 @@
   font-size: 12px;
   font-weight: 800;
   box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .13);
+  transition: background-color .16s ease, opacity .16s ease;
 }
+
+@media (hover: hover) and (pointer: fine) {
 
 .acknowledgementFooter button:hover:not(:disabled) {
   background: var(--tu-red-dark);
+}
 }
 
 .acknowledgementFooter button:disabled {
@@ -4767,7 +6856,7 @@
   }
 
   .acknowledgementHeader h2 {
-    font-size: 19px;
+    font-size: 18px;
   }
 
   .acknowledgementHeader p {
@@ -4776,24 +6865,36 @@
 
   .acknowledgementBody {
     padding: 16px 17px;
-    gap: 10px;
+    gap: 12px;
   }
 
   .acknowledgementBody p {
     font-size: 11px;
-    line-height: 1.65;
+    line-height: 1.58;
   }
 
-  .acknowledgementFooter {
-    padding: 12px 17px 16px;
-    align-items: stretch;
-    flex-direction: column;
+  .acknowledgementDocuments {
+    padding: 12px;
+  }
+
+  .acknowledgementDocumentLinks {
+    grid-template-columns: minmax(0, 1fr);
     gap: 7px;
   }
 
-  .acknowledgementFooter>span {
-    min-height: 15px;
-    text-align: center;
+  .acknowledgementDocumentLink {
+    min-height: 58px;
+  }
+
+  .acknowledgementSummary li {
+    gap: 9px;
+  }
+
+  .acknowledgementFooter {
+    padding: 14px 17px 16px;
+    align-items: stretch;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 13px;
   }
 
   .acknowledgementFooter button {
@@ -4812,7 +6913,7 @@
     0 24px 64px rgba(25, 35, 31, 0.12),
     inset 0 1px 0 rgba(255, 255, 255, 0.6);
   overflow: hidden;
-  animation: slideUp 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  animation: slideUp var(--motion-spring) var(--ease-spring) backwards;
   display: flex;
   flex-direction: column;
 }
@@ -4835,7 +6936,7 @@
   color: #d64a35;
   background: #fff0ec;
   box-shadow: 0 4px 12px rgba(214, 74, 53, 0.12);
-  animation: pulseScale 2s infinite ease-in-out;
+  animation: checkIn var(--motion-spring) var(--ease-spring) backwards;
 }
 
 .modalHeader h3 {
@@ -4879,12 +6980,15 @@
   cursor: pointer;
 }
 
+@media (hover: hover) and (pointer: fine) {
+
 .modalFooter button:hover {
   background: var(--tu-red-dark);
   transform: translateY(-1px);
   box-shadow:
     0 6px 16px rgba(166, 29, 63, 0.24),
     inset 0 -3px 0 rgba(0, 0, 0, 0.15);
+}
 }
 
 .modalFooter button:active {
@@ -4952,9 +7056,12 @@
   cursor: pointer;
 }
 
+@media (hover: hover) and (pointer: fine) {
+
 .detailClose:hover {
   color: var(--ink);
   background: var(--soft);
+}
 }
 
 .detailBody {
@@ -5105,7 +7212,7 @@
   border-radius: 16px;
   background: white;
   box-shadow: 0 24px 70px rgba(19, 27, 23, .24);
-  animation: slideUp .2s ease-out;
+  animation: slideUp var(--motion-spring) var(--ease-spring) backwards;
 }
 
 .sectionPickerHeader {
@@ -5178,10 +7285,17 @@
   line-height: 1.45;
 }
 
-.sectionPickerPopupList button:hover:not(:disabled),
 .sectionPickerPopupList button:focus-visible {
   border-color: #d8a8b5;
   background: #fff8fa;
+}
+
+@media (hover: hover) and (pointer: fine) {
+
+.sectionPickerPopupList button:hover:not(:disabled) {
+  border-color: #d8a8b5;
+  background: #fff8fa;
+}
 }
 
 .sectionPickerPopupList button:disabled {
@@ -5210,8 +7324,11 @@
   font-weight: 750;
 }
 
+@media (hover: hover) and (pointer: fine) {
+
 .sectionPickerPopupFooter button:hover {
   background: var(--soft);
+}
 }
 
 .confirmModalFooter {
@@ -5229,11 +7346,14 @@
   box-shadow: none;
 }
 
+@media (hover: hover) and (pointer: fine) {
+
 .confirmModalFooter .modalCancelButton:hover {
   border-color: #b8c0bb;
   color: var(--ink);
   background: var(--soft);
   box-shadow: none;
+}
 }
 
 @keyframes fadeIn {
@@ -5288,14 +7408,17 @@
   cursor: pointer;
 }
 
+@media (hover: hover) and (pointer: fine) {
+
 .expandButton:hover {
   border-color: #aeb5b1;
   background: #e6e8e6;
   color: var(--ink);
 }
+}
 
 @media print {
-  body {
+  body .appShell {
     background: white !important;
     color: black !important;
     width: 1000px !important;
@@ -5467,15 +7590,25 @@
   transition: background-color 0.15s, color 0.15s;
 }
 
+@media (hover: hover) and (pointer: fine) {
+
 .customSelectOption:hover {
   background: #f1f5f9;
   color: #1e293b;
 }
+}
 
-.customSelectOptionActive,
+.customSelectOptionActive {
+  background: #fff1f4;
+  color: var(--tu-red);
+}
+
+@media (hover: hover) and (pointer: fine) {
+
 .customSelectOptionActive:hover {
   background: #fff1f4;
   color: var(--tu-red);
+}
 }
 
 /* Desktop and wide tablet screens have enough space for a true reading scale.
@@ -5504,7 +7637,7 @@
   .suggestionBox strong,
   .suggestions>span,
   .suggestions button,
-  .courseResult>button {
+  .courseResultActions>button {
     font-size: 12px;
   }
 
@@ -5619,7 +7752,7 @@
 
 :global(html[data-theme="dark"]) .header {
   border-color: var(--line);
-  background: rgba(0, 0, 0, .92);
+  background: var(--surface);
 }
 
 :global(html[data-theme="dark"]) .searchPanel,
@@ -5636,21 +7769,27 @@
   box-shadow: 0 24px 70px var(--shadow-color);
 }
 
-:global(html[data-theme="dark"]) .creditLink:hover,
-:global(html[data-theme="dark"]) .helpButton:hover,
-:global(html[data-theme="dark"]) .authTrigger:hover:not(:disabled),
-:global(html[data-theme="dark"]) .recoveryLanguage:hover,
-:global(html[data-theme="dark"]) .seedSecondary:hover:not(:disabled),
-:global(html[data-theme="dark"]) .suggestionBox>button:hover,
 :global(html[data-theme="dark"]) .suggestionBox>button:focus-visible,
 :global(html[data-theme="dark"]) .filterReset,
 :global(html[data-theme="dark"]) .creditSummary>div:first-child,
 :global(html[data-theme="dark"]) .termTabs .activeTermTab,
 :global(html[data-theme="dark"]) .selectedGrid .sectionSwitchButton[aria-expanded="true"],
 :global(html[data-theme="dark"]) .howToProgress .howToProgressActive,
-:global(html[data-theme="dark"]) .customSelectOptionActive,
+:global(html[data-theme="dark"]) .customSelectOptionActive {
+  background: var(--accent-soft);
+}
+
+@media (hover: hover) and (pointer: fine) {
+
+:global(html[data-theme="dark"]) .creditLink:hover,
+:global(html[data-theme="dark"]) .helpButton:hover,
+:global(html[data-theme="dark"]) .authTrigger:hover:not(:disabled),
+:global(html[data-theme="dark"]) .recoveryLanguage:hover,
+:global(html[data-theme="dark"]) .seedSecondary:hover:not(:disabled),
+:global(html[data-theme="dark"]) .suggestionBox>button:hover,
 :global(html[data-theme="dark"]) .customSelectOptionActive:hover {
   background: var(--accent-soft);
+}
 }
 
 :global(html[data-theme="dark"]) .authForm input,
@@ -5676,7 +7815,6 @@
 :global(html[data-theme="dark"]) .suggestions button,
 :global(html[data-theme="dark"]) .courseResult,
 :global(html[data-theme="dark"]) .scheduleActions button,
-:global(html[data-theme="dark"]) .yearTabs button:hover,
 :global(html[data-theme="dark"]) .termTabs,
 :global(html[data-theme="dark"]) .creditSummary>div,
 :global(html[data-theme="dark"]) .dayFilterList button,
@@ -5691,6 +7829,15 @@
   border-color: var(--line);
   color: var(--ink);
   background: var(--surface-raised);
+}
+
+@media (hover: hover) and (pointer: fine) {
+
+:global(html[data-theme="dark"]) .yearTabs button:hover:not(.activePlanTab) {
+  border-color: var(--line);
+  color: var(--ink);
+  background: var(--surface-raised);
+}
 }
 
 :global(html[data-theme="dark"]) .courseResult.resultSelected {
@@ -5741,7 +7888,7 @@
 :global(html[data-theme="dark"]) .howToProgress button,
 :global(html[data-theme="dark"]) .howToVisual figcaption,
 :global(html[data-theme="dark"]) .howToNote,
-:global(html[data-theme="dark"]) .acknowledgementFooter>span,
+:global(html[data-theme="dark"]) .acknowledgementCountdown,
 :global(html[data-theme="dark"]) .customSelectChevron {
   color: var(--muted);
 }
@@ -5785,6 +7932,10 @@
 
 :global(html[data-theme="dark"]) .statusCard div span {
   color: #a9beb4;
+}
+
+:global(html[data-theme="dark"]) .seedPreviewHint {
+  color: #b9e6d1 !important;
 }
 
 :global(html[data-theme="dark"]) .statusCount {
@@ -5869,8 +8020,7 @@
 }
 
 :global(html[data-theme="dark"]) .calendarTermContext,
-:global(html[data-theme="dark"]) .howToProgress .howToProgressActive,
-:global(html[data-theme="dark"]) .acknowledgementBody p:last-child {
+:global(html[data-theme="dark"]) .howToProgress .howToProgressActive {
   color: var(--ink);
   background: var(--accent-soft);
 }
@@ -5885,11 +8035,18 @@
   background: var(--surface-muted);
 }
 
+:global(html[data-theme="dark"]) .sectionPickerPopupList button:focus-visible {
+  color: var(--ink);
+  background: var(--soft);
+}
+
+@media (hover: hover) and (pointer: fine) {
+
 :global(html[data-theme="dark"]) .sectionPickerPopupList button:hover:not(:disabled),
-:global(html[data-theme="dark"]) .sectionPickerPopupList button:focus-visible,
 :global(html[data-theme="dark"]) .customSelectOption:hover {
   color: var(--ink);
   background: var(--soft);
+}
 }
 
 :global(html[data-theme="dark"]) .customSelectOption {
@@ -5908,9 +8065,12 @@
   background: var(--surface-raised);
 }
 
+@media (hover: hover) and (pointer: fine) {
+
 :global(html[data-theme="dark"]) .confirmModalFooter .modalCancelButton:hover {
   color: var(--ink);
   background: var(--soft);
+}
 }
 
 :global(html[data-theme="dark"]) .selectedGrid .sectionPicker button strong,
@@ -5939,10 +8099,13 @@
   background: var(--surface-raised);
 }
 
+@media (hover: hover) and (pointer: fine) {
+
 :global(html[data-theme="dark"]) .authForgot:hover {
   border-color: var(--tu-red);
   color: var(--tu-red);
   background: var(--accent-soft);
+}
 }
 
 :global(html[data-theme="dark"]) .googleAuthButton,
@@ -5954,12 +8117,15 @@
   background: var(--surface-raised);
 }
 
+@media (hover: hover) and (pointer: fine) {
+
 :global(html[data-theme="dark"]) .googleAuthButton:hover:not(:disabled),
 :global(html[data-theme="dark"]) .authProviderLink:hover:not(:disabled),
 :global(html[data-theme="dark"]) .authProviderUnlink:hover:not(:disabled) {
   border-color: var(--tu-red);
   color: var(--tu-red);
   background: var(--accent-soft);
+}
 }
 
 :global(html[data-theme="dark"]) .authProviderUnlink {
@@ -6029,9 +8195,12 @@
   color: #ffad9d;
 }
 
+@media (hover: hover) and (pointer: fine) {
+
 :global(html[data-theme="dark"]) .removeCourseButton:hover {
   color: var(--tu-red);
   background: var(--accent-soft);
+}
 }
 
 :global(html[data-theme="dark"]) .modalIcon {
@@ -6046,10 +8215,13 @@
   background: var(--surface-raised);
 }
 
+@media (hover: hover) and (pointer: fine) {
+
 :global(html[data-theme="dark"]) .expandButton:hover {
   border-color: var(--tu-red);
   color: var(--ink);
   background: var(--soft);
+}
 }
 
 :global(html[data-theme="dark"]) .detailQuotaYes {
@@ -6062,13 +8234,13 @@
 
 /* The add / "already selected" course button and other nested elements
    whose own light background or dark text the parent overrides didn't reach. */
-:global(html[data-theme="dark"]) .courseResult>button {
+:global(html[data-theme="dark"]) .courseResultActions>button {
   border-color: var(--line);
   color: var(--ink);
   background: var(--soft);
 }
 
-:global(html[data-theme="dark"]) .courseResult>button:disabled {
+:global(html[data-theme="dark"]) .courseResultActions>button:disabled {
   border-color: #356d56;
   color: #b9e6d1;
   background: #182a22;
@@ -6092,8 +8264,11 @@
   color: #ff9b88;
 }
 
+@media (hover: hover) and (pointer: fine) {
+
 :global(html[data-theme="dark"]) .filterReset:hover:not(:disabled) {
   background: var(--accent-subtle);
+}
 }
 
 :global(html[data-theme="dark"]) .timeGridLine {
@@ -6104,9 +8279,12 @@
   color: var(--muted);
 }
 
+@media (hover: hover) and (pointer: fine) {
+
 :global(html[data-theme="dark"]) .selectedGrid .sectionPicker button:hover:not(:disabled) {
   color: var(--ink);
   background: var(--soft);
+}
 }
 
 :global(html[data-theme="dark"]) .howToProgress button>span {
@@ -6139,393 +8317,45 @@
   background: #17303a;
 }
 
-/* Liquid Glass is deliberately opt-in and light-mode only. TU crimson and a
-   restrained champagne edge sit behind a pearl-white planner surface. */
-:global(html[data-liquid-glass="on"]) .appShell {
-  position: relative;
-  isolation: isolate;
-  background: transparent;
+:global(html[data-theme="dark"]) .courseResultActions>.exemptCourseButton {
+  color: #b9e6d1;
+  border-color: #356d56;
+  background: #182a22;
 }
 
-:global(html[data-liquid-glass="on"]) .header {
-  width: calc(100% - 32px);
-  margin: 12px 16px 0;
-  top: 12px;
-  border-radius: 28px;
-  border-color: var(--glass-border);
-  background: var(--glass-panel-background);
-  isolation: isolate;
-  box-shadow: 0 18px 48px rgba(57, 79, 105, .18), inset 0 2px 1px rgba(255, 255, 255, .98), inset 0 -2px 1px rgba(73, 107, 135, .13);
-  backdrop-filter: blur(18px) saturate(155%) contrast(103%);
+:global(html[data-theme="dark"]) .exemptedEmpty {
+  border-color: var(--line);
+  color: var(--muted);
+  background: var(--surface-muted);
 }
 
-:global(html[data-liquid-glass="on"]) .brandMark,
-:global(html[data-liquid-glass="on"]) .step,
-:global(html[data-liquid-glass="on"]) .searchFilterHeading>span,
-:global(html[data-liquid-glass="on"]) .footerMark {
-  background: linear-gradient(160deg, #ec3b7a, var(--tu-red) 62%, #910d3d);
-  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .38), inset 0 -3px 0 rgba(75, 0, 28, .2), 0 8px 18px rgba(200, 20, 85, .22);
-}
-
-:global(html[data-liquid-glass="on"]) .searchPanel,
-:global(html[data-liquid-glass="on"]) .schedulePanel,
-:global(html[data-liquid-glass="on"]) .authDialog,
-:global(html[data-liquid-glass="on"]) .seedDialog,
-:global(html[data-liquid-glass="on"]) .calendarDialog,
-:global(html[data-liquid-glass="on"]) .howToDialog,
-:global(html[data-liquid-glass="on"]) .acknowledgementDialog,
-:global(html[data-liquid-glass="on"]) .modalContent,
-:global(html[data-liquid-glass="on"]) .sectionPickerDialog {
-  border-color: var(--glass-border);
-  border-radius: 30px;
-  background: var(--glass-panel-background);
-  isolation: isolate;
-  box-shadow: var(--glass-shadow);
-  outline: 1px solid color-mix(in srgb, var(--glass-border) 62%, transparent);
-  outline-offset: -3px;
-}
-
-:global(html[data-liquid-glass="on"]) .schedulePanel {
-  position: relative;
-}
-
-:global(html[data-liquid-glass="on"]) .authDialog,
-:global(html[data-liquid-glass="on"]) .seedDialog,
-:global(html[data-liquid-glass="on"]) .calendarDialog,
-:global(html[data-liquid-glass="on"]) .howToDialog,
-:global(html[data-liquid-glass="on"]) .acknowledgementDialog,
-:global(html[data-liquid-glass="on"]) .modalContent,
-:global(html[data-liquid-glass="on"]) .sectionPickerDialog {
-  background: var(--glass-dialog-background);
-}
-
-:global(html[data-liquid-glass="on"]) .authDialog,
-:global(html[data-liquid-glass="on"]) .seedDialog,
-:global(html[data-liquid-glass="on"]) .calendarDialog,
-:global(html[data-liquid-glass="on"]) .howToDialog,
-:global(html[data-liquid-glass="on"]) .acknowledgementDialog,
-:global(html[data-liquid-glass="on"]) .modalContent,
-:global(html[data-liquid-glass="on"]) .sectionPickerDialog {
-  backdrop-filter: blur(18px) saturate(155%) contrast(103%);
-}
-
-/* A dialog is already the active glass lens. Keeping the dimmer translucent
-   but unfiltered prevents a second full-screen blur pass and avoids sampling
-   a muddy gray layer into the popup itself. */
-:global(html[data-liquid-glass="on"]) .modalOverlay,
-:global(html[data-liquid-glass="on"]) .sectionPickerOverlay,
-:global(html[data-liquid-glass="on"]) .authOverlay,
-:global(html[data-liquid-glass="on"]) .seedOverlay,
-:global(html[data-liquid-glass="on"]) .howToOverlay,
-:global(html[data-liquid-glass="on"]) .acknowledgementOverlay {
-  background: var(--glass-modal-overlay);
-  backdrop-filter: none;
-}
-
-/* Large planner panes use a cached, enlarged copy of the ambient scene rather
-   than a live full-height backdrop blur. This keeps the lens/refraction cue
-   while avoiding expensive repaints during scroll. */
-:global(html[data-liquid-glass="on"]) .searchPanel::before,
-:global(html[data-liquid-glass="on"]) .schedulePanel::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  background: var(--liquid-scene);
-  background-position: center;
-  background-size: 118% 118%;
-  opacity: .32;
-}
-
-:global(html[data-liquid-glass="on"]) .searchPanel {
-  scrollbar-width: thin;
-  scrollbar-color: rgba(98, 117, 132, .28) transparent;
-}
-
-:global(html[data-liquid-glass="on"]) .searchPanel::-webkit-scrollbar {
-  width: 7px;
-}
-
-:global(html[data-liquid-glass="on"]) .searchPanel::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-:global(html[data-liquid-glass="on"]) .searchPanel::-webkit-scrollbar-thumb {
-  border: 2px solid transparent;
-  border-radius: 99px;
-  background: rgba(98, 117, 132, .28);
-  background-clip: padding-box;
-}
-
-:global(html[data-liquid-glass="on"]) .heroNote {
-  overflow: hidden;
-  border: 1px solid var(--glass-border);
-  border-left: 1px solid var(--glass-border);
-  border-radius: 30px 30px 30px 9px;
-  background:
-    radial-gradient(circle at 10% 10%, rgba(200, 63, 99, .3), transparent 44%),
-    radial-gradient(circle at 92% 88%, rgba(255, 202, 68, .025), transparent 32%),
-    var(--glass-surface-strong);
-  box-shadow: 0 24px 55px rgba(72, 88, 108, .16), inset 0 2px 0 rgba(255, 255, 255, .94), inset 0 -2px 0 rgba(101, 121, 140, .1);
-  transform: rotate(.6deg);
-}
-
-:global(html[data-liquid-glass="on"]) .heroLine {
-  background: linear-gradient(90deg, rgba(166, 29, 63, .62), rgba(214, 169, 55, .1));
-}
-
-:global(html[data-liquid-glass="on"]) .creditLink,
-:global(html[data-liquid-glass="on"]) .helpButton,
-:global(html[data-liquid-glass="on"]) .authTrigger,
-:global(html[data-liquid-glass="on"]) .languageToggle,
-:global(html[data-liquid-glass="on"]) .scheduleActions button,
-:global(html[data-liquid-glass="on"]) .suggestions button,
-:global(html[data-liquid-glass="on"]) .dayFilterList button,
-:global(html[data-liquid-glass="on"]) .termTabs,
-:global(html[data-liquid-glass="on"]) .creditSummary>div,
-:global(html[data-liquid-glass="on"]) .courseResult,
-:global(html[data-liquid-glass="on"]) .recommendationList article,
-:global(html[data-liquid-glass="on"]) .selectedGrid article,
-:global(html[data-liquid-glass="on"]) .sectionPicker,
-:global(html[data-liquid-glass="on"]) .customSelectPopup {
-  border-color: var(--glass-border);
-  border-radius: 14px;
-  background: var(--glass-control-background);
-  box-shadow: 0 8px 22px rgba(67, 82, 100, .09), inset 0 2px 0 rgba(255, 255, 255, .9), inset 0 -1px 0 rgba(99, 117, 132, .1);
-}
-
-:global(html[data-liquid-glass="on"]) .searchInputWrap,
-:global(html[data-liquid-glass="on"]) .searchForm select,
-:global(html[data-liquid-glass="on"]) .campusFilterSelect,
-:global(html[data-liquid-glass="on"]) .levelFilterSelect,
-:global(html[data-liquid-glass="on"]) .timeFilterInputs select,
-:global(html[data-liquid-glass="on"]) .customSelectTrigger,
-:global(html[data-liquid-glass="on"]) .authForm input,
-:global(html[data-liquid-glass="on"]) .calendarDateFields input,
-:global(html[data-liquid-glass="on"]) .seedPanel textarea {
-  border-color: color-mix(in srgb, var(--glass-border) 70%, var(--line));
-  background: var(--glass-control-background);
-  box-shadow: 0 7px 18px rgba(67, 82, 100, .08), inset 0 2px 0 rgba(255, 255, 255, .88), inset 0 -1px 0 rgba(99, 117, 132, .1);
-}
-
-:global(html[data-liquid-glass="on"]) .searchButton,
-:global(html[data-liquid-glass="on"]) .yearTabs .activePlanTab,
-:global(html[data-liquid-glass="on"]) .dayFilterList .activeFilterDay {
-  border-color: rgba(255, 255, 255, .72);
-  background: linear-gradient(180deg, #ef4a86, var(--tu-red) 58%, #a90e47);
-  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .42), inset 0 -3px 0 rgba(78, 0, 28, .22), 0 9px 20px rgba(200, 20, 85, .24);
-}
-
-:global(html[data-liquid-glass="on"]) .termTabs .activeTermTab {
-  color: var(--tu-red);
-  background: rgba(255, 229, 239, .62);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), 0 6px 15px rgba(200, 20, 85, .12);
-}
-
-:global(html[data-liquid-glass="on"]) .suggestionBox,
-:global(html[data-liquid-glass="on"]) .centerPanel {
-  border-color: var(--glass-border);
-  background: var(--glass-surface-strong);
-  box-shadow: var(--glass-shadow);
-}
-
-:global(html[data-liquid-glass="on"]) .suggestionBox>button {
-  background: transparent;
-}
-
-:global(html[data-liquid-glass="on"]) .suggestionBox>button:hover,
-:global(html[data-liquid-glass="on"]) .suggestionBox>button:focus-visible,
-:global(html[data-liquid-glass="on"]) .customSelectOption:not(.customSelectOptionActive):hover,
-:global(html[data-liquid-glass="on"]) .customSelectOption:not(.customSelectOptionActive):focus-visible {
-  background: rgba(255, 255, 255, .46);
-}
-
-:global(html[data-liquid-glass="on"]) .customSelectOptionActive,
-:global(html[data-liquid-glass="on"]) .customSelectOptionActive:hover,
-:global(html[data-liquid-glass="on"]) .customSelectOptionActive:focus-visible {
-  color: var(--tu-red);
-  background: rgba(255, 226, 235, .7);
-}
-
-@media (hover: hover) and (pointer: fine) {
-
-  :global(html[data-liquid-glass="on"]) .creditLink:hover,
-  :global(html[data-liquid-glass="on"]) .helpButton:hover,
-  :global(html[data-liquid-glass="on"]) .authTrigger:hover:not(:disabled),
-  :global(html[data-liquid-glass="on"]) .languageToggle:hover,
-  :global(html[data-liquid-glass="on"]) .scheduleActions button:hover:not(:disabled),
-  :global(html[data-liquid-glass="on"]) .customSelectTrigger:hover:not(:disabled) {
-    transform: translateY(-1px) scale(1.012);
-  }
-}
-
-:global(html[data-liquid-glass="on"]) .planControls,
-:global(html[data-liquid-glass="on"]) .searchFilters,
-:global(html[data-liquid-glass="on"]) .authProviderCard,
-:global(html[data-liquid-glass="on"]) .authSettings,
-:global(html[data-liquid-glass="on"]) .howToProgress {
-  border-color: color-mix(in srgb, var(--glass-border) 72%, var(--line));
-  border-radius: 18px;
-  background: var(--glass-control-background);
-  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .82), inset 0 -1px 0 rgba(99, 117, 132, .09), 0 9px 22px rgba(67, 82, 100, .06);
-}
-
-:global(html[data-liquid-glass="on"]) .authToggleRow {
-  border-color: color-mix(in srgb, var(--glass-border) 56%, var(--line));
-}
-
-:global(html[data-liquid-glass="on"]) .authToggleIcon,
-:global(html[data-liquid-glass="on"]) .authToggleTitle b {
-  box-shadow: inset 0 1px 0 var(--glass-highlight), 0 6px 16px rgba(50, 68, 77, .08);
-}
-
-:global(html[data-liquid-glass="on"]) .weekScrollClassic,
-:global(html[data-liquid-glass="on"]) .weekScrollPeriod {
-  border-color: color-mix(in srgb, var(--glass-border) 56%, var(--line));
-  background: linear-gradient(135deg, rgba(255, 255, 255, .52), transparent 42%), var(--glass-reading-surface);
-  box-shadow: 0 14px 34px rgba(60, 80, 101, .08), inset 0 2px 0 var(--glass-highlight), inset 0 -1px 0 rgba(83, 111, 132, .1);
-}
-
-:global(html[data-liquid-glass="on"]) .weekScrollClassic .timelineHeader,
-:global(html[data-liquid-glass="on"]) .weekScrollClassic .dayLabel,
-:global(html[data-liquid-glass="on"]) .weekScrollPeriod .timelineHeader,
-:global(html[data-liquid-glass="on"]) .weekScrollPeriod .dayLabel {
-  background: color-mix(in srgb, var(--glass-reading-surface) 88%, var(--soft));
-}
-
-:global(html[data-liquid-glass="on"]) .footer {
-  border-color: color-mix(in srgb, var(--glass-border) 58%, var(--line));
-}
-
-/* Secondary states stay pearl-white with restrained red or champagne cues so
-   the Liquid Glass palette remains monochrome without losing state meaning. */
-:global(html[data-liquid-glass="on"]) .filterReset,
-:global(html[data-liquid-glass="on"]) .emptyCalendar,
-:global(html[data-liquid-glass="on"]) .noExam,
-:global(html[data-liquid-glass="on"]) .recommendationBox,
-:global(html[data-liquid-glass="on"]) .seedTabs,
-:global(html[data-liquid-glass="on"]) .seedTabs .seedTabActive,
-:global(html[data-liquid-glass="on"]) .sectionPickerPopupList button,
-:global(html[data-liquid-glass="on"]) .sectionPickerPopupFooter button,
-:global(html[data-liquid-glass="on"]) .howToActions>button,
-:global(html[data-liquid-glass="on"]) .calendarDialogActions button:first-child {
-  border-color: color-mix(in srgb, var(--glass-border) 72%, var(--line));
-  background: var(--glass-control-background);
-  box-shadow: inset 0 1px 0 var(--glass-highlight), 0 7px 18px rgba(57, 78, 99, .08);
-}
-
-/* Keep the guide's forward action crimson after the shared glass-control rule
-   styles the other secondary buttons in the footer. */
-:global(html[data-liquid-glass="on"]) .howToActions>.howToPrimary {
-  border-color: rgba(255, 255, 255, .72);
-  color: #fff;
-  background: linear-gradient(180deg, #ef4a86, var(--tu-red) 58%, #a90e47);
-  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .42), inset 0 -3px 0 rgba(78, 0, 28, .22), 0 9px 20px rgba(200, 20, 85, .24);
-}
-
-:global(html[data-liquid-glass="on"]) .howToActions>.howToPrimary:hover:not(:disabled) {
-  color: #fff;
-  background: linear-gradient(180deg, #f45b92, var(--tu-red-dark) 62%, #850b37);
-  transform: translateY(-1px);
-}
-
-:global(html[data-liquid-glass="on"]) .previousYearNotice,
-:global(html[data-liquid-glass="on"]) .quotaNotice,
-:global(html[data-liquid-glass="on"]) .howToTip {
-  border-color: rgba(225, 202, 151, .38);
-  border-left-color: rgba(180, 128, 28, .44);
-  border-radius: 14px;
-  background: var(--glass-warm-background);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .88), 0 10px 24px rgba(111, 83, 45, .045);
-}
-
-:global(html[data-liquid-glass="on"]) .statusCard,
-:global(html[data-liquid-glass="on"]) .authSuccess,
-:global(html[data-liquid-glass="on"]) .seedMessage {
-  border-color: rgba(222, 145, 171, .42);
-  color: var(--tu-red-dark);
-  background: var(--glass-success-background);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), 0 11px 26px rgba(147, 45, 72, .055);
-}
-
-:global(html[data-liquid-glass="on"]) .statusCard div span,
-:global(html[data-liquid-glass="on"]) .recoveryCard .authSuccess span {
+:global(html[data-theme="dark"]) .exemptedNote {
   color: var(--muted);
 }
 
-:global(html[data-liquid-glass="on"]) .statusConflict,
-:global(html[data-liquid-glass="on"]) .authError,
-:global(html[data-liquid-glass="on"]) .seedMessageError,
-:global(html[data-liquid-glass="on"]) .inlineError,
-:global(html[data-liquid-glass="on"]) .calendarExportError,
-:global(html[data-liquid-glass="on"]) .conflictList>div {
-  border-color: rgba(234, 132, 145, .7);
-  background: var(--glass-danger-background);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), 0 11px 26px rgba(147, 45, 72, .1);
+.exemptedEmpty {
+  margin: 11px 0 0;
+  padding: 13px 14px;
+  border: 1px dashed #cbd6cf;
+  border-radius: 10px;
+  color: var(--muted);
+  background: #fafcfb;
+  font-size: 11px;
+  line-height: 1.5;
 }
 
-:global(html[data-liquid-glass="on"]) .calendarDialogHeader,
-:global(html[data-liquid-glass="on"]) .howToHeader,
-:global(html[data-liquid-glass="on"]) .howToFooter,
-:global(html[data-liquid-glass="on"]) .acknowledgementHeader,
-:global(html[data-liquid-glass="on"]) .acknowledgementFooter,
-:global(html[data-liquid-glass="on"]) .modalHeader,
-:global(html[data-liquid-glass="on"]) .modalFooter,
-:global(html[data-liquid-glass="on"]) .sectionPickerHeader {
-  border-color: color-mix(in srgb, var(--glass-border) 62%, var(--line));
-  background: var(--glass-dialog-control-background);
+.exemptedNote {
+  margin: 7px 0 0;
+  color: var(--muted);
+  font-size: 10px;
 }
 
-@media (max-width: 590px) {
-  :global(html[data-liquid-glass="on"]) .header {
-    width: calc(100% - 20px);
-    height: 62px;
-    margin: 10px 10px 0;
-    padding-inline: 10px;
-    top: 10px;
-    border-radius: 22px;
-  }
+/* The renderer owns only a decorative underlay; the live DOM stays selectable. */
 
-  :global(html[data-liquid-glass="on"]) .searchPanel,
-  :global(html[data-liquid-glass="on"]) .schedulePanel {
-    border-radius: 24px;
-  }
-}
+/* Controls read as controls. Reserve diffuse shadows for floating surfaces. */
 
-@supports not (backdrop-filter: blur(1px)) {
+/* Menus need an opaque enough reading surface even above dense course data. */
 
-  :global(html[data-liquid-glass="on"]) .header,
-  :global(html[data-liquid-glass="on"]) .searchPanel,
-  :global(html[data-liquid-glass="on"]) .schedulePanel,
-  :global(html[data-liquid-glass="on"]) .authDialog,
-  :global(html[data-liquid-glass="on"]) .seedDialog,
-  :global(html[data-liquid-glass="on"]) .calendarDialog,
-  :global(html[data-liquid-glass="on"]) .howToDialog,
-  :global(html[data-liquid-glass="on"]) .acknowledgementDialog,
-  :global(html[data-liquid-glass="on"]) .modalContent,
-  :global(html[data-liquid-glass="on"]) .sectionPickerDialog {
-    background: var(--glass-fallback);
-  }
-}
-
-@media (prefers-reduced-transparency: reduce) {
-
-  :global(html[data-liquid-glass="on"]) .header,
-  :global(html[data-liquid-glass="on"]) .searchPanel,
-  :global(html[data-liquid-glass="on"]) .schedulePanel,
-  :global(html[data-liquid-glass="on"]) .authDialog,
-  :global(html[data-liquid-glass="on"]) .seedDialog,
-  :global(html[data-liquid-glass="on"]) .calendarDialog,
-  :global(html[data-liquid-glass="on"]) .howToDialog,
-  :global(html[data-liquid-glass="on"]) .acknowledgementDialog,
-  :global(html[data-liquid-glass="on"]) .modalContent,
-  :global(html[data-liquid-glass="on"]) .sectionPickerDialog {
-    background: var(--glass-fallback);
-    backdrop-filter: none;
-  }
-}
 .realtimeToast {
   position: fixed;
   bottom: 24px;
@@ -6542,7 +8372,7 @@
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
   font-size: 13px;
   font-weight: 500;
-  animation: realtimeToastFadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  animation: var(--motion-feedback-enter);
 }
 
 .realtimeToast svg {
@@ -6569,5 +8399,278 @@
   50% {
     opacity: 0.6;
     transform: scale(1.15);
+  }
+}
+
+@media (max-width: 480px) {
+  .authTrigger {
+    width: 36px;
+    max-width: 36px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .authTrigger span {
+    display: none;
+  }
+}
+
+@media (max-width: 390px) {
+  .headerActions {
+    gap: 4px;
+  }
+
+  .languageToggle {
+    gap: 4px;
+    padding-inline: 5px;
+  }
+}
+
+@media (max-width: 480px) {
+  .headerActions > button > svg,
+  .headerActions > a > svg,
+  .headerActions > div > button > svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+/* A single motion language: quick feedback, soft settling, and short travel. */
+.heroTitleLine {
+  display: block;
+  animation: titleIn var(--motion-slow) var(--ease-spring) backwards;
+}
+
+.heroTitleLine:nth-child(2) {
+  animation-delay: 90ms;
+}
+
+.heroCopy>p:last-child {
+  animation: sectionIn var(--motion-slow) var(--ease-spring) 100ms backwards;
+}
+
+.heroNote {
+  border-radius: 18px;
+  color: var(--muted);
+  background: var(--surface);
+  box-shadow: 0 12px 32px var(--shadow-color);
+  animation: noteIn var(--motion-spring) var(--ease-spring) 160ms backwards;
+  transition: transform var(--motion-slow) var(--ease-spring), box-shadow var(--motion-standard) var(--ease-out);
+}
+
+.heroLine {
+  height: 3px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: var(--line);
+}
+
+.heroLine>span {
+  width: 100%;
+  height: 100%;
+  display: block;
+  border-radius: inherit;
+  background: var(--tu-red);
+  transform-origin: left center;
+  animation: lineIn var(--motion-spring) var(--ease-spring) 220ms backwards;
+}
+
+.heroNote strong {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+}
+
+.heroCheck {
+  width: 26px;
+  height: 26px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--success);
+  background: color-mix(in srgb, var(--success) 12%, var(--surface));
+  animation: checkIn var(--motion-slow) var(--ease-spring) 320ms backwards;
+}
+
+.appShell [data-motion-reveal="pending"] {
+  opacity: 0;
+  transform: translate3d(0, 12px, 0);
+}
+
+.appShell [data-motion-reveal="pending"]:focus-within {
+  opacity: 1;
+  transform: none;
+}
+
+.appShell [data-motion-reveal="visible"] {
+  animation: sectionIn var(--motion-slow) var(--ease-spring) var(--reveal-delay, 0ms) backwards;
+}
+
+.courseResult,
+.selectedGrid article,
+.examList>div {
+  animation: itemIn var(--motion-slow) var(--ease-spring) var(--item-delay, 0ms) backwards;
+}
+
+.courseResult,
+.selectedGrid article,
+.creditSummary>div,
+.searchInputWrap,
+.customSelectTrigger,
+.customSelectOption,
+.scheduleActions button,
+.suggestions button,
+.dayFilterList button,
+.sectionSwitchButton,
+.modalFooter button,
+.calendarDialogActions button,
+.howToActions button,
+.howToProgress button,
+.seedPrimary,
+.seedSecondary,
+.expandButton,
+.headerActions button,
+.creditLink {
+  transition: transform var(--motion-standard) var(--ease-spring), scale var(--motion-standard) var(--ease-spring), box-shadow var(--motion-standard) var(--ease-out), border-color var(--motion-fast) var(--ease-out), background-color var(--motion-fast) var(--ease-out), color var(--motion-fast) var(--ease-out), opacity var(--motion-fast) var(--ease-out);
+}
+
+.yearTabIndicator {
+  border: 1px solid var(--tu-red);
+  border-radius: 9px;
+  background: var(--tu-red);
+  box-shadow: 0 3px 8px color-mix(in srgb, var(--tu-red) 18%, transparent), inset 0 -2px 0 rgba(0, 0, 0, .1);
+}
+
+.termTabIndicator {
+  border-radius: 7px;
+  background: var(--accent-subtle);
+}
+
+/* The shared pill carries the fill; buttons keep their own semantic state. */
+.yearTabs[data-indicator-ready="true"] button,
+.termTabs[data-indicator-ready="true"] button {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  transition: color var(--motion-fast) var(--ease-out);
+}
+
+.yearTabs[data-indicator-ready="true"] .activePlanTab {
+  color: white;
+}
+
+.termTabs[data-indicator-ready="true"] .activeTermTab {
+  color: var(--tu-red);
+}
+
+.weekScroll,
+.emptySchedule,
+.conflictList,
+.recommendationBox,
+.sectionPicker,
+.suggestionBox,
+.seedPanel {
+  animation: sectionIn var(--motion-slow) var(--ease-spring) backwards;
+}
+
+.classBlock {
+  transform-origin: left center;
+  animation: blockIn var(--motion-slow) var(--ease-spring) backwards;
+  transition: transform var(--motion-standard) var(--ease-spring), scale var(--motion-standard) var(--ease-spring), box-shadow var(--motion-standard) var(--ease-out), left var(--motion-slow) var(--ease-out), width var(--motion-slow) var(--ease-out), top var(--motion-slow) var(--ease-out), height var(--motion-slow) var(--ease-out);
+}
+
+.statusCard,
+.statusIcon,
+.statusCount {
+  transition: color var(--motion-standard) var(--ease-out), background-color var(--motion-standard) var(--ease-out), border-color var(--motion-standard) var(--ease-out), box-shadow var(--motion-standard) var(--ease-out);
+}
+
+.statusIcon svg {
+  animation: checkIn var(--motion-slow) var(--ease-spring);
+}
+
+.customSelectChevron {
+  transition: transform var(--motion-standard) var(--ease-spring);
+}
+
+.customSelectPopup[data-placement="top"] {
+  --popover-origin: bottom center;
+}
+
+.howToSlide {
+  animation-duration: var(--motion-slow);
+  animation-timing-function: var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .heroNote:hover {
+    transform: translate3d(0, -4px, 0) rotate(0);
+    box-shadow: 0 18px 38px var(--shadow-color);
+  }
+
+  .selectedGrid article:hover,
+  .creditSummary>div:hover {
+    transform: translate3d(0, -2px, 0);
+    box-shadow: 0 8px 20px var(--shadow-color);
+  }
+
+  .scheduleActions button:hover:not(:disabled),
+  .suggestions button:hover,
+  .headerActions button:hover:not(:disabled),
+  .creditLink:hover {
+    transform: translate3d(0, -1px, 0);
+  }
+}
+
+@keyframes titleIn {
+  from { opacity: 0; transform: translate3d(0, 12px, 0); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes sectionIn {
+  from { opacity: 0; transform: translate3d(0, 10px, 0); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes noteIn {
+  from { opacity: 0; transform: translate3d(0, 10px, 0) rotate(4deg) scale(.97); }
+  to { opacity: 1; transform: rotate(1.4deg); }
+}
+
+@keyframes lineIn {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@keyframes checkIn {
+  from { opacity: 0; transform: scale(.86) rotate(-5deg); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes itemIn {
+  from { opacity: 0; transform: translate3d(0, 10px, 0) scale(.985); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes blockIn {
+  from { opacity: 0; transform: translateY(3px) scale(.98); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .appShell [data-motion-reveal="pending"] {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media print {
+  .appShell [data-motion-reveal],
+  .classBlock {
+    opacity: 1;
+    transform: none;
+    animation: none;
   }
 }

@@ -110,6 +110,7 @@ const tables = [
     name: "Site settings",
     columns: [
       ["boolean", { key: "enabled", required: true, array: false }],
+      ["varchar", { key: "message", size: 500, required: false, array: false, encrypt: false }],
       ["varchar", { key: "created_by", size: 36, required: true, array: false, encrypt: false }],
       ["varchar", { key: "updated_by", size: 36, required: true, array: false, encrypt: false }],
     ],

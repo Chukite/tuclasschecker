@@ -34,9 +34,11 @@ import {
   type SharedPlanConflict,
 } from "@/lib/schedule-import";
 import { readScheduleSeedFromFragment, ScheduleSeedError } from "@/lib/schedule-seed";
-import type { Language, PlannedCourse } from "@/lib/types";
+import type { ExemptedCourse, Language, PlannedCourse } from "@/lib/types";
 import styles from "./ScheduleImportPage.module.css";
 import ThemeToggle from "@/components/ThemeToggle";
+import navbarStyles from "@/components/SiteNavbar.module.css";
+import SiteNavbar from "@/components/SiteNavbar";
 
 type PagePhase = "loading" | "preview" | "saving" | "success" | "error";
 type ImportErrorCode = "invalid" | "unsupported" | "too-large" | "empty" | "resolution" | "storage";
@@ -44,11 +46,11 @@ type ImportErrorCode = "invalid" | "unsupported" | "too-large" | "empty" | "reso
 const copy = {
   th: {
     back: "กลับไปหน้าจัดตาราง",
-    eyebrow: "TUCC1 · ตรวจสอบวิชา",
+    eyebrow: "ตรวจสอบแผนการเรียนที่แชร์",
     title: "ตรวจแผนที่แชร์มา\nก่อนเพิ่มลงตารางของคุณ",
     subtitle: "ลิงก์นี้ยังไม่ได้แก้ไขข้อมูลใด ๆ ระบบกำลังเทียบกับข้อมูลรายวิชาล่าสุดและแผนที่บันทึกอยู่ในเครื่องนี้",
     loadingTitle: "กำลังเตรียมตัวอย่างแผน",
-    loadingHint: "ตรวจ Seed และค้นหารายวิชาล่าสุดแบบจำกัดจำนวนคำขอพร้อมกัน",
+    loadingHint: "กำลังค้นหารายวิชาล่าสุดและเทียบกับแผนของคุณ",
     resolved: "ตรวจแล้ว",
     of: "จาก",
     cloudWarning: "เชื่อมต่อคลาวด์ไม่ได้ กำลังใช้แผนล่าสุดที่บันทึกในเครื่อง และการนำเข้ายังบันทึกในเครื่องได้",
@@ -56,7 +58,7 @@ const copy = {
     invalid: "Seed ในลิงก์ไม่ถูกต้องหรือเสียหาย",
     unsupported: "Seed เวอร์ชันนี้ยังไม่รองรับ",
     tooLarge: "Seed มีขนาดใหญ่เกินขีดจำกัดที่อนุญาต",
-    empty: "Seed นี้ไม่มีรายวิชาให้ตรวจสอบ",
+    empty: "Seed นี้ไม่มีรายวิชาหรือวิชาที่ได้รับการยกเว้นให้ตรวจสอบ",
     resolution: "ไม่สามารถเตรียมตัวอย่างแผนได้ กรุณาลองใหม่เมื่อเชื่อมต่อข้อมูลรายวิชาได้",
     storage: "ไม่สามารถบันทึกแผนในเบราว์เซอร์นี้ได้ พื้นที่จัดเก็บอาจไม่พร้อมใช้งาน",
     safeExit: "คุณสามารถกลับหน้าจัดตารางได้โดยไม่มีข้อมูลเปลี่ยนแปลง",
@@ -64,6 +66,11 @@ const copy = {
     summaryTitle: "สรุปก่อนนำเข้า",
     summaryHint: "ทุกตัวเลขด้านล่างเป็นเพียงตัวอย่าง จนกว่าคุณจะกดยืนยัน",
     additions: "วิชาที่จะเพิ่ม",
+    exemptedCourses: "วิชาที่ได้รับการยกเว้น",
+    exemptedAdditions: "รายการที่จะเพิ่มเป็นวิชาที่ได้รับการยกเว้น",
+    exemptedDuplicates: "ได้รับการยกเว้นอยู่แล้ว",
+    movedFromPlan: "จะนำออกจากแผนการเรียน",
+    missingExempted: "วิชาที่ได้รับการยกเว้นที่ไม่พบ",
     replacements: "วิชาที่จะเปลี่ยนกลุ่ม",
     duplicates: "วิชาซ้ำที่จะข้าม",
     missing: "วิชาที่ไม่พบ",
@@ -98,14 +105,15 @@ const copy = {
     currentConflicts: "แผนปัจจุบันมีรายการชนอยู่แล้ว",
     importMode: "เลือกวิธีนำเข้า",
     merge: "รวมกับแผนของฉัน",
-    mergeHint: "เก็บวิชาอื่นไว้ และเพิ่มหรือเปลี่ยนเฉพาะรหัสวิชาที่ตรงกันในชั้นปีและภาคเดียวกัน",
+    mergeHint: "เก็บวิชาอื่นไว้ เพิ่มหรือเปลี่ยนวิชาที่ตรงกัน และใช้สถานะวิชาที่ได้รับการยกเว้นจาก Seed",
     replace: "แทนที่ทั้งแผนของฉัน",
-    replaceHint: "ลบแผนปัจจุบันทั้งหมด แล้วใช้เฉพาะวิชาที่ค้นพบจากลิงก์นี้",
+    replaceHint: "แทนที่แผนและรายการวิชาที่ได้รับการยกเว้นด้วยข้อมูลที่ค้นพบจากลิงก์นี้",
     resultCourses: "วิชาหลังนำเข้า",
+    resultExemptions: "วิชาที่ยกเว้นหลังนำเข้า",
     confirmMerge: "ยืนยันและรวมแผน",
     continueReplace: "ดำเนินการแทนที่ทั้งแผน",
     destructiveTitle: "ยืนยันอีกครั้ง: ลบแผนปัจจุบันทั้งหมด?",
-    destructiveHint: "การดำเนินการนี้จะลบวิชาที่ไม่อยู่ในลิงก์ออกจากแผนในเครื่องและบัญชีของคุณ",
+    destructiveHint: "การดำเนินการนี้จะแทนที่แผนและรายการวิชาที่ได้รับการยกเว้นในเครื่องและบัญชีของคุณ",
     cancel: "ยกเลิก",
     confirmReplace: "ใช่ แทนที่ทั้งแผน",
     saving: "กำลังบันทึกในเครื่อง",
@@ -117,11 +125,11 @@ const copy = {
   },
   en: {
     back: "Back to planner",
-    eyebrow: "TUCC1 · Plan transfer desk",
+    eyebrow: "Shared study plan",
     title: "Review the shared plan\nbefore it touches your schedule.",
     subtitle: "Nothing has changed yet. This page compares the seed with the latest course data and the plan stored for this browser.",
     loadingTitle: "Preparing your plan preview",
-    loadingHint: "Validating the seed and resolving current courses with bounded concurrency.",
+    loadingHint: "Finding the latest course details and comparing them with your plan.",
     resolved: "Resolved",
     of: "of",
     cloudWarning: "Cloud data is unavailable. This preview uses the latest plan saved on this device, and confirmation can still save locally.",
@@ -129,7 +137,7 @@ const copy = {
     invalid: "The seed in this link is malformed or damaged.",
     unsupported: "This seed version is not supported.",
     tooLarge: "This seed exceeds the allowed size limit.",
-    empty: "This seed contains no courses to review.",
+    empty: "This seed contains no courses or exemptions to review.",
     resolution: "The preview could not be prepared. Try again when current course data is available.",
     storage: "The plan could not be saved in this browser. Local storage may be unavailable.",
     safeExit: "You can return to the planner without changing any data.",
@@ -137,6 +145,11 @@ const copy = {
     summaryTitle: "Import manifest",
     summaryHint: "Everything below is only a preview until you explicitly confirm.",
     additions: "Courses to add",
+    exemptedCourses: "Exempted courses",
+    exemptedAdditions: "To mark as exempted",
+    exemptedDuplicates: "Already exempted",
+    movedFromPlan: "Will be removed from planned courses",
+    missingExempted: "Exempted courses not found",
     replacements: "Sections to replace",
     duplicates: "Exact duplicates skipped",
     missing: "Courses not found",
@@ -171,14 +184,15 @@ const copy = {
     currentConflicts: "conflicts already exist in the current plan",
     importMode: "Choose how to import",
     merge: "Merge with my current plan",
-    mergeHint: "Keep unrelated courses. Add or replace only matching course codes in the same study year and term.",
+    mergeHint: "Keep unrelated courses, update matching courses, and apply exempted-course changes from the seed.",
     replace: "Replace my entire plan",
-    replaceHint: "Remove the current plan and keep only courses resolved from this shared link.",
+    replaceHint: "Replace the study plan and exempted courses with the entries resolved from this link.",
     resultCourses: "courses after import",
+    resultExemptions: "exempted after import",
     confirmMerge: "Confirm and merge plan",
     continueReplace: "Continue to full replacement",
     destructiveTitle: "Confirm again: remove your entire current plan?",
-    destructiveHint: "Courses not present in this link will be removed from the plan saved on this device and in your account.",
+    destructiveHint: "This replaces the study plan and exempted-course list saved on this device and in your account.",
     cancel: "Cancel",
     confirmReplace: "Yes, replace my entire plan",
     saving: "Saving locally",
@@ -199,6 +213,14 @@ function destination(course: Pick<PlannedCourse, "planYear" | "planTerm">, langu
 function CourseIdentity({ course, language }: { course: PlannedCourse; language: Language }) {
   const name = language === "th" ? course.nameTh || course.nameEn : course.nameEn || course.nameTh;
   return <div className={styles.courseIdentity}><strong>{course.code}</strong><span>{name}</span><small>{destination(course, language)}</small></div>;
+}
+
+function ExemptedCourseIdentity({ course, language }: { course: ExemptedCourse; language: Language }) {
+  const name = language === "th" ? course.nameTh || course.nameEn : course.nameEn || course.nameTh;
+  const term = language === "th"
+    ? `ปีการศึกษา ${course.academicYear} · ภาค ${course.semester}`
+    : `AY ${course.academicYear} · Term ${course.semester}`;
+  return <div className={styles.courseIdentity}><strong>{course.code}</strong><span>{name}</span><small>{term}</small></div>;
 }
 
 function EmptyCategory({ text }: { text: string }) {
@@ -246,8 +268,8 @@ export default function ScheduleImportPage() {
 
     async function preparePreview() {
       try {
-        const { references } = readScheduleSeedFromFragment(window.location.hash);
-        if (references.length === 0) {
+        const { references, exemptedReferences = [] } = readScheduleSeedFromFragment(window.location.hash);
+        if (references.length + exemptedReferences.length === 0) {
           setErrorCode("empty");
           setPhase("error");
           return;
@@ -255,6 +277,7 @@ export default function ScheduleImportPage() {
         const [nextContext, resolution] = await Promise.all([
           loadImportScheduleContext(),
           resolveSeedCourseReferences(references, {
+            exemptedReferences,
             concurrency: 4,
             signal: controller.signal,
             onProgress: (completed, total) => {
@@ -265,7 +288,11 @@ export default function ScheduleImportPage() {
         if (!mounted) return;
         setContext(nextContext);
         setLanguage(nextContext.schedule.language);
-        setPreview(createScheduleImportPreview(nextContext.schedule.courses, resolution));
+        setPreview(createScheduleImportPreview(
+          nextContext.schedule.courses,
+          resolution,
+          nextContext.schedule.exemptedCourses ?? [],
+        ));
         setPhase("preview");
       } catch (error) {
         if (!mounted || (error instanceof Error && error.name === "AbortError")) return;
@@ -301,13 +328,19 @@ export default function ScheduleImportPage() {
     if (!preview) return [];
     return mode === "merge" ? preview.mergeResult : preview.replaceResult;
   }, [mode, preview]);
+  const resultExemptedCourses = useMemo(() => {
+    if (!preview) return [];
+    return mode === "merge" ? preview.mergeExemptedResult : preview.replaceExemptedResult;
+  }, [mode, preview]);
 
   const metadataLabels = t as Record<string, string>;
   const classMergeConflicts = preview?.introducedMergeConflicts.filter((conflict) => conflict.kind === "class") ?? [];
   const examMergeConflicts = preview?.introducedMergeConflicts.filter((conflict) => conflict.kind === "exam") ?? [];
+  const movedToExemptedCodes = new Set(preview?.coursesMovedToExempted.map((course) => course.code) ?? []);
+  const exemptedDuplicateCodes = new Set(preview?.exemptedDuplicates.map((course) => course.code) ?? []);
 
   async function confirmImport() {
-    if (!preview || !context || preview.importedCourses.length === 0) return;
+    if (!preview || !context || (preview.importedCourses.length === 0 && preview.importedExemptedCourses.length === 0)) return;
     if (mode === "replace" && !showDestructiveConfirmation) {
       setShowDestructiveConfirmation(true);
       return;
@@ -321,6 +354,7 @@ export default function ScheduleImportPage() {
         localUserId: context.localUserId,
         schedule: {
           courses: resultCourses,
+          exemptedCourses: resultExemptedCourses,
           activePlanYear: firstImported?.planYear ?? context.schedule.activePlanYear,
           activePlanTerm: firstImported?.planTerm ?? context.schedule.activePlanTerm,
           language: context.schedule.language,
@@ -349,14 +383,13 @@ export default function ScheduleImportPage() {
 
   return (
     <div className={styles.pageShell}>
-      <header className={styles.topBar}>
-        <Link className={styles.brand} href="/"><span>TU</span><div><strong>TU class check</strong><small>{language === "th" ? "ตรวจแผนที่แชร์" : "Shared plan review"}</small></div></Link>
-        <nav aria-label={language === "th" ? "การนำทาง" : "Navigation"}>
+      <SiteNavbar language={language}>
+        <nav aria-label={language === "th" ? "การนำทาง" : "Navigation"} className={navbarStyles.actionsNav}>
           <ThemeToggle language={language} />
-          <Link href="/"><ArrowLeft size={16} />{t.back}</Link>
-          <button onClick={() => setLanguage(language === "th" ? "en" : "th")} type="button"><Languages size={16} />{language === "th" ? "EN" : "ไทย"}</button>
+          <Link aria-label={t.back} className={navbarStyles.navigationAction} href="/"><ArrowLeft size={16} /><span className={navbarStyles.navigationActionLabel}>{t.back}</span></Link>
+          <button aria-label={language === "th" ? "เปลี่ยนภาษา" : "Change language"} className={navbarStyles.navigationAction} onClick={() => setLanguage(language === "th" ? "en" : "th")} type="button"><Languages size={16} /><span>{language === "th" ? "EN" : "ไทย"}</span></button>
         </nav>
-      </header>
+      </SiteNavbar>
 
       <main>
         <section className={styles.hero}>
@@ -366,7 +399,7 @@ export default function ScheduleImportPage() {
             <p>{t.subtitle}</p>
           </div>
           <aside className={styles.routeCard}>
-            <span><Check size={15} />TUCC1</span>
+            <span><Check size={15} />Seed</span>
             <i aria-hidden="true" />
             <span><ShieldCheck size={15} />{language === "th" ? "ตัวอย่าง" : "Preview"}</span>
             <i aria-hidden="true" />
@@ -399,6 +432,7 @@ export default function ScheduleImportPage() {
               <div><strong>{preview.replacements.length}</strong><span>{t.replacements}</span></div>
               <div><strong>{preview.duplicates.length}</strong><span>{t.duplicates}</span></div>
               <div><strong>{preview.missing.length}</strong><span>{t.missing}</span></div>
+              <div><strong>{preview.importedExemptedCourses.length}</strong><span>{t.exemptedCourses}</span></div>
             </div>
 
             <div className={styles.categoryGrid}>
@@ -417,6 +451,22 @@ export default function ScheduleImportPage() {
               <section className={styles.category}>
                 <h3><span className={styles.missingDot} />{t.missing}<b>{preview.missing.length}</b></h3>
                 {preview.missing.length ? <div className={styles.courseList}>{preview.missing.map(({ reference, reason }) => <article key={`missing-${reference.planYear}-${reference.planTerm}-${reference.code}-${reference.section}`}><div className={styles.courseIdentity}><strong>{reference.code}</strong><span>{t.section} {reference.section}</span><small>{destination(reference, language)}</small></div><span>{reason === "lookup-failed" ? t.lookupFailed : t.latestUnavailable}</span></article>)}</div> : <EmptyCategory text={t.noItems} />}
+              </section>
+              <section className={styles.category}>
+                <h3><span className={styles.exemptedDot} />{t.exemptedCourses}<b>{preview.importedExemptedCourses.length}</b></h3>
+                {preview.importedExemptedCourses.length ? <div className={styles.courseList}>{preview.importedExemptedCourses.map((course) => (
+                  <article key={`exempted-${course.code}`}>
+                    <ExemptedCourseIdentity course={course} language={language} />
+                    <span>{movedToExemptedCodes.has(course.code) ? t.movedFromPlan : exemptedDuplicateCodes.has(course.code) ? t.exemptedDuplicates : t.exemptedAdditions}</span>
+                  </article>
+                ))}</div> : <EmptyCategory text={t.noItems} />}
+                {preview.missingExempted.length > 0 && <>
+                  <h3 className={styles.subcategoryTitle}>{t.missingExempted}<b>{preview.missingExempted.length}</b></h3>
+                  <div className={styles.courseList}>{preview.missingExempted.map(({ reference, reason }) => <article key={`missing-exempted-${reference.code}`}>
+                    <div className={styles.courseIdentity}><strong>{reference.code}</strong><span>{reference.section}</span><small>{language === "th" ? `ปีการศึกษา ${reference.academicYear} · ภาค ${reference.semester}` : `AY ${reference.academicYear} · Term ${reference.semester}`}</small></div>
+                    <span>{reason === "lookup-failed" ? t.lookupFailed : t.latestUnavailable}</span>
+                  </article>)}</div>
+                </>}
               </section>
             </div>
           </section>
@@ -440,13 +490,13 @@ export default function ScheduleImportPage() {
             <header className={styles.sectionHeader}><div><span>04</span><div><h2 id="mode-title">{t.importMode}</h2></div></div></header>
             <fieldset className={styles.modeOptions}>
               <legend className={styles.srOnly}>{t.importMode}</legend>
-              <label className={mode === "merge" ? styles.modeSelected : ""}><input checked={mode === "merge"} name="import-mode" onChange={() => { setMode("merge"); setShowDestructiveConfirmation(false); }} type="radio" value="merge" /><span><Merge size={20} /><strong>{t.merge}</strong><small>{t.mergeHint}</small><b>{preview.mergeResult.length} {t.resultCourses}</b></span></label>
-              <label className={mode === "replace" ? styles.modeSelected : ""}><input checked={mode === "replace"} name="import-mode" onChange={() => setMode("replace")} type="radio" value="replace" /><span><AlertTriangle size={20} /><strong>{t.replace}</strong><small>{t.replaceHint}</small><b>{preview.replaceResult.length} {t.resultCourses}</b></span></label>
+              <label className={mode === "merge" ? styles.modeSelected : ""}><input checked={mode === "merge"} name="import-mode" onChange={() => { setMode("merge"); setShowDestructiveConfirmation(false); }} type="radio" value="merge" /><span><Merge size={20} /><strong>{t.merge}</strong><small>{t.mergeHint}</small><b>{preview.mergeResult.length} {t.resultCourses}</b><b>{preview.mergeExemptedResult.length} {t.resultExemptions}</b></span></label>
+              <label className={mode === "replace" ? styles.modeSelected : ""}><input checked={mode === "replace"} name="import-mode" onChange={() => setMode("replace")} type="radio" value="replace" /><span><AlertTriangle size={20} /><strong>{t.replace}</strong><small>{t.replaceHint}</small><b>{preview.replaceResult.length} {t.resultCourses}</b><b>{preview.replaceExemptedResult.length} {t.resultExemptions}</b></span></label>
             </fieldset>
 
             {showDestructiveConfirmation && mode === "replace" && <section aria-labelledby="destructive-title" className={styles.destructiveConfirm} role="alertdialog"><AlertTriangle size={23} /><div><h3 id="destructive-title">{t.destructiveTitle}</h3><p>{t.destructiveHint}</p><div><button onClick={() => setShowDestructiveConfirmation(false)} type="button">{t.cancel}</button><button onClick={() => void confirmImport()} ref={destructiveConfirmRef} type="button">{t.confirmReplace}</button></div></div></section>}
 
-            {!showDestructiveConfirmation && <button className={styles.confirmButton} disabled={phase === "saving" || preview.importedCourses.length === 0} onClick={() => void confirmImport()} type="button">{phase === "saving" ? <LoaderCircle className={styles.spinner} size={18} /> : <BookOpenCheck size={18} />}{phase === "saving" ? t.saving : mode === "merge" ? t.confirmMerge : t.continueReplace}</button>}
+            {!showDestructiveConfirmation && <button className={styles.confirmButton} disabled={phase === "saving" || (preview.importedCourses.length === 0 && preview.importedExemptedCourses.length === 0)} onClick={() => void confirmImport()} type="button">{phase === "saving" ? <LoaderCircle className={styles.spinner} size={18} /> : <BookOpenCheck size={18} />}{phase === "saving" ? t.saving : mode === "merge" ? t.confirmMerge : t.continueReplace}</button>}
           </section>
         </div>}
 

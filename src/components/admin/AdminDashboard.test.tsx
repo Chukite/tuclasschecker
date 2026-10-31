@@ -12,13 +12,15 @@ describe("admin console features", () => {
   beforeEach(() => {
     vi.stubGlobal(
       "fetch",
-      vi.fn().mockImplementation((url: string) => {
+      vi.fn().mockImplementation((url: string, init?: RequestInit) => {
         if (url.includes("/api/admin/maintenance")) {
+          const input = JSON.parse(String(init?.body)) as { enabled: boolean; message: string };
           return Promise.resolve(
             new Response(
               JSON.stringify({
                 maintenance: {
-                  enabled: true,
+                  enabled: input.enabled,
+                  message: input.message,
                   updatedAt: "2026-09-02T01:00:00.000Z",
                   updatedBy: "admin-id",
                 },
@@ -148,7 +150,7 @@ describe("admin console features", () => {
         "/api/admin/maintenance",
         expect.objectContaining({
           method: "PATCH",
-          body: JSON.stringify({ enabled: true }),
+          body: JSON.stringify({ enabled: true, message: "" }),
         }),
       ),
     );
@@ -156,7 +158,21 @@ describe("admin console features", () => {
     expect(screen.getByRole("link", { name: "Preview public page" })).toHaveAttribute("href", "/under-update");
   });
 
-  it("navigates to user schedules and opens a user schedule in read-only mode via on-demand search", async () => {
+  it("saves a maintenance message while the planner stays available", async () => {
+    render(<AdminDashboard initialMaintenance={{ enabled: false }} />);
+
+    fireEvent.change(screen.getByRole("textbox", { name: "Message on maintenance page" }), { target: { value: "Back at 18:00" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save message" }));
+
+    await waitFor(() => expect(fetch).toHaveBeenCalledWith(
+      "/api/admin/maintenance",
+      expect.objectContaining({ body: JSON.stringify({ enabled: false, message: "Back at 18:00" }) }),
+    ));
+    expect(await screen.findByText("Update message saved.")).toBeVisible();
+    expect(screen.getByRole("heading", { name: "Planner is available" })).toBeVisible();
+  });
+
+  it("loads recent user schedules and opens a user schedule in read-only mode", async () => {
     render(<AdminDashboard initialMaintenance={{ enabled: false }} />);
 
     // Click User schedules in nav (scoped to Admin sections nav)
@@ -164,13 +180,15 @@ describe("admin console features", () => {
     const schedulesNav = within(nav).getByRole("button", { name: /User schedules/i });
     fireEvent.click(schedulesNav);
 
-    // Verify on-demand portal prompt is shown without auto-querying
-    expect(screen.getByText(/On-Demand User Schedule Search/i)).toBeInTheDocument();
+    // Opening the section loads the latest saved schedules automatically.
+    expect(await screen.findByText("Somchai TU")).toBeInTheDocument();
+    expect(fetch).toHaveBeenCalledWith(expect.stringContaining("/api/admin/schedules?recent=true&limit=50"), undefined);
 
     // Search by User ID
     const searchInputs = screen.getAllByPlaceholderText(/student ID/i);
     fireEvent.change(searchInputs[0], { target: { value: "user-456" } });
     const searchBtns = screen.getAllByRole("button", { name: /^Search$/i });
+    await waitFor(() => expect(searchBtns[0]).toBeEnabled());
     fireEvent.click(searchBtns[0]);
 
     // Verify schedule row is loaded with student name and registered email
@@ -197,6 +215,7 @@ describe("admin console features", () => {
     const nav = screen.getByRole("navigation", { name: "Admin sections" });
     const schedulesNav = within(nav).getByRole("button", { name: /User schedules/i });
     fireEvent.click(schedulesNav);
+    await screen.findByText("Somchai TU");
 
     // Click Course Code search type pill
     const coursePill = screen.getByRole("button", { name: /Course Code/i });
@@ -206,6 +225,7 @@ describe("admin console features", () => {
     const searchInputs = screen.getAllByPlaceholderText(/course code/i);
     fireEvent.change(searchInputs[0], { target: { value: "SA110" } });
     const searchBtns = screen.getAllByRole("button", { name: /^Search$/i });
+    await waitFor(() => expect(searchBtns[0]).toBeEnabled());
     fireEvent.click(searchBtns[0]);
 
     // Verify student who registered SA110 is displayed

@@ -99,10 +99,17 @@ vi.mock("next/link", () => ({
 
 import Planner from "@/components/Planner";
 
+// These fixtures expose plan-edit controls outside the real sharing dialog.
+vi.mock("@/components/Motion", async (importOriginal) => ({
+  ...await importOriginal<typeof import("@/components/Motion")>(),
+  DeferredMount: ({ children }: { children: React.ReactNode }) => children,
+}));
+
 async function renderPlanner(expectedUser = "guest") {
   const view = render(<Planner />);
   await waitFor(() => expect(screen.getByTestId("auth-user")).toHaveTextContent(expectedUser));
   await act(async () => { await Promise.resolve(); await Promise.resolve(); });
+  await screen.findByTestId("seed-courses");
   return view;
 }
 
@@ -228,7 +235,7 @@ describe("Planner undo and redo", () => {
     const semesterSelect = screen.getByRole("combobox", { name: "ภาคเรียน" });
     const termButtons = within(screen.getByRole("group", { name: "ภาคเรียน" }));
 
-    fireEvent.click(screen.getByRole("button", { name: "1" }));
+    fireEvent.click(screen.getByRole("button", { name: "ภาคเรียน" }));
     fireEvent.click(within(screen.getByRole("listbox")).getByRole("option", { name: "ฤดูร้อน" }));
 
     expect(semesterSelect).toHaveValue("3");
@@ -237,6 +244,24 @@ describe("Planner undo and redo", () => {
     fireEvent.click(termButtons.getByRole("button", { name: "ภาค 2" }));
     expect(semesterSelect).toHaveValue("2");
     expect(termButtons.getByRole("button", { name: "ภาค 2" })).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("keeps the semester dropdown and term tabs on the same selected term", async () => {
+    await renderPlanner();
+
+    const termSelect = screen.getByRole("button", { name: "ภาคเรียน" });
+    fireEvent.click(termSelect);
+    const termTwoOption = screen.getAllByRole("option", { name: "2" })
+      .find((option) => option.tagName === "BUTTON");
+    expect(termTwoOption).toBeTruthy();
+    fireEvent.click(termTwoOption as HTMLElement);
+
+    expect(termSelect).toHaveTextContent("2");
+    expect(screen.getByRole("button", { name: "ภาค 2" })).toHaveAttribute("aria-pressed", "true");
+
+    fireEvent.click(screen.getByRole("button", { name: "ฤดูร้อน" }));
+    expect(termSelect).toHaveTextContent("ฤดูร้อน");
+    expect(screen.getByRole("button", { name: "ฤดูร้อน" })).toHaveAttribute("aria-pressed", "true");
   });
 
   it("does not let undo cross a sign-in into the guest schedule", async () => {

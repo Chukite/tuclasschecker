@@ -1,10 +1,15 @@
 "use client";
 
-import { FormEvent, useEffect, useRef, useState } from "react";
+import { FormEvent, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { BadgeCheck, CalendarRange, Cloud, LoaderCircle, LogIn, LogOut, Mail, MapPin, Sparkles, TriangleAlert, Unlink2, UserRound, X , Radio } from "lucide-react";
-import CustomSelect from "@/components/CustomSelect";
+import { BadgeCheck, Cloud, LoaderCircle, LogIn, LogOut, Mail, Radio, TriangleAlert, Unlink2, UserRound, X } from "lucide-react";
+import AccountDisplaySettings from "@/components/AccountDisplaySettings";
+import AuthFormReveal from "@/components/AuthFormReveal";
+import AuthPasswordFields from "@/components/AuthPasswordFields";
 import GoogleSignInButton from "@/components/GoogleSignInButton";
+import GraduationProgress from "@/components/GraduationProgressLoader";
+import { MotionPresence } from "@/components/Motion";
+import OtpInput, { type OtpInputState } from "@/components/OtpInput";
 import {
   getLinkedGoogleIdentity,
   getAuthenticationErrorKind,
@@ -12,8 +17,8 @@ import {
   isAppwriteConfigured,
   MIN_PASSWORD_LENGTH,
   requestPasswordRecovery,
+  resendEmailOtp,
   saveCampusPreference,
-  saveLiquidGlassPreference,
   saveRealtimeSyncPreference,
   saveTimetableStyle,
   signIn,
@@ -21,12 +26,15 @@ import {
   signUp,
   signInWithGoogleIdToken,
   unlinkGoogleIdentity,
+  verifyEmailOtp,
   type AuthUser,
   type AuthenticationErrorKind,
+  type EmailOtpChallenge,
   type LinkedGoogleIdentity,
+  type PasswordAuthResult,
   type TimetableStyle,
 } from "@/lib/appwrite";
-import { CAMPUSES, type CampusFilter, type CampusId } from "@/lib/campus";
+import { RANGSIT_CAMPUS_ID, type CampusFilter, type CampusId } from "@/lib/campus";
 import {
   consumeGoogleOAuthResult,
   type GoogleOAuthCallback,
@@ -34,18 +42,17 @@ import {
 } from "@/lib/oauth-callback";
 import type { Language } from "@/lib/types";
 import styles from "./Planner.module.css";
+import authStyles from "./AuthMenu.module.css";
 
 type AuthMenuProps = {
   language: Language;
   user: AuthUser | null;
   campusId: CampusId | null;
-  liquidGlass: boolean;
   timetableStyle: TimetableStyle;
   realtimeSync?: boolean;
   isLoading: boolean;
   onAuthenticated: (user: AuthUser) => Promise<void>;
   onCampusChange: (campusId: CampusId | null) => void;
-  onLiquidGlassChange: (enabled: boolean) => void;
   onTimetableStyleChange: (style: TimetableStyle) => void;
   onRealtimeSyncChange?: (enabled: boolean) => void;
   /**
@@ -56,6 +63,25 @@ type AuthMenuProps = {
   onUserUpdated: (user: AuthUser) => void;
   onSignedOut: (userId: string) => void;
 };
+
+function isEmailOtpChallenge(result: PasswordAuthResult): result is EmailOtpChallenge {
+  return "kind" in result && result.kind === "email-verification-required";
+}
+
+function waitForOtpConfirmation(signal: AbortSignal) {
+  return new Promise<void>((resolve) => {
+    const finish = () => {
+      window.clearTimeout(timer);
+      signal.removeEventListener("abort", finish);
+      resolve();
+    };
+    const timer = window.setTimeout(finish,
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? 0 : 1100,
+    );
+    signal.addEventListener("abort", finish, { once: true });
+    if (signal.aborted) finish();
+  });
+}
 
 function GoogleMark() {
   return (
@@ -104,6 +130,15 @@ function authenticationErrorMessage(
       : "The email or password is incorrect. Please try again.",
   } satisfies Record<AuthenticationErrorKind, string>;
   return (language === "th" ? thai : english)[kind];
+}
+
+function emailOtpErrorMessage(kind: AuthenticationErrorKind, language: Language) {
+  if (kind !== "invalid-credentials" && kind !== "validation") {
+    return authenticationErrorMessage(kind, "login", language);
+  }
+  return language === "th"
+    ? "รหัสยืนยันไม่ถูกต้องหรือหมดอายุแล้ว กรุณาตรวจสอบรหัสแล้วลองอีกครั้ง"
+    : "That code is incorrect or expired. Check it and try again.";
 }
 
 function googleOAuthErrorMessage(
@@ -174,14 +209,12 @@ export default function AuthMenu({
   language,
   user,
   campusId,
-  liquidGlass,
   timetableStyle,
   realtimeSync = false,
   isLoading,
   onRealtimeSyncChange,
   onAuthenticated,
   onCampusChange,
-  onLiquidGlassChange,
   onTimetableStyleChange,
   onUserUpdated,
   onSignedOut,
@@ -190,6 +223,12 @@ export default function AuthMenu({
   const [mode, setMode] = useState<"login" | "recovery" | "signup">("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [confirmationTouched, setConfirmationTouched] = useState(false);
+  const [emailOtp, setEmailOtp] = useState("");
+  const [emailOtpState, setEmailOtpState] = useState<OtpInputState>("idle");
+  const [pendingEmailOtp, setPendingEmailOtp] = useState<EmailOtpChallenge | null>(null);
+  const [emailOtpResent, setEmailOtpResent] = useState(false);
   const [error, setError] = useState("");
   const [settingError, setSettingError] = useState("");
   const [recoverySent, setRecoverySent] = useState(false);
@@ -208,24 +247,16 @@ export default function AuthMenu({
   const [isGoogleUnlinkConfirming, setIsGoogleUnlinkConfirming] = useState(false);
   const [googleActionNotice, setGoogleActionNotice] = useState<"password-setup-sent" | "unlinked" | null>(null);
   const [oauthCallback, setOauthCallback] = useState<GoogleOAuthCallback | null>(null);
-  const [isDarkTheme, setIsDarkTheme] = useState(() =>
-    typeof document !== "undefined" && document.documentElement.dataset.theme === "dark"
-  );
   const dialogRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const wasOpenRef = useRef(false);
+  const otpRequestRef = useRef<AbortController | null>(null);
+
+  useEffect(() => () => otpRequestRef.current?.abort(), []);
 
   useEffect(() => {
-    const root = document.documentElement;
-    const syncTheme = () => setIsDarkTheme(root.dataset.theme === "dark");
-    syncTheme();
-    const observer = new MutationObserver(syncTheme);
-    observer.observe(root, { attributes: true, attributeFilter: ["data-theme"] });
-    return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    if (new URLSearchParams(window.location.search).get("admin") !== "login") return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("admin") !== "login" && params.get("account") !== "1") return;
     const frame = window.requestAnimationFrame(() => setIsOpen(true));
     return () => window.cancelAnimationFrame(frame);
   }, []);
@@ -239,6 +270,26 @@ export default function AuthMenu({
 
   const isDialogOpen = isOpen
     || Boolean(oauthCallback && !isLoading);
+
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current;
+    const overlay = dialog?.parentElement;
+    if (!isDialogOpen || user || !dialog || !overlay) return;
+    const initialHeight = dialog.offsetHeight;
+    let previousWidth = 0;
+    let previousHeight = 0;
+    const anchor = () => {
+      if (overlay.clientWidth === previousWidth && overlay.clientHeight === previousHeight) return;
+      previousWidth = overlay.clientWidth;
+      previousHeight = overlay.clientHeight;
+      const style = getComputedStyle(overlay);
+      const available = overlay.clientHeight - parseFloat(style.paddingTop || "0") - parseFloat(style.paddingBottom || "0");
+      dialog.style.setProperty("--auth-anchor-top", `${Math.max(0, (available - initialHeight) / 2)}px`);
+    };
+    anchor();
+    window.addEventListener("resize", anchor);
+    return () => window.removeEventListener("resize", anchor);
+  }, [isDialogOpen, user]);
 
   const signedInUserId = user?.$id ?? null;
   useEffect(() => {
@@ -291,6 +342,9 @@ export default function AuthMenu({
       if (event.key === "Escape" && !isSubmitting) {
         setIsOpen(false);
         setError("");
+        setPassword("");
+        setConfirmPassword("");
+        setConfirmationTouched(false);
         setOauthCallback(null);
         setIsGoogleUnlinkConfirming(false);
         setGoogleActionNotice(null);
@@ -327,7 +381,7 @@ export default function AuthMenu({
       dialogRef.current?.querySelector<HTMLElement>("[data-auth-autofocus]")?.focus();
     });
     return () => window.cancelAnimationFrame(frame);
-  }, [isDialogOpen, mode, recoverySent]);
+  }, [isDialogOpen, mode, recoverySent, pendingEmailOtp, emailOtpResent]);
 
   useEffect(() => {
     if (isDialogOpen) {
@@ -340,19 +394,37 @@ export default function AuthMenu({
 
   async function submit(event: FormEvent) {
     event.preventDefault();
+    if (isSubmitting) return;
     setError("");
     const authMode = mode === "signup" ? "signup" : "login";
     if (authMode === "signup" && password.length < MIN_PASSWORD_LENGTH) {
       setError(language === "th"
         ? `รหัสผ่านต้องมีอย่างน้อย ${MIN_PASSWORD_LENGTH} ตัวอักษร`
         : `Password must contain at least ${MIN_PASSWORD_LENGTH} characters.`);
+      document.getElementById("auth-password")?.focus();
+      return;
+    }
+    if (authMode === "signup" && confirmPassword !== password) {
+      setConfirmationTouched(true);
+      document.getElementById("auth-confirm-password")?.focus();
       return;
     }
     setIsSubmitting(true);
     try {
-      const nextUser = authMode === "login"
+      const result = authMode === "login"
         ? await signIn(email.trim(), password)
         : await signUp(email.trim(), password);
+      if (isEmailOtpChallenge(result)) {
+        setPendingEmailOtp(result);
+        setEmailOtp("");
+        setEmailOtpState("idle");
+        setEmailOtpResent(false);
+        setPassword("");
+        setConfirmPassword("");
+        setConfirmationTouched(false);
+        return;
+      }
+      const nextUser = result;
       await onAuthenticated(nextUser);
       setPassword("");
       setIsOpen(false);
@@ -372,6 +444,80 @@ export default function AuthMenu({
     } finally {
       setIsSubmitting(false);
     }
+  }
+
+  async function submitEmailOtp(event: FormEvent) {
+    event.preventDefault();
+    if (isSubmitting || otpRequestRef.current || !pendingEmailOtp || !/^\d{6}$/.test(emailOtp)) return;
+
+    const request = new AbortController();
+    otpRequestRef.current = request;
+    setIsSubmitting(true);
+    setEmailOtpState("verifying");
+    setError("");
+    try {
+      const nextUser = await verifyEmailOtp(pendingEmailOtp.userId, emailOtp);
+      if (request.signal.aborted) return;
+      setEmailOtpState("verified");
+      // Keep the OTP visible until its confirmation finishes, before the parent
+      // switches to the signed-in account UI. Reduced motion skips this pause.
+      await waitForOtpConfirmation(request.signal);
+      if (request.signal.aborted) return;
+      await onAuthenticated(nextUser);
+      if (request.signal.aborted) return;
+      setPendingEmailOtp(null);
+      setEmailOtp("");
+      setPassword("");
+      setIsOpen(false);
+      setOauthCallback(null);
+      if (new URLSearchParams(window.location.search).get("admin") === "login") {
+        window.location.assign("/admin");
+      }
+    } catch (otpError) {
+      if (request.signal.aborted) return;
+      const errorKind = getAuthenticationErrorKind(otpError);
+      if (errorKind === "configuration" || errorKind === "server") {
+        console.warn("Email verification did not complete", errorKind);
+      }
+      setError(emailOtpErrorMessage(errorKind, language));
+      setEmailOtpState("error");
+    } finally {
+      otpRequestRef.current = null;
+      if (!request.signal.aborted) setIsSubmitting(false);
+    }
+  }
+
+  async function resendOtp() {
+    if (isSubmitting || !pendingEmailOtp) return;
+
+    setIsSubmitting(true);
+    setError("");
+    setEmailOtpResent(false);
+    setEmailOtpState("idle");
+    try {
+      await resendEmailOtp(pendingEmailOtp);
+      setEmailOtp("");
+      setEmailOtpResent(true);
+    } catch (otpError) {
+      const errorKind = getAuthenticationErrorKind(otpError);
+      if (errorKind === "configuration" || errorKind === "server") {
+        console.warn("Email verification code could not be resent", errorKind);
+      }
+      setError(authenticationErrorMessage(errorKind, "login", language));
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
+  function returnFromEmailOtp() {
+    if (!pendingEmailOtp || isSubmitting) return;
+    setMode("login");
+    setPendingEmailOtp(null);
+    setEmailOtp("");
+    setEmailOtpState("idle");
+    setPassword("");
+    setEmailOtpResent(false);
+    setError("");
   }
 
   async function submitRecovery(event: FormEvent) {
@@ -596,34 +742,41 @@ export default function AuthMenu({
     }
   }
 
-  async function changeLiquidGlass() {
-    if (!user || isSavingSetting || isDarkTheme) return;
-
-    const nextLiquidGlass = !liquidGlass;
-    setSettingError("");
-    setIsSavingSetting(true);
-    onLiquidGlassChange(nextLiquidGlass);
-    try {
-      onUserUpdated(await saveLiquidGlassPreference(user, nextLiquidGlass));
-    } catch (appearanceSaveError) {
-      console.error("Failed to save the Liquid Glass preference:", appearanceSaveError);
-      onLiquidGlassChange(liquidGlass);
-      setSettingError(saveFailedMessage);
-    } finally {
-      setIsSavingSetting(false);
-    }
-  }
-
   function showLogin() {
     setMode("login");
+    setPassword("");
+    setConfirmPassword("");
+    setConfirmationTouched(false);
     setError("");
     setRecoverySent(false);
+  }
+
+  function showRecovery() {
+    if (isSubmitting) return;
+    setMode("recovery");
+    setPassword("");
+    setConfirmPassword("");
+    setConfirmationTouched(false);
+    setError("");
+    setRecoverySent(false);
+  }
+
+  function switchAuthMode() {
+    if (isSubmitting) return;
+    setMode((current) => current === "login" ? "signup" : "login");
+    setPassword("");
+    setConfirmPassword("");
+    setConfirmationTouched(false);
+    setError("");
   }
 
   function closeDialog() {
     if (isSubmitting) return;
     setIsOpen(false);
     setError("");
+    setPassword("");
+    setConfirmPassword("");
+    setConfirmationTouched(false);
     setOauthCallback(null);
     setIsGoogleUnlinkConfirming(false);
     setGoogleActionNotice(null);
@@ -653,16 +806,30 @@ export default function AuthMenu({
     login: "เข้าสู่ระบบ",
     signup: "สร้างบัญชี",
     titleLogin: "เข้าสู่ระบบเพื่อซิงก์ตาราง",
-    titleSignup: "สร้างบัญชีเพื่อเก็บตาราง",
+    titleSignup: "สร้างบัญชีของคุณ",
     hint: "ไม่จำเป็นต้องเข้าสู่ระบบ คุณยังใช้และบันทึกตารางในเครื่องนี้ได้ตามปกติ",
     email: "อีเมล",
     password: "รหัสผ่าน",
+    loggingIn: "กำลังเข้าสู่ระบบ...",
+    creatingAccount: "กำลังสร้างบัญชี...",
     switchLogin: "มีบัญชีแล้ว? เข้าสู่ระบบ",
     switchSignup: "ยังไม่มีบัญชี? สร้างบัญชี",
+    emailOtpTitle: "ยืนยันอีเมลของคุณ",
+    emailOtpHint: "เราส่งรหัส 6 หลักไปที่",
+    emailOtpCheckFolders: "ถ้ายังไม่พบอีเมล กรุณาตรวจสอบกล่องจดหมายขยะและถังขยะ",
+    emailOtpExpiry: "รหัสนี้ใช้ได้ 15 นาที",
+    emailOtpLabel: "รหัสยืนยันอีเมล",
+    emailOtpSubmit: "ยืนยันอีเมล",
+    emailOtpVerifying: "กำลังยืนยัน...",
+    emailOtpVerified: "ยืนยันแล้ว",
+    emailOtpResend: "ส่งรหัสอีกครั้ง",
+    emailOtpResent: "ส่งรหัสใหม่แล้ว กรุณาตรวจสอบกล่องจดหมายและโฟลเดอร์สแปม",
+    emailOtpBack: "กลับไปเข้าสู่ระบบ",
     forgotPassword: "ลืมรหัสผ่าน",
     recoveryTitle: "ลืมรหัสผ่าน",
     recoveryHint: "กรอกอีเมลที่ใช้สมัครบัญชีเพื่อรับลิงก์ตั้งรหัสผ่านใหม่",
     sendResetLink: "ส่งลิงก์ตั้งรหัสผ่านใหม่",
+    resetLinkSent: "ตรวจสอบอีเมลของคุณ",
     sending: "กำลังส่ง...",
     backToLogin: "กลับไปเข้าสู่ระบบ",
     recoverySuccess: "หากมีบัญชีที่ใช้อีเมลนี้ ระบบได้ส่งลิงก์ตั้งรหัสผ่านใหม่แล้ว กรุณาตรวจสอบกล่องจดหมายและโฟลเดอร์สแปม",
@@ -680,10 +847,6 @@ export default function AuthMenu({
     timetableHint: "เลือกว่าจะให้ตารางแบ่งคอลัมน์ตามชั่วโมง หรือตามคาบเรียน 90 นาทีของ มธ.",
     timetableClassic: "แบบรายชั่วโมง",
     timetablePeriod: "แบบคาบเรียน 90 นาที",
-    liquidGlass: "Liquid Glass",
-    liquidGlassHint: "ซูมและเบลอแสงด้านหลังให้เหมือนเลนส์กระจก ใช้ได้เฉพาะโหมดสว่าง",
-    liquidGlassDarkHint: "ใช้ได้เฉพาะโหมดสว่าง เปลี่ยนเป็นโหมดสว่างเพื่อเปิด Liquid Glass",
-    liquidGlassBadge: "Beta",
     realtimeSync: "ซิงก์ตารางแบบเรียลไทม์",
     realtimeSyncHint: "ซิงก์ตารางระหว่าง 2 อุปกรณ์ทันทีแบบไม่ต้องรีหน้าเว็บ",
     realtimeActiveUsers: "ใช้งานอยู่",
@@ -715,16 +878,30 @@ export default function AuthMenu({
     login: "Log in",
     signup: "Create account",
     titleLogin: "Log in to sync your schedule",
-    titleSignup: "Create an account to save your schedule",
+    titleSignup: "Create your account",
     hint: "Login is optional. You can keep using the planner and save on this device without an account.",
     email: "Email",
     password: "Password",
+    loggingIn: "Logging in...",
+    creatingAccount: "Creating account...",
     switchLogin: "Already have an account? Log in",
     switchSignup: "New here? Create an account",
+    emailOtpTitle: "Verify your email",
+    emailOtpHint: "We sent a 6-digit code to",
+    emailOtpCheckFolders: "If you don’t find it, check your spam and trash folders.",
+    emailOtpExpiry: "The code is valid for 15 minutes.",
+    emailOtpLabel: "Email verification code",
+    emailOtpSubmit: "Verify email",
+    emailOtpVerifying: "Verifying...",
+    emailOtpVerified: "Verified",
+    emailOtpResend: "Resend code",
+    emailOtpResent: "A new code was sent. Check your inbox and spam folder.",
+    emailOtpBack: "Back to login",
     forgotPassword: "Forgot password",
     recoveryTitle: "Forgot password",
     recoveryHint: "Enter the email address you used to create your account.",
     sendResetLink: "Send reset link",
+    resetLinkSent: "Check your email",
     sending: "Sending...",
     backToLogin: "Back to login",
     recoverySuccess: "If an account exists for this email address, a password reset link has been sent. Please check your inbox and spam folder.",
@@ -742,10 +919,6 @@ export default function AuthMenu({
     timetableHint: "Choose whether the timetable splits into hourly columns or Thammasat's 90-minute periods.",
     timetableClassic: "Hourly columns",
     timetablePeriod: "90-minute periods",
-    liquidGlass: "Liquid Glass",
-    liquidGlassHint: "Zoom and blur the light behind each glass lens. Available in light mode only.",
-    liquidGlassDarkHint: "Light mode only. Switch to light mode to enable Liquid Glass.",
-    liquidGlassBadge: "Beta",
     realtimeSync: "Realtime Schedule Sync",
     realtimeSyncHint: "Sync schedules instantly between 2 devices without refreshing the webpage",
     realtimeActiveUsers: "Active",
@@ -790,6 +963,7 @@ export default function AuthMenu({
   return (
     <>
       <button
+        aria-label={user ? user.email : labels.login}
         className={styles.authTrigger}
         disabled={isLoading}
         onClick={() => setIsOpen(true)}
@@ -800,13 +974,15 @@ export default function AuthMenu({
         <span>{user ? user.email : labels.login}</span>
       </button>
 
-      {isDialogOpen && typeof document !== "undefined" && createPortal(
-        <div className={styles.authOverlay} onMouseDown={(event) => {
+      {typeof document !== "undefined" && createPortal(
+        <MotionPresence>{isDialogOpen && <div className={styles.authOverlay} onMouseDown={(event) => {
           if (event.target === event.currentTarget) closeDialog();
         }}>
-          <div aria-labelledby="auth-title" aria-modal="true" className={styles.authDialog} ref={dialogRef} role="dialog">
+          <div aria-labelledby="auth-title" aria-modal="true" className={`${styles.authDialog} ${!user ? authStyles.dialog : ""}`} ref={dialogRef} role="dialog">
             <button aria-label={labels.close} className={styles.authClose} disabled={isSubmitting} onClick={closeDialog} type="button"><X size={18} /></button>
-            <span className={styles.authIcon}><Cloud size={24} /></span>
+            <span aria-hidden="true" className={`${styles.authIcon} ${authStyles.icon}`} data-state={pendingEmailOtp ? emailOtpState : "idle"}>
+              {pendingEmailOtp ? emailOtpState === "verified" ? <BadgeCheck key="verified" size={24} /> : <Mail key="email" size={24} /> : <Cloud key="cloud" size={24} />}
+            </span>
 
             {user ? (
               <div className={styles.authAccount}>
@@ -886,68 +1062,7 @@ export default function AuthMenu({
                 {error && <div aria-live="assertive" className={styles.authError} role="alert">{error}</div>}
 
                 <section aria-label={labels.settings} className={styles.authSettings}>
-                  <div className={styles.authSettingHeading}>
-                    <MapPin size={14} />
-                    <label htmlFor="account-campus">{labels.campus}</label>
-                    {isSavingSetting && <LoaderCircle aria-label={labels.campusSaving} className={styles.spinner} size={13} />}
-                  </div>
-                  <CustomSelect
-                    disabled={isSavingSetting}
-                    id="account-campus"
-                    onChange={(value) => void changeCampus(value)}
-                    options={[
-                      { value: "all" as CampusFilter, label: labels.campusNone },
-                      ...CAMPUSES.map((campus) => ({
-                        value: campus.id as CampusFilter,
-                        label: language === "th" ? campus.th : campus.en,
-                      })),
-                    ]}
-                    popupLayer="viewport"
-                    triggerClassName={styles.customSelectLargeTrigger}
-                    value={(campusId ?? "all") as CampusFilter}
-                  />
-                  <small>{labels.campusHint}</small>
-
-                  <div className={styles.authSettingHeading}>
-                    <CalendarRange size={14} />
-                    <label htmlFor="account-timetable">{labels.timetable}</label>
-                  </div>
-                  <CustomSelect
-                    disabled={isSavingSetting}
-                    id="account-timetable"
-                    onChange={(value) => void changeTimetableStyle(value)}
-                    options={[
-                      { value: "classic" as TimetableStyle, label: labels.timetableClassic },
-                      { value: "period" as TimetableStyle, label: labels.timetablePeriod },
-                    ]}
-                    popupLayer="viewport"
-                    triggerClassName={styles.customSelectLargeTrigger}
-                    value={timetableStyle}
-                  />
-                  <small>{labels.timetableHint}</small>
-
-                  <div className={styles.authToggleRow}>
-                    <span className={styles.authToggleIcon}><Sparkles size={15} /></span>
-                    <div>
-                      <span className={styles.authToggleTitle}>
-                        <strong id="account-liquid-glass">{labels.liquidGlass}</strong>
-                        <b>{labels.liquidGlassBadge}</b>
-                      </span>
-                      <small id="account-liquid-glass-hint">{isDarkTheme ? labels.liquidGlassDarkHint : labels.liquidGlassHint}</small>
-                    </div>
-                    <button
-                      aria-checked={liquidGlass && !isDarkTheme}
-                      aria-describedby="account-liquid-glass-hint"
-                      aria-labelledby="account-liquid-glass"
-                      className={`${styles.authSwitchControl} ${liquidGlass && !isDarkTheme ? styles.authSwitchControlOn : ""}`}
-                      disabled={isSavingSetting || isDarkTheme}
-                      onClick={() => void changeLiquidGlass()}
-                      role="switch"
-                      type="button"
-                    >
-                      <span aria-hidden="true" />
-                    </button>
-                  </div>
+                  <AccountDisplaySettings campusId={campusId} isSavingSetting={isSavingSetting} language={language} onCampusChange={(value) => void changeCampus(value)} onTimetableChange={(value) => void changeTimetableStyle(value)} timetableStyle={timetableStyle} />
 
                   <div className={styles.authToggleRow}>
                     <span className={styles.authToggleIcon}><Radio size={15} /></span>
@@ -989,61 +1104,119 @@ export default function AuthMenu({
                   {settingError && <div aria-live="assertive" className={styles.authError} role="alert">{settingError}</div>}
                 </section>
 
+                {campusId === RANGSIT_CAMPUS_ID && (
+                  <GraduationProgress
+                    courses={[]}
+                    language={language}
+                    mode="settings"
+                    onUserUpdated={onUserUpdated}
+                    user={user}
+                  />
+                )}
+
                 <button disabled={isSubmitting} onClick={logout} type="button">
                   {isSubmitting ? <LoaderCircle className={styles.spinner} size={17} /> : <LogOut size={17} />}
                   {labels.logout}
                 </button>
               </div>
-            ) : mode === "recovery" ? (
-              <form className={styles.authForm} onSubmit={submitRecovery}>
-                <h2 id="auth-title">{labels.recoveryTitle}</h2>
-                <p>{labels.recoveryHint}</p>
-                {!isAppwriteConfigured && <div aria-live="assertive" className={styles.authError} role="alert">{labels.recoveryConfig}</div>}
-                {error && <div aria-live="assertive" className={styles.authError} role="alert">{error}</div>}
-                {recoverySent ? (
-                  <>
-                    <div aria-live="polite" className={styles.authSuccess} role="status">{labels.recoverySuccess}</div>
-                    <button className={styles.authSwitch} data-auth-autofocus onClick={showLogin} type="button">
-                      {labels.backToLogin}
-                    </button>
-                  </>
-                ) : (
-                  <>
-                    <label htmlFor="recovery-email">{labels.email}<input autoComplete="email" data-auth-autofocus id="recovery-email" onChange={(event) => setEmail(event.target.value)} required type="email" value={email} /></label>
-                    <button disabled={isSubmitting || !isAppwriteConfigured} type="submit">
-                      {isSubmitting ? <LoaderCircle className={styles.spinner} size={17} /> : <Mail size={17} />}
-                      {isSubmitting ? labels.sending : labels.sendResetLink}
-                    </button>
-                    <button className={styles.authSwitch} onClick={showLogin} type="button">
-                      {labels.backToLogin}
-                    </button>
-                  </>
-                )}
+            ) : pendingEmailOtp ? (
+              <form className={`${styles.authForm} ${authStyles.form}`} data-otp-state={emailOtpState} key="email-otp" onSubmit={submitEmailOtp}>
+                <h2 id="auth-title">{labels.emailOtpTitle}</h2>
+                <div className={authStyles.otpIntro}>
+                  <span>{labels.emailOtpHint}</span>
+                  <strong className={authStyles.otpEmail}><Mail aria-hidden="true" size={14} />{pendingEmailOtp.email}</strong>
+                  <p className={authStyles.otpNote}>{labels.emailOtpCheckFolders} {labels.emailOtpExpiry}</p>
+                </div>
+                {!isAppwriteConfigured && <div aria-live="assertive" className={styles.authError} role="alert">{labels.config}</div>}
+                {error && <div aria-live="assertive" className={styles.authError} id="auth-email-otp-error" role="alert">{error}</div>}
+                {emailOtpResent && <div aria-live="polite" className={styles.authSuccess} role="status">{labels.emailOtpResent}</div>}
+                <label className={authStyles.otpLabel} htmlFor="auth-email-otp">{labels.emailOtpLabel}</label>
+                <OtpInput
+                  errorId="auth-email-otp-error"
+                  id="auth-email-otp"
+                  onChange={(value) => { setEmailOtp(value); setEmailOtpState("idle"); setError(""); }}
+                  readOnly={isSubmitting}
+                  state={emailOtpState}
+                  value={emailOtp}
+                  verifiedLabel={labels.emailOtpVerified}
+                  verifyingLabel={labels.emailOtpVerifying}
+                />
+                <button aria-busy={emailOtpState === "verifying"} disabled={isSubmitting || !isAppwriteConfigured || emailOtp.length !== 6} type="submit">
+                  {emailOtpState === "verified" ? <BadgeCheck size={17} /> : isSubmitting ? <LoaderCircle className={styles.spinner} size={17} /> : <Mail size={17} />}
+                  <span key={emailOtpState}>{emailOtpState === "verified" ? labels.emailOtpVerified : emailOtpState === "verifying" ? labels.emailOtpVerifying : isSubmitting ? labels.sending : labels.emailOtpSubmit}</span>
+                </button>
+                <button className={styles.authSwitch} disabled={isSubmitting || !isAppwriteConfigured} onClick={() => void resendOtp()} type="button">
+                  {labels.emailOtpResend}
+                </button>
+                <button className={styles.authSwitch} disabled={isSubmitting} onClick={returnFromEmailOtp} type="button">
+                  {labels.emailOtpBack}
+                </button>
               </form>
             ) : (
-              <form className={styles.authForm} onSubmit={submit}>
-                <h2 id="auth-title">{mode === "login" ? labels.titleLogin : labels.titleSignup}</h2>
-                <p>{labels.hint}</p>
-                {!isAppwriteConfigured && <div aria-live="assertive" className={styles.authError} role="alert">{labels.config}</div>}
+              <form className={`${styles.authForm} ${authStyles.form}`} data-auth-view={mode} key="password-auth" onSubmit={mode === "recovery" ? submitRecovery : submit}>
+                <h2 className={authStyles.modeText} id="auth-title">
+                  <span aria-hidden={mode !== "login"} data-active={mode === "login"}>{labels.titleLogin}</span>
+                  <span aria-hidden={mode !== "signup"} data-active={mode === "signup"}>{labels.titleSignup}</span>
+                  <span aria-hidden={mode !== "recovery"} data-active={mode === "recovery"}>{labels.recoveryTitle}</span>
+                </h2>
+                <p className={authStyles.modeText}>
+                  <span aria-hidden={mode === "recovery"} data-active={mode !== "recovery"}>{labels.hint}</span>
+                  <span aria-hidden={mode !== "recovery"} data-active={mode === "recovery"}>{labels.recoveryHint}</span>
+                </p>
+                {!isAppwriteConfigured && <div aria-live="assertive" className={styles.authError} role="alert">{mode === "recovery" ? labels.recoveryConfig : labels.config}</div>}
                 {oauthNotice && <div aria-live="assertive" className={styles.authError} role="alert">{oauthNotice}</div>}
                 {error && <div aria-live="assertive" className={styles.authError} role="alert">{error}</div>}
                 <GoogleSignInButton disabled={isSubmitting || !isAppwriteConfigured} label={labels.continueWithGoogle} language={language} onCredential={completeGoogleSignIn} onError={googleSignInUnavailable} />
                 <small className={styles.googleAutoLinkHint}>{labels.googleAutoLink}</small>
                 <div aria-hidden="true" className={styles.authDivider}><span>{labels.orWithEmail}</span></div>
-                <label htmlFor="auth-email">{labels.email}<input autoComplete="email" id="auth-email" onChange={(event) => setEmail(event.target.value)} required type="email" value={email} /></label>
-                <label htmlFor="auth-password">{labels.password}<input autoComplete={mode === "login" ? "current-password" : "new-password"} id="auth-password" minLength={mode === "signup" ? MIN_PASSWORD_LENGTH : undefined} onChange={(event) => setPassword(event.target.value)} required type="password" value={password} /></label>
-                <button disabled={isSubmitting || !isAppwriteConfigured} type="submit">
-                  {isSubmitting ? <LoaderCircle className={styles.spinner} size={17} /> : <LogIn size={17} />}
-                  {mode === "login" ? labels.login : labels.signup}
+                <div className={authStyles.credentials}>
+                  <label htmlFor="auth-email">{labels.email}<input autoComplete="email" data-auth-autofocus={recoverySent ? undefined : true} disabled={isSubmitting || recoverySent} id="auth-email" name="email" onChange={(event) => setEmail(event.target.value)} required type="email" value={email} /></label>
+                  <AuthFormReveal className={authStyles.credentialReveal} open={mode !== "recovery"}>
+                    <AuthPasswordFields
+                      confirmation={confirmPassword}
+                      confirmationTouched={confirmationTouched}
+                      disabled={isSubmitting || mode === "recovery"}
+                      email={email}
+                      isSignup={mode === "signup"}
+                      language={language}
+                      onConfirmationBlur={() => setConfirmationTouched(true)}
+                      onConfirmationChange={setConfirmPassword}
+                      onPasswordChange={setPassword}
+                      password={password}
+                    />
+                  </AuthFormReveal>
+                  <AuthFormReveal className={authStyles.credentialReveal} open={mode === "recovery" && recoverySent}>
+                    <div aria-live="polite" className={styles.authSuccess} role="status">{labels.recoverySuccess}</div>
+                  </AuthFormReveal>
+                </div>
+                <button aria-busy={isSubmitting} disabled={isSubmitting || !isAppwriteConfigured || recoverySent} type="submit">
+                  {isSubmitting ? <><LoaderCircle className={styles.spinner} size={17} /><span>{mode === "recovery" ? labels.sending : mode === "login" ? labels.loggingIn : labels.creatingAccount}</span></> : (
+                    <span className={authStyles.modeText}>
+                      <span aria-hidden={mode !== "login"} className={authStyles.actionText} data-active={mode === "login"}><LogIn aria-hidden="true" size={17} />{labels.login}</span>
+                      <span aria-hidden={mode !== "signup"} className={authStyles.actionText} data-active={mode === "signup"}><LogIn aria-hidden="true" size={17} />{labels.signup}</span>
+                      <span aria-hidden={mode !== "recovery"} className={authStyles.actionText} data-active={mode === "recovery"}>
+                        {recoverySent ? <BadgeCheck aria-hidden="true" size={17} /> : <Mail aria-hidden="true" size={17} />}
+                        {recoverySent ? labels.resetLinkSent : labels.sendResetLink}
+                      </span>
+                    </span>
+                  )}
                 </button>
-                <button className={styles.authSwitch} onClick={() => { setMode(mode === "login" ? "signup" : "login"); setError(""); }} type="button">
-                  {mode === "login" ? labels.switchSignup : labels.switchLogin}
-                </button>
-                {mode === "login" && <button className={styles.authForgot} onClick={() => { setMode("recovery"); setError(""); setRecoverySent(false); }} type="button">{labels.forgotPassword}</button>}
+                <div className={authStyles.formFooter}>
+                  <button className={styles.authSwitch} data-auth-autofocus={recoverySent || undefined} disabled={isSubmitting} onClick={mode === "recovery" ? showLogin : switchAuthMode} type="button">
+                    <span className={authStyles.modeText}>
+                      <span aria-hidden={mode !== "login"} data-active={mode === "login"}>{labels.switchSignup}</span>
+                      <span aria-hidden={mode !== "signup"} data-active={mode === "signup"}>{labels.switchLogin}</span>
+                      <span aria-hidden={mode !== "recovery"} data-active={mode === "recovery"}>{labels.backToLogin}</span>
+                    </span>
+                  </button>
+                  <AuthFormReveal className={authStyles.forgotReveal} open={mode === "login"}>
+                    <button className={styles.authForgot} disabled={isSubmitting || mode !== "login"} onClick={showRecovery} type="button">{labels.forgotPassword}</button>
+                  </AuthFormReveal>
+                </div>
               </form>
             )}
           </div>
-        </div>,
+        </div>}</MotionPresence>,
         document.body,
       )}
     </>

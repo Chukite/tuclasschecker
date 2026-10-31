@@ -1,0 +1,29 @@
+{
+  "reviewedAt": "2026-10-12",
+  "faculties": 26,
+  "programs": 163,
+  "programsWithFieldReviews": 163,
+  "fullyVerifiedPrograms": 0,
+  "rawSourceDocuments": 118,
+  "rawCourseRows": 12887,
+  "effectiveCourseRowsIncludingPathways": 40080,
+  "sourceFiles": 428,
+  "sourceCodeCandidatesNotInCatalog": 450,
+  "unavailableSourceFiles": [],
+  "rowFlags": {
+    "category:fixed-compulsory-list-reviewed; other-pools-unconfirmed": 39962,
+    "credits:absent-in-app": 120,
+    "category:not-field-reviewed": 118
+  },
+  "programFlags": {
+    "curriculum-version-unconfirmed": 3,
+    "no-course-list": 1,
+    "no-explicit-credit-structure": 1,
+    "missing-course-credits": 2
+  },
+  "limitations": [
+    "A text match is not proof of curriculum eligibility or credit correctness.",
+    "Registrar candidates are search leads, not approved program/cohort matches.",
+    "No program is certified 100 percent correct; unresolved rules are listed per program."
+  ]
+}

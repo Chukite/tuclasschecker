@@ -10,8 +10,10 @@
   background: var(--surface);
   box-shadow: none;
   cursor: pointer;
-  transition: color .18s ease, border-color .18s ease, background-color .18s ease, transform .18s ease;
+  transition: color var(--motion-fast) var(--ease-out), border-color var(--motion-fast) var(--ease-out), background-color var(--motion-fast) var(--ease-out), transform var(--motion-standard) var(--ease-spring), scale var(--motion-standard) var(--ease-spring);
 }
+
+@media (hover: hover) and (pointer: fine) {
 
 .toggle:hover {
   border-color: color-mix(in srgb, var(--tu-red) 48%, var(--line));
@@ -19,15 +21,21 @@
   background: var(--accent-soft);
   transform: translateY(-1px);
 }
+}
 
 .toggle svg {
   pointer-events: none;
 }
 
-:global(html[data-liquid-glass="on"]) .toggle {
-  border-color: var(--glass-border);
-  background: var(--glass-control-background);
-  box-shadow: 0 8px 22px rgba(50, 68, 77, .13), inset 0 1px 0 rgba(255, 255, 255, .82), inset 0 -1px 0 rgba(79, 97, 108, .12);
+.icon {
+  display: grid;
+  place-items: center;
+  animation: iconIn var(--motion-slow) var(--ease-spring);
+}
+
+@keyframes iconIn {
+  from { opacity: 0; transform: rotate(-18deg) scale(.84); }
+  to { opacity: 1; transform: none; }
 }
 
 @media (max-width: 590px) {

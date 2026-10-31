@@ -14,5 +14,5 @@ export const metadata: Metadata = {
 export default async function MaintenancePage() {
   const maintenance = await getPublicMaintenanceMode();
   if (!maintenance.enabled) redirect("/");
-  return <UnderUpdatePage />;
+  return <UnderUpdatePage message={maintenance.message} />;
 }

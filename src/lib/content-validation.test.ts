@@ -34,4 +34,11 @@ describe("admin content validation", () => {
     expect(validateMaintenanceModeInput({ enabled: true })).toEqual({ enabled: true });
     expect(() => validateMaintenanceModeInput({ enabled: "true" })).toThrow(ContentValidationError);
   });
+
+  it("accepts a plain-text update message and allows clearing it", () => {
+    expect(validateMaintenanceModeInput({ enabled: false, message: "  กลับมาเวลา 18:00  " })).toEqual({ enabled: false, message: "กลับมาเวลา 18:00" });
+    expect(validateMaintenanceModeInput({ enabled: true, message: "   " })).toEqual({ enabled: true, message: "" });
+    expect(() => validateMaintenanceModeInput({ enabled: true, message: 10 })).toThrow(ContentValidationError);
+    expect(() => validateMaintenanceModeInput({ enabled: true, message: "x".repeat(501) })).toThrow(ContentValidationError);
+  });
 });

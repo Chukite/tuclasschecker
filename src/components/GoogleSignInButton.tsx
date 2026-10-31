@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { LoaderCircle, RotateCw } from "lucide-react";
 import { getGoogleClientId, loadGoogleIdentity } from "@/lib/google-identity";
 import type { Language } from "@/lib/types";
 import styles from "./GoogleSignInButton.module.css";
@@ -24,6 +25,9 @@ export default function GoogleSignInButton(props: Props) {
 
   useEffect(() => {
     let active = true;
+    let resizeObserver: ResizeObserver | undefined;
+    let themeObserver: MutationObserver | undefined;
+    let resizeFrame = 0;
     const target = container.current;
     if (!target) return;
 
@@ -49,15 +53,35 @@ export default function GoogleSignInButton(props: Props) {
             .finally(() => { pending.current = false; });
         },
       });
-      target.replaceChildren();
-      identity.renderButton(target, {
-        theme: "outline",
-        size: "large",
-        text: "continue_with",
-        shape: "rectangular",
-        width: Math.min(400, target.clientWidth || 300),
-        locale: props.language,
-      });
+      let renderedAppearance = "";
+      const render = () => {
+        if (!active) return;
+        const theme = document.documentElement.dataset.theme === "dark" ? "outline_dark" : "outline";
+        const width = Math.min(400, target.clientWidth || 300);
+        const appearance = `${theme}:${width}`;
+        if (renderedAppearance === appearance) return;
+        renderedAppearance = appearance;
+        target.replaceChildren();
+        identity.renderButton(target, {
+          theme,
+          size: "large",
+          text: "continue_with",
+          shape: "pill",
+          width,
+          locale: props.language,
+        });
+      };
+      render();
+      // Update the presentation without restarting Google or replacing its nonce.
+      if (typeof ResizeObserver !== "undefined") {
+        resizeObserver = new ResizeObserver(() => {
+          window.cancelAnimationFrame(resizeFrame);
+          resizeFrame = window.requestAnimationFrame(render);
+        });
+        resizeObserver.observe(target);
+      }
+      themeObserver = new MutationObserver(render);
+      themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
       setStatus("ready");
     }).catch(() => {
       if (!active) return;
@@ -67,16 +91,20 @@ export default function GoogleSignInButton(props: Props) {
 
     return () => {
       active = false;
+      resizeObserver?.disconnect();
+      themeObserver?.disconnect();
+      window.cancelAnimationFrame(resizeFrame);
       target.replaceChildren();
     };
   }, [props.language, attempt]);
 
   return (
-    <div aria-busy={status === "loading" || props.disabled} aria-label={props.label} className={styles.root} role="group">
+    <div aria-busy={status === "loading" || props.disabled} aria-disabled={props.disabled} aria-label={props.label} className={styles.root} data-status={status} role="group">
       <div className={styles.button} inert={props.disabled} ref={container} />
-      {status === "loading" && <span className={styles.loading} role="status">{props.language === "th" ? "กำลังโหลด Google…" : "Loading Google…"}</span>}
+      {status === "loading" && <span className={styles.loading} role="status"><LoaderCircle aria-hidden="true" size={18} />{props.language === "th" ? "กำลังโหลด Google…" : "Loading Google…"}</span>}
       {status === "failed" && (
         <button disabled={props.disabled} onClick={() => { setStatus("loading"); setAttempt(attempt + 1); }} type="button">
+          <RotateCw aria-hidden="true" size={17} />
           {props.language === "th" ? "ลองโหลด Google อีกครั้ง" : "Retry Google sign-in"}
         </button>
       )}

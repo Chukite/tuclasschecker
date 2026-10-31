@@ -76,6 +76,7 @@
 .eyebrow { display: block; margin-bottom: 15px; color: var(--update-red); font: 400 13px "Thammasat Bold", "Noto Sans Thai", sans-serif; letter-spacing: .025em; }
 .copyBlock h1 { margin: 0; font-size: clamp(42px, 5.2vw, 70px); line-height: .99; letter-spacing: -.045em; text-wrap: balance; }
 .thaiCopy { max-width: 540px; margin: 28px 0 0; color: #4f5d56; font-size: clamp(16px, 1.6vw, 19px); line-height: 1.75; }
+.customMessage { max-width: 540px; margin: 28px 0 0; color: #4f5d56; font-size: clamp(16px, 1.6vw, 19px); line-height: 1.75; white-space: pre-wrap; overflow-wrap: anywhere; }
 .englishCopy { max-width: 490px; margin: 10px 0 0; color: #7c8882; font-size: 12px; line-height: 1.65; }
 .retryButton {
   width: fit-content;
@@ -94,7 +95,11 @@
   font-weight: 600;
   transition: transform .18s ease, background .18s ease, box-shadow .18s ease;
 }
+.statusLink { display: flex; align-items: center; width: fit-content; min-height: 44px; margin-top: 12px; color: var(--update-ink); font-size: 13px; text-decoration: underline; text-underline-offset: 4px; }
+.statusLink:focus-visible { outline: 2px solid var(--update-red); outline-offset: 4px; }
+@media (hover: hover) and (pointer: fine) {
 .retryButton:hover { transform: translateY(-2px); background: #831631; box-shadow: 0 14px 30px rgba(166, 29, 63, .25); }
+}
 
 .scheduleVisual { min-width: 0; transform: rotate(1.5deg); border: 1px solid #cad2cd; border-radius: 16px; background: #fbfcfb; box-shadow: 16px 18px 0 rgba(166, 29, 63, .075), 0 22px 55px rgba(31, 43, 38, .12); }
 .scheduleTopbar { min-height: 50px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--update-line); }
@@ -147,7 +152,7 @@
   .brandName { font-size: 15px; }
   .copyBlock { padding-top: 54px; }
   .copyBlock h1 { font-size: clamp(39px, 12vw, 54px); }
-  .thaiCopy { margin-top: 22px; font-size: 16px; }
+  .thaiCopy, .customMessage { margin-top: 22px; font-size: 16px; }
   .retryButton { width: 100%; }
   .scheduleGrid { height: 270px; }
   .updateWindow { width: calc(100% - 74px); left: calc(50% + 19px); }
@@ -158,12 +163,15 @@
 
 @media (prefers-reduced-motion: reduce) {
   .scanLine { animation: none; top: 75%; }
+  @media (hover: hover) and (pointer: fine) {
   .retryButton:hover { transform: none; }
+  }
 }
 
 :global(html[data-theme="dark"]) .pageShell { --update-ink: #f4f5f4; --update-paper: #080a09; --update-line: #2b322e; background-color: #080a09; }
 :global(html[data-theme="dark"]) .updateCard { background: rgba(13, 16, 14, .94); box-shadow: 0 30px 85px rgba(0, 0, 0, .55); }
-:global(html[data-theme="dark"]) .thaiCopy { color: #bdc6c1; }
+:global(html[data-theme="dark"]) .thaiCopy,
+:global(html[data-theme="dark"]) .customMessage { color: #bdc6c1; }
 :global(html[data-theme="dark"]) .englishCopy,
 :global(html[data-theme="dark"]) .footerRow { color: #8f9994; }
 :global(html[data-theme="dark"]) .scheduleVisual { border-color: #343c38; background: #111512; box-shadow: 16px 18px 0 rgba(166, 29, 63, .12), 0 22px 55px rgba(0, 0, 0, .38); }

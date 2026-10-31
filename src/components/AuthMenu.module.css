@@ -1,0 +1,329 @@
+.dialog {
+  width: min(100%, 440px);
+  padding: 32px;
+  border-color: var(--line);
+  border-radius: 26px;
+  background: var(--surface);
+  scrollbar-gutter: stable;
+  align-self: start;
+  margin-block-start: var(--auth-anchor-top, 0px);
+  max-height: calc(100% - var(--auth-anchor-top, 0px));
+}
+
+.icon {
+  border-radius: 16px;
+  transition: color 220ms ease-out, background-color 220ms ease-out, box-shadow 220ms ease-out;
+}
+
+.icon[data-state="verified"] {
+  color: var(--success);
+  background: color-mix(in srgb, var(--success) 12%, var(--surface));
+  box-shadow: none;
+}
+
+.icon > svg {
+  animation: settleIn 480ms cubic-bezier(.2, .8, .2, 1) both;
+}
+
+.form {
+  gap: 16px;
+  animation: formIn 360ms cubic-bezier(.22, 1, .36, 1) both;
+}
+
+.modeText {
+  display: inline-grid;
+  align-items: center;
+}
+
+.modeText > span {
+  grid-area: 1 / 1;
+  transition: opacity 180ms ease-out, transform 480ms cubic-bezier(.22, 1, .36, 1);
+}
+
+.modeText > span[data-active="false"] {
+  opacity: 0;
+  transform: translateY(-5px);
+  pointer-events: none;
+}
+
+.passwordFields,
+.credentials {
+  display: grid;
+  gap: 0;
+}
+
+.reveal {
+  height: 0;
+  overflow: clip;
+}
+
+.revealContent {
+  display: grid;
+  gap: 16px;
+  padding-top: 12px;
+}
+
+.formFooter {
+  display: grid;
+  gap: 0;
+}
+
+.modeText > .actionText {
+  display: flex;
+  align-items: center;
+  justify-self: center;
+  gap: 7px;
+}
+
+.forgotReveal > .revealContent,
+.credentialReveal > .revealContent {
+  padding-top: 16px;
+}
+
+.form h2 {
+  font-size: 24px;
+  font-weight: 650;
+  line-height: 1.35;
+  letter-spacing: -.65px;
+  text-wrap: balance;
+}
+
+.form > p {
+  font-size: 12px;
+  line-height: 1.75;
+}
+
+.form label {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.form input {
+  height: 46px;
+  border-color: var(--line);
+  border-radius: 12px;
+  background: var(--input-bg);
+  font-size: 16px;
+  font-weight: 400;
+  transition: border-color 180ms ease-out, box-shadow 180ms ease-out, background-color 180ms ease-out;
+}
+
+.form > button[type="submit"] {
+  min-height: 46px;
+  border-radius: 12px;
+  transition: transform 220ms cubic-bezier(.2, .8, .2, 1), background-color 180ms ease-out, opacity 180ms ease-out;
+}
+
+.form > button[type="submit"]:active:not(:disabled) {
+  transform: scale(.98);
+}
+
+.form > button[type="submit"][aria-busy="true"] {
+  opacity: .8;
+}
+
+.form > button[type="submit"] > span {
+  animation: settleIn 260ms ease-out both;
+}
+
+.form > button:focus-visible,
+.visibilityToggle:focus-visible {
+  outline: 2px solid var(--tu-red);
+  outline-offset: 3px;
+}
+
+.passwordField {
+  display: grid;
+  gap: 7px;
+}
+
+.passwordControl {
+  position: relative;
+}
+
+.passwordControl input {
+  padding-right: 48px;
+}
+
+.visibilityToggle {
+  display: grid;
+  position: absolute;
+  inset: 1px 1px 1px auto;
+  width: 44px;
+  place-items: center;
+  border: 0;
+  border-radius: 11px;
+  color: var(--muted);
+  background: transparent;
+}
+
+.visibilityToggle:hover:not(:disabled) {
+  color: var(--ink);
+  background: var(--soft);
+}
+
+.visibilityToggle[aria-pressed="true"] svg {
+  animation: settleIn 220ms ease-out both;
+}
+
+.strength {
+  --strength-color: var(--muted);
+  display: grid;
+  gap: 7px;
+  padding-top: 3px;
+}
+
+.strength[data-strength="1"] { --strength-color: var(--warning); }
+.strength[data-strength="2"] { --strength-color: var(--muted); }
+.strength[data-strength="3"],
+.strength[data-strength="4"] { --strength-color: var(--success); }
+
+.strengthHeading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.strengthHeading strong {
+  color: var(--strength-color);
+  font-weight: 600;
+}
+
+.strengthHeading strong > span {
+  display: inline-block;
+  animation: settleIn 220ms ease-out both;
+}
+
+.strengthBars {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.strengthBars > span {
+  height: 4px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--soft);
+}
+
+.strengthBars > span::after {
+  content: "";
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--strength-color);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 420ms cubic-bezier(.22, 1, .36, 1), background-color 220ms ease-out;
+}
+
+.strengthBars > span[data-filled="true"]::after {
+  transform: scaleX(1);
+}
+
+.passwordHint,
+.confirmationHint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.6;
+}
+
+.passwordHint {
+  min-height: 2.9em;
+}
+
+.confirmationHint {
+  min-height: 1.6em;
+}
+
+.confirmationHint > span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  animation: settleIn 280ms ease-out both;
+}
+
+.confirmationHint svg { flex-shrink: 0; }
+
+.confirmationHint[data-match="true"] { color: var(--success); }
+.confirmationHint[data-invalid="true"] { color: var(--warning); }
+
+.passwordControl[data-match="true"] input {
+  border-color: color-mix(in srgb, var(--success) 65%, var(--line));
+}
+
+.passwordControl[data-invalid="true"] input {
+  border-color: var(--warning);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--warning) 8%, transparent);
+}
+
+.otpIntro {
+  display: grid;
+  gap: 7px;
+  margin-top: -3px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.otpEmail {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  color: var(--ink);
+  background: var(--surface-muted);
+  overflow-wrap: anywhere;
+}
+
+.otpEmail svg { flex-shrink: 0; }
+
+.otpNote {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.form .otpLabel {
+  text-align: center;
+  margin-top: 5px;
+}
+
+@keyframes formIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes settleIn {
+  from { opacity: 0; transform: translateY(3px) scale(.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (max-width: 480px) {
+  .dialog { padding: 26px 22px; border-radius: 22px; }
+  .form h2 { font-size: 22px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .form,
+  .form *,
+  .icon,
+  .icon > svg,
+  .strengthBars > span::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+}

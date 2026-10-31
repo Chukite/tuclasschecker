@@ -1,0 +1,900 @@
+{
+  "reviewedAt": "2026-10-12",
+  "scope": "Rendered-context decisions for exact PDF omission leads. They establish whether a code is missing from the own named degree tables, not whole-program eligibility. Other-program offerings do not become degree-wide bans. Definition-only rows remain explicitly open.",
+  "documents": {
+    "CICM/MD-International-Current-Full-Curriculum.pdf": {
+      "sha256": "ba67c92a495938fcdfefb9de6beee1eb64aa52def0c5803742772001e86ba640",
+      "decisions": [
+        {
+          "courseCodes": [
+            "CMM031",
+            "CMM032",
+            "CMM033",
+            "CMM107",
+            "CMM125",
+            "CMM217",
+            "CMM218",
+            "CMM219",
+            "CMM220",
+            "CMM221",
+            "CMM222"
+          ],
+          "evidencePages": [
+            53
+          ],
+          "disposition": "other-program-offering",
+          "reason": "All11 rows are under the own heading offering courses to other institutions/faculties/programs, after the MD/free tables. They do not establish additional own compulsory or named MD elective rows. This is not a prohibition on approved outside/free credits.",
+          "stillOpen": false
+        }
+      ]
+    },
+    "Pharmacy/Doctor-of-Pharmacy-2563.pdf": {
+      "sha256": "02ea6278658aa51db04ba5a62cfa413034572487a52a7f9ed2f46a53923c1d32",
+      "decisions": [
+        {
+          "courseCodes": [
+            "PM217",
+            "PM218",
+            "PM237",
+            "PM238"
+          ],
+          "evidencePages": [
+            92
+          ],
+          "disposition": "other-program-offering",
+          "reason": "All four definitions are explicitly for other colleges/faculties/programs. They are not missing own compulsory/track-table entries; approved free eligibility remains a separate question.",
+          "stillOpen": false
+        }
+      ]
+    },
+    "Science-and-Technology/BSc-Chemistry-2566.pdf": {
+      "sha256": "ba5a94109e26c5ed36bb4eda4a8995225da2caf9e06b19e7fd86ed8b9ba9b916",
+      "decisions": [
+        {
+          "courseCodes": [
+            "CM206",
+            "CM207",
+            "CM216",
+            "CM217",
+            "CM218",
+            "CM226",
+            "CM227",
+            "CM228",
+            "CM236",
+            "CM237",
+            "CM276",
+            "CM296"
+          ],
+          "evidencePages": [
+            24,
+            25
+          ],
+          "disposition": "other-program-offering",
+          "reason": "Twelve rows are under the own other-program offerings heading after the own free-elective clause. They are not in the named chemistry/cross-disciplinary option tables. No global degree-credit prohibition is inferred.",
+          "stillOpen": false
+        },
+        {
+          "courseCodes": [
+            "CM389"
+          ],
+          "evidencePages": [
+            60
+          ],
+          "disposition": "definition-only-unconfirmed",
+          "reason": "The definition is present, but the own explicit34-course chemistry elective table does not name CM389. Its own named-elective applicability needs clarification; approved outside/free eligibility is not prohibited.",
+          "stillOpen": true
+        }
+      ]
+    },
+    "Science-and-Technology/BSc-Mathematics-2566.pdf": {
+      "sha256": "3f517366f3a3784aede781119e32b601827b7c824904e9961eef000dddc9436d",
+      "decisions": [
+        {
+          "courseCodes": [
+            "MA111",
+            "MA112",
+            "MA113",
+            "MA131",
+            "MA209",
+            "MA214",
+            "MA216",
+            "MA217",
+            "MA218",
+            "MA219",
+            "MA251",
+            "AM101",
+            "AM102",
+            "AM151",
+            "SC142"
+          ],
+          "evidencePages": [
+            21,
+            22,
+            23
+          ],
+          "disposition": "explicit-degree-credit-prohibition",
+          "reason": "Own note2 pp22?23 expressly prohibits these15 accumulated-degree/GPA credits for the Mathematics degree. This is now enforced for both majors including manual assignments. Other degrees are not affected.",
+          "stillOpen": false
+        }
+      ]
+    },
+    "Thammasat-Business-School/BAcc-Thai-2566.pdf": {
+      "sha256": "977f932e45a5a792fd0358394bf3f855be5b68a69fb81252d716669f7dbc8414",
+      "decisions": [
+        {
+          "courseCodes": [
+            "BA291"
+          ],
+          "evidencePages": [
+            21,
+            75
+          ],
+          "disposition": "other-program-offering",
+          "reason": "The minor section supplies BA291 for students outside TBS, and its definition explicitly addresses non-TBS students. It is not an additional ordinary Accounting degree core row.",
+          "stillOpen": false
+        },
+        {
+          "courseCodes": [
+            "AC202"
+          ],
+          "evidencePages": [
+            74
+          ],
+          "disposition": "other-degree-core-definition",
+          "reason": "The definition is under the heading compulsory business core for the BBA degree; the Accounting degree business core excludes AC202. Its appearance here does not establish an Accounting compulsory-course omission.",
+          "stillOpen": false
+        },
+        {
+          "courseCodes": [
+            "AC291"
+          ],
+          "evidencePages": [
+            75
+          ],
+          "disposition": "explicit-degree-credit-prohibition",
+          "reason": "The own definition expressly forbids credits for TBS students and outside students taking Accounting/Finance minors.",
+          "stillOpen": false
+        },
+        {
+          "courseCodes": [
+            "BA335"
+          ],
+          "evidencePages": [
+            78
+          ],
+          "disposition": "conditional-student-option",
+          "reason": "The own definition restricts the course to incoming foreign exchange students; it is not an ordinary degree option.",
+          "stillOpen": false
+        }
+      ]
+    },
+    "Law/LLB-Regular-2566.pdf": {
+      "sha256": "2cf729efafac05e5acc178f6513f0a14565aa2564bd917b391a28d17cb877a80",
+      "decisions": [
+        {
+          "courseCodes": [
+            "LA209",
+            "LA239",
+            "LA249"
+          ],
+          "evidencePages": [
+            97
+          ],
+          "disposition": "other-program-offering",
+          "reason": "The own appendix explicitly labels all three Subjects for Non-Law Students. They are absent from the exact regular2566 legal elective Registrar pool. No automatic whole-degree prohibition is created by this table decision.",
+          "stillOpen": false
+        }
+      ]
+    },
+    "Public-Health/BSc-Occupational-Health-Safety-2566-Full.pdf": {
+      "sha256": "2d90867ede96795a01e06494bdad47dffa287bef7d6f3f976a24f451eaf12d07",
+      "decisions": [
+        {
+          "courseCodes": [
+            "PB229",
+            "PB387"
+          ],
+          "evidencePages": [
+            47,
+            55
+          ],
+          "disposition": "definition-only-unconfirmed",
+          "reason": "Definitions are present, but these codes are not in the own published elective table. Complete eligibility as approved outside/free courses requires separate confirmation; they are not assumed compulsory.",
+          "stillOpen": true
+        }
+      ]
+    },
+    "Liberal-Arts/BA-Business-Communication-2021-Current.pdf": {
+      "sha256": "62194154c90b16260d744cfdf9a219dd1aed133ccdffb12a94b1a06850c02a44",
+      "decisions": [
+        {
+          "courseCodes": [
+            "CF301"
+          ],
+          "evidencePages": [
+            15
+          ],
+          "disposition": "corrected-code-alias",
+          "reason": "The English code CF301 omits the I in the Thai ICF prefix. The existing reviewed own row is ICF301, not an additional course. Its title and credits are already preserved.",
+          "stillOpen": false,
+          "replacementCodes": [
+            "ICF301"
+          ]
+        },
+        {
+          "courseCodes": [
+            "TU207"
+          ],
+          "evidencePages": [
+            16
+          ],
+          "disposition": "corrected-code-alias",
+          "reason": "The English TU207 conflicts with the Thai Allied Health prefix. The existing reviewed row is AH207 Basic Personalized Health Design, 3 credits; do not duplicate it as TU207.",
+          "stillOpen": false,
+          "replacementCodes": [
+            "AH207"
+          ]
+        }
+      ]
+    },
+    "Allied-Health/BSc-Sports-Coaching-2567.pdf": {
+      "sha256": "78d047462ffac7caf278cc814bae186394201d5c123e85e1d2dcbfd5e1e2b94c",
+      "decisions": [
+        {
+          "courseCodes": [
+            "SN263"
+          ],
+          "evidencePages": [
+            10
+          ],
+          "disposition": "corrected-code-alias",
+          "reason": "Own English SN263 conflicts with the Thai Sports Skills prefix and the exact-cohort Registrar 10022292. The reviewed row already uses SD263; the source conflict remains recorded separately.",
+          "stillOpen": false,
+          "replacementCodes": [
+            "SD263"
+          ]
+        }
+      ]
+    },
+    "Interdisciplinary-Studies/PPE-Lampang-Course-Book-2566.pdf": {
+      "sha256": "7ff7da5b7630c27bd887a9b3d1382e78cb8d6e0ed5e851903b394f5e63545736",
+      "decisions": [
+        {
+          "courseCodes": [
+            "IP549"
+          ],
+          "evidencePages": [
+            18,
+            19,
+            50
+          ],
+          "disposition": "definition-only-applicability-unconfirmed",
+          "reason": "IP549 Urban and Rural Development has a 3-credit definition on p50 but is absent from the own named elective table, whose social-science list ends IP546/547/548. Approved elective/free applicability is unresolved. It is not an alias of IP469.",
+          "stillOpen": true
+        }
+      ]
+    },
+    "Political-Science/BIR-Politics-International-Relations-2568.pdf": {
+      "sha256": "e809ab71ffbcf30c73cfd0bb233625f58c781711abb7bca3db63d767dcd508dc",
+      "decisions": [
+        {
+          "courseCodes": [
+            "PDL100",
+            "PDL200"
+          ],
+          "evidencePages": [
+            35
+          ],
+          "disposition": "different-route-only",
+          "reason": "Both appear in Form 3 for incoming Meiji students (75 transferred credits plus 69 at TU). The current app models Form 1, all four years at TU. These are not missing Form 1 compulsory rows; no universal degree-credit ban is inferred.",
+          "stillOpen": false
+        }
+      ]
+    },
+    "Science-and-Technology/BSc-Agricultural-Technology-2566-Full-Curriculum.pdf": {
+      "sha256": "b0132a4290b675c9fe015c224a26f8eef5887d48ac11be56f49b947b612e5287",
+      "decisions": [
+        {
+          "courseCodes": [
+            "AT207",
+            "AT208"
+          ],
+          "evidencePages": [
+            49,
+            79
+          ],
+          "disposition": "other-program-minor",
+          "reason": "The own p79 Agricultural Technology minor is for students of other majors. AT207/208 are compulsory in that outside-student minor with AT307, not in this degree own named major table. No free-credit ban is inferred.",
+          "stillOpen": false
+        }
+      ]
+    },
+    "Science-and-Technology/BSc-Biotechnology-2566-Faculty.pdf": {
+      "sha256": "a4b8e79e6b0559bead1194db52805fed0ae59f99f4ad6fcc04c04f99590ee903",
+      "decisions": [
+        {
+          "courseCodes": [
+            "BT281"
+          ],
+          "evidencePages": [
+            70
+          ],
+          "disposition": "other-program-offering",
+          "reason": "The BT281 definition begins under the explicit other-university/faculty/department/program offerings heading. It is not a missing own major-table row. No global free-credit ban is inferred.",
+          "stillOpen": false
+        },
+        {
+          "courseCodes": [
+            "BT353",
+            "BT354"
+          ],
+          "evidencePages": [
+            25
+          ],
+          "disposition": "other-program-minor",
+          "reason": "Own p25 places these two compulsory courses in the Biotechnology minor for students outside this major. They do not become own degree compulsory courses; outside/free approval is a separate question.",
+          "stillOpen": false
+        }
+      ]
+    },
+    "Economics/BEcon-Thai-2566.pdf": {
+      "sha256": "9d45355f7d3b96b9c6a6012b1941f962e4a8cac9a316f076b5f3b479695a4bc4",
+      "decisions": [
+        {
+          "courseCodes": [
+            "EC210",
+            "EC213",
+            "EC214"
+          ],
+          "evidencePages": [
+            34,
+            36,
+            37
+          ],
+          "disposition": "other-program-offering",
+          "reason": "The definitions expressly reserve these introductory courses for students outside Economics. They are not additional own compulsory/field table rows. The own p21 outside-Economics minor rule is now enforced. This table decision does not infer an additional universal free-credit prohibition.",
+          "stillOpen": false
+        }
+      ]
+    },
+    "Thammasat-Business-School/BBA-International-2566.pdf": {
+      "sha256": "86876e2470aad9d90d291d9a353e2089ed4c719212b1f9a4ef3e5b1fbec61053",
+      "decisions": [
+        {
+          "courseCodes": [
+            "AC291",
+            "BA291"
+          ],
+          "evidencePages": [
+            94
+          ],
+          "disposition": "other-program-offering",
+          "reason": "AC291 expressly refuses TBS degree credits; BA291 is reserved for non-TBS students as a minor foundation. Both are now excluded from all three international BBA app entries, including manual outside/free placements.",
+          "stillOpen": false
+        }
+      ]
+    },
+    "Fine-Arts/Textile-and-Fashion-Design-Curriculum.pdf": {
+      "sha256": "8bf350e442313f64840d1a8c71b5085be72cff71f073c4baccda3df372860e1d",
+      "decisions": [
+        {
+          "courseCodes": [
+            "FSD103"
+          ],
+          "evidencePages": [
+            15,
+            31
+          ],
+          "disposition": "corrected-code-alias",
+          "replacementCodes": [
+            "TFD103"
+          ],
+          "reason": "Own p31 English FSD103 conflicts with its Thai TFD prefix and the own compulsory table. TFD103 is already present; no additional FSD103 course is established.",
+          "stillOpen": false,
+          "reviewedAt": "2026-10-12"
+        },
+        {
+          "courseCodes": [
+            "FDS221"
+          ],
+          "evidencePages": [
+            17,
+            41
+          ],
+          "disposition": "corrected-code-alias",
+          "replacementCodes": [
+            "FSD221"
+          ],
+          "reason": "Own p41 transposes the English prefix as FDS221; its Thai Fashion prefix, the same-row prerequisite and the own p17 compulsory table use FSD221. The canonical row is already present.",
+          "stillOpen": false,
+          "reviewedAt": "2026-10-12"
+        }
+      ]
+    },
+    "SIIT/SIIT-Undergraduate-Catalog-2026.pdf": {
+      "sha256": "baeb101e6a0d4e7c61493deaf759a2a292dd514e55108ea836375b3d2cc4dded",
+      "decisions": [
+        {
+          "courseCodes": [
+            "BAS410",
+            "BAS412",
+            "BAS413",
+            "BAS414",
+            "BAS415",
+            "BAS416",
+            "BAS417",
+            "BAS419",
+            "BAS420",
+            "BAS421",
+            "BAS422",
+            "BAS424",
+            "BAS430",
+            "BAS431",
+            "BAS432",
+            "BAS440",
+            "BAS490",
+            "BAS493",
+            "GTS351",
+            "GTS352",
+            "GTS451",
+            "GTS452"
+          ],
+          "evidencePages": [
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            44,
+            45,
+            46,
+            60,
+            61
+          ],
+          "disposition": "restored-approved-free-elective",
+          "stillOpen": false,
+          "reason": "Named free offerings in approved2566 curriculum, restored with actual source rows. Content overlap and offering/approval conditions still require student-specific checks.",
+          "additionalEvidence": {
+            "sourceDocument": "Audit-SIIT-Approved-2026-10-12/SIIT-BA-2566-Full.pdf",
+            "sha256": "2a012d29f655c333200d07c84ad22eaa57b49d0fbd2d26a05e5c97cc85c3c8bd",
+            "pages": [
+              18,
+              19
+            ]
+          }
+        },
+        {
+          "courseCodes": [
+            "CSS496"
+          ],
+          "evidencePages": [
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            52
+          ],
+          "disposition": "restored-approved-free-elective",
+          "stillOpen": false,
+          "reason": "Named free offerings in approved2566 curriculum, restored with actual source rows. Content overlap and offering/approval conditions still require student-specific checks.",
+          "additionalEvidence": {
+            "sourceDocument": "Audit-SIIT-Approved-2026-10-12/SIIT-CPE-2566-Full.pdf",
+            "sha256": "bd94662ebc644c1d3a91b629de2f8b1c7c609332e2f94c5dc4faaa5fc4608414",
+            "pages": [
+              19,
+              20
+            ]
+          }
+        },
+        {
+          "courseCodes": [
+            "DES321",
+            "DES323",
+            "DES342",
+            "DES412",
+            "DES413",
+            "DES425",
+            "DES426",
+            "DES427",
+            "DES428",
+            "DES429",
+            "DES442",
+            "DES443",
+            "DES496"
+          ],
+          "evidencePages": [
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            53,
+            54,
+            55
+          ],
+          "disposition": "restored-approved-free-elective",
+          "stillOpen": false,
+          "reason": "Named free offerings in approved2566 curriculum, restored with actual source rows. Content overlap and offering/approval conditions still require student-specific checks.",
+          "additionalEvidence": {
+            "sourceDocument": "Audit-SIIT-Approved-2026-10-12/SIIT-DE-2566-Full.pdf",
+            "sha256": "7dbfc80b2a51b950e1ccc754718a5ebfdeedc764436a2171b0b67b837854b3f8",
+            "pages": [
+              17,
+              18
+            ]
+          }
+        },
+        {
+          "courseCodes": [
+            "EES363",
+            "EES431",
+            "EES432",
+            "EES433",
+            "EES435",
+            "EES436",
+            "EES444",
+            "EES453",
+            "EES454",
+            "EES458",
+            "EES461",
+            "EES462",
+            "EES465",
+            "EES472",
+            "EES481",
+            "EES482",
+            "EES483",
+            "EES491",
+            "EES492",
+            "EES493",
+            "EES494",
+            "EES495"
+          ],
+          "evidencePages": [
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            56,
+            57,
+            58,
+            59
+          ],
+          "disposition": "restored-approved-free-elective",
+          "stillOpen": false,
+          "reason": "Named free offerings in approved2566 curriculum, restored with actual source rows. Content overlap and offering/approval conditions still require student-specific checks.",
+          "additionalEvidence": {
+            "sourceDocument": "Audit-SIIT-Approved-2026-10-12/SIIT-EE-2566-Full.pdf",
+            "sha256": "649727699915bcdbe93a8ae728e2680b9883b5866878692c07580896a5e06a87",
+            "pages": [
+              16,
+              17,
+              18
+            ]
+          }
+        },
+        {
+          "courseCodes": [
+            "MES312",
+            "MES313",
+            "MES407",
+            "MES413",
+            "MES422",
+            "MES434",
+            "MES444",
+            "MES471",
+            "MES473",
+            "MES474",
+            "MES481",
+            "MES483",
+            "MES485",
+            "MES491",
+            "MES494",
+            "MES495"
+          ],
+          "evidencePages": [
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            64,
+            65,
+            66,
+            67
+          ],
+          "disposition": "restored-approved-free-elective",
+          "stillOpen": false,
+          "reason": "Named free offerings in approved2566 curriculum, restored with actual source rows. Content overlap and offering/approval conditions still require student-specific checks.",
+          "additionalEvidence": {
+            "sourceDocument": "Audit-SIIT-Approved-2026-10-12/SIIT-ME-2566-Full.pdf",
+            "sha256": "b6b505811a0b3a44c06c2d2e14bf69388fe649c8883d37fefd155ab90c116815",
+            "pages": [
+              14,
+              15
+            ]
+          }
+        },
+        {
+          "courseCodes": [
+            "SCS140"
+          ],
+          "evidencePages": [
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            67
+          ],
+          "disposition": "preparation-outside-degree",
+          "reason": "Approved preparation note explicitly excludes SCS140 from total degree credits;3 is its course credit, not degree credit.",
+          "stillOpen": false,
+          "additionalEvidence": {
+            "sourceDocument": "Audit-SIIT-Approved-2026-10-12/SIIT-BA-2566-Full.pdf",
+            "sha256": "2a012d29f655c333200d07c84ad22eaa57b49d0fbd2d26a05e5c97cc85c3c8bd",
+            "pages": [
+              10
+            ]
+          }
+        },
+        {
+          "courseCodes": [
+            "GTS401"
+          ],
+          "evidencePages": [
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            60,
+            61
+          ],
+          "disposition": "english-preparation-after-coursework",
+          "reason": "Approved curriculum labels GTS401 preparation. Its prerequisite is completion of all curriculum coursework; it serves the separate English proficiency condition, not a free-elective slot.",
+          "stillOpen": false,
+          "additionalEvidence": {
+            "sourceDocument": "Audit-SIIT-Approved-2026-10-12/SIIT-EE-2566-Full.pdf",
+            "sha256": "649727699915bcdbe93a8ae728e2680b9883b5866878692c07580896a5e06a87",
+            "pages": [
+              11,
+              54
+            ]
+          }
+        },
+        {
+          "courseCodes": [
+            "EES306",
+            "EES307",
+            "EES308"
+          ],
+          "evidencePages": [
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            56,
+            57,
+            58,
+            59
+          ],
+          "disposition": "other-program-offering",
+          "reason": "Approved PLO table explicitly identifies these as other/outside-program courses, so their absence from the own EE named branches is not a missing branch requirement. No universal outside-degree ban is inferred.",
+          "stillOpen": false,
+          "additionalEvidence": {
+            "sourceDocument": "Audit-SIIT-Approved-2026-10-12/SIIT-EE-2566-Full.pdf",
+            "sha256": "649727699915bcdbe93a8ae728e2680b9883b5866878692c07580896a5e06a87",
+            "pages": [
+              29,
+              112
+            ]
+          }
+        },
+        {
+          "courseCodes": [
+            "MES302"
+          ],
+          "evidencePages": [
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            64,
+            65,
+            66,
+            67
+          ],
+          "disposition": "restricted-other-program-offering",
+          "reason": "Approved bilingual definition expressly limits MES302 to non-mechanical-engineering students; it is not an own ME requirement or free option.",
+          "stillOpen": false,
+          "additionalEvidence": {
+            "sourceDocument": "Audit-SIIT-Approved-2026-10-12/SIIT-ME-2566-Full.pdf",
+            "sha256": "b6b505811a0b3a44c06c2d2e14bf69388fe649c8883d37fefd155ab90c116815",
+            "pages": [
+              21
+            ]
+          }
+        },
+        {
+          "courseCodes": [
+            "IES397"
+          ],
+          "evidencePages": [
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            63
+          ],
+          "disposition": "conflicting-own-source-eligibility",
+          "reason": "Approved comparison appendix retains IES397 as free, but its definition is expressly for non-IE/Smart-Logistics students and the main free table omits it. Approved applicability needs clarification.",
+          "stillOpen": true,
+          "additionalEvidence": {
+            "sourceDocument": "Audit-SIIT-Approved-2026-10-12/SIIT-IE-2566-Full.pdf",
+            "sha256": "2f2e77e7fd3e01cfb746ff5041a171e7f98f1945965070ba017fb4cb5bcb33ca",
+            "pages": [
+              17,
+              33,
+              84,
+              92
+            ]
+          }
+        },
+        {
+          "courseCodes": [
+            "BAS494",
+            "BAS495",
+            "BAS496"
+          ],
+          "evidencePages": [
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            44,
+            45,
+            46
+          ],
+          "disposition": "approved-current-applicability-unconfirmed",
+          "reason": "These2026 catalog definitions are absent from the complete approved2566 BA document, including its named free table. An approved addition or cohort-specific source is needed.",
+          "stillOpen": true,
+          "additionalEvidence": {
+            "sourceDocument": "Audit-SIIT-Approved-2026-10-12/SIIT-BA-2566-Full.pdf",
+            "sha256": "2a012d29f655c333200d07c84ad22eaa57b49d0fbd2d26a05e5c97cc85c3c8bd",
+            "pages": [
+              18,
+              19
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,96 @@
+.checklist {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface-raised);
+}
+
+.heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 24px;
+}
+
+.heading h2 { margin: 0; font-size: 20px; font-weight: 600; }
+.heading p { margin: 6px 0 0; color: var(--muted); font-size: 14px; }
+.heading a { display: inline-flex; align-items: center; gap: 7px; flex-shrink: 0; min-height: 44px; color: var(--tu-red); font-size: 13px; }
+.tableViewport { overflow-x: auto; }
+.table { width: 100%; border-collapse: collapse; text-align: start; font-variant-numeric: tabular-nums; }
+.table th, .table td { border-top: 1px solid var(--line); }
+.table thead { background: var(--surface-muted); }
+.table thead th { padding: 14px 12px; font-size: 13px; font-weight: 500; white-space: nowrap; text-align: center; }
+.table thead th:first-child { padding-inline-start: 24px; text-align: start; }
+.table tbody th { width: 43%; min-width: 230px; text-align: start; }
+.table td { padding: 10px 12px; text-align: center; font-size: 16px; }
+.table td > small { display: block; font-size: 11px; color: var(--muted); }
+.table tbody th > button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 64px; padding: 12px 16px; border: 0; color: var(--ink); background: transparent; font: inherit; text-align: start; }
+@media (hover: hover) and (pointer: fine) {
+.table tbody th > button:hover { color: var(--tu-red); background: var(--accent-soft); }
+}
+.table tbody th > button > svg { flex-shrink: 0; color: var(--muted); transition: transform .15s ease; }
+.table tbody th > button[aria-expanded="true"] > svg { transform: rotate(180deg); }
+.table tbody th > button strong { font-size: 14px; font-weight: 500; }
+.table tbody th > button small { display: block; margin-top: 3px; color: var(--muted); font-size: 11px; font-weight: 400; }
+.parentRow { background: var(--surface-muted); }
+.table .parentRow th > button strong { font-weight: 600; }
+.completed { color: var(--report-completed); }
+.current { color: var(--report-active); }
+.planned { color: var(--report-planned); }
+.covered { display: inline-flex; align-items: center; gap: 5px; color: var(--report-completed); font-size: 11px; }
+.covered svg { flex-shrink: 0; }
+.detailsRow > td { padding: 0; text-align: start; background: var(--surface-raised); }
+.groupDetails { padding: 16px 24px 20px; box-shadow: inset 3px 0 var(--tu-red); }
+.groupDetails > p { margin: 0 0 12px; color: var(--muted); font-size: 14px; }
+.courseList { margin: 0; padding: 0; list-style: none; }
+.missingCourses { margin-top: 16px; }
+.missingCourses > strong { font-size: 13px; font-weight: 500; }
+.missingCourses ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; padding: 0; list-style: none; }
+.missingCourses a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 6px; color: var(--tu-red); font: 13px ui-monospace, Consolas, monospace; }
+@media (hover: hover) and (pointer: fine) {
+.missingCourses a:hover { border-color: var(--tu-red); background: var(--accent-soft); }
+}
+.findButton { min-height: 44px; margin-top: 16px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; color: var(--tu-red); background: var(--accent-soft); font-size: 13px; }
+.tableNote, .empty { margin: 0; padding: 16px 24px; color: var(--muted); font-size: 12px; border-top: 1px solid var(--line); }
+.srOnly { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (max-width: 700px) {
+  .heading { display: block; padding: 20px 16px 12px; }
+  .heading h2 { font-size: 18px; }
+  .heading a { margin-top: 6px; }
+  .table, .table tbody { display: block; }
+  .table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .table tr { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .table tr[hidden] { display: none; }
+  .table tbody th { grid-column: 1 / -1; width: 100%; min-width: 0; }
+  .table td { min-width: 0; padding: 10px 4px 14px; border-top: 0; font-size: 18px; }
+  .table td::before { display: block; margin-bottom: 5px; content: attr(data-label); color: var(--muted); font-size: 10px; }
+  .table .detailsRow { display: block; }
+  .table .detailsRow[hidden] { display: none; }
+  .table .detailsRow > td { display: block; padding: 0; }
+  .table .detailsRow > td::before { display: none; }
+  .covered { flex-direction: column; font-size: 9px; line-height: 1.4; }
+  .groupDetails, .tableNote, .empty { padding-inline: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) { .table tbody th > button > svg { transition: none; } }
+
+@media print {
+  .heading a, .findButton, .detailsRow { display: none; }
+  .table .detailsRow { display: none !important; }
+  .checklist { overflow: visible; break-inside: auto; border-color: #aaa; }
+  .tableViewport { overflow: visible; }
+  .table { min-width: 0; }
+  .table { display: table; }
+  .table tbody { display: table-row-group; }
+  .table tr { display: table-row; }
+  .table tbody th { width: 43%; min-width: 0; }
+  .table td::before { display: none; }
+  .table th, .table td { border-top: 1px solid #aaa; }
+  .table tr { break-inside: avoid; }
+  .table thead { display: table-header-group; position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+  .table td, .table tbody th > button strong, .table thead th { font-size: 10px; }
+  .table tbody th > button { min-height: 0; padding-block: 6px; }
+}

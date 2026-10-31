@@ -1,5 +1,5 @@
 .page {
-  min-height: 100dvh;
+  min-height: calc(100dvh - 86px);
   padding: 34px clamp(20px, 6vw, 88px) 28px;
   position: relative;
   display: grid;
@@ -188,7 +188,10 @@
   left: 50%;
 }
 
+@media (hover: hover) and (pointer: fine) {
+
 .homeLink:hover { background: var(--tu-red-dark); }
+}
 .homeLink span { opacity: .78; font-size: 10px; }
 .homeLink:focus-visible { outline-color: rgba(166, 29, 63, .4); }
 
@@ -219,15 +222,3 @@
 :global(html[data-theme="dark"]) .card { border-color: var(--line); background: rgba(10,10,10,.96); box-shadow: 12px 14px 0 #000, 0 24px 70px var(--shadow-color); }
 :global(html[data-theme="dark"]) .routeCode { border-color: var(--line); color: var(--muted); }
 :global(html[data-theme="dark"]) .card p { color: var(--muted); }
-
-:global(html[data-liquid-glass="on"]) .page { background: transparent; }
-:global(html[data-liquid-glass="on"]) .card {
-  border-color: var(--glass-border);
-  border-radius: 28px 28px 28px 9px;
-  background: var(--glass-panel-background);
-  box-shadow: var(--glass-shadow);
-  transform: rotate(-.2deg);
-  outline: 1px solid color-mix(in srgb, var(--glass-border) 62%, transparent);
-  outline-offset: -3px;
-  backdrop-filter: blur(24px) saturate(165%) contrast(104%);
-}

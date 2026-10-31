@@ -1,11 +1,17 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, CalendarDays, FileCheck2, FileText, Languages, ShieldCheck } from "lucide-react";
+import {
+  ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ArrowUpRight, BookOpen,
+  CalendarDays, Check, CheckCheck, ChevronDown, FileCheck2, FileText,
+  GraduationCap, Languages, LockKeyhole, MessageCircle, ShieldCheck,
+} from "lucide-react";
 import ThemeToggle from "@/components/ThemeToggle";
 import { readActiveLocalOwner, scopedStorageKey } from "@/lib/schedule-storage";
 import type { Language } from "@/lib/types";
+import navbarStyles from "@/components/SiteNavbar.module.css";
+import SiteNavbar from "@/components/SiteNavbar";
 import styles from "./LegalPage.module.css";
 
 export type LegalDocument = "terms" | "privacy";
@@ -240,11 +246,11 @@ const legalDocuments: Record<LegalDocument, LegalCopy> = {
     },
     intro: {
       th: "คำอธิบายว่า TU Class Check ใช้ข้อมูลอะไร เพื่ออะไร และคุณเลือกควบคุมอะไรได้บ้าง",
-      en: "A explanation of what TU Class Check uses, why it uses it, and the choices you have.",
+      en: "An explanation of what TU Class Check uses, why it uses it, and the choices you have.",
     },
     summary: {
-      th: "กรุณาอ่านให้ชัดเจน",
-      en: "Please ensure you read this carefully",
+      th: "คุณใช้งานได้โดยไม่ต้องมีบัญชี ตารางของผู้ใช้ทั่วไปเก็บอยู่ในเบราว์เซอร์ หากเลือกเข้าสู่ระบบ Appwrite จะช่วยยืนยันตัวตนและซิงก์ตารางหรือการตั้งค่าที่เกี่ยวข้องข้ามอุปกรณ์",
+      en: "You can plan without an account. Guest schedules stay in your browser. If you sign in, Appwrite handles authentication and syncs your related timetable and preferences across devices.",
     },
     updated: {
       th: "อัปเดตล่าสุด 2 กันยายน 2569",
@@ -426,13 +432,100 @@ const legalDocuments: Record<LegalDocument, LegalCopy> = {
   },
 };
 
-function documentLinkClass(isCurrent: boolean) {
-  return [styles.documentLink, isCurrent ? styles.documentLinkCurrent : ""].filter(Boolean).join(" ");
-}
-
 export default function LegalPage({ kind }: { kind: LegalDocument }) {
   const [language, setLanguage] = useState<Language>("th");
+  const [activeSection, setActiveSection] = useState("");
+  const [progress, setProgress] = useState(0);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const documentRef = useRef<HTMLElement>(null);
   const copy = legalDocuments[kind];
+  const th = language === "th";
+  const currentSection = copy.sections.find((section) => section.id === activeSection) ?? copy.sections[0];
+  const currentIndex = copy.sections.indexOf(currentSection);
+  const highlights = kind === "terms" ? [
+    { id: "service-scope", icon: BookOpen, title: th ? "วางแผนได้อย่างเข้าใจ" : "A tool to help you plan", text: th ? "ตัวช่วยจัดตารางเรียนอิสระสำหรับนักศึกษา มธ." : "An independent planning tool for TU students." },
+    { id: "official-information", icon: GraduationCap, title: th ? "ตรวจสอบก่อนลงทะเบียน" : "Check before you register", text: th ? "ยืนยันข้อมูลกับระบบทางการของมหาวิทยาลัยเสมอ" : "Always confirm details with official university sources." },
+    { id: "accounts-and-schedules", icon: LockKeyhole, title: th ? "เลือกใช้งานในแบบคุณ" : "Choose how you use it", text: th ? "ใช้งานได้โดยไม่ต้องมีบัญชี หรือเข้าสู่ระบบเพื่อซิงก์" : "Plan without an account, or sign in to sync." },
+  ] : [
+    { id: "privacy-at-a-glance", icon: BookOpen, title: th ? "เริ่มต้นได้โดยไม่ต้องมีบัญชี" : "An account is optional", text: th ? "ตารางของผู้ใช้ทั่วไปเก็บในเบราว์เซอร์ของอุปกรณ์" : "Guest schedules stay in your device’s browser." },
+    { id: "how-we-use-information", icon: ShieldCheck, title: th ? "ข้อมูลเพื่อการใช้งาน" : "Data that supports your plan", text: th ? "ใช้เพื่อบันทึกตาราง ซิงก์ และดูแลบริการ" : "Used to save schedules, sync, and operate the service." },
+    { id: "your-choices", icon: LockKeyhole, title: th ? "คุณมีทางเลือก" : "Your choices, explained", text: th ? "เลือกการซิงก์ ออกจากระบบ และล้างข้อมูลในอุปกรณ์ได้" : "Choose sync, sign out, or clear local site data." },
+  ];
+
+  // Track document position without tying content visibility to JavaScript.
+  useEffect(() => {
+    const article = documentRef.current;
+    if (!article) return;
+    const sections = Array.from(article.querySelectorAll<HTMLElement>("[data-legal-section]"));
+    let frame = 0;
+    const measure = () => {
+      frame = 0;
+      const rect = article.getBoundingClientRect();
+      const start = rect.top + window.scrollY - 144;
+      const distance = Math.max(1, rect.height - window.innerHeight + 144);
+      setProgress(Math.round(Math.min(1, Math.max(0, (window.scrollY - start) / distance)) * 100));
+      let active = sections[0];
+      for (const section of sections) {
+        if (section.getBoundingClientRect().top <= 180) active = section;
+      }
+      if (rect.bottom <= window.innerHeight + 2 && window.scrollY > start) active = sections.at(-1) ?? active;
+      if (active) setActiveSection(active.id);
+    };
+    const schedule = () => {
+      if (!frame) frame = window.requestAnimationFrame(measure);
+    };
+    schedule();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    const resize = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(schedule);
+    resize?.observe(article);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      resize?.disconnect();
+    };
+  }, [kind, language]);
+
+  // Animate once on entry; unsupported APIs and reduced motion leave everything readable.
+  useEffect(() => {
+    const root = rootRef.current;
+    const media = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+    if (!root || media?.matches || typeof IntersectionObserver === "undefined") return;
+    const animations = new Set<Animation>();
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        const element = entry.target as HTMLElement;
+        observer.unobserve(element);
+        if (typeof element.animate !== "function") continue;
+        const animation = element.animate([
+          { opacity: 0, transform: "translateY(22px)" },
+          { opacity: 1, transform: "translateY(0)" },
+        ], {
+          duration: 620,
+          delay: Number(element.dataset.revealOrder ?? 0) * 75,
+          easing: "cubic-bezier(.22, 1, .36, 1)",
+          fill: "backwards",
+        });
+        animations.add(animation);
+        animation.onfinish = () => animations.delete(animation);
+      }
+    }, { threshold: 0.08 });
+    root.querySelectorAll("[data-legal-reveal]").forEach((element) => observer.observe(element));
+    const stop = () => {
+      if (!media?.matches) return;
+      observer.disconnect();
+      animations.forEach((animation) => animation.cancel());
+      animations.clear();
+    };
+    media?.addEventListener("change", stop);
+    return () => {
+      observer.disconnect();
+      animations.forEach((animation) => animation.cancel());
+      media?.removeEventListener("change", stop);
+    };
+  }, [kind]);
 
   useEffect(() => {
     let frame: number | undefined;
@@ -456,85 +549,133 @@ export default function LegalPage({ kind }: { kind: LegalDocument }) {
   };
 
   return (
-    <div className={styles.page}>
-      <header className={styles.header}>
-        <Link className={styles.backButton} href="/">
-          <ArrowLeft aria-hidden="true" size={17} />
-          <span>{copy.returnHome[language]}</span>
-        </Link>
-        <div className={styles.headerActions}>
+    <div className={styles.page} lang={language} ref={rootRef}>
+      <a className={styles.skipLink} href="#legal-document">{th ? "ข้ามไปยังเนื้อหา" : "Skip to content"}</a>
+      <SiteNavbar language={language}>
+        <div className={navbarStyles.headerActions}>
+          <Link aria-label={copy.returnHome[language]} className={navbarStyles.navigationAction} href="/">
+            <ArrowLeft aria-hidden="true" size={17} />
+            <span className={navbarStyles.navigationActionLabel}>{copy.returnHome[language]}</span>
+          </Link>
           <ThemeToggle language={language} />
-          <button className={styles.languageToggle} onClick={toggleLanguage} type="button">
+          <button aria-label={language === "th" ? "เปลี่ยนภาษา" : "Change language"} className={navbarStyles.navigationAction} onClick={toggleLanguage} type="button">
             <Languages aria-hidden="true" size={16} />
             <span>{language === "th" ? "EN" : "ไทย"}</span>
           </button>
         </div>
-      </header>
+      </SiteNavbar>
 
-      <main className={styles.main}>
+      <main className={styles.main} id="legal-top" tabIndex={-1}>
+        <nav aria-label={th ? "เอกสารนโยบาย" : "Policy documents"} className={styles.breadcrumb}>
+          <Link href="/">TU Class Check</Link><span aria-hidden="true">/</span>
+          <span>{th ? "ข้อกำหนดและนโยบาย" : "Terms & policies"}</span>
+        </nav>
         <section className={styles.hero} aria-labelledby="legal-title">
-          <div className={styles.heroIcon} aria-hidden="true">
-            {kind === "terms" ? <FileCheck2 size={28} /> : <ShieldCheck size={28} />}
-          </div>
           <div className={styles.heroCopy}>
-            <p className={styles.eyebrow}>{copy.eyebrow[language]}</p>
+            <p className={styles.eyebrow}><span aria-hidden="true" />{copy.eyebrow[language]}</p>
             <h1 id="legal-title">{copy.title[language]}</h1>
             <p className={styles.intro}>{copy.intro[language]}</p>
+            <div className={styles.heroActions}>
+              <a className={styles.primaryAction} href="#legal-document">
+                {th ? "อ่านเอกสารฉบับเต็ม" : "Read the full document"}<ArrowDown aria-hidden="true" size={17} />
+              </a>
+              <span className={styles.sectionCount}><BookOpen aria-hidden="true" size={16} />{copy.sections.length} {th ? "หัวข้อ อ่านได้ทั้งไทยและอังกฤษ" : "sections · Thai & English"}</span>
+            </div>
             <div className={styles.metadata}>
               <span><CalendarDays aria-hidden="true" size={15} />{copy.updated[language]}</span>
-              <span><ShieldCheck aria-hidden="true" size={15} />{copy.independent[language]}</span>
             </div>
           </div>
-          <div className={styles.documentCode} aria-label={copy.documentCode}>
-            <span>001</span>
-            <strong>{copy.documentCode}</strong>
+
+          <div aria-hidden="true" className={styles.documentArt}>
+            <div className={styles.artOrbit} />
+            <div className={styles.paperBack} />
+            <div className={styles.paper}>
+              <div className={styles.paperHeader}><span>TU CLASS CHECK</span><FileText size={19} /></div>
+              <div className={styles.paperSymbol}>{kind === "terms" ? <FileCheck2 size={34} strokeWidth={1.5} /> : <ShieldCheck size={34} strokeWidth={1.5} />}</div>
+              <strong className={styles.paperTitle}>{th ? "เข้าใจก่อนเริ่มวางแผน" : "A little clarity.\nA better plan."}</strong>
+              <div className={styles.paperLines}><i /><i /><i /></div>
+              <div className={styles.paperChecklist}>
+                {highlights.map((highlight) => <span key={highlight.id}><Check size={13} />{highlight.title}</span>)}
+              </div>
+              <div className={styles.paperFooter}><span>{copy.documentCode}</span><span>TH / EN</span></div>
+            </div>
+            <span className={styles.artSeal}><ShieldCheck size={19} /><span>{th ? "อ่านให้เข้าใจ\nวางแผนได้มั่นใจ" : "Read clearly.\nPlan confidently."}</span></span>
+            <span className={styles.artTab}><CheckCheck size={15} />{th ? "ก่อนเริ่มเทอมใหม่" : "Before your next semester"}</span>
           </div>
         </section>
 
+        <section aria-labelledby="overview-title" className={styles.overview}>
+          <div className={styles.overviewHeading} data-legal-reveal="">
+            <span className={styles.kicker}>{th ? "เริ่มจากเรื่องสำคัญ" : "THE ESSENTIALS"}</span>
+            <h2 id="overview-title">{th ? "ทำความเข้าใจในไม่กี่บรรทัด" : "A few things to know first."}</h2>
+            <span className={styles.overviewNote}>{th ? "สรุปเพื่อช่วยอ่าน · รายละเอียดอยู่ในเอกสารด้านล่าง" : "A quick guide · Full details below"}</span>
+          </div>
+          <div className={styles.overviewGrid}>
+            {highlights.map(({ id, icon: Icon, title, text }, index) => (
+              <div data-legal-reveal="" data-reveal-order={index} key={id}>
+                <a className={styles.overviewCard} href={`#${id}`}>
+                  <span className={styles.overviewIcon}><Icon aria-hidden="true" size={21} strokeWidth={1.7} /></span>
+                  <ArrowUpRight aria-hidden="true" className={styles.cardArrow} size={17} />
+                  <h3>{title}</h3><p>{text}</p>
+                </a>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <nav className={styles.documentNav} aria-label={copy.documentNavigation[language]}>
+          <Link aria-current={kind === "terms" ? "page" : undefined} className={styles.documentLink} href="/terms">
+            <FileCheck2 aria-hidden="true" size={17} />{copy.termsLink[language]}
+          </Link>
+          <Link aria-current={kind === "privacy" ? "page" : undefined} className={styles.documentLink} href="/privacy">
+            <ShieldCheck aria-hidden="true" size={17} />{copy.privacyLink[language]}
+          </Link>
+          <span className={styles.documentNavNote}><FileText aria-hidden="true" size={14} />{th ? "เอกสารฉบับเต็ม" : "The full document"}</span>
+        </nav>
+
         <div className={styles.readingLayout}>
           <aside className={styles.sidebar}>
-            <nav className={styles.documentNav} aria-label={copy.documentNavigation[language]}>
-              <p>{copy.documentNavigation[language]}</p>
-              <Link aria-current={kind === "terms" ? "page" : undefined} className={documentLinkClass(kind === "terms")} href="/terms">
-                <FileCheck2 aria-hidden="true" size={16} />
-                <span>{copy.termsLink[language]}</span>
-              </Link>
-              <Link aria-current={kind === "privacy" ? "page" : undefined} className={documentLinkClass(kind === "privacy")} href="/privacy">
-                <ShieldCheck aria-hidden="true" size={16} />
-                <span>{copy.privacyLink[language]}</span>
-              </Link>
-            </nav>
-
+            <div className={styles.readingProgress}>
+              <div><span>{th ? "ตำแหน่งในเอกสาร" : "Document position"}</span><span>{progress}%</span></div>
+              <progress aria-label={th ? "ตำแหน่งในเอกสาร" : "Document position"} max={100} value={progress} />
+            </div>
             <nav className={styles.sectionNav} aria-label={copy.contents[language]}>
-              <p>{copy.contents[language]}</p>
+              <p className={styles.sidebarLabel}>{copy.contents[language]}<span>{String(copy.sections.length).padStart(2, "0")}</span></p>
               <ol>
                 {copy.sections.map((section, index) => (
                   <li key={section.id}>
-                    <a href={"#" + section.id}>
-                      <span>{String(index + 1).padStart(2, "0")}</span>
-                      {section.title[language]}
+                    <a aria-current={currentSection.id === section.id ? "location" : undefined} href={"#" + section.id}>
+                      <span className={styles.navNumber}>{String(index + 1).padStart(2, "0")}</span>{" "}
+                      <span>{section.title[language]}</span><ArrowRight aria-hidden="true" size={14} />
                     </a>
                   </li>
                 ))}
               </ol>
             </nav>
+            <a className={styles.backToTop} href="#legal-top"><ArrowUp aria-hidden="true" size={15} />{th ? "กลับด้านบน" : "Back to top"}</a>
           </aside>
 
-          <article className={styles.document}>
-            <div className={styles.summary}>
-              <FileText aria-hidden="true" size={20} />
-              <p>{copy.summary[language]}</p>
+          <details className={styles.mobileContents}>
+            <summary><BookOpen aria-hidden="true" size={17} /><span><small>{copy.contents[language]}</small>{currentSection.title[language]}</span><ChevronDown aria-hidden="true" size={18} /></summary>
+            <nav aria-label={th ? "เลือกหัวข้อในเอกสาร" : "Choose a document section"}>
+              {copy.sections.map((section, index) => <a aria-current={currentSection.id === section.id ? "location" : undefined} href={`#${section.id}`} key={section.id} onClick={(event) => { const details = event.currentTarget.closest("details"); if (details) details.open = false; }}><span>{String(index + 1).padStart(2, "0")}</span>{" "}{section.title[language]}</a>)}
+            </nav>
+          </details>
+
+          <article aria-label={copy.title[language]} className={styles.document} id="legal-document" ref={documentRef} tabIndex={-1}>
+            <div className={styles.documentHeading}><span>{copy.documentCode}</span><span>{th ? "สำหรับผู้ใช้ TU Class Check" : "FOR TU CLASS CHECK USERS"}</span></div>
+            <div className={styles.summary} data-legal-reveal="">
+              <span className={styles.summaryIcon}><FileText aria-hidden="true" size={22} /></span>
+              <div><h2>{th ? "ใจความสำคัญ" : "The key takeaway"}</h2><p>{copy.summary[language]}</p></div>
             </div>
 
             <div className={styles.sections}>
               {copy.sections.map((section, index) => (
-                <section className={styles.section} id={section.id} key={section.id}>
+                <section aria-labelledby={`${section.id}-title`} className={styles.section} data-legal-reveal="" data-legal-section="" data-active={currentSection.id === section.id} id={section.id} key={section.id} tabIndex={-1}>
                   <div className={styles.sectionHeading}>
-                    <span aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
-                    <div>
-                      <small>{copy.sectionLabel[language]}</small>
-                      <h2>{section.title[language]}</h2>
-                    </div>
+                    <span className={styles.sectionNumber} aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+                    <h2 id={`${section.id}-title`}>{section.title[language]}</h2>
+                    <a aria-label={`${th ? "ลิงก์ไปยัง" : "Link to"} ${section.title[language]}`} className={styles.sectionPermalink} href={`#${section.id}`}><span aria-hidden="true">#</span></a>
                   </div>
                   <div className={styles.sectionContent}>
                     {section.paragraphs[language].map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
@@ -548,21 +689,21 @@ export default function LegalPage({ kind }: { kind: LegalDocument }) {
               ))}
             </div>
 
-            <aside className={styles.questions}>
-              <ShieldCheck aria-hidden="true" size={24} />
-              <div>
-                <h2>{copy.questionsTitle[language]}</h2>
-                <p>{copy.questionsText[language]}</p>
-              </div>
-            </aside>
-
             <footer className={styles.documentFooter}>
-              <span>{copy.documentCode}</span>
-              <p>{copy.footer[language]}</p>
+              <CheckCheck aria-hidden="true" size={22} /><div><strong>{th ? "ถึงท้ายเอกสารแล้ว" : "You’ve reached the end."}</strong><p>{copy.footer[language]}</p></div>
             </footer>
           </article>
         </div>
+
+        <section aria-labelledby="legal-questions-title" className={styles.questions} data-legal-reveal="">
+          <span className={styles.questionsIcon}><MessageCircle aria-hidden="true" size={26} strokeWidth={1.6} /></span>
+          <div><span className={styles.kicker}>{th ? "พูดคุยกับผู้พัฒนา" : "LET’S CLEAR THINGS UP"}</span><h2 id="legal-questions-title">{copy.questionsTitle[language]}</h2><p>{copy.questionsText[language]}</p></div>
+          <Link className={styles.questionsLink} href="/">{th ? "ไปที่หน้าจัดตารางเรียน" : "Go to planner"}<ArrowUpRight aria-hidden="true" size={17} /></Link>
+        </section>
+
+        <footer className={styles.pageFooter}><span>TU Class Check</span><span>{copy.independent[language]}</span><a href="#legal-top">{th ? "กลับด้านบน" : "Back to top"}<ArrowUp aria-hidden="true" size={14} /></a></footer>
       </main>
+      <div aria-hidden="true" className={styles.mobileReadingPosition} data-visible={progress > 0}><span>{String(currentIndex + 1).padStart(2, "0")} / {String(copy.sections.length).padStart(2, "0")}</span><span>{currentSection.title[language]}</span><span>{progress}%</span></div>
     </div>
   );
 }

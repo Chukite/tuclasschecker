@@ -8,7 +8,7 @@ describe("Google ID-token Appwrite session", () => {
     vi.stubEnv("NEXT_PUBLIC_APPWRITE_ENDPOINT", "https://appwrite.test/v1/");
     vi.stubEnv("NEXT_PUBLIC_APPWRITE_PROJECT_ID", "project-id");
     vi.resetModules();
-    const authUser = { $id: "existing-account", prefs: { campusId: 2 } };
+    const authUser = { $id: "existing-account", emailVerification: true, prefs: { campusId: 2 } };
     const call = vi.spyOn(Client.prototype, "call").mockResolvedValueOnce({ $id: "session" }).mockResolvedValueOnce(authUser);
     const { signInWithGoogleIdToken } = await import("./appwrite");
     expect(await signInWithGoogleIdToken("test-id-token", "test-nonce")).toBe(authUser);

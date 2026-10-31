@@ -1,0 +1,262 @@
+.field {
+  --otp-progress: 0;
+  --otp-spring: 0;
+  --otp-filled: 0;
+  --otp-accent: var(--tu-red);
+  --otp-tile: var(--surface-raised);
+  --otp-tray: color-mix(in srgb, var(--soft) 70%, var(--surface));
+  position: relative;
+  isolation: isolate;
+  width: min(100%, 304px);
+  height: 64px;
+  margin: 15px auto 20px;
+  direction: ltr;
+  font-family: ui-rounded, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.field::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -12px -10px;
+  border-radius: 27px;
+  background: var(--otp-tray);
+  opacity: calc(1 - var(--otp-progress));
+}
+
+.field::after {
+  content: "";
+  position: absolute;
+  inset: auto 3px -7px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--otp-accent);
+  opacity: calc(.6 * (1 - var(--otp-progress)));
+  transform: scaleX(calc(var(--otp-filled) / 6));
+  transform-origin: left;
+  transition: transform 320ms cubic-bezier(.22, 1, .36, 1), background-color 220ms ease-out, opacity 180ms ease-out;
+}
+
+.field:has(.slot:nth-child(1) .digit) { --otp-filled: 1; }
+.field:has(.slot:nth-child(2) .digit) { --otp-filled: 2; }
+.field:has(.slot:nth-child(3) .digit) { --otp-filled: 3; }
+.field:has(.slot:nth-child(4) .digit) { --otp-filled: 4; }
+.field:has(.slot:nth-child(5) .digit) { --otp-filled: 5; }
+.field:has(.slot:nth-child(6) .digit) { --otp-filled: 6; --otp-accent: var(--success); }
+
+.field .input {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  cursor: text;
+  font-size: 16px;
+}
+
+.surface {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: var(--otp-tile);
+  filter: drop-shadow(0 1px 1px color-mix(in srgb, var(--ink) 4%, transparent))
+    drop-shadow(0 3px 5px color-mix(in srgb, var(--ink) 4%, transparent));
+  pointer-events: none;
+}
+
+.slots {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 9px;
+  height: 100%;
+  padding-block: 2px;
+}
+
+.slot {
+  display: grid;
+  position: relative;
+  place-items: center;
+  min-width: 0;
+  border-radius: 16px;
+  color: var(--ink);
+  font-size: 26px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  transition: box-shadow 180ms cubic-bezier(.2, .8, .2, 1), background-color 180ms ease-out;
+}
+
+.slot:nth-child(1) { --offset: 2.5; --otp-order: 0; }
+.slot:nth-child(2) { --offset: 1.5; --otp-order: 1; }
+.slot:nth-child(3) { --offset: .5; --otp-order: 2; }
+.slot:nth-child(4) { --offset: -.5; --otp-order: 3; }
+.slot:nth-child(5) { --offset: -1.5; --otp-order: 4; }
+.slot:nth-child(6) { --offset: -2.5; --otp-order: 5; }
+
+.field[data-state="idle"] .slot:has(.digit) {
+  background: color-mix(in srgb, var(--otp-accent) 4%, transparent);
+}
+
+.field[data-state="verifying"] .slot {
+  animation: codeChecking 1100ms ease-in-out calc(var(--otp-order) * 65ms) infinite;
+}
+
+.field[data-state="verified"] {
+  --otp-tile: color-mix(in srgb, var(--success) 9%, var(--surface-raised));
+}
+
+.field:focus-within[data-state="idle"] .slot[data-active="true"],
+.field:focus-within[data-state="idle"] .slot[data-selected="true"] {
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--tu-red) 75%, transparent),
+    0 0 0 3px color-mix(in srgb, var(--tu-red) 6%, transparent);
+}
+
+.caret {
+  width: 2px;
+  height: 24px;
+  border-radius: 1px;
+  background: var(--tu-red);
+  opacity: 0;
+}
+
+.field:focus-within[data-state="idle"] .slot[data-active="true"] .caret {
+  animation: caretBlink 1.1s step-end infinite;
+}
+
+.digit {
+  display: inline-block;
+  animation: digitIn 380ms linear both;
+}
+
+.verified {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--success);
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: -.3px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.verified > span {
+  font-family: -apple-system, BlinkMacSystemFont, "Noto Sans Thai", "Segoe UI", sans-serif;
+}
+
+.check {
+  flex: 0 0 auto;
+  color: var(--success);
+}
+
+.check path {
+  stroke-dasharray: 32;
+  stroke-dashoffset: 32;
+}
+
+.field[data-state="verified"] .slot {
+  opacity: max(0, calc(1 - var(--otp-progress) * 3));
+  transform: translateX(calc(var(--offset) * 14px * var(--otp-progress)))
+    translateY(calc(-3px * var(--otp-progress))) scale(calc(1 - var(--otp-progress) * .08));
+}
+
+.field[data-state="verified"] .digit {
+  animation: none;
+}
+
+.field[data-state="verified"] .verified {
+  opacity: clamp(0, calc((var(--otp-progress) - .68) / .32), 1);
+  transform: translateY(calc((1 - var(--otp-spring)) * 8px))
+    scale(calc(.96 + var(--otp-spring) * .04));
+}
+
+.field[data-state="verified"] .check path {
+  animation: checkIn 300ms cubic-bezier(.2, .7, .25, 1) 180ms both;
+}
+
+.field[data-state="error"] .slots,
+.field[data-state="error"] .surface {
+  animation: codeError 440ms ease-out;
+}
+
+.field[data-state="error"] .slot {
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--warning) 70%, transparent);
+}
+
+.field[data-state="error"]::after {
+  background: var(--warning);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+:global(html[data-theme="dark"]) .field {
+  --otp-tile: color-mix(in srgb, var(--surface-raised) 92%, var(--ink));
+}
+
+:global(html[data-theme="dark"]) .field[data-state="verified"] {
+  --otp-tile: color-mix(in srgb, var(--success) 9%, var(--surface-raised));
+}
+
+@keyframes digitIn {
+  0% { opacity: 0; filter: blur(3px); transform: translateY(7px) scale(.94); }
+  50% { opacity: 1; filter: blur(0); transform: translateY(-1px) scale(1.025); }
+  75% { transform: translateY(.3px) scale(.995); }
+  100% { opacity: 1; filter: none; transform: none; }
+}
+
+@keyframes codeChecking {
+  0%, 65%, 100% { transform: translateY(0); }
+  30% { transform: translateY(-3px); }
+}
+
+@keyframes checkIn {
+  from { stroke-dashoffset: 32; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes caretBlink {
+  0%, 48%, 100% { opacity: 1; }
+  49%, 99% { opacity: 0; }
+}
+
+@keyframes codeError {
+  16% { transform: translateX(-5px); }
+  33% { transform: translateX(4px); }
+  50% { transform: translateX(-3px); }
+  67% { transform: translateX(2px); }
+  84% { transform: translateX(-1px); }
+  100% { transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .field,
+  .field::after,
+  .field *,
+  .field[data-state="verified"] * {
+    animation: none;
+    transition: none;
+  }
+
+  .field:focus-within[data-state="idle"] .slot[data-active="true"] .caret {
+    opacity: 1;
+  }
+
+  .field[data-state="verified"] .check path {
+    stroke-dashoffset: 0;
+  }
+}

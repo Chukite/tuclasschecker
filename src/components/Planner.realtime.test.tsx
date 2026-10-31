@@ -3,6 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AuthUser, CloudSchedule } from "@/lib/appwrite";
 import type { PlannedCourse } from "@/lib/types";
 
+vi.mock("@/components/navbar-icon.png", () => ({ default: { src: "/navbar-icon.png", width: 192, height: 192 } }));
+
 const fixtures = vi.hoisted(() => {
   const course = (code: string, id: string): PlannedCourse => ({
     id,
@@ -148,6 +150,7 @@ describe("Planner realtime schedule sync", () => {
       expect(appwrite.subscribeScheduleRealtime).toHaveBeenCalledWith(
         "account-a",
         expect.any(Function),
+        expect.any(String),
       );
     });
 

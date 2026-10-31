@@ -9,8 +9,8 @@ function toMinutes(value: string) {
 }
 
 export function parseMeetings(course: Course): Meeting[] {
-  const pattern = /(MON|TUE|WED|THU|FRI|SAT|SUN)\s+(\d{1,2}:\d{2})-(\d{1,2}:\d{2})\s*([^\n]*)/gi;
-  return Array.from(course.studyTime.matchAll(pattern)).map((match) => ({
+  const pattern = /(MON|TUE|WED|THU|FRI|SAT|SUN)\s+(\d{1,2}:\d{2})-(\d{1,2}:\d{2})[^\S\r\n]*([^\r\n]*)/gi;
+  const meetings = Array.from(course.studyTime.matchAll(pattern)).map((match) => ({
     courseId: course.id,
     courseCode: course.code,
     day: DAY_INDEX[match[1].toUpperCase()],
@@ -20,6 +20,13 @@ export function parseMeetings(course: Course): Meeting[] {
     endLabel: match[3],
     room: match[4].trim() || "N/A",
   }));
+
+  return Array.from(new Map(
+    meetings.map((meeting) => [
+      String(meeting.day) + "-" + meeting.start + "-" + meeting.end + "-" + meeting.room,
+      meeting,
+    ]),
+  ).values());
 }
 
 export function parseExams(course: Course): Exam[] {

@@ -61,7 +61,8 @@ describe("ScheduleImportPage confirmation flow", () => {
 
   afterEach(() => vi.unstubAllGlobals());
 
-  it("shows a complete preview without importing until explicit confirmation", async () => {
+  it.each([1, 2] as const)("previews version %i without importing until explicit confirmation", async (version) => {
+    window.history.replaceState(null, "", `/import#${createScheduleSeed([course()], { version })}`);
     render(<ScheduleImportPage />);
 
     await screen.findByRole("heading", { name: "Import manifest" });

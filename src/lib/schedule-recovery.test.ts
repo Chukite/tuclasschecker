@@ -38,3 +38,4 @@ describe("local schedule recovery copies", () => {
     expect(localStorage.getItem(localScheduleRecoveryKey())).toBeNull();
   });
 });
+

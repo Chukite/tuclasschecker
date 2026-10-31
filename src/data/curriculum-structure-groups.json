@@ -1,0 +1,4576 @@
+{
+  "provenance": {
+    "inventory": "TU-Faculty-Major-Inventory.csv",
+    "sourceDirectory": "TU Faculty",
+    "note": "Official credit groups are included only when their numbered source totals reconcile to the verified degree total. Individual course lists remain separately curated."
+  },
+  "structures": {
+    "Architecture-and-Planning/BIA-Interior-Architecture-2566.pdf::138": {
+      "sourceDocument": "Architecture-and-Planning/BIA-Interior-Architecture-2566.pdf",
+      "totalCredits": 138,
+      "page": 6,
+      "groups": [
+        {
+          "id": "source-structure-1",
+          "nameTh": "วิชาศึกษาทั่วไป",
+          "nameEn": "General education",
+          "parentId": null,
+          "requiredCredits": 30,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2",
+          "nameTh": "วิชาเฉพาะ",
+          "nameEn": "Specialized courses",
+          "parentId": null,
+          "requiredCredits": 102,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1",
+          "nameTh": "กลุ่มวิชาพื้นฐานสาขา",
+          "nameEn": "Program foundation",
+          "parentId": "source-structure-2",
+          "requiredCredits": 24,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2",
+          "nameTh": "กลุ่มวิชาหลัก",
+          "nameEn": "Major courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 36,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2-1",
+          "nameTh": "กลุ่มวิชาออกแบบสถาปัตยกรรมภายใน",
+          "nameEn": "กลุ่มวิชาออกแบบสถาปัตยกรรมภายใน",
+          "parentId": "source-structure-2-2",
+          "requiredCredits": 30,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2-2",
+          "nameTh": "วิชาวิทยานิพนธ์",
+          "nameEn": "Thesis",
+          "parentId": "source-structure-2-2",
+          "requiredCredits": 6,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-3",
+          "nameTh": "กลุ่มวิชาเทคโนโลยี",
+          "nameEn": "Technology courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 18,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-4",
+          "nameTh": "กลุ่มวิชาสนับสนุนงานสถาปัตยกรรมภายใน",
+          "nameEn": "Supporting courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 15,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-5",
+          "nameTh": "วิชาเลือก/ วิชาโท",
+          "nameEn": "Minor courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 9,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-3",
+          "nameTh": "วิชาเลือกเสรี",
+          "nameEn": "Free electives",
+          "parentId": null,
+          "requiredCredits": 6,
+          "matchPriority": 10
+        }
+      ]
+    },
+    "Architecture-and-Planning/BIA-Interior-Architecture-2566.pdf::144": {
+      "sourceDocument": "Architecture-and-Planning/BIA-Interior-Architecture-2566.pdf",
+      "totalCredits": 144,
+      "page": 6,
+      "groups": [
+        {
+          "id": "source-structure-1",
+          "nameTh": "วิชาศึกษาทั่วไป",
+          "nameEn": "General education",
+          "parentId": null,
+          "requiredCredits": 30,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2",
+          "nameTh": "วิชาเฉพาะ",
+          "nameEn": "Specialized courses",
+          "parentId": null,
+          "requiredCredits": 108,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1",
+          "nameTh": "กลุ่มวิชาพื้นฐานสาขา",
+          "nameEn": "Program foundation",
+          "parentId": "source-structure-2",
+          "requiredCredits": 24,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2",
+          "nameTh": "กลุ่มวิชาหลัก",
+          "nameEn": "Major courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 36,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2-1",
+          "nameTh": "กลุ่มวิชาออกแบบสถาปัตยกรรมภายใน",
+          "nameEn": "กลุ่มวิชาออกแบบสถาปัตยกรรมภายใน",
+          "parentId": "source-structure-2-2",
+          "requiredCredits": 30,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2-2",
+          "nameTh": "วิชาวิทยานิพนธ์",
+          "nameEn": "Thesis",
+          "parentId": "source-structure-2-2",
+          "requiredCredits": 6,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-3",
+          "nameTh": "กลุ่มวิชาเทคโนโลยี",
+          "nameEn": "Technology courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 18,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-4",
+          "nameTh": "กลุ่มวิชาสนับสนุนงานสถาปัตยกรรมภายใน",
+          "nameEn": "Supporting courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 15,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-5",
+          "nameTh": "วิชาเลือก/ วิชาโท",
+          "nameEn": "Minor courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 15,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-3",
+          "nameTh": "วิชาเลือกเสรี",
+          "nameEn": "Free electives",
+          "parentId": null,
+          "requiredCredits": 6,
+          "matchPriority": 10
+        }
+      ]
+    },
+    "Architecture-and-Planning/BLA-Landscape-Architecture-2566.pdf::138": {
+      "sourceDocument": "Architecture-and-Planning/BLA-Landscape-Architecture-2566.pdf",
+      "totalCredits": 138,
+      "page": 5,
+      "groups": [
+        {
+          "id": "source-structure-1",
+          "nameTh": "วิชาศึกษาทั่วไป",
+          "nameEn": "General education",
+          "parentId": null,
+          "requiredCredits": 30,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2",
+          "nameTh": "วิชาเฉพาะ",
+          "nameEn": "Specialized courses",
+          "parentId": null,
+          "requiredCredits": 102,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1",
+          "nameTh": "กลุ่มวิชาพื้นฐาน",
+          "nameEn": "กลุ่มวิชาพื้นฐาน",
+          "parentId": "source-structure-2",
+          "requiredCredits": 21,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2",
+          "nameTh": "กลุ่มวิชาหลัก",
+          "nameEn": "Major courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 41,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2-1",
+          "nameTh": "กลุ่มวิชาออกแบบภูมิสถาปัตยกรรม",
+          "nameEn": "กลุ่มวิชาออกแบบภูมิสถาปัตยกรรม",
+          "parentId": "source-structure-2-2",
+          "requiredCredits": 36,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2-2",
+          "nameTh": "วิทยานิพนธ์",
+          "nameEn": "Thesis",
+          "parentId": "source-structure-2-2",
+          "requiredCredits": 5,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-3",
+          "nameTh": "กลุ่มวิชาเทคโนโลยี",
+          "nameEn": "Technology courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 18,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-4",
+          "nameTh": "กลุ่มวิชาสนับสนุน",
+          "nameEn": "Supporting courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 13,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-5",
+          "nameTh": "วิชาเลือก/วิชาโท",
+          "nameEn": "Minor courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 9,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-3",
+          "nameTh": "วิชาเลือกเสรี",
+          "nameEn": "Free electives",
+          "parentId": null,
+          "requiredCredits": 6,
+          "matchPriority": 10
+        }
+      ]
+    },
+    "Architecture-and-Planning/BLA-Landscape-Architecture-2566.pdf::144": {
+      "sourceDocument": "Architecture-and-Planning/BLA-Landscape-Architecture-2566.pdf",
+      "totalCredits": 144,
+      "page": 5,
+      "groups": [
+        {
+          "id": "source-structure-1",
+          "nameTh": "วิชาศึกษาทั่วไป",
+          "nameEn": "General education",
+          "parentId": null,
+          "requiredCredits": 30,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2",
+          "nameTh": "วิชาเฉพาะ",
+          "nameEn": "Specialized courses",
+          "parentId": null,
+          "requiredCredits": 108,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1",
+          "nameTh": "กลุ่มวิชาพื้นฐาน",
+          "nameEn": "กลุ่มวิชาพื้นฐาน",
+          "parentId": "source-structure-2",
+          "requiredCredits": 21,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2",
+          "nameTh": "กลุ่มวิชาหลัก",
+          "nameEn": "Major courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 41,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2-1",
+          "nameTh": "กลุ่มวิชาออกแบบภูมิสถาปัตยกรรม",
+          "nameEn": "กลุ่มวิชาออกแบบภูมิสถาปัตยกรรม",
+          "parentId": "source-structure-2-2",
+          "requiredCredits": 36,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2-2",
+          "nameTh": "วิทยานิพนธ์",
+          "nameEn": "Thesis",
+          "parentId": "source-structure-2-2",
+          "requiredCredits": 5,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-3",
+          "nameTh": "กลุ่มวิชาเทคโนโลยี",
+          "nameEn": "Technology courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 18,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-4",
+          "nameTh": "กลุ่มวิชาสนับสนุน",
+          "nameEn": "Supporting courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 13,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-5",
+          "nameTh": "วิชาเลือก/วิชาโท",
+          "nameEn": "Minor courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 15,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-3",
+          "nameTh": "วิชาเลือกเสรี",
+          "nameEn": "Free electives",
+          "parentId": null,
+          "requiredCredits": 6,
+          "matchPriority": 10
+        }
+      ]
+    },
+    "Architecture-and-Planning/BSc-Architecture-2566.pdf::146": {
+      "sourceDocument": "Architecture-and-Planning/BSc-Architecture-2566.pdf",
+      "totalCredits": 146,
+      "page": 5,
+      "groups": [
+        {
+          "id": "source-structure-1",
+          "nameTh": "วิชาศึกษาทั่วไป",
+          "nameEn": "General education",
+          "parentId": null,
+          "requiredCredits": 30,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2",
+          "nameTh": "วิชาเฉพาะ",
+          "nameEn": "Specialized courses",
+          "parentId": null,
+          "requiredCredits": 110,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1",
+          "nameTh": "กลุ่มวิชาพื้นฐานสาขา",
+          "nameEn": "Program foundation",
+          "parentId": "source-structure-2",
+          "requiredCredits": 16,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2",
+          "nameTh": "กลุ่มวิชาหลัก",
+          "nameEn": "Major courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 42,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-3",
+          "nameTh": "กลุ่มวิชาเทคโนโลยี",
+          "nameEn": "Technology courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 27,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-4",
+          "nameTh": "กลุ่มวิชาสนับสนุนงานสถาปัตยกรรม",
+          "nameEn": "Supporting courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 16,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-5",
+          "nameTh": "วิชาเลือก/ วิชาโท",
+          "nameEn": "Minor courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 9,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-3",
+          "nameTh": "วิชาเลือกเสรี",
+          "nameEn": "Free electives",
+          "parentId": null,
+          "requiredCredits": 6,
+          "matchPriority": 10
+        }
+      ]
+    },
+    "Architecture-and-Planning/BSc-Architecture-2566.pdf::152": {
+      "sourceDocument": "Architecture-and-Planning/BSc-Architecture-2566.pdf",
+      "totalCredits": 152,
+      "page": 5,
+      "groups": [
+        {
+          "id": "source-structure-1",
+          "nameTh": "วิชาศึกษาทั่วไป",
+          "nameEn": "General education",
+          "parentId": null,
+          "requiredCredits": 30,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2",
+          "nameTh": "วิชาเฉพาะ",
+          "nameEn": "Specialized courses",
+          "parentId": null,
+          "requiredCredits": 116,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1",
+          "nameTh": "กลุ่มวิชาพื้นฐานสาขา",
+          "nameEn": "Program foundation",
+          "parentId": "source-structure-2",
+          "requiredCredits": 16,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2",
+          "nameTh": "กลุ่มวิชาหลัก",
+          "nameEn": "Major courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 42,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-3",
+          "nameTh": "กลุ่มวิชาเทคโนโลยี",
+          "nameEn": "Technology courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 27,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-4",
+          "nameTh": "กลุ่มวิชาสนับสนุนงานสถาปัตยกรรม",
+          "nameEn": "Supporting courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 16,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-5",
+          "nameTh": "วิชาเลือก/ วิชาโท",
+          "nameEn": "Minor courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 15,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-3",
+          "nameTh": "วิชาเลือกเสรี",
+          "nameEn": "Free electives",
+          "parentId": null,
+          "requiredCredits": 6,
+          "matchPriority": 10
+        }
+      ]
+    },
+    "Architecture-and-Planning/BRD-Architecture-Real-Estate-2566.pdf::135": {
+      "sourceDocument": "Architecture-and-Planning/BRD-Architecture-Real-Estate-2566.pdf",
+      "totalCredits": 135,
+      "page": 6,
+      "groups": [
+        {
+          "id": "source-structure-1",
+          "nameTh": "วิชาศึกษาทั่วไป",
+          "nameEn": "General education",
+          "parentId": null,
+          "requiredCredits": 30,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2",
+          "nameTh": "วิชาเฉพาะ",
+          "nameEn": "Specialized courses",
+          "parentId": null,
+          "requiredCredits": 99,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1",
+          "nameTh": "กลุ่มวิชาพื้นฐานทางสถาปัตยกรรม",
+          "nameEn": "กลุ่มวิชาพื้นฐานทางสถาปัตยกรรม",
+          "parentId": "source-structure-2",
+          "requiredCredits": 9,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2",
+          "nameTh": "กลุ่มวิชาหลัก (กลุ่มวิชาออกแบบ",
+          "nameEn": "Major courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 36,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-3",
+          "nameTh": "กลุ่มวิชาเทคโนโลยีงานสถาปัตยกรรม",
+          "nameEn": "Technology courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 18,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-4",
+          "nameTh": "กลุ่มวิชาสนับสนุน",
+          "nameEn": "Supporting courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 18,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-5",
+          "nameTh": "กลุ่มวิชาปฏิบัติวิชาชีพธุรกิจ",
+          "nameEn": "Professional courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 9,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-6",
+          "nameTh": "วิชาเลือก/วิชาโท",
+          "nameEn": "Minor courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 9,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-3",
+          "nameTh": "วิชาเลือกเสรี",
+          "nameEn": "Free electives",
+          "parentId": null,
+          "requiredCredits": 6,
+          "matchPriority": 10
+        }
+      ]
+    },
+    "Architecture-and-Planning/BRD-Architecture-Real-Estate-2566.pdf::141": {
+      "sourceDocument": "Architecture-and-Planning/BRD-Architecture-Real-Estate-2566.pdf",
+      "totalCredits": 141,
+      "page": 6,
+      "groups": [
+        {
+          "id": "source-structure-1",
+          "nameTh": "วิชาศึกษาทั่วไป",
+          "nameEn": "General education",
+          "parentId": null,
+          "requiredCredits": 30,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2",
+          "nameTh": "วิชาเฉพาะ",
+          "nameEn": "Specialized courses",
+          "parentId": null,
+          "requiredCredits": 105,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1",
+          "nameTh": "กลุ่มวิชาพื้นฐานทางสถาปัตยกรรม",
+          "nameEn": "กลุ่มวิชาพื้นฐานทางสถาปัตยกรรม",
+          "parentId": "source-structure-2",
+          "requiredCredits": 9,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2",
+          "nameTh": "กลุ่มวิชาหลัก (กลุ่มวิชาออกแบบ",
+          "nameEn": "Major courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 36,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-3",
+          "nameTh": "กลุ่มวิชาเทคโนโลยีงานสถาปัตยกรรม",
+          "nameEn": "Technology courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 18,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-4",
+          "nameTh": "กลุ่มวิชาสนับสนุน",
+          "nameEn": "Supporting courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 18,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-5",
+          "nameTh": "กลุ่มวิชาปฏิบัติวิชาชีพธุรกิจ",
+          "nameEn": "Professional courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 9,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-6",
+          "nameTh": "วิชาเลือก/วิชาโท",
+          "nameEn": "Minor courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 15,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-3",
+          "nameTh": "วิชาเลือกเสรี",
+          "nameEn": "Free electives",
+          "parentId": null,
+          "requiredCredits": 6,
+          "matchPriority": 10
+        }
+      ]
+    },
+    "Architecture-and-Planning/BUP-Urban-Planning-2566.pdf::136": {
+      "sourceDocument": "Architecture-and-Planning/BUP-Urban-Planning-2566.pdf",
+      "totalCredits": 136,
+      "page": 5,
+      "groups": [
+        {
+          "id": "source-structure-1",
+          "nameTh": "วิชาศึกษาทั่วไป",
+          "nameEn": "General education",
+          "parentId": null,
+          "requiredCredits": 30,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2",
+          "nameTh": "วิชาเฉพาะ",
+          "nameEn": "Specialized courses",
+          "parentId": null,
+          "requiredCredits": 100,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1",
+          "nameTh": "กลุ่มวิชาพื้นฐานสาขา",
+          "nameEn": "Program foundation",
+          "parentId": "source-structure-2",
+          "requiredCredits": 12,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2",
+          "nameTh": "กลุ่มวิชาหลัก",
+          "nameEn": "Major courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 36,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-3",
+          "nameTh": "กลุ่มวิชาเทคนิคและเทคโนโลยี",
+          "nameEn": "กลุ่มวิชาเทคนิคและเทคโนโลยี",
+          "parentId": "source-structure-2",
+          "requiredCredits": 15,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-4",
+          "nameTh": "กลุ่มวิชาสนับสนุนงานการผังเมือง",
+          "nameEn": "Supporting courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 25,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-5",
+          "nameTh": "สารนิพนธ์",
+          "nameEn": "สารนิพนธ์",
+          "parentId": "source-structure-2",
+          "requiredCredits": 3,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-6",
+          "nameTh": "วิชาเลือก/ วิชาโท",
+          "nameEn": "Minor courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 9,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-3",
+          "nameTh": "วิชาเลือกเสรี",
+          "nameEn": "Free electives",
+          "parentId": null,
+          "requiredCredits": 6,
+          "matchPriority": 10
+        }
+      ]
+    },
+    "Architecture-and-Planning/BUP-Urban-Planning-2566.pdf::142": {
+      "sourceDocument": "Architecture-and-Planning/BUP-Urban-Planning-2566.pdf",
+      "totalCredits": 142,
+      "page": 5,
+      "groups": [
+        {
+          "id": "source-structure-1",
+          "nameTh": "วิชาศึกษาทั่วไป",
+          "nameEn": "General education",
+          "parentId": null,
+          "requiredCredits": 30,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2",
+          "nameTh": "วิชาเฉพาะ",
+          "nameEn": "Specialized courses",
+          "parentId": null,
+          "requiredCredits": 106,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1",
+          "nameTh": "กลุ่มวิชาพื้นฐานสาขา",
+          "nameEn": "Program foundation",
+          "parentId": "source-structure-2",
+          "requiredCredits": 12,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2",
+          "nameTh": "กลุ่มวิชาหลัก",
+          "nameEn": "Major courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 36,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-3",
+          "nameTh": "กลุ่มวิชาเทคนิคและเทคโนโลยี",
+          "nameEn": "กลุ่มวิชาเทคนิคและเทคโนโลยี",
+          "parentId": "source-structure-2",
+          "requiredCredits": 15,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-4",
+          "nameTh": "กลุ่มวิชาสนับสนุนงานการผังเมือง",
+          "nameEn": "Supporting courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 25,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-5",
+          "nameTh": "สารนิพนธ์",
+          "nameEn": "สารนิพนธ์",
+          "parentId": "source-structure-2",
+          "requiredCredits": 3,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-6",
+          "nameTh": "วิชาเลือก/ วิชาโท",
+          "nameEn": "Minor courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 15,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-3",
+          "nameTh": "วิชาเลือกเสรี",
+          "nameEn": "Free electives",
+          "parentId": null,
+          "requiredCredits": 6,
+          "matchPriority": 10
+        }
+      ]
+    },
+    "Thammasat-Design-School/Design-Business-Technology-Management-2023.pdf::120": {
+      "sourceDocument": "Thammasat-Design-School/Design-Business-Technology-Management-2023.pdf",
+      "totalCredits": 120,
+      "page": 7,
+      "groups": [
+        {
+          "id": "source-structure-1",
+          "nameTh": "General Basic Courses",
+          "nameEn": "General Basic Courses",
+          "parentId": null,
+          "requiredCredits": 30,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-1-1",
+          "nameTh": "World and Society",
+          "nameEn": "World and Society",
+          "parentId": "source-structure-1",
+          "requiredCredits": 6,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-1-2",
+          "nameTh": "Aesthetics and Communication Skills",
+          "nameEn": "Aesthetics and Communication Skills",
+          "parentId": "source-structure-1",
+          "requiredCredits": 3,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-1-3",
+          "nameTh": "Mathematics, Science, and Technology",
+          "nameEn": "Mathematics, Science, and Technology",
+          "parentId": "source-structure-1",
+          "requiredCredits": 12,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-1-4",
+          "nameTh": "Wellbeing and Future Skills",
+          "nameEn": "Wellbeing and Future Skills",
+          "parentId": "source-structure-1",
+          "requiredCredits": 6,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-1-5",
+          "nameTh": "Social Service",
+          "nameEn": "Social Service",
+          "parentId": "source-structure-1",
+          "requiredCredits": 3,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2",
+          "nameTh": "Core Courses",
+          "nameEn": "Core courses",
+          "parentId": null,
+          "requiredCredits": 84,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1",
+          "nameTh": "Compulsory Courses",
+          "nameEn": "Compulsory Courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 75,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1-1",
+          "nameTh": "Design Courses",
+          "nameEn": "Design Courses",
+          "parentId": "source-structure-2-1",
+          "requiredCredits": 15,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1-2",
+          "nameTh": "Business Courses",
+          "nameEn": "Business Courses",
+          "parentId": "source-structure-2-1",
+          "requiredCredits": 15,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1-3",
+          "nameTh": "Technology Courses",
+          "nameEn": "Technology Courses",
+          "parentId": "source-structure-2-1",
+          "requiredCredits": 15,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1-4",
+          "nameTh": "Skill and Practice",
+          "nameEn": "Skill and Practice",
+          "parentId": "source-structure-2-1",
+          "requiredCredits": 30,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2",
+          "nameTh": "Elective Courses",
+          "nameEn": "Electives",
+          "parentId": "source-structure-2",
+          "requiredCredits": 9,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2-1",
+          "nameTh": "Design Courses",
+          "nameEn": "Design Courses",
+          "parentId": "source-structure-2-2",
+          "requiredCredits": 3,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2-2",
+          "nameTh": "Business Courses",
+          "nameEn": "Business Courses",
+          "parentId": "source-structure-2-2",
+          "requiredCredits": 3,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2-3",
+          "nameTh": "Technology Courses",
+          "nameEn": "Technology Courses",
+          "parentId": "source-structure-2-2",
+          "requiredCredits": 3,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-3",
+          "nameTh": "Free Elective Courses",
+          "nameEn": "Free electives",
+          "parentId": null,
+          "requiredCredits": 6,
+          "matchPriority": 10
+        }
+      ]
+    },
+    "Law/LLB-Regular-2566.pdf::128": {
+      "sourceDocument": "Law/LLB-Regular-2566.pdf",
+      "totalCredits": 128,
+      "page": 14,
+      "groups": [
+        {
+          "id": "source-structure-1",
+          "nameTh": "วิชาศึกษาทั่วไป",
+          "nameEn": "General education",
+          "parentId": null,
+          "requiredCredits": 30,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2",
+          "nameTh": "นักศึกษาภาคบัณฑิต นักศึกษาภาคบัณฑิต ลงทะเบียนศึกษาเฉพาะส่วนวิชาเฉพาะ",
+          "nameEn": "Specialized courses",
+          "parentId": null,
+          "requiredCredits": 92,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1",
+          "nameTh": "วิชาแกน (วิชาบังคับทางกฎหมาย)",
+          "nameEn": "Core courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 74,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2",
+          "nameTh": "วิชาเฉพาะด้าน (วิชาเลือกทางกฎหมาย)",
+          "nameEn": "Major-specific courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 18,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-3",
+          "nameTh": "วิชาเลือกเสรี",
+          "nameEn": "Free electives",
+          "parentId": null,
+          "requiredCredits": 6,
+          "matchPriority": 10
+        }
+      ]
+    },
+    "Thammasat-Business-School/Integrated-Accounting-Bachelor-Master-2566.pdf::120": {
+      "sourceDocument": "Thammasat-Business-School/Integrated-Accounting-Bachelor-Master-2566.pdf",
+      "totalCredits": 120,
+      "page": 6,
+      "groups": [
+        {
+          "id": "source-structure-1",
+          "nameTh": "วิชาศึกษาทั่วไป",
+          "nameEn": "General education",
+          "parentId": null,
+          "requiredCredits": 30,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2",
+          "nameTh": "วิชาเฉพาะ",
+          "nameEn": "Specialized courses",
+          "parentId": null,
+          "requiredCredits": 84,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1",
+          "nameTh": "หมวดวิชาพื้นฐานและทักษะทางธุรกิจ",
+          "nameEn": "หมวดวิชาพื้นฐานและทักษะทางธุรกิจ",
+          "parentId": "source-structure-2",
+          "requiredCredits": 30,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2",
+          "nameTh": "หมวดวิชาวิชาทักษะเสริมทางธุรกิจและวิเคราะห์ข้อมูล",
+          "nameEn": "หมวดวิชาวิชาทักษะเสริมทางธุรกิจและวิเคราะห์ข้อมูล",
+          "parentId": "source-structure-2",
+          "requiredCredits": 24,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-3",
+          "nameTh": "หมวดวิชาบูรณาการวิชาชีพบัญชี",
+          "nameEn": "Professional courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 30,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-3",
+          "nameTh": "วิชาเลือกเสรี",
+          "nameEn": "Free electives",
+          "parentId": null,
+          "requiredCredits": 6,
+          "matchPriority": 10
+        }
+      ]
+    },
+    "Thammasat-Business-School/Integrated-Management-Bachelor-Master-2566.pdf::120": {
+      "sourceDocument": "Thammasat-Business-School/Integrated-Management-Bachelor-Master-2566.pdf",
+      "totalCredits": 120,
+      "page": 6,
+      "groups": [
+        {
+          "id": "source-structure-1",
+          "nameTh": "วิชาศึกษาทั่วไป",
+          "nameEn": "General education",
+          "parentId": null,
+          "requiredCredits": 30,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2",
+          "nameTh": "วิชาเฉพาะ",
+          "nameEn": "Specialized courses",
+          "parentId": null,
+          "requiredCredits": 84,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1",
+          "nameTh": "หมวดวิชาพื้นฐานและทักษะทางธุรกิจ",
+          "nameEn": "หมวดวิชาพื้นฐานและทักษะทางธุรกิจ",
+          "parentId": "source-structure-2",
+          "requiredCredits": 30,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2",
+          "nameTh": "หมวดวิชาทักษะเสริมทางธุรกิจและวิเคราะห์ข้อมูล",
+          "nameEn": "หมวดวิชาทักษะเสริมทางธุรกิจและวิเคราะห์ข้อมูล",
+          "parentId": "source-structure-2",
+          "requiredCredits": 24,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-3",
+          "nameTh": "หมวดวิชาสมรรถนะด้านการจัดการ",
+          "nameEn": "หมวดวิชาสมรรถนะด้านการจัดการ",
+          "parentId": "source-structure-2",
+          "requiredCredits": 30,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-3",
+          "nameTh": "วิชาเลือกเสรี",
+          "nameEn": "Free electives",
+          "parentId": null,
+          "requiredCredits": 6,
+          "matchPriority": 10
+        }
+      ]
+    },
+    "Political-Science/BPolSci-Thai-2566.pdf::129": {
+      "sourceDocument": "Political-Science/BPolSci-Thai-2566.pdf",
+      "totalCredits": 129,
+      "page": 10,
+      "groups": [
+        {
+          "id": "source-structure-1",
+          "nameTh": "วิชาศึกษาทั่วไป",
+          "nameEn": "General education",
+          "parentId": null,
+          "requiredCredits": 30,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2",
+          "nameTh": "วิชาเฉพาะ",
+          "nameEn": "Specialized courses",
+          "parentId": null,
+          "requiredCredits": 78,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1",
+          "nameTh": "วิชาแกน",
+          "nameEn": "Core courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 21,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2",
+          "nameTh": "วิชาเฉพาะสาขา",
+          "nameEn": "Specialized courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 42,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-3",
+          "nameTh": "วิชาบังคับนอกคณะ",
+          "nameEn": "Required courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 15,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-3",
+          "nameTh": "วิชาโท หรือ วิชาเลือก",
+          "nameEn": "Minor courses",
+          "parentId": null,
+          "requiredCredits": 15,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-4",
+          "nameTh": "วิชาเลือกเสรี",
+          "nameEn": "Free electives",
+          "parentId": null,
+          "requiredCredits": 6,
+          "matchPriority": 10
+        }
+      ]
+    },
+    "Journalism-and-Mass-Communication/BA-Journalism-2566.pdf::129": {
+      "sourceDocument": "Journalism-and-Mass-Communication/BA-Journalism-2566.pdf",
+      "totalCredits": 129,
+      "page": 2,
+      "groups": [
+        {
+          "id": "source-structure-1",
+          "nameTh": "วิชาศึกษาทั่วไป",
+          "nameEn": "General education",
+          "parentId": null,
+          "requiredCredits": 30,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2",
+          "nameTh": "วิชาเฉพาะ",
+          "nameEn": "Specialized courses",
+          "parentId": null,
+          "requiredCredits": 93,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1",
+          "nameTh": "วิชาบังคับ",
+          "nameEn": "Required courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 78,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1-1",
+          "nameTh": "วิชาแกนคณะ",
+          "nameEn": "Core courses",
+          "parentId": "source-structure-2-1",
+          "requiredCredits": 24,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1-2",
+          "nameTh": "วิชาบังคับเลือก",
+          "nameEn": "Required courses",
+          "parentId": "source-structure-2-1",
+          "requiredCredits": 42,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1-2-1",
+          "nameTh": "บังคับหมวด",
+          "nameEn": "บังคับหมวด",
+          "parentId": "source-structure-2-1-2",
+          "requiredCredits": 15,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1-2-2",
+          "nameTh": "บังคับกลุ่มวิชา",
+          "nameEn": "บังคับกลุ่มวิชา",
+          "parentId": "source-structure-2-1-2",
+          "requiredCredits": 27,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1-3",
+          "nameTh": "วิชาบังคับนอกคณะ",
+          "nameEn": "Required courses",
+          "parentId": "source-structure-2-1",
+          "requiredCredits": 12,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2",
+          "nameTh": "วิชาโทหรือวิชาเลือก",
+          "nameEn": "Minor courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 15,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-3",
+          "nameTh": "วิชาเลือกเสรี",
+          "nameEn": "Free electives",
+          "parentId": null,
+          "requiredCredits": 6,
+          "matchPriority": 10
+        }
+      ]
+    },
+    "Science-and-Technology/BSc-Management-Mathematics-2566.pdf::121": {
+      "sourceDocument": "Science-and-Technology/BSc-Management-Mathematics-2566.pdf",
+      "totalCredits": 121,
+      "page": 5,
+      "groups": [
+        {
+          "id": "source-structure-1",
+          "nameTh": "วิชาศึกษาทั่วไป",
+          "nameEn": "General education",
+          "parentId": null,
+          "requiredCredits": 30,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2",
+          "nameTh": "วิชาเฉพาะ",
+          "nameEn": "Specialized courses",
+          "parentId": null,
+          "requiredCredits": 85,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1",
+          "nameTh": "วิชาพื้นฐานทางวิทยาศาสตร์และคณิตศาสตร์",
+          "nameEn": "Science and mathematics foundation",
+          "parentId": "source-structure-2",
+          "requiredCredits": 18,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2",
+          "nameTh": "วิชาบังคับ",
+          "nameEn": "Required courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 52,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-3",
+          "nameTh": "วิชาบังคับเลือก ไม่น้อยกว่า",
+          "nameEn": "Required courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 15,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-3",
+          "nameTh": "วิชาเลือกเสรี",
+          "nameEn": "Free electives",
+          "parentId": null,
+          "requiredCredits": 6,
+          "matchPriority": 10
+        }
+      ]
+    },
+    "Science-and-Technology/BSc-Applied-Mathematics-2566.pdf::120": {
+      "sourceDocument": "Science-and-Technology/BSc-Applied-Mathematics-2566.pdf",
+      "totalCredits": 120,
+      "page": 11,
+      "groups": [
+        {
+          "id": "source-structure-1",
+          "nameTh": "วิชาศึกษาทั่วไป",
+          "nameEn": "General education",
+          "parentId": null,
+          "requiredCredits": 30,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2",
+          "nameTh": "วิชาเฉพาะ",
+          "nameEn": "Specialized courses",
+          "parentId": null,
+          "requiredCredits": 84,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1",
+          "nameTh": "วิชาแกน",
+          "nameEn": "Core courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 33,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2",
+          "nameTh": "วิ ชาบังคับ",
+          "nameEn": "วิ ชาบังคับ",
+          "parentId": "source-structure-2",
+          "requiredCredits": 36,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-3",
+          "nameTh": "วิชาเลือก",
+          "nameEn": "Electives",
+          "parentId": "source-structure-2",
+          "requiredCredits": 15,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-3",
+          "nameTh": "วิชาเลือกเสรี",
+          "nameEn": "Free electives",
+          "parentId": null,
+          "requiredCredits": 6,
+          "matchPriority": 10
+        }
+      ]
+    },
+    "Science-and-Technology/BSc-Materials-Science-2566.pdf::135": {
+      "sourceDocument": "Science-and-Technology/BSc-Materials-Science-2566.pdf",
+      "totalCredits": 135,
+      "page": 9,
+      "groups": [
+        {
+          "id": "source-structure-1",
+          "nameTh": "วิชาศึกษาทั่วไป",
+          "nameEn": "General education",
+          "parentId": null,
+          "requiredCredits": 30,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2",
+          "nameTh": "วิชาเฉพาะ",
+          "nameEn": "Specialized courses",
+          "parentId": null,
+          "requiredCredits": 99,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1",
+          "nameTh": "วิชาพื้นฐานด้านวิชาชีพ/วิทยาศาสตร์",
+          "nameEn": "Professional courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 26,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2",
+          "nameTh": "วิชาบังคับ",
+          "nameEn": "Required courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 52,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-3",
+          "nameTh": "วิชาบังคับเลือก",
+          "nameEn": "Required courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 9,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-4",
+          "nameTh": "วิชาโท/วิชาเลือก",
+          "nameEn": "Minor courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 12,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-3",
+          "nameTh": "วิชาเลือกเสรี",
+          "nameEn": "Free electives",
+          "parentId": null,
+          "requiredCredits": 6,
+          "matchPriority": 10
+        }
+      ]
+    },
+    "Science-and-Technology/BSc-Computer-Science-CIS-2566.pdf::123": {
+      "sourceDocument": "Science-and-Technology/BSc-Computer-Science-CIS-2566.pdf",
+      "totalCredits": 123,
+      "page": 15,
+      "groups": [
+        {
+          "id": "source-structure-1",
+          "nameTh": "วิชาศึกษาทั่วไป",
+          "nameEn": "General education",
+          "parentId": null,
+          "requiredCredits": 30,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2",
+          "nameTh": "วิชาเฉพาะ ไม่น้อยกว่า",
+          "nameEn": "Specialized courses",
+          "parentId": null,
+          "requiredCredits": 87,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1",
+          "nameTh": "วิชาแกน",
+          "nameEn": "Core courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 12,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2",
+          "nameTh": "วิชาเฉพาะด้าน",
+          "nameEn": "Major-specific courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 42,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-3",
+          "nameTh": "วิชาเอก",
+          "nameEn": "Major courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 30,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-4",
+          "nameTh": "วิชาบังคับนอกสาขา",
+          "nameEn": "Required courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 3,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-3",
+          "nameTh": "วิชาเลือกเสรี",
+          "nameEn": "Free electives",
+          "parentId": null,
+          "requiredCredits": 6,
+          "matchPriority": 10
+        }
+      ]
+    },
+    "Science-and-Technology/BSc-Actuarial-Science-2566.pdf::120": {
+      "sourceDocument": "Science-and-Technology/BSc-Actuarial-Science-2566.pdf",
+      "totalCredits": 120,
+      "page": 11,
+      "groups": [
+        {
+          "id": "source-structure-1",
+          "nameTh": "วิชาศึกษาทั่วไป",
+          "nameEn": "General education",
+          "parentId": null,
+          "requiredCredits": 30,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2",
+          "nameTh": "วิชาเฉพาะ",
+          "nameEn": "Specialized courses",
+          "parentId": null,
+          "requiredCredits": 84,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1",
+          "nameTh": "วิชาแกนร่วมระดับคณะ/หลักสูตร",
+          "nameEn": "Core courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 12,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2",
+          "nameTh": "วิชาบังคับ",
+          "nameEn": "Required courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 63,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-3",
+          "nameTh": "วิชาเลือก",
+          "nameEn": "Electives",
+          "parentId": "source-structure-2",
+          "requiredCredits": 9,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-3",
+          "nameTh": "วิชาเลือกเสรี",
+          "nameEn": "Free electives",
+          "parentId": null,
+          "requiredCredits": 6,
+          "matchPriority": 10
+        }
+      ]
+    },
+    "Science-and-Technology/BSc-Statistics-2566.pdf::124": {
+      "sourceDocument": "Science-and-Technology/BSc-Statistics-2566.pdf",
+      "totalCredits": 124,
+      "page": 12,
+      "groups": [
+        {
+          "id": "source-structure-1",
+          "nameTh": "วิชาศึกษาทั่วไป",
+          "nameEn": "General education",
+          "parentId": null,
+          "requiredCredits": 30,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2",
+          "nameTh": "วิชาเฉพาะ",
+          "nameEn": "Specialized courses",
+          "parentId": null,
+          "requiredCredits": 88,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1",
+          "nameTh": "วิชาแกน",
+          "nameEn": "Core courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 24,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1-1",
+          "nameTh": "วิชาแกนร่วมระดับคณะ",
+          "nameEn": "Core courses",
+          "parentId": "source-structure-2-1",
+          "requiredCredits": 6,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1-2",
+          "nameTh": "วิชาแกนร่วมระดับหลักสูตร",
+          "nameEn": "Core courses",
+          "parentId": "source-structure-2-1",
+          "requiredCredits": 18,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2",
+          "nameTh": "วิชาเอก",
+          "nameEn": "Major courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 49,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-3",
+          "nameTh": "วิชาโท/วิชาเลือก",
+          "nameEn": "Minor courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 15,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-3",
+          "nameTh": "วิชาเลือกเสรี",
+          "nameEn": "Free electives",
+          "parentId": null,
+          "requiredCredits": 6,
+          "matchPriority": 10
+        }
+      ]
+    },
+    "Science-and-Technology/BSc-Chemistry-2566.pdf::131": {
+      "sourceDocument": "Science-and-Technology/BSc-Chemistry-2566.pdf",
+      "totalCredits": 131,
+      "page": 12,
+      "groups": [
+        {
+          "id": "source-structure-1",
+          "nameTh": "วิชาศึกษาทั่วไป",
+          "nameEn": "General education",
+          "parentId": null,
+          "requiredCredits": 30,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2",
+          "nameTh": "วิชาเฉพาะ",
+          "nameEn": "Specialized courses",
+          "parentId": null,
+          "requiredCredits": 95,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1",
+          "nameTh": "วิชาพื้นฐานทางวิทยาศาสตร์",
+          "nameEn": "วิชาพื้นฐานทางวิทยาศาสตร์",
+          "parentId": "source-structure-2",
+          "requiredCredits": 22,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2",
+          "nameTh": "วิชาบังคับในสาขา",
+          "nameEn": "Required courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 45,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-3",
+          "nameTh": "วิชาพัฒนาทักษะวิชาชีพ",
+          "nameEn": "Professional courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 6,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-4",
+          "nameTh": "วิชาเลือกเฉพาะศาสตร์",
+          "nameEn": "Electives",
+          "parentId": "source-structure-2",
+          "requiredCredits": 16,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-5",
+          "nameTh": "วิชาเลือกข้ามศาสตร์",
+          "nameEn": "Electives",
+          "parentId": "source-structure-2",
+          "requiredCredits": 6,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-3",
+          "nameTh": "วิชาเลือกเสรี",
+          "nameEn": "Free electives",
+          "parentId": null,
+          "requiredCredits": 6,
+          "matchPriority": 10
+        }
+      ]
+    },
+    "Science-and-Technology/BSc-Biotechnology-2566-Faculty.pdf::134": {
+      "sourceDocument": "Science-and-Technology/BSc-Biotechnology-2566-Faculty.pdf",
+      "totalCredits": 134,
+      "page": 13,
+      "groups": [
+        {
+          "id": "source-structure-1",
+          "nameTh": "วิชาศึกษาทั่วไป",
+          "nameEn": "General education",
+          "parentId": null,
+          "requiredCredits": 30,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2",
+          "nameTh": "วิชาเฉพาะ",
+          "nameEn": "Specialized courses",
+          "parentId": null,
+          "requiredCredits": 98,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1",
+          "nameTh": "วิชาพื้นฐานทางวิทยาศาสตร์และคณิตศาสตร์",
+          "nameEn": "Science and mathematics foundation",
+          "parentId": "source-structure-2",
+          "requiredCredits": 23,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2",
+          "nameTh": "วิชาบังคับในสาขา",
+          "nameEn": "Required courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 38,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-3",
+          "nameTh": "วิชาบังคับเลือกนอกสาขา",
+          "nameEn": "Required courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 11,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-4",
+          "nameTh": "วิชาเลือก",
+          "nameEn": "Electives",
+          "parentId": "source-structure-2",
+          "requiredCredits": 26,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-3",
+          "nameTh": "วิชาเลือกเสรี",
+          "nameEn": "Free electives",
+          "parentId": null,
+          "requiredCredits": 6,
+          "matchPriority": 10
+        }
+      ]
+    },
+    "Engineering/BEng-Computer-Engineering-2566-Faculty.pdf::146": {
+      "sourceDocument": "Engineering/BEng-Computer-Engineering-2566-Faculty.pdf",
+      "totalCredits": 146,
+      "page": 8,
+      "groups": [
+        {
+          "id": "source-structure-1",
+          "nameTh": "วิชาศึกษาทั่วไป",
+          "nameEn": "General education",
+          "parentId": null,
+          "requiredCredits": 30,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2",
+          "nameTh": "วิชาเฉพาะ",
+          "nameEn": "Specialized courses",
+          "parentId": null,
+          "requiredCredits": 110,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1",
+          "nameTh": "วิชาเฉพาะพื้นฐาน",
+          "nameEn": "Specialized foundation",
+          "parentId": "source-structure-2",
+          "requiredCredits": 24,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1-1",
+          "nameTh": "กลุ่มวิชาพื้นฐานทางคณิตศาสตร์",
+          "nameEn": "กลุ่มวิชาพื้นฐานทางคณิตศาสตร์",
+          "parentId": "source-structure-2-1",
+          "requiredCredits": 17,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1-2",
+          "nameTh": "กลุ่มวิชาพื้นฐานทางวิศวกรรม",
+          "nameEn": "กลุ่มวิชาพื้นฐานทางวิศวกรรม",
+          "parentId": "source-structure-2-1",
+          "requiredCredits": 7,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2",
+          "nameTh": "วิชาเฉพาะด้าน",
+          "nameEn": "Major-specific courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 52,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2-1",
+          "nameTh": "กลุ่มเทคโนโลยีเพื่องานประยุกต์",
+          "nameEn": "กลุ่มเทคโนโลยีเพื่องานประยุกต์",
+          "parentId": "source-structure-2-2",
+          "requiredCredits": 6,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2-2",
+          "nameTh": "กลุ่มเทคโนโลยีและวิธีการทางซอฟต์แวร์",
+          "nameEn": "กลุ่มเทคโนโลยีและวิธีการทางซอฟต์แวร์",
+          "parentId": "source-structure-2-2",
+          "requiredCredits": 15,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2-3",
+          "nameTh": "กลุ่มโครงสร้างพื้นฐานของระบบ",
+          "nameEn": "กลุ่มโครงสร้างพื้นฐานของระบบ",
+          "parentId": "source-structure-2-2",
+          "requiredCredits": 18,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2-4",
+          "nameTh": "กลุ่มฮาร์ดแวร์ และสถาปัตยกรรม",
+          "nameEn": "กลุ่มฮาร์ดแวร์ และสถาปัตยกรรม",
+          "parentId": "source-structure-2-2",
+          "requiredCredits": 13,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-3",
+          "nameTh": "วิชาเลือก",
+          "nameEn": "Electives",
+          "parentId": "source-structure-2",
+          "requiredCredits": 34,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-3-1",
+          "nameTh": "วิชาเลือกด้านการออกแบบและพัฒนา",
+          "nameEn": "Electives",
+          "parentId": "source-structure-2-3",
+          "requiredCredits": 9,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-3-2",
+          "nameTh": "วิชาเลือกเฉพาะสาขา",
+          "nameEn": "Electives",
+          "parentId": "source-structure-2-3",
+          "requiredCredits": 9,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-3-3",
+          "nameTh": "วิชาเลือกเฉพาะรูปแบบ",
+          "nameEn": "Electives",
+          "parentId": "source-structure-2-3",
+          "requiredCredits": 16,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-3",
+          "nameTh": "วิชาเลือกเสรี",
+          "nameEn": "Free electives",
+          "parentId": null,
+          "requiredCredits": 6,
+          "matchPriority": 10
+        }
+      ]
+    },
+    "Engineering/BEng-Software-Engineering-2566.pdf::129": {
+      "sourceDocument": "Engineering/BEng-Software-Engineering-2566.pdf",
+      "totalCredits": 129,
+      "page": 7,
+      "groups": [
+        {
+          "id": "source-structure-1",
+          "nameTh": "วิชาศึกษาทั่วไป",
+          "nameEn": "General education",
+          "parentId": null,
+          "requiredCredits": 30,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2",
+          "nameTh": "วิชาเฉพาะ",
+          "nameEn": "Specialized courses",
+          "parentId": null,
+          "requiredCredits": 93,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1",
+          "nameTh": "วิชาแกน",
+          "nameEn": "Core courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 15,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2",
+          "nameTh": "วิชาเฉพาะด้าน",
+          "nameEn": "Major-specific courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 78,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2-1",
+          "nameTh": "วิชาบังคับทางวิศวกรรม",
+          "nameEn": "Required courses",
+          "parentId": "source-structure-2-2",
+          "requiredCredits": 69,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2-2",
+          "nameTh": "วิชาเลือกทางวิศวกรรม",
+          "nameEn": "Electives",
+          "parentId": "source-structure-2-2",
+          "requiredCredits": 9,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-3",
+          "nameTh": "วิชาเลือกเสรี",
+          "nameEn": "Free electives",
+          "parentId": null,
+          "requiredCredits": 6,
+          "matchPriority": 10
+        }
+      ]
+    },
+    "Engineering/BEng-Automotive-Industrial-Automation-2566.pdf::140": {
+      "sourceDocument": "Engineering/BEng-Automotive-Industrial-Automation-2566.pdf",
+      "totalCredits": 140,
+      "page": 7,
+      "groups": [
+        {
+          "id": "source-structure-1",
+          "nameTh": "วิชาศึกษาทั่วไป",
+          "nameEn": "General education",
+          "parentId": null,
+          "requiredCredits": 30,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2",
+          "nameTh": "วิชาเฉพาะ",
+          "nameEn": "Specialized courses",
+          "parentId": null,
+          "requiredCredits": 104,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1",
+          "nameTh": "วิชาเฉพาะพื้นฐาน",
+          "nameEn": "Specialized foundation",
+          "parentId": "source-structure-2",
+          "requiredCredits": 16,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1-1",
+          "nameTh": "กลุ่มวิชาพื้นฐานทางคณิตศาสตร์",
+          "nameEn": "กลุ่มวิชาพื้นฐานทางคณิตศาสตร์",
+          "parentId": "source-structure-2-1",
+          "requiredCredits": 9,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1-2",
+          "nameTh": "กลุ่มวิชาพื้นฐานทางวิศวกรรม",
+          "nameEn": "กลุ่มวิชาพื้นฐานทางวิศวกรรม",
+          "parentId": "source-structure-2-1",
+          "requiredCredits": 7,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2",
+          "nameTh": "วิชาเฉพาะด้าน",
+          "nameEn": "Major-specific courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 88,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2-1",
+          "nameTh": "กลุ่มวิชาบังคับทางวิศวกรรม",
+          "nameEn": "Required courses",
+          "parentId": "source-structure-2-2",
+          "requiredCredits": 81,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2-2",
+          "nameTh": "กลุ่มวิชาเลือกทางวิศวกรรม",
+          "nameEn": "Electives",
+          "parentId": "source-structure-2-2",
+          "requiredCredits": 7,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-3",
+          "nameTh": "วิชาเลือกเสรี",
+          "nameEn": "Free electives",
+          "parentId": null,
+          "requiredCredits": 6,
+          "matchPriority": 10
+        }
+      ]
+    },
+    "Engineering/BEng-Industrial-Engineering-2566-Faculty.pdf::145": {
+      "sourceDocument": "Engineering/BEng-Industrial-Engineering-2566-Faculty.pdf",
+      "totalCredits": 145,
+      "page": 8,
+      "groups": [
+        {
+          "id": "source-structure-1",
+          "nameTh": "วิชาศึกษาทั่วไป",
+          "nameEn": "General education",
+          "parentId": null,
+          "requiredCredits": 30,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2",
+          "nameTh": "วิชาเฉพาะ",
+          "nameEn": "Specialized courses",
+          "parentId": null,
+          "requiredCredits": 109,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1",
+          "nameTh": "วิชาเฉพาะพื้นฐาน",
+          "nameEn": "Specialized foundation",
+          "parentId": "source-structure-2",
+          "requiredCredits": 25,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1-1",
+          "nameTh": "กลุ่มวิชาพื้นฐานทางคณิตศาสตร์",
+          "nameEn": "กลุ่มวิชาพื้นฐานทางคณิตศาสตร์",
+          "parentId": "source-structure-2-1",
+          "requiredCredits": 18,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1-2",
+          "nameTh": "กลุ่มวิชาพื้นฐานทางวิศวกรรม",
+          "nameEn": "กลุ่มวิชาพื้นฐานทางวิศวกรรม",
+          "parentId": "source-structure-2-1",
+          "requiredCredits": 7,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2",
+          "nameTh": "วิชาเฉพาะด้าน",
+          "nameEn": "Major-specific courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 84,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2-1",
+          "nameTh": "กลุ่มวิชาบังคับทางวิศวกรรม",
+          "nameEn": "Required courses",
+          "parentId": "source-structure-2-2",
+          "requiredCredits": 69,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2-2",
+          "nameTh": "กลุ่มวิชาเลือกทางวิศวกรรม",
+          "nameEn": "Electives",
+          "parentId": "source-structure-2-2",
+          "requiredCredits": 15,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-3",
+          "nameTh": "วิชาเลือกเสรี",
+          "nameEn": "Free electives",
+          "parentId": null,
+          "requiredCredits": 6,
+          "matchPriority": 10
+        }
+      ]
+    },
+    "Engineering/BEng-Chemical-Engineering-2566-Faculty.pdf::150": {
+      "sourceDocument": "Engineering/BEng-Chemical-Engineering-2566-Faculty.pdf",
+      "totalCredits": 150,
+      "page": 9,
+      "groups": [
+        {
+          "id": "source-structure-1",
+          "nameTh": "วิชาศึกษาทั่วไป",
+          "nameEn": "General education",
+          "parentId": null,
+          "requiredCredits": 30,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2",
+          "nameTh": "วิชาเฉพาะ",
+          "nameEn": "Specialized courses",
+          "parentId": null,
+          "requiredCredits": 114,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1",
+          "nameTh": "วิชาเฉพาะพื้นฐาน",
+          "nameEn": "Specialized foundation",
+          "parentId": "source-structure-2",
+          "requiredCredits": 25,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1-1",
+          "nameTh": "กลุ่มวิชาพื้นฐานทางคณิตศาสตร์",
+          "nameEn": "กลุ่มวิชาพื้นฐานทางคณิตศาสตร์",
+          "parentId": "source-structure-2-1",
+          "requiredCredits": 18,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1-2",
+          "nameTh": "กลุ่มวิชาพื้นฐานทางวิศวกรรม",
+          "nameEn": "กลุ่มวิชาพื้นฐานทางวิศวกรรม",
+          "parentId": "source-structure-2-1",
+          "requiredCredits": 7,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2",
+          "nameTh": "วิชาเฉพาะด้าน",
+          "nameEn": "Major-specific courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 89,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2-1",
+          "nameTh": "กลุ่มวิชาบังคับทางวิศวกรรมเคมี",
+          "nameEn": "Required courses",
+          "parentId": "source-structure-2-2",
+          "requiredCredits": 74,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2-2",
+          "nameTh": "กลุ่มวิชาเลือกทางวิศวกรรมเคมี",
+          "nameEn": "Electives",
+          "parentId": "source-structure-2-2",
+          "requiredCredits": 15,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-3",
+          "nameTh": "วิชาเลือกเสรี",
+          "nameEn": "Free electives",
+          "parentId": null,
+          "requiredCredits": 6,
+          "matchPriority": 10
+        }
+      ]
+    },
+    "Engineering/BEng-Mechanical-Engineering-2566-Faculty.pdf::142": {
+      "sourceDocument": "Engineering/BEng-Mechanical-Engineering-2566-Faculty.pdf",
+      "totalCredits": 142,
+      "page": 7,
+      "groups": [
+        {
+          "id": "source-structure-1",
+          "nameTh": "วิชาศึกษาทั่วไป",
+          "nameEn": "General education",
+          "parentId": null,
+          "requiredCredits": 30,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2",
+          "nameTh": "วิชาเฉพาะ",
+          "nameEn": "Specialized courses",
+          "parentId": null,
+          "requiredCredits": 106,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1",
+          "nameTh": "วิชาเฉพาะพื้นฐาน",
+          "nameEn": "Specialized foundation",
+          "parentId": "source-structure-2",
+          "requiredCredits": 25,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1-1",
+          "nameTh": "กลุ่มวิชาพื้นฐานทางคณิตศาสตร์",
+          "nameEn": "กลุ่มวิชาพื้นฐานทางคณิตศาสตร์",
+          "parentId": "source-structure-2-1",
+          "requiredCredits": 18,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1-2",
+          "nameTh": "กลุ่มวิชาพื้นฐานทางวิศวกรรม",
+          "nameEn": "กลุ่มวิชาพื้นฐานทางวิศวกรรม",
+          "parentId": "source-structure-2-1",
+          "requiredCredits": 7,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2",
+          "nameTh": "วิชาเฉพาะด้าน",
+          "nameEn": "Major-specific courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 81,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2-1",
+          "nameTh": "กลุ่มวิชาบังคับทางวิศวกรรม",
+          "nameEn": "Required courses",
+          "parentId": "source-structure-2-2",
+          "requiredCredits": 69,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2-2",
+          "nameTh": "กลุ่มวิชาเลือกทางวิศวกรรม",
+          "nameEn": "Electives",
+          "parentId": "source-structure-2-2",
+          "requiredCredits": 12,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-3",
+          "nameTh": "วิชาเลือกเสรี",
+          "nameEn": "Free electives",
+          "parentId": null,
+          "requiredCredits": 6,
+          "matchPriority": 10
+        }
+      ]
+    },
+    "Engineering/BEng-Civil-Engineering-2566-Faculty.pdf::142": {
+      "sourceDocument": "Engineering/BEng-Civil-Engineering-2566-Faculty.pdf",
+      "totalCredits": 142,
+      "page": 8,
+      "groups": [
+        {
+          "id": "source-structure-1",
+          "nameTh": "วิชาศึกษาทั่วไป",
+          "nameEn": "General education",
+          "parentId": null,
+          "requiredCredits": 30,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2",
+          "nameTh": "วิชาเฉพาะ",
+          "nameEn": "Specialized courses",
+          "parentId": null,
+          "requiredCredits": 106,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1",
+          "nameTh": "วิชาเฉพาะพื้นฐาน",
+          "nameEn": "Specialized foundation",
+          "parentId": "source-structure-2",
+          "requiredCredits": 25,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1-1",
+          "nameTh": "กลุ่มวิชาพื้นฐานทางคณิตศาสตร์",
+          "nameEn": "กลุ่มวิชาพื้นฐานทางคณิตศาสตร์",
+          "parentId": "source-structure-2-1",
+          "requiredCredits": 18,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1-2",
+          "nameTh": "กลุ่มวิชาพื้นฐานทางวิศวกรรม",
+          "nameEn": "กลุ่มวิชาพื้นฐานทางวิศวกรรม",
+          "parentId": "source-structure-2-1",
+          "requiredCredits": 7,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2",
+          "nameTh": "วิชาเฉพาะด้าน",
+          "nameEn": "Major-specific courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 81,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2-1",
+          "nameTh": "กลุ่มวิชาบังคับทางวิศวกรรม",
+          "nameEn": "Required courses",
+          "parentId": "source-structure-2-2",
+          "requiredCredits": 66,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2-2",
+          "nameTh": "กลุ่มวิชาเลือกทางวิศวกรรม",
+          "nameEn": "Electives",
+          "parentId": "source-structure-2-2",
+          "requiredCredits": 15,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-3",
+          "nameTh": "วิชาเลือกเสรี",
+          "nameEn": "Free electives",
+          "parentId": null,
+          "requiredCredits": 6,
+          "matchPriority": 10
+        }
+      ]
+    },
+    "Engineering/BEng-EBM-Civil-Construction-Management-2568.pdf::147": {
+      "sourceDocument": "Engineering/BEng-EBM-Civil-Construction-Management-2568.pdf",
+      "totalCredits": 147,
+      "page": 8,
+      "groups": [
+        {
+          "id": "source-structure-1",
+          "nameTh": "วิชาศึกษาทั่วไป",
+          "nameEn": "General education",
+          "parentId": null,
+          "requiredCredits": 30,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2",
+          "nameTh": "วิชาเฉพาะ",
+          "nameEn": "Specialized courses",
+          "parentId": null,
+          "requiredCredits": 111,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1",
+          "nameTh": "วิชาเฉพาะพื้นฐาน",
+          "nameEn": "Specialized foundation",
+          "parentId": "source-structure-2",
+          "requiredCredits": 23,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1-1",
+          "nameTh": "วิชาพื้นฐานทางคณิตศาสตร์และวิทยาศาสตร์",
+          "nameEn": "วิชาพื้นฐานทางคณิตศาสตร์และวิทยาศาสตร์",
+          "parentId": "source-structure-2-1",
+          "requiredCredits": 17,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1-2",
+          "nameTh": "วิชาพื้นฐานทางวิศวกรรม",
+          "nameEn": "วิชาพื้นฐานทางวิศวกรรม",
+          "parentId": "source-structure-2-1",
+          "requiredCredits": 6,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2",
+          "nameTh": "วิชาเฉพาะด้าน",
+          "nameEn": "Major-specific courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 88,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2-1",
+          "nameTh": "วิชาบังคับ ทางวิศวกรรม",
+          "nameEn": "Required courses",
+          "parentId": "source-structure-2-2",
+          "requiredCredits": 79,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2-2",
+          "nameTh": "วิชาเลือก",
+          "nameEn": "Electives",
+          "parentId": "source-structure-2-2",
+          "requiredCredits": 9,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-3",
+          "nameTh": "หมวดวิชาเลือกเสรี",
+          "nameEn": "Free electives",
+          "parentId": null,
+          "requiredCredits": 6,
+          "matchPriority": 10
+        }
+      ]
+    },
+    "Engineering/BEng-Electrical-Engineering-2566-Faculty.pdf::148": {
+      "sourceDocument": "Engineering/BEng-Electrical-Engineering-2566-Faculty.pdf",
+      "totalCredits": 148,
+      "page": 7,
+      "groups": [
+        {
+          "id": "source-structure-1",
+          "nameTh": "วิชาศึกษาทั่วไป",
+          "nameEn": "General education",
+          "parentId": null,
+          "requiredCredits": 30,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2",
+          "nameTh": "วิชาเฉพาะ",
+          "nameEn": "Specialized courses",
+          "parentId": null,
+          "requiredCredits": 112,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1",
+          "nameTh": "วิชาเฉพาะพื้นฐาน",
+          "nameEn": "Specialized foundation",
+          "parentId": "source-structure-2",
+          "requiredCredits": 25,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1-1",
+          "nameTh": "กลุ่มวิชาพื้นฐานทางคณิตศาสตร์",
+          "nameEn": "กลุ่มวิชาพื้นฐานทางคณิตศาสตร์",
+          "parentId": "source-structure-2-1",
+          "requiredCredits": 18,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1-2",
+          "nameTh": "กลุ่มวิชาพื้นฐานทางวิศวกรรม",
+          "nameEn": "กลุ่มวิชาพื้นฐานทางวิศวกรรม",
+          "parentId": "source-structure-2-1",
+          "requiredCredits": 7,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2",
+          "nameTh": "วิชาเฉพาะด้าน",
+          "nameEn": "Major-specific courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 87,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2-1",
+          "nameTh": "กลุ่มวิชาบังคับทางวิศวกรรม",
+          "nameEn": "Required courses",
+          "parentId": "source-structure-2-2",
+          "requiredCredits": 56,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2-2",
+          "nameTh": "กลุ่มวิชาเลือกทางวิศวกรรม",
+          "nameEn": "Electives",
+          "parentId": "source-structure-2-2",
+          "requiredCredits": 31,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-3",
+          "nameTh": "วิชาเลือกเสรี",
+          "nameEn": "Free electives",
+          "parentId": null,
+          "requiredCredits": 6,
+          "matchPriority": 10
+        }
+      ]
+    },
+    "Engineering/BEng-iPEN-Electrical-Industrial-Management-2566.pdf::152": {
+      "sourceDocument": "Engineering/BEng-iPEN-Electrical-Industrial-Management-2566.pdf",
+      "totalCredits": 152,
+      "page": 8,
+      "groups": [
+        {
+          "id": "source-structure-1",
+          "nameTh": "วิชาศึกษาทั่วไป",
+          "nameEn": "General education",
+          "parentId": null,
+          "requiredCredits": 30,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2",
+          "nameTh": "วิชาเฉพาะ",
+          "nameEn": "Specialized courses",
+          "parentId": null,
+          "requiredCredits": 116,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1",
+          "nameTh": "วิชาเฉพาะพื้นฐาน",
+          "nameEn": "Specialized foundation",
+          "parentId": "source-structure-2",
+          "requiredCredits": 26,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1-1",
+          "nameTh": "วิชาพื้นฐานทางคณิตศาสตร์และวิทยาศาสตร์",
+          "nameEn": "วิชาพื้นฐานทางคณิตศาสตร์และวิทยาศาสตร์",
+          "parentId": "source-structure-2-1",
+          "requiredCredits": 17,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1-2",
+          "nameTh": "วิชาพื้นฐานทางวิศวกรรม",
+          "nameEn": "วิชาพื้นฐานทางวิศวกรรม",
+          "parentId": "source-structure-2-1",
+          "requiredCredits": 9,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2",
+          "nameTh": "วิชาเฉพาะด้าน",
+          "nameEn": "Major-specific courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 90,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2-1",
+          "nameTh": "วิชาบังคับทางวิศวกรรม",
+          "nameEn": "Required courses",
+          "parentId": "source-structure-2-2",
+          "requiredCredits": 81,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2-2",
+          "nameTh": "วิชาเลือกทางวิศวกรรม",
+          "nameEn": "Electives",
+          "parentId": "source-structure-2-2",
+          "requiredCredits": 9,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-3",
+          "nameTh": "วิชาเลือกเสรี",
+          "nameEn": "Free electives",
+          "parentId": null,
+          "requiredCredits": 6,
+          "matchPriority": 10
+        }
+      ]
+    },
+    "Fine-Arts/Arts-Administration-Curriculum.pdf::126": {
+      "sourceDocument": "Fine-Arts/Arts-Administration-Curriculum.pdf",
+      "totalCredits": 126,
+      "page": 12,
+      "groups": [
+        {
+          "id": "source-structure-1",
+          "nameTh": "วิชาศึกษาทั่วไป",
+          "nameEn": "General education",
+          "parentId": null,
+          "requiredCredits": 30,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2",
+          "nameTh": "วิชาเฉพาะ",
+          "nameEn": "Specialized courses",
+          "parentId": null,
+          "requiredCredits": 90,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1",
+          "nameTh": "วิชาบังคับ",
+          "nameEn": "Required courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 81,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2",
+          "nameTh": "วิชาเลือก",
+          "nameEn": "Electives",
+          "parentId": "source-structure-2",
+          "requiredCredits": 9,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-3",
+          "nameTh": "วิชาเลือกเสรี",
+          "nameEn": "Free electives",
+          "parentId": null,
+          "requiredCredits": 6,
+          "matchPriority": 10
+        }
+      ]
+    },
+    "Fine-Arts/Theatre-2566-Current-Curriculum.pdf::120": {
+      "sourceDocument": "Fine-Arts/Theatre-2566-Current-Curriculum.pdf",
+      "totalCredits": 120,
+      "page": 13,
+      "groups": [
+        {
+          "id": "source-structure-1",
+          "nameTh": "วิชาศึกษาทั่วไป",
+          "nameEn": "General education",
+          "parentId": null,
+          "requiredCredits": 30,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2",
+          "nameTh": "วิชาเฉพาะ",
+          "nameEn": "Specialized courses",
+          "parentId": null,
+          "requiredCredits": 84,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1",
+          "nameTh": "วิชาแกนคณะ",
+          "nameEn": "Core courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 6,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2",
+          "nameTh": "วิชาบังคับ",
+          "nameEn": "Required courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 57,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2-1",
+          "nameTh": "วิชาบังคับในสาขา",
+          "nameEn": "Required courses",
+          "parentId": "source-structure-2-2",
+          "requiredCredits": 48,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2-2",
+          "nameTh": "วิชาเลือกในสาขา",
+          "nameEn": "Electives",
+          "parentId": "source-structure-2-2",
+          "requiredCredits": 9,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-3",
+          "nameTh": "วิชาบังคับนอกสาขา",
+          "nameEn": "Required courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 6,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-4",
+          "nameTh": "วิชาโท/วิชาเลือก",
+          "nameEn": "Minor courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 15,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-3",
+          "nameTh": "วิชาเลือกเสรี",
+          "nameEn": "Free electives",
+          "parentId": null,
+          "requiredCredits": 6,
+          "matchPriority": 10
+        }
+      ]
+    },
+    "Fine-Arts/Textile-and-Fashion-Design-Curriculum.pdf::127": {
+      "sourceDocument": "Fine-Arts/Textile-and-Fashion-Design-Curriculum.pdf",
+      "totalCredits": 127,
+      "page": 12,
+      "groups": [
+        {
+          "id": "source-structure-1",
+          "nameTh": "วิชาศึกษาทั่วไป",
+          "nameEn": "General education",
+          "parentId": null,
+          "requiredCredits": 30,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2",
+          "nameTh": "วิชาเฉพาะ",
+          "nameEn": "Specialized courses",
+          "parentId": null,
+          "requiredCredits": 91,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-3",
+          "nameTh": "วิชาเลือกเสรี",
+          "nameEn": "Free electives",
+          "parentId": null,
+          "requiredCredits": 6,
+          "matchPriority": 10
+        }
+      ]
+    },
+    "Liberal-Arts/BSc-Psychology-2021-Current.pdf::139": {
+      "sourceDocument": "Liberal-Arts/BSc-Psychology-2021-Current.pdf",
+      "totalCredits": 139,
+      "page": 10,
+      "groups": [
+        {
+          "id": "source-structure-1",
+          "nameTh": "วิชาศึกษาทั่วไป",
+          "nameEn": "General education",
+          "parentId": null,
+          "requiredCredits": 30,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2",
+          "nameTh": "วิชาเฉพาะ",
+          "nameEn": "Specialized courses",
+          "parentId": null,
+          "requiredCredits": 85,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1",
+          "nameTh": "วิชาแกน",
+          "nameEn": "Core courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 12,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2",
+          "nameTh": "วิชาในสาขา",
+          "nameEn": "วิชาในสาขา",
+          "parentId": "source-structure-2",
+          "requiredCredits": 64,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2-1",
+          "nameTh": "วิชาบังคับ",
+          "nameEn": "Required courses",
+          "parentId": "source-structure-2-2",
+          "requiredCredits": 31,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2-2",
+          "nameTh": "วิชาบังคับเลือก",
+          "nameEn": "Required courses",
+          "parentId": "source-structure-2-2",
+          "requiredCredits": 9,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2-3",
+          "nameTh": "วิชาเลือก",
+          "nameEn": "Electives",
+          "parentId": "source-structure-2-2",
+          "requiredCredits": 24,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-3",
+          "nameTh": "วิชาบังคับนอกสาขา",
+          "nameEn": "Required courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 9,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-3",
+          "nameTh": "วิชาโทหรือวิชาเลือก",
+          "nameEn": "Minor courses",
+          "parentId": null,
+          "requiredCredits": 18,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-4",
+          "nameTh": "วิชาเลือกเสรี",
+          "nameEn": "Free electives",
+          "parentId": null,
+          "requiredCredits": 6,
+          "matchPriority": 10
+        }
+      ]
+    },
+    "Liberal-Arts/BSc-Geography-Geoinformatics-2021-Current.pdf::138": {
+      "sourceDocument": "Liberal-Arts/BSc-Geography-Geoinformatics-2021-Current.pdf",
+      "totalCredits": 138,
+      "page": 12,
+      "groups": [
+        {
+          "id": "source-structure-1",
+          "nameTh": "วิชาศึกษาทั่วไป",
+          "nameEn": "General education",
+          "parentId": null,
+          "requiredCredits": 30,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2",
+          "nameTh": "วิชาเฉพาะ",
+          "nameEn": "Specialized courses",
+          "parentId": null,
+          "requiredCredits": 84,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1",
+          "nameTh": "วิชาแกนคณะ (",
+          "nameEn": "Core courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 12,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2",
+          "nameTh": "วิชาในสาขา (",
+          "nameEn": "วิชาในสาขา (",
+          "parentId": "source-structure-2",
+          "requiredCredits": 72,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-3",
+          "nameTh": "วิชาโทหรือวิชาเลือก",
+          "nameEn": "Minor courses",
+          "parentId": null,
+          "requiredCredits": 18,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-4",
+          "nameTh": "วิชาเลือกเสรี",
+          "nameEn": "Free electives",
+          "parentId": null,
+          "requiredCredits": 6,
+          "matchPriority": 10
+        }
+      ]
+    },
+    "Liberal-Arts/BA-Liberal-Arts-Core-2021-11-Majors.pdf::138": {
+      "sourceDocument": "Liberal-Arts/BA-Liberal-Arts-Core-2021-11-Majors.pdf",
+      "totalCredits": 138,
+      "page": 36,
+      "groups": [
+        {
+          "id": "source-structure-1",
+          "nameTh": "วิชาศึกษาทั่วไป",
+          "nameEn": "General education",
+          "parentId": null,
+          "requiredCredits": 30,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2",
+          "nameTh": "วิชาเฉพาะ",
+          "nameEn": "Specialized courses",
+          "parentId": null,
+          "requiredCredits": 84,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1",
+          "nameTh": "วิชาแกน (",
+          "nameEn": "Core courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 21,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2",
+          "nameTh": "วิชาเอก (",
+          "nameEn": "Major courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 63,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-3",
+          "nameTh": "วิชาโทหรือวิชาเลือก",
+          "nameEn": "Minor courses",
+          "parentId": null,
+          "requiredCredits": 18,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-4",
+          "nameTh": "วิชาเลือกเสรี",
+          "nameEn": "Free electives",
+          "parentId": null,
+          "requiredCredits": 6,
+          "matchPriority": 10
+        }
+      ]
+    },
+    "Liberal-Arts/BA-Business-Communication-2021-Current.pdf::132": {
+      "sourceDocument": "Liberal-Arts/BA-Business-Communication-2021-Current.pdf",
+      "totalCredits": 132,
+      "page": 12,
+      "groups": [
+        {
+          "id": "source-structure-1",
+          "nameTh": "วิชาศึกษาทั่วไป",
+          "nameEn": "General education",
+          "parentId": null,
+          "requiredCredits": 30,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2",
+          "nameTh": "วิชาเฉพาะ",
+          "nameEn": "Specialized courses",
+          "parentId": null,
+          "requiredCredits": 90,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1",
+          "nameTh": "วิชาแกน",
+          "nameEn": "Core courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 30,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2",
+          "nameTh": "วิชาเอก",
+          "nameEn": "Major courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 60,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-3",
+          "nameTh": "วิชาเลือกเสรี",
+          "nameEn": "Free electives",
+          "parentId": null,
+          "requiredCredits": 12,
+          "matchPriority": 10
+        }
+      ]
+    },
+    "Liberal-Arts/BA-Translation-Interpretation-Digital-Age-2021-Current.pdf::129": {
+      "sourceDocument": "Liberal-Arts/BA-Translation-Interpretation-Digital-Age-2021-Current.pdf",
+      "totalCredits": 129,
+      "page": 9,
+      "groups": [
+        {
+          "id": "source-structure-1",
+          "nameTh": "วิชาศึกษาทั่วไป",
+          "nameEn": "General education",
+          "parentId": null,
+          "requiredCredits": 30,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2",
+          "nameTh": "วิชาเฉพาะ",
+          "nameEn": "Specialized courses",
+          "parentId": null,
+          "requiredCredits": 93,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1",
+          "nameTh": "วิชาแกน",
+          "nameEn": "Core courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 12,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2",
+          "nameTh": "วิชาในสาขา",
+          "nameEn": "วิชาในสาขา",
+          "parentId": "source-structure-2",
+          "requiredCredits": 81,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2-1",
+          "nameTh": "วิชาบังคับ",
+          "nameEn": "Required courses",
+          "parentId": "source-structure-2-2",
+          "requiredCredits": 66,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2-1-1",
+          "nameTh": "วิชาบังคับแกน",
+          "nameEn": "Required courses",
+          "parentId": "source-structure-2-2-1",
+          "requiredCredits": 54,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2-1-2",
+          "nameTh": "วิชาบังคับเลือก",
+          "nameEn": "Required courses",
+          "parentId": "source-structure-2-2-1",
+          "requiredCredits": 12,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2-2",
+          "nameTh": "วิชาเนื้อหาเฉพาะทาง",
+          "nameEn": "วิชาเนื้อหาเฉพาะทาง",
+          "parentId": "source-structure-2-2",
+          "requiredCredits": 15,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-3",
+          "nameTh": "วิชาเลือกเสรี",
+          "nameEn": "Free electives",
+          "parentId": null,
+          "requiredCredits": 6,
+          "matchPriority": 10
+        }
+      ]
+    },
+    "Liberal-Arts/BA-Thai-2021-Current.pdf::135": {
+      "sourceDocument": "Liberal-Arts/BA-Thai-2021-Current.pdf",
+      "totalCredits": 135,
+      "page": 9,
+      "groups": [
+        {
+          "id": "source-structure-1",
+          "nameTh": "วิชาศึกษาทั่วไป",
+          "nameEn": "General education",
+          "parentId": null,
+          "requiredCredits": 30,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2",
+          "nameTh": "วิชาเฉพาะ",
+          "nameEn": "Specialized courses",
+          "parentId": null,
+          "requiredCredits": 81,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1",
+          "nameTh": "วิชาแกน",
+          "nameEn": "Core courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 12,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2",
+          "nameTh": "วิชาบังคับในสาขา",
+          "nameEn": "Required courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 30,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-3",
+          "nameTh": "วิชาบังคับเลือกในสาขา",
+          "nameEn": "Required courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 6,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-4",
+          "nameTh": "วิชาเลือกในสาขา",
+          "nameEn": "Electives",
+          "parentId": "source-structure-2",
+          "requiredCredits": 33,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-3",
+          "nameTh": "วิชาโทหรือวิชาเลือก",
+          "nameEn": "Minor courses",
+          "parentId": null,
+          "requiredCredits": 18,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-4",
+          "nameTh": "วิชาเลือกเสรี",
+          "nameEn": "Free electives",
+          "parentId": null,
+          "requiredCredits": 6,
+          "matchPriority": 10
+        }
+      ]
+    },
+    "Liberal-Arts/BA-Area-Studies-2567-Current.pdf::129": {
+      "sourceDocument": "Liberal-Arts/BA-Area-Studies-2567-Current.pdf",
+      "totalCredits": 129,
+      "page": 11,
+      "groups": [
+        {
+          "id": "source-structure-1",
+          "nameTh": "วิชาศึกษาทั่วไป",
+          "nameEn": "General education",
+          "parentId": null,
+          "requiredCredits": 30,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2",
+          "nameTh": "วิชาเฉพาะ",
+          "nameEn": "Specialized courses",
+          "parentId": null,
+          "requiredCredits": 87,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1",
+          "nameTh": "วิชาแกน",
+          "nameEn": "Core courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 27,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1-1",
+          "nameTh": "วิชาแกนคณะศิลปศาสตร์",
+          "nameEn": "Core courses",
+          "parentId": "source-structure-2-1",
+          "requiredCredits": 12,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1-2",
+          "nameTh": "วิชาแกนหลักสูตร",
+          "nameEn": "Core courses",
+          "parentId": "source-structure-2-1",
+          "requiredCredits": 15,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2",
+          "nameTh": "วิชาเอก",
+          "nameEn": "Major courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 60,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2-1",
+          "nameTh": "วิชาบังคับ",
+          "nameEn": "Required courses",
+          "parentId": "source-structure-2-2",
+          "requiredCredits": 39,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2-2",
+          "nameTh": "วิชาบังคับเลือก",
+          "nameEn": "Required courses",
+          "parentId": "source-structure-2-2",
+          "requiredCredits": 6,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2-3",
+          "nameTh": "วิชาเลือก",
+          "nameEn": "Electives",
+          "parentId": "source-structure-2-2",
+          "requiredCredits": 15,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-3",
+          "nameTh": "วิชาเลือกเสรี",
+          "nameEn": "Free electives",
+          "parentId": null,
+          "requiredCredits": 12,
+          "matchPriority": 10
+        }
+      ]
+    },
+    "Allied-Health/BSc-Physical-Therapy-2569.pdf::132": {
+      "sourceDocument": "Allied-Health/BSc-Physical-Therapy-2569.pdf",
+      "totalCredits": 132,
+      "page": 8,
+      "groups": [
+        {
+          "id": "source-structure-1",
+          "nameTh": "วิชาศึกษาทั่วไป",
+          "nameEn": "General education",
+          "parentId": null,
+          "requiredCredits": 24,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2",
+          "nameTh": "วิชาเฉพาะ",
+          "nameEn": "Specialized courses",
+          "parentId": null,
+          "requiredCredits": 102,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1",
+          "nameTh": "วิชาพื้นฐานด้านวิชาชีพ",
+          "nameEn": "Professional courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 12,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2",
+          "nameTh": "วิชาบังคับ",
+          "nameEn": "Required courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 70,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-3",
+          "nameTh": "วิชาฝึกปฏิบัติงาน",
+          "nameEn": "วิชาฝึกปฏิบัติงาน",
+          "parentId": "source-structure-2",
+          "requiredCredits": 20,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-3",
+          "nameTh": "วิชาเลือกเสรี",
+          "nameEn": "Free electives",
+          "parentId": null,
+          "requiredCredits": 6,
+          "matchPriority": 10
+        }
+      ]
+    },
+    "Allied-Health/BSc-Sports-Coaching-2567.pdf::120": {
+      "sourceDocument": "Allied-Health/BSc-Sports-Coaching-2567.pdf",
+      "totalCredits": 120,
+      "page": 8,
+      "groups": [
+        {
+          "id": "source-structure-1",
+          "nameTh": "วิชาศึกษาทั่วไป",
+          "nameEn": "General education",
+          "parentId": null,
+          "requiredCredits": 30,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2",
+          "nameTh": "วิชาเฉพาะ",
+          "nameEn": "Specialized courses",
+          "parentId": null,
+          "requiredCredits": 84,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1",
+          "nameTh": "วิชาบังคับ",
+          "nameEn": "Required courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 60,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1-1",
+          "nameTh": "วิชาวิทยาศาสตร์พื้นฐานทางสุขภาพและกีฬา",
+          "nameEn": "วิชาวิทยาศาสตร์พื้นฐานทางสุขภาพและกีฬา",
+          "parentId": "source-structure-2-1",
+          "requiredCredits": 14,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1-2",
+          "nameTh": "วิชาความรู้พื้นฐานทางกีฬาและการฝึกสอนกีฬา",
+          "nameEn": "วิชาความรู้พื้นฐานทางกีฬาและการฝึกสอนกีฬา",
+          "parentId": "source-structure-2-1",
+          "requiredCredits": 27,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1-3",
+          "nameTh": "กลุ่มวิชากีฬาและการออกก าลังกาย",
+          "nameEn": "กลุ่มวิชากีฬาและการออกก าลังกาย",
+          "parentId": "source-structure-2-1",
+          "requiredCredits": 8,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1-4",
+          "nameTh": "วิชาสัมมนา โครงงาน",
+          "nameEn": "วิชาสัมมนา โครงงาน",
+          "parentId": "source-structure-2-1",
+          "requiredCredits": 11,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2",
+          "nameTh": "วิชาเลือก",
+          "nameEn": "Electives",
+          "parentId": "source-structure-2",
+          "requiredCredits": 24,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2-1",
+          "nameTh": "กลุ่มฝึกสอนกีฬา",
+          "nameEn": "กลุ่มฝึกสอนกีฬา",
+          "parentId": "source-structure-2-2",
+          "requiredCredits": 8,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2-2",
+          "nameTh": "กลุ่มผู้ตัดสินกีฬา",
+          "nameEn": "กลุ่มผู้ตัดสินกีฬา",
+          "parentId": "source-structure-2-2",
+          "requiredCredits": 8,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2-3",
+          "nameTh": "กลุ่มผู้ฝึกสอนการออกก าลังกาย",
+          "nameEn": "กลุ่มผู้ฝึกสอนการออกก าลังกาย",
+          "parentId": "source-structure-2-2",
+          "requiredCredits": 8,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-3",
+          "nameTh": "วิชาเลือกเสรี",
+          "nameEn": "Free electives",
+          "parentId": null,
+          "requiredCredits": 6,
+          "matchPriority": 10
+        }
+      ]
+    },
+    "Public-Health/BSc-Innovative-Health-Promotion-2566-Full.pdf::132": {
+      "sourceDocument": "Public-Health/BSc-Innovative-Health-Promotion-2566-Full.pdf",
+      "totalCredits": 132,
+      "page": 9,
+      "groups": [
+        {
+          "id": "source-structure-1",
+          "nameTh": "วิชาศึกษาทั่วไป",
+          "nameEn": "General education",
+          "parentId": null,
+          "requiredCredits": 30,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2",
+          "nameTh": "วิชาเฉพาะ",
+          "nameEn": "Specialized courses",
+          "parentId": null,
+          "requiredCredits": 96,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1",
+          "nameTh": "วิชาพื้นฐานวิชาชีพ",
+          "nameEn": "Professional foundation",
+          "parentId": "source-structure-2",
+          "requiredCredits": 20,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2",
+          "nameTh": "วิชาชีพสาธารณสุข",
+          "nameEn": "Public health professional courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 30,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-3",
+          "nameTh": "วิชาชีพเฉพาะสาขา",
+          "nameEn": "Professional courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 46,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-3",
+          "nameTh": "วิชาเลือกเสรี",
+          "nameEn": "Free electives",
+          "parentId": null,
+          "requiredCredits": 6,
+          "matchPriority": 10
+        }
+      ]
+    },
+    "Public-Health/BSc-Community-Health-2566-Full.pdf::144": {
+      "sourceDocument": "Public-Health/BSc-Community-Health-2566-Full.pdf",
+      "totalCredits": 144,
+      "page": 9,
+      "groups": [
+        {
+          "id": "source-structure-1",
+          "nameTh": "วิชาศึกษาทั่วไป",
+          "nameEn": "General education",
+          "parentId": null,
+          "requiredCredits": 30,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2",
+          "nameTh": "วิชาเฉพาะ",
+          "nameEn": "Specialized courses",
+          "parentId": null,
+          "requiredCredits": 108,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1",
+          "nameTh": "วิชาพื้นฐานวิชาชีพ",
+          "nameEn": "Professional foundation",
+          "parentId": "source-structure-2",
+          "requiredCredits": 26,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2",
+          "nameTh": "วิชาชีพสาธารณสุข",
+          "nameEn": "Public health professional courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 25,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-3",
+          "nameTh": "วิชาชีพเฉพาะสาขา",
+          "nameEn": "Professional courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 57,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-3",
+          "nameTh": "วิชาเลือกเสรี",
+          "nameEn": "Free electives",
+          "parentId": null,
+          "requiredCredits": 6,
+          "matchPriority": 10
+        }
+      ]
+    },
+    "Public-Health/BSc-Environmental-Health-2566-Full.pdf::144": {
+      "sourceDocument": "Public-Health/BSc-Environmental-Health-2566-Full.pdf",
+      "totalCredits": 144,
+      "page": 11,
+      "groups": [
+        {
+          "id": "source-structure-1",
+          "nameTh": "วิชาศึกษาทั่วไป",
+          "nameEn": "General education",
+          "parentId": null,
+          "requiredCredits": 30,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2",
+          "nameTh": "วิชาเฉพาะ",
+          "nameEn": "Specialized courses",
+          "parentId": null,
+          "requiredCredits": 108,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1",
+          "nameTh": "วิชาพื้นฐานวิชาชีพ",
+          "nameEn": "Professional foundation",
+          "parentId": "source-structure-2",
+          "requiredCredits": 31,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2",
+          "nameTh": "วิชาชีพสาธารณสุข",
+          "nameEn": "Public health professional courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 31,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-3",
+          "nameTh": "วิชาชีพเฉพาะสาขา",
+          "nameEn": "Professional courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 46,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-3",
+          "nameTh": "วิชาเลือกเสรี",
+          "nameEn": "Free electives",
+          "parentId": null,
+          "requiredCredits": 6,
+          "matchPriority": 10
+        }
+      ]
+    },
+    "Public-Health/BSc-Occupational-Health-Safety-2566-Full.pdf::144": {
+      "sourceDocument": "Public-Health/BSc-Occupational-Health-Safety-2566-Full.pdf",
+      "totalCredits": 144,
+      "page": 10,
+      "groups": [
+        {
+          "id": "source-structure-1",
+          "nameTh": "วิชาศึกษาทั่วไป",
+          "nameEn": "General education",
+          "parentId": null,
+          "requiredCredits": 30,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2",
+          "nameTh": "วิชาเฉพาะ",
+          "nameEn": "Specialized courses",
+          "parentId": null,
+          "requiredCredits": 108,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1",
+          "nameTh": "วิชาพื้นฐานวิชาชีพ",
+          "nameEn": "Professional foundation",
+          "parentId": "source-structure-2",
+          "requiredCredits": 31,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2",
+          "nameTh": "วิชาชีพสาธารณสุข",
+          "nameEn": "Public health professional courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 31,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-3",
+          "nameTh": "วิชาชีพเฉพาะสาขา",
+          "nameEn": "Professional courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 46,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-3",
+          "nameTh": "วิชาเลือกเสรี ไม่น้อยกว่า",
+          "nameEn": "Free electives",
+          "parentId": null,
+          "requiredCredits": 6,
+          "matchPriority": 10
+        }
+      ]
+    },
+    "Economics/BEcon-Thai-2566.pdf::131": {
+      "sourceDocument": "Economics/BEcon-Thai-2566.pdf",
+      "totalCredits": 131,
+      "page": 9,
+      "groups": [
+        {
+          "id": "source-structure-1",
+          "nameTh": "วิชาศึกษาทั่วไป",
+          "nameEn": "General education",
+          "parentId": null,
+          "requiredCredits": 30,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2",
+          "nameTh": "วิชาเฉพาะ",
+          "nameEn": "Specialized courses",
+          "parentId": null,
+          "requiredCredits": 71,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1",
+          "nameTh": "วิชาบังคับ",
+          "nameEn": "Required courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 35,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2",
+          "nameTh": "วิชาบังคับเลือก",
+          "nameEn": "Required courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 3,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-3",
+          "nameTh": "วิชาเฉพาะด้าน",
+          "nameEn": "Major-specific courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 30,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-4",
+          "nameTh": "วิชาสัมมนา",
+          "nameEn": "วิชาสัมมนา",
+          "parentId": "source-structure-2",
+          "requiredCredits": 3,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-3",
+          "nameTh": "วิชาโท/วิชาเลือก",
+          "nameEn": "Minor courses",
+          "parentId": null,
+          "requiredCredits": 24,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-4",
+          "nameTh": "วิชาเลือกเสรี",
+          "nameEn": "Free electives",
+          "parentId": null,
+          "requiredCredits": 6,
+          "matchPriority": 10
+        }
+      ]
+    },
+    "Medicine/Applied-Thai-Traditional-Medicine-2566-Current.pdf::148": {
+      "sourceDocument": "Medicine/Applied-Thai-Traditional-Medicine-2566-Current.pdf",
+      "totalCredits": 148,
+      "page": 22,
+      "groups": [
+        {
+          "id": "source-structure-1",
+          "nameTh": "วิชาศึกษาทั่วไป",
+          "nameEn": "General education",
+          "parentId": null,
+          "requiredCredits": 30,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-1-1",
+          "nameTh": "หมวดความเท่าทันโลกและสังคม บังคับ 2 วิชา",
+          "nameEn": "หมวดความเท่าทันโลกและสังคม บังคับ 2 วิชา",
+          "parentId": "source-structure-1",
+          "requiredCredits": 6,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-1-2",
+          "nameTh": "หมวดสุนทรียะและทักษะการสื่อสาร บังคับ 3 วิชา",
+          "nameEn": "หมวดสุนทรียะและทักษะการสื่อสาร บังคับ 3 วิชา",
+          "parentId": "source-structure-1",
+          "requiredCredits": 9,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-1-3",
+          "nameTh": "หมวดคณิตศาสตร์ วิทยาศาสตร์ และเทคโนโลยี บังคับ 3 วิชา",
+          "nameEn": "หมวดคณิตศาสตร์ วิทยาศาสตร์ และเทคโนโลยี บังคับ 3 วิชา",
+          "parentId": "source-structure-1",
+          "requiredCredits": 9,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-1-4",
+          "nameTh": "หมวดสุขภาวะและทักษะแห่งอนาคต บังคับ 1 วิชา",
+          "nameEn": "หมวดสุขภาวะและทักษะแห่งอนาคต บังคับ 1 วิชา",
+          "parentId": "source-structure-1",
+          "requiredCredits": 3,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-1-5",
+          "nameTh": "หมวดการบริการสังคมและการเรียนรู้จากการปฏิบัติ บังคับ 1 วิชา",
+          "nameEn": "หมวดการบริการสังคมและการเรียนรู้จากการปฏิบัติ บังคับ 1 วิชา",
+          "parentId": "source-structure-1",
+          "requiredCredits": 3,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2",
+          "nameTh": "วิชาเฉพาะ ไม่น้อยกว่า",
+          "nameEn": "Specialized courses",
+          "parentId": null,
+          "requiredCredits": 112,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1",
+          "nameTh": "วิชาพื้นฐานด้านวิชาชีพ",
+          "nameEn": "Professional courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 51,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2",
+          "nameTh": "วิชาชีพแพทย์แผนไทย",
+          "nameEn": "Professional courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 61,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-3",
+          "nameTh": "วิชาเลือกเสรี",
+          "nameEn": "Free electives",
+          "parentId": null,
+          "requiredCredits": 6,
+          "matchPriority": 10
+        }
+      ]
+    },
+    "Medicine/Doctor-of-Medicine-English-2568.pdf::244": {
+      "sourceDocument": "Medicine/Doctor-of-Medicine-English-2568.pdf",
+      "totalCredits": 244,
+      "page": 20,
+      "groups": [
+        {
+          "id": "source-structure-1",
+          "nameTh": "วิชาศึกษาทั่วไป",
+          "nameEn": "General education",
+          "parentId": null,
+          "requiredCredits": 24,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-1-1",
+          "nameTh": "หมวดความเท่าทันโลกและสังคม",
+          "nameEn": "หมวดความเท่าทันโลกและสังคม",
+          "parentId": "source-structure-1",
+          "requiredCredits": 3,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-1-2",
+          "nameTh": "หมวดสุนทรียะและทักษะการสื่อสาร",
+          "nameEn": "หมวดสุนทรียะและทักษะการสื่อสาร",
+          "parentId": "source-structure-1",
+          "requiredCredits": 3,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-1-3",
+          "nameTh": "หมวดคณิตศาสตร์ วิทยาศาสตร์ และเทคโนโลยี",
+          "nameEn": "หมวดคณิตศาสตร์ วิทยาศาสตร์ และเทคโนโลยี",
+          "parentId": "source-structure-1",
+          "requiredCredits": 6,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-1-4",
+          "nameTh": "หมวดสุขภาวะและทักษะแห่งอนาคต",
+          "nameEn": "หมวดสุขภาวะและทักษะแห่งอนาคต",
+          "parentId": "source-structure-1",
+          "requiredCredits": 9,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-1-5",
+          "nameTh": "หมวดการบริการสังคมและการเรียนรู้จากการปฏิบัติ",
+          "nameEn": "หมวดการบริการสังคมและการเรียนรู้จากการปฏิบัติ",
+          "parentId": "source-structure-1",
+          "requiredCredits": 3,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2",
+          "nameTh": "วิชาเฉพาะ",
+          "nameEn": "Specialized courses",
+          "parentId": null,
+          "requiredCredits": 213,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1",
+          "nameTh": "วิชาพื้นฐานเฉพาะแพทย์",
+          "nameEn": "วิชาพื้นฐานเฉพาะแพทย์",
+          "parentId": "source-structure-2",
+          "requiredCredits": 83,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2",
+          "nameTh": "วิชาชีพ",
+          "nameEn": "Professional courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 118,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-3",
+          "nameTh": "วิชาเลือกเพื่อส่งเสริมสมรรถนะฯ",
+          "nameEn": "Electives",
+          "parentId": "source-structure-2",
+          "requiredCredits": 12,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-3",
+          "nameTh": "วิชาเลือกเสรี",
+          "nameEn": "Free electives",
+          "parentId": null,
+          "requiredCredits": 7,
+          "matchPriority": 10
+        }
+      ]
+    },
+    "College-of-Innovation/BSI-Student-Manual-2024.pdf::129": {
+      "sourceDocument": "College-of-Innovation/BSI-Student-Manual-2024.pdf",
+      "totalCredits": 129,
+      "page": 5,
+      "groups": [
+        {
+          "id": "source-structure-1",
+          "nameTh": "General Education Courses",
+          "nameEn": "General education",
+          "parentId": null,
+          "requiredCredits": 30,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2",
+          "nameTh": "Specific Courses",
+          "nameEn": "Specific Courses",
+          "parentId": null,
+          "requiredCredits": 93,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1",
+          "nameTh": "Core Courses",
+          "nameEn": "Core courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 81,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2",
+          "nameTh": "Elective Courses",
+          "nameEn": "Electives",
+          "parentId": "source-structure-2",
+          "requiredCredits": 12,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-3",
+          "nameTh": "Free Elective Courses",
+          "nameEn": "Free electives",
+          "parentId": null,
+          "requiredCredits": 6,
+          "matchPriority": 10
+        }
+      ]
+    },
+    "Puey-Ungphakorn-Development-Studies/BA-Human-Social-Development-Innovation-2566-Current.pdf::126": {
+      "sourceDocument": "Puey-Ungphakorn-Development-Studies/BA-Human-Social-Development-Innovation-2566-Current.pdf",
+      "totalCredits": 126,
+      "page": 4,
+      "groups": [
+        {
+          "id": "source-structure-1",
+          "nameTh": "General Education Courses",
+          "nameEn": "General education",
+          "parentId": null,
+          "requiredCredits": 30,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2",
+          "nameTh": "Speciﬁc Courses",
+          "nameEn": "Speciﬁc Courses",
+          "parentId": null,
+          "requiredCredits": 90,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-3",
+          "nameTh": "Free Elective Courses",
+          "nameEn": "Free electives",
+          "parentId": null,
+          "requiredCredits": 6,
+          "matchPriority": 10
+        }
+      ]
+    },
+    "Interdisciplinary-Studies/DSI-Data-Science-Innovation-2566.pdf::130": {
+      "sourceDocument": "Interdisciplinary-Studies/DSI-Data-Science-Innovation-2566.pdf",
+      "totalCredits": 130,
+      "page": 10,
+      "groups": [
+        {
+          "id": "source-structure-1",
+          "nameTh": "วิชาศึกษาทั่วไป (ตามข้อกำหนดของมหาวิทยาลัยธรรมศาสตร์)",
+          "nameEn": "General education",
+          "parentId": null,
+          "requiredCredits": 30,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2",
+          "nameTh": "วิชาเฉพาะ ไม่น้อยกว่า",
+          "nameEn": "Specialized courses",
+          "parentId": null,
+          "requiredCredits": 81,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1",
+          "nameTh": "วิชาแกนร่วมคณะ",
+          "nameEn": "Core courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 12,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2",
+          "nameTh": "วิชาพื้นฐานทางวิทยาศาสตร์และนวัตกรรมข้อมูล",
+          "nameEn": "วิชาพื้นฐานทางวิทยาศาสตร์และนวัตกรรมข้อมูล",
+          "parentId": "source-structure-2",
+          "requiredCredits": 21,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-3",
+          "nameTh": "วิชาบังคับในสาขา",
+          "nameEn": "Required courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 36,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-4",
+          "nameTh": "วิชาเลือกในสาขา ไม่น้อยกว่า",
+          "nameEn": "Electives",
+          "parentId": "source-structure-2",
+          "requiredCredits": 12,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-3",
+          "nameTh": "วิชาฝึกปฏิบัติงานทางวิทยาศาสตร์และนวัตกรรมข้อมูล",
+          "nameEn": "วิชาฝึกปฏิบัติงานทางวิทยาศาสตร์และนวัตกรรมข้อมูล",
+          "parentId": null,
+          "requiredCredits": 1,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-4",
+          "nameTh": "วิชาโครงงาน และสหกิจศึกษา",
+          "nameEn": "วิชาโครงงาน และสหกิจศึกษา",
+          "parentId": null,
+          "requiredCredits": 12,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-5",
+          "nameTh": "วิชาเลือกเสรี ไม่น้อยกว่า",
+          "nameEn": "Free electives",
+          "parentId": null,
+          "requiredCredits": 6,
+          "matchPriority": 10
+        }
+      ]
+    },
+    "Interdisciplinary-Studies/PPE-Lampang-Course-Book-2566.pdf::126": {
+      "sourceDocument": "Interdisciplinary-Studies/PPE-Lampang-Course-Book-2566.pdf",
+      "totalCredits": 126,
+      "page": 8,
+      "groups": [
+        {
+          "id": "source-structure-1",
+          "nameTh": "วิชาศึกษาทั่วไป",
+          "nameEn": "General education",
+          "parentId": null,
+          "requiredCredits": 30,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2",
+          "nameTh": "วิชาเฉพาะ",
+          "nameEn": "Specialized courses",
+          "parentId": null,
+          "requiredCredits": 90,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-3",
+          "nameTh": "วิชาเลือกเสรี",
+          "nameEn": "Free electives",
+          "parentId": null,
+          "requiredCredits": 6,
+          "matchPriority": 10
+        }
+      ]
+    },
+    "Interdisciplinary-Studies/SI-Lampang-Course-Plan-2023.pdf::120": {
+      "sourceDocument": "Interdisciplinary-Studies/SI-Lampang-Course-Plan-2023.pdf",
+      "totalCredits": 120,
+      "page": 12,
+      "groups": [
+        {
+          "id": "source-structure-1",
+          "nameTh": "วิชาศึกษาทั่วไป",
+          "nameEn": "General education",
+          "parentId": null,
+          "requiredCredits": 30,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2",
+          "nameTh": "วิชาเฉพาะ",
+          "nameEn": "Specialized courses",
+          "parentId": null,
+          "requiredCredits": 69,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1",
+          "nameTh": "วิชาแกน",
+          "nameEn": "Core courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 24,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2",
+          "nameTh": "วิชาเอก",
+          "nameEn": "Major courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 45,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2-1",
+          "nameTh": "วิชาเอกบังคับ",
+          "nameEn": "Major courses",
+          "parentId": "source-structure-2-2",
+          "requiredCredits": 30,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2-2",
+          "nameTh": "วิชาเอกเลือก",
+          "nameEn": "Major courses",
+          "parentId": "source-structure-2-2",
+          "requiredCredits": 15,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-3",
+          "nameTh": "วิชาโท/วิชาภาคปฏิบัติ/ศึกษาค้นคว้าด้วยตนเอง",
+          "nameEn": "Minor courses",
+          "parentId": null,
+          "requiredCredits": 15,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-4",
+          "nameTh": "วิชาเลือกเสรี",
+          "nameEn": "Free electives",
+          "parentId": null,
+          "requiredCredits": 6,
+          "matchPriority": 10
+        }
+      ]
+    },
+    "Interdisciplinary-Studies/BA-Interdisciplinary-Studies-Rangsit-2567.pdf::120": {
+      "sourceDocument": "Interdisciplinary-Studies/BA-Interdisciplinary-Studies-Rangsit-2567.pdf",
+      "totalCredits": 120,
+      "page": 12,
+      "groups": [
+        {
+          "id": "source-structure-1",
+          "nameTh": "วิชาศึกษาทั่วไป",
+          "nameEn": "General education",
+          "parentId": null,
+          "requiredCredits": 30,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2",
+          "nameTh": "วิชาเฉพาะ",
+          "nameEn": "Specialized courses",
+          "parentId": null,
+          "requiredCredits": 69,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1",
+          "nameTh": "วิชาแกน",
+          "nameEn": "Core courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 24,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2",
+          "nameTh": "วิชาเอก",
+          "nameEn": "Major courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 45,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2-1",
+          "nameTh": "วิชาเอกบังคับ",
+          "nameEn": "Major courses",
+          "parentId": "source-structure-2-2",
+          "requiredCredits": 30,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2-2",
+          "nameTh": "วิชาเอกเลือก",
+          "nameEn": "Major courses",
+          "parentId": "source-structure-2-2",
+          "requiredCredits": 15,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-3",
+          "nameTh": "วิชาโท/วิชาภาคปฏิบัติ/ศึกษาค้นคว้าด้วยตนเอง",
+          "nameEn": "Minor courses",
+          "parentId": null,
+          "requiredCredits": 15,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-4",
+          "nameTh": "วิชาเลือกเสรี",
+          "nameEn": "Free electives",
+          "parentId": null,
+          "requiredCredits": 6,
+          "matchPriority": 10
+        }
+      ]
+    },
+    "CICM/Traditional-Chinese-Medicine-2566-Curriculum.pdf::244": {
+      "sourceDocument": "CICM/Traditional-Chinese-Medicine-2566-Curriculum.pdf",
+      "totalCredits": 244,
+      "page": 2,
+      "groups": [
+        {
+          "id": "source-structure-1",
+          "nameTh": "General Education Courses",
+          "nameEn": "General education",
+          "parentId": null,
+          "requiredCredits": 30,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2",
+          "nameTh": "Specialized Courses",
+          "nameEn": "Specialized courses",
+          "parentId": null,
+          "requiredCredits": 208,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1",
+          "nameTh": "Foundational Course Group (Medical Science)",
+          "nameEn": "Foundational Course Group (Medical Science)",
+          "parentId": "source-structure-2",
+          "requiredCredits": 42,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2",
+          "nameTh": "Language for TCM Course Group",
+          "nameEn": "Language for TCM Course Group",
+          "parentId": "source-structure-2",
+          "requiredCredits": 43,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-3",
+          "nameTh": "Specific Professional Course Group (TCM",
+          "nameEn": "Specific Professional Course Group (TCM",
+          "parentId": "source-structure-2",
+          "requiredCredits": 93,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-4",
+          "nameTh": "Clinical Clerkship Group",
+          "nameEn": "Clinical Clerkship Group",
+          "parentId": "source-structure-2",
+          "requiredCredits": 30,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-3",
+          "nameTh": "Free Elective Courses",
+          "nameEn": "Free electives",
+          "parentId": null,
+          "requiredCredits": 6,
+          "matchPriority": 10
+        }
+      ]
+    },
+    "Engineering/TEP-Civil-Engineering-Curriculum-2023.pdf::143": {
+      "sourceDocument": "Engineering/TEP-Civil-Engineering-Curriculum-2023.pdf",
+      "totalCredits": 143,
+      "page": 3,
+      "groups": [
+        {
+          "id": "source-structure-1",
+          "nameTh": "General Courses",
+          "nameEn": "General Courses",
+          "parentId": null,
+          "requiredCredits": 30,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2",
+          "nameTh": "Engineering Major Course",
+          "nameEn": "Major courses",
+          "parentId": null,
+          "requiredCredits": 107,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1",
+          "nameTh": "Basic Courses",
+          "nameEn": "Basic Courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 24,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1-1",
+          "nameTh": "Basic Mathematic and Sciences Courses",
+          "nameEn": "Basic Mathematic and Sciences Courses",
+          "parentId": "source-structure-2-1",
+          "requiredCredits": 17,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1-2",
+          "nameTh": "Basic Engineering Courses",
+          "nameEn": "Basic Engineering Courses",
+          "parentId": "source-structure-2-1",
+          "requiredCredits": 7,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2",
+          "nameTh": "Major Courses",
+          "nameEn": "Major courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 83,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2-1",
+          "nameTh": "Compulsory Engineering Courses",
+          "nameEn": "Compulsory Engineering Courses",
+          "parentId": "source-structure-2-2",
+          "requiredCredits": 35,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2-2",
+          "nameTh": "Technical Electives Courses",
+          "nameEn": "Electives",
+          "parentId": "source-structure-2-2",
+          "requiredCredits": 48,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-3",
+          "nameTh": "Free Electives",
+          "nameEn": "Free electives",
+          "parentId": null,
+          "requiredCredits": 6,
+          "matchPriority": 10
+        }
+      ]
+    },
+    "Engineering/TEP-Electrical-Engineering-Curriculum-2025.pdf::146": {
+      "sourceDocument": "Engineering/TEP-Electrical-Engineering-Curriculum-2025.pdf",
+      "totalCredits": 146,
+      "page": 2,
+      "groups": [
+        {
+          "id": "source-structure-1",
+          "nameTh": "General Courses",
+          "nameEn": "General Courses",
+          "parentId": null,
+          "requiredCredits": 30,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2",
+          "nameTh": "Engineering Major Course",
+          "nameEn": "Major courses",
+          "parentId": null,
+          "requiredCredits": 110,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1",
+          "nameTh": "Basic Courses",
+          "nameEn": "Basic Courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 24,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1-1",
+          "nameTh": "Basic Mathematic and Sciences Courses",
+          "nameEn": "Basic Mathematic and Sciences Courses",
+          "parentId": "source-structure-2-1",
+          "requiredCredits": 17,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1-2",
+          "nameTh": "Basic Engineering Courses",
+          "nameEn": "Basic Engineering Courses",
+          "parentId": "source-structure-2-1",
+          "requiredCredits": 7,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2",
+          "nameTh": "Major Courses",
+          "nameEn": "Major courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 86,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2-1",
+          "nameTh": "Compulsory Engineering Courses",
+          "nameEn": "Compulsory Engineering Courses",
+          "parentId": "source-structure-2-2",
+          "requiredCredits": 38,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2-2",
+          "nameTh": "Technical Electives Courses",
+          "nameEn": "Electives",
+          "parentId": "source-structure-2-2",
+          "requiredCredits": 48,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-3",
+          "nameTh": "Free Electives",
+          "nameEn": "Free electives",
+          "parentId": null,
+          "requiredCredits": 6,
+          "matchPriority": 10
+        }
+      ]
+    },
+    "Engineering/TEP-Mechanical-Engineering-Curriculum-2023.pdf::148": {
+      "sourceDocument": "Engineering/TEP-Mechanical-Engineering-Curriculum-2023.pdf",
+      "totalCredits": 148,
+      "page": 2,
+      "groups": [
+        {
+          "id": "source-structure-1",
+          "nameTh": "General Courses",
+          "nameEn": "General Courses",
+          "parentId": null,
+          "requiredCredits": 30,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2",
+          "nameTh": "Engineering Major Course",
+          "nameEn": "Major courses",
+          "parentId": null,
+          "requiredCredits": 112,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1",
+          "nameTh": "Basic Courses",
+          "nameEn": "Basic Courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 24,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1-1",
+          "nameTh": "Basic Mathematic and Sciences Courses",
+          "nameEn": "Basic Mathematic and Sciences Courses",
+          "parentId": "source-structure-2-1",
+          "requiredCredits": 17,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1-2",
+          "nameTh": "Basic Engineering Courses",
+          "nameEn": "Basic Engineering Courses",
+          "parentId": "source-structure-2-1",
+          "requiredCredits": 7,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2",
+          "nameTh": "Major Courses",
+          "nameEn": "Major courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 88,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2-1",
+          "nameTh": "Compulsory Engineering Courses",
+          "nameEn": "Compulsory Engineering Courses",
+          "parentId": "source-structure-2-2",
+          "requiredCredits": 40,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2-2",
+          "nameTh": "Technical Electives Courses",
+          "nameEn": "Electives",
+          "parentId": "source-structure-2-2",
+          "requiredCredits": 48,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-3",
+          "nameTh": "Free Electives",
+          "nameEn": "Free electives",
+          "parentId": null,
+          "requiredCredits": 6,
+          "matchPriority": 10
+        }
+      ]
+    },
+    "Engineering/TEPE-Civil-Real-Estate-Development-2023.pdf::151": {
+      "sourceDocument": "Engineering/TEPE-Civil-Real-Estate-Development-2023.pdf",
+      "totalCredits": 151,
+      "page": 4,
+      "groups": [
+        {
+          "id": "source-structure-1",
+          "nameTh": "General Courses",
+          "nameEn": "General Courses",
+          "parentId": null,
+          "requiredCredits": 30,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2",
+          "nameTh": "Engineering Major Course",
+          "nameEn": "Major courses",
+          "parentId": null,
+          "requiredCredits": 115,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1",
+          "nameTh": "Basic Courses",
+          "nameEn": "Basic Courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 24,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2",
+          "nameTh": "Major Courses",
+          "nameEn": "Major courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 91,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-3",
+          "nameTh": "Free Electives",
+          "nameEn": "Free electives",
+          "parentId": null,
+          "requiredCredits": 6,
+          "matchPriority": 10
+        }
+      ]
+    },
+    "Engineering/TEPE-Electrical-Data-Engineering-2023.pdf::150": {
+      "sourceDocument": "Engineering/TEPE-Electrical-Data-Engineering-2023.pdf",
+      "totalCredits": 150,
+      "page": 4,
+      "groups": [
+        {
+          "id": "source-structure-1",
+          "nameTh": "General Courses",
+          "nameEn": "General Courses",
+          "parentId": null,
+          "requiredCredits": 30,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2",
+          "nameTh": "Engineering Major Course",
+          "nameEn": "Major courses",
+          "parentId": null,
+          "requiredCredits": 114,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-1",
+          "nameTh": "Basic Courses",
+          "nameEn": "Basic Courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 24,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-2-2",
+          "nameTh": "Major Courses",
+          "nameEn": "Major courses",
+          "parentId": "source-structure-2",
+          "requiredCredits": 90,
+          "matchPriority": 10
+        },
+        {
+          "id": "source-structure-3",
+          "nameTh": "Free Electives",
+          "nameEn": "Free electives",
+          "parentId": null,
+          "requiredCredits": 6,
+          "matchPriority": 10
+        }
+      ]
+    }
+  }
+}

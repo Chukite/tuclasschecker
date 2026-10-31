@@ -17,7 +17,7 @@ describe("public Google sign-in configuration", () => {
       headers: { location: "https://accounts.google.com/o/oauth2/v2/auth?client_id=client.apps.googleusercontent.com&state=private-state" },
     }));
     vi.stubGlobal("fetch", fetchMock);
-    const response = await GET();
+    const response = await GET(new Request("https://site.test/api/auth/google/config"));
     expect(await response.json()).toEqual({ clientId: "client.apps.googleusercontent.com" });
     expect(response.headers.get("Cache-Control")).toContain("public");
     const [url, options] = fetchMock.mock.calls[0];
@@ -33,7 +33,7 @@ describe("public Google sign-in configuration", () => {
     [412, "https://accounts.google.com/?client_id=client.apps.googleusercontent.com"],
   ])("rejects unsafe or unavailable provider responses (%i)", async (status, location) => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(null, { status, headers: { location } })));
-    const response = await GET();
+    const response = await GET(new Request("https://site.test/api/auth/google/config"));
     expect(response.status).toBe(503);
     expect(await response.json()).toEqual({ error: "Google sign-in is unavailable." });
     expect(response.headers.get("Cache-Control")).toBe("no-store");
@@ -43,7 +43,7 @@ describe("public Google sign-in configuration", () => {
     vi.stubEnv("NEXT_PUBLIC_GOOGLE_CLIENT_ID", "configured.apps.googleusercontent.com");
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
-    expect(await (await GET()).json()).toEqual({ clientId: "configured.apps.googleusercontent.com" });
+    expect(await (await GET(new Request("https://site.test/api/auth/google/config"))).json()).toEqual({ clientId: "configured.apps.googleusercontent.com" });
     expect(fetchMock).not.toHaveBeenCalled();
   });
 });

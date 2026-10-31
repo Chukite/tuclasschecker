@@ -5,6 +5,9 @@ import Link from "next/link";
 import { BadgeCheck, CircleAlert, LoaderCircle, MailCheck } from "lucide-react";
 import { confirmEmailVerification, getCurrentUser, sendEmailVerification } from "@/lib/appwrite";
 import { consumeAuthCallbackFragment, type AuthCallbackCredentials } from "@/lib/auth-callback";
+import SiteNavbar from "@/components/SiteNavbar";
+import ThemeToggle from "@/components/ThemeToggle";
+import navbarStyles from "@/components/SiteNavbar.module.css";
 import styles from "./verify-email.module.css";
 
 export default function VerifyEmailPage() {
@@ -20,7 +23,7 @@ export default function VerifyEmailPage() {
       return () => { active = false; };
     }
 
-    getCurrentUser().then(
+    getCurrentUser({ allowUnverified: true }).then(
       (user) => {
         if (!active) return;
         if (!user || user.$id !== callback.userId) {
@@ -64,7 +67,11 @@ export default function VerifyEmailPage() {
   }
 
   return (
-    <main className={styles.shell}>
+    <>
+      <SiteNavbar language="th">
+        <div className={navbarStyles.headerActions}><ThemeToggle language="th" /></div>
+      </SiteNavbar>
+      <main className={styles.shell}>
       <section className={styles.card}>
         <span className={styles.mark}>TU</span>
         {state === "checking" ? <LoaderCircle className={styles.spinner} size={32} /> : state === "success" ? <BadgeCheck size={34} /> : state === "resent" ? <MailCheck size={34} /> : state === "ready" ? <MailCheck size={34} /> : <CircleAlert size={34} />}
@@ -76,6 +83,7 @@ export default function VerifyEmailPage() {
           {(state === "error" || state === "resent") && <button disabled={busy} onClick={resend} type="button">{busy ? "กำลังส่ง…" : "ส่งลิงก์ใหม่"}</button>}
         </div>
       </section>
-    </main>
+      </main>
+    </>
   );
 }

@@ -1,9 +1,12 @@
 import { NextResponse } from "next/server";
+import { enforceRequestRateLimit } from "@/lib/api-rate-limit";
+import { RequestSecurityError } from "@/lib/request-security";
 
 const CLIENT_ID_PATTERN = /^[\w-]+\.apps\.googleusercontent\.com$/;
 
-export async function GET() {
+export async function GET(request: Request) {
   try {
+    await enforceRequestRateLimit(request, "google-config", 60, 1_000);
     let clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
     if (!clientId) {
       const endpoint = process.env.APPWRITE_ENDPOINT || process.env.NEXT_PUBLIC_APPWRITE_ENDPOINT;
@@ -29,11 +32,11 @@ export async function GET() {
     return NextResponse.json({ clientId }, {
       headers: { "Cache-Control": "public, max-age=300, s-maxage=3600" },
     });
-  } catch {
+  } catch (error) {
     // Do not expose upstream URLs, secrets, HTML diagnostics, or configuration.
     return NextResponse.json({ error: "Google sign-in is unavailable." }, {
-      status: 503,
-      headers: { "Cache-Control": "no-store" },
+      status: error instanceof RequestSecurityError ? error.status : 503,
+      headers: { "Cache-Control": "no-store", ...(error instanceof RequestSecurityError && error.status === 429 ? { "Retry-After": "60" } : {}) },
     });
   }
 }

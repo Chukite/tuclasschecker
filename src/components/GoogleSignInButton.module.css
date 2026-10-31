@@ -3,15 +3,24 @@
   grid-column: 1 / -1;
   width: 100%;
   min-width: 0;
-  min-height: 44px;
+  min-height: 48px;
   display: grid;
   align-items: center;
+  border-radius: 999px;
+  transition: transform 440ms cubic-bezier(.22, 1, .36, 1), filter 220ms ease-out;
 }
 
 .button {
   width: 100%;
   min-width: 0;
+  min-height: 40px;
+  display: grid;
+  align-items: center;
+  border-radius: inherit;
+  /* Match Google's iframe canvas so its rounded corners stay transparent. */
   color-scheme: light;
+  filter: drop-shadow(0 2px 3px color-mix(in srgb, var(--ink) 8%, transparent));
+  transition: opacity 180ms ease-out;
 }
 
 .button[inert] {
@@ -21,18 +30,82 @@
 .loading {
   position: absolute;
   inset: 0;
-  display: grid;
-  place-items: center;
+  pointer-events: none;
+}
+
+.loading,
+.root > button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 40px;
+  margin-block: 4px;
+  padding: 0 18px;
+  border: 1px solid var(--line);
+  border-radius: inherit;
   color: var(--muted);
-  font-size: 12px;
+  background: var(--surface);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.loading > svg {
+  animation: spin 1s linear infinite;
 }
 
 .root > button {
-  min-height: 44px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
+  grid-area: 1 / 1;
   color: var(--ink);
-  background: var(--surface);
-  font: inherit;
   cursor: pointer;
+}
+
+.root[data-status="failed"] > .button {
+  grid-area: 1 / 1;
+}
+
+.root:focus-within {
+  outline: 2px solid var(--tu-red);
+  outline-offset: 3px;
+}
+
+.root > button:focus-visible {
+  outline: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .root[data-status="ready"][aria-disabled="false"]:hover,
+  .root[data-status="failed"][aria-disabled="false"]:hover {
+    transform: translateY(-1px);
+    filter: drop-shadow(0 4px 6px color-mix(in srgb, var(--ink) 9%, transparent));
+  }
+}
+
+.root[aria-disabled="false"]:active {
+  transform: scale(.985);
+  transition-duration: 120ms;
+}
+
+.root > button:disabled {
+  cursor: default;
+  opacity: .5;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root,
+  .button,
+  .loading > svg {
+    animation: none;
+    transition: none;
+  }
+
+  .root[aria-disabled="false"]:hover,
+  .root[aria-disabled="false"]:active {
+    transform: none;
+  }
 }

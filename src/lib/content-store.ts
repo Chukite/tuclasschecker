@@ -254,6 +254,7 @@ export async function createNotification(input: NotificationInput, adminUserId: 
 function maintenanceModeFromRow(row: AppwriteRow): AdminMaintenanceMode {
   return {
     enabled: row.enabled === true,
+    message: optionalText(row.message, 500),
     updatedAt: optionalIsoDate(row.$updatedAt) || row.$updatedAt,
     updatedBy: optionalText(row.updated_by, 64),
   };
@@ -261,6 +262,10 @@ function maintenanceModeFromRow(row: AppwriteRow): AdminMaintenanceMode {
 
 function maintenanceModeOff(): MaintenanceMode {
   return { enabled: false };
+}
+
+function isDevVercelDeployment(): boolean {
+  return process.env.VERCEL === "1" && process.env.VERCEL_GIT_COMMIT_REF === "dev";
 }
 
 export async function getAdminMaintenanceMode(): Promise<AdminMaintenanceMode> {
@@ -275,6 +280,8 @@ export async function getAdminMaintenanceMode(): Promise<AdminMaintenanceMode> {
 }
 
 export async function getPublicMaintenanceMode(): Promise<MaintenanceMode> {
+  if (isDevVercelDeployment()) return maintenanceModeOff();
+
   const { siteSettingsTableId } = getAppwriteServerConfig();
   try {
     const row = await appwriteServerFetch<AppwriteRow>(
@@ -282,7 +289,7 @@ export async function getPublicMaintenanceMode(): Promise<MaintenanceMode> {
       publicReadInit(PUBLIC_MAINTENANCE_CACHE_TAG),
     );
     const mode = maintenanceModeFromRow(row);
-    return { enabled: mode.enabled, updatedAt: mode.updatedAt };
+    return { enabled: mode.enabled, message: mode.message, updatedAt: mode.updatedAt };
   } catch (error) {
     // A deployment remains usable before the optional settings table is
     // provisioned. Only an explicit, successfully stored switch can close it.
@@ -300,7 +307,7 @@ export async function updateMaintenanceMode(input: MaintenanceModeInput, adminUs
   try {
     row = await appwriteServerFetch<AppwriteRow>(rowPath, {
       method: "PATCH",
-      body: { data: { enabled: input.enabled, updated_by: adminUserId } },
+      body: { data: { enabled: input.enabled, ...(input.message === undefined ? {} : { message: input.message || null }), updated_by: adminUserId } },
     });
   } catch (error) {
     if (!(error instanceof AppwriteServerError) || error.status !== 404) throw error;
@@ -311,6 +318,7 @@ export async function updateMaintenanceMode(input: MaintenanceModeInput, adminUs
           rowId: MAINTENANCE_ROW_ID,
           data: {
             enabled: input.enabled,
+            ...(input.message === undefined ? {} : { message: input.message || null }),
             created_by: adminUserId,
             updated_by: adminUserId,
           },
@@ -323,7 +331,7 @@ export async function updateMaintenanceMode(input: MaintenanceModeInput, adminUs
       if (!(createError instanceof AppwriteServerError) || createError.status !== 409) throw createError;
       row = await appwriteServerFetch<AppwriteRow>(rowPath, {
         method: "PATCH",
-        body: { data: { enabled: input.enabled, updated_by: adminUserId } },
+        body: { data: { enabled: input.enabled, ...(input.message === undefined ? {} : { message: input.message || null }), updated_by: adminUserId } },
       });
     }
   }

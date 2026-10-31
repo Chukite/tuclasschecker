@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { NotificationBanners, NotificationCenter, usePublicNotifications } from "./PublicNotifications";
 import { notificationDismissalKey, type SiteNotification } from "@/lib/content-types";
@@ -71,5 +71,24 @@ describe("public notification UI", () => {
     expect(await screen.findByText("Maintenance")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "1 notifications" }));
     expect(screen.getAllByText("Course data refresh tonight")).toHaveLength(2);
+  });
+
+  it("does not overlap refreshes when focus returns during a slow request", async () => {
+    let finish!: (value: Response) => void;
+    vi.mocked(fetch).mockReturnValueOnce(new Promise((resolve) => { finish = resolve; }));
+    const now = vi.spyOn(Date, "now").mockReturnValue(2_000);
+    try {
+      render(<Harness />);
+      expect(fetch).toHaveBeenCalledOnce();
+      now.mockReturnValue(4_000);
+      fireEvent(window, new Event("focus"));
+      expect(fetch).toHaveBeenCalledOnce();
+      await act(async () => finish({ ok: true, json: async () => ({ notifications: [notice] }) } as Response));
+      now.mockReturnValue(6_000);
+      fireEvent(window, new Event("focus"));
+      await waitFor(() => expect(fetch).toHaveBeenCalledTimes(2));
+    } finally {
+      now.mockRestore();
+    }
   });
 });

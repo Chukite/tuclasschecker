@@ -1,0 +1,7 @@
+.cursor { position: absolute; top: 0; left: 0; z-index: 1300; width: 32px; height: 38px; pointer-events: none; transition: transform 700ms cubic-bezier(.22, 1, .36, 1); filter: drop-shadow(0 2px 3px #0003); }
+.pointer { position: relative; transform-origin: 4px 3px; transition: transform 130ms ease; }
+.ripple { position: absolute; top: -12px; left: -12px; width: 30px; height: 30px; border: 2px solid var(--tu-red); border-radius: 50%; opacity: 0; }
+.cursor[data-clicking="true"] .pointer { transform: scale(.82); }
+.cursor[data-clicking="true"] .ripple { animation: click 400ms ease-out both; }
+@keyframes click { from { opacity: .8; transform: scale(.3); } to { opacity: 0; transform: scale(1.7); } }
+@media (prefers-reduced-motion: reduce) { .cursor { display: none; } }

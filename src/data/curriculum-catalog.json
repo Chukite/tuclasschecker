@@ -1,0 +1,1450 @@
+{
+  "provenance": {
+    "inventory": "TU-Faculty-Major-Inventory.csv",
+    "inventoryRows": 162,
+    "reviewedAdditions": {
+      "file": "scripts/curriculum-inventory-additions.json",
+      "count": 1,
+      "reviewedAt": "2026-10-09"
+    },
+    "note": "Generated from the local official-source inventory in E:/Chukite/TU Faculty plus documented official major additions. Existing ids are preserved."
+  },
+  "faculties": [
+    {
+      "id": "engineering",
+      "nameTh": "คณะวิศวกรรมศาสตร์",
+      "nameEn": "Faculty of Engineering"
+    },
+    {
+      "id": "siit",
+      "nameTh": "สถาบันเทคโนโลยีนานาชาติสิรินธร",
+      "nameEn": "Sirindhorn International Institute of Technology"
+    },
+    {
+      "id": "business",
+      "nameTh": "คณะพาณิชยศาสตร์และการบัญชี",
+      "nameEn": "Thammasat Business School"
+    },
+    {
+      "id": "architecture",
+      "nameTh": "คณะสถาปัตยกรรมศาสตร์และการผังเมือง",
+      "nameEn": "Thammasat Design School"
+    },
+    {
+      "id": "dentistry",
+      "nameTh": "คณะทันตแพทยศาสตร์",
+      "nameEn": "Faculty of Dentistry"
+    },
+    {
+      "id": "law",
+      "nameTh": "คณะนิติศาสตร์",
+      "nameEn": "Faculty of Law"
+    },
+    {
+      "id": "nursing",
+      "nameTh": "คณะพยาบาลศาสตร์",
+      "nameEn": "Faculty of Nursing"
+    },
+    {
+      "id": "political-science",
+      "nameTh": "คณะรัฐศาสตร์",
+      "nameEn": "Faculty of Political Science"
+    },
+    {
+      "id": "journalism",
+      "nameTh": "คณะวารสารศาสตร์และสื่อสารมวลชน",
+      "nameEn": "Faculty of Journalism and Mass Communication"
+    },
+    {
+      "id": "learning-sciences",
+      "nameTh": "คณะวิทยาการเรียนรู้และศึกษาศาสตร์",
+      "nameEn": "Faculty of Learning Sciences and Education"
+    },
+    {
+      "id": "science",
+      "nameTh": "คณะวิทยาศาสตร์และเทคโนโลยี",
+      "nameEn": "Faculty of Science and Technology"
+    },
+    {
+      "id": "fine-arts",
+      "nameTh": "คณะศิลปกรรมศาสตร์",
+      "nameEn": "Faculty of Fine and Applied Arts"
+    },
+    {
+      "id": "liberal-arts",
+      "nameTh": "คณะศิลปศาสตร์",
+      "nameEn": "Faculty of Liberal Arts"
+    },
+    {
+      "id": "allied-health",
+      "nameTh": "คณะสหเวชศาสตร์",
+      "nameEn": "Faculty of Allied Health Sciences"
+    },
+    {
+      "id": "sociology",
+      "nameTh": "คณะสังคมวิทยาและมานุษยวิทยา",
+      "nameEn": "Faculty of Sociology and Anthropology"
+    },
+    {
+      "id": "social-administration",
+      "nameTh": "คณะสังคมสงเคราะห์ศาสตร์",
+      "nameEn": "Faculty of Social Administration"
+    },
+    {
+      "id": "public-health",
+      "nameTh": "คณะสาธารณสุขศาสตร์",
+      "nameEn": "Faculty of Public Health"
+    },
+    {
+      "id": "pharmacy",
+      "nameTh": "คณะเภสัชศาสตร์",
+      "nameEn": "Faculty of Pharmacy"
+    },
+    {
+      "id": "economics",
+      "nameTh": "คณะเศรษฐศาสตร์",
+      "nameEn": "Faculty of Economics"
+    },
+    {
+      "id": "medicine",
+      "nameTh": "คณะแพทยศาสตร์",
+      "nameEn": "Faculty of Medicine"
+    },
+    {
+      "id": "innovation",
+      "nameTh": "วิทยาลัยนวัตกรรม",
+      "nameEn": "College of Innovation"
+    },
+    {
+      "id": "pbic",
+      "nameTh": "วิทยาลัยนานาชาติปรีดี พนมยงค์",
+      "nameEn": "Pridi Banomyong International College"
+    },
+    {
+      "id": "development-studies",
+      "nameTh": "วิทยาลัยพัฒนศาสตร์ ป๋วย อึ๊งภากรณ์",
+      "nameEn": "Puey Ungphakorn School of Development Studies"
+    },
+    {
+      "id": "interdisciplinary",
+      "nameTh": "วิทยาลัยสหวิทยาการ",
+      "nameEn": "College of Interdisciplinary Studies"
+    },
+    {
+      "id": "cicm",
+      "nameTh": "วิทยาลัยแพทยศาสตร์นานาชาติจุฬาภรณ์",
+      "nameEn": "Chulabhorn International College of Medicine"
+    },
+    {
+      "id": "global-studies",
+      "nameTh": "วิทยาลัยโลกคดีศึกษา",
+      "nameEn": "School of Global Studies"
+    }
+  ],
+  "programs": [
+    {
+      "id": "engineering-e2e29bf7a3ce",
+      "facultyId": "engineering",
+      "nameTh": "Thammasat English Program of Engineering (TEP/TEPE)",
+      "nameEn": "Thammasat English Program of Engineering (TEP/TEPE)",
+      "sourceLanguage": "en",
+      "sourceUrl": "https://www.tep.engr.tu.ac.th/"
+    },
+    {
+      "id": "engineering-ca19417900f5",
+      "facultyId": "engineering",
+      "nameTh": "Twinning Engineering Program",
+      "nameEn": "Twinning Engineering Program",
+      "sourceLanguage": "en",
+      "sourceUrl": "https://www.tupine.engr.tu.ac.th/"
+    },
+    {
+      "id": "siit-72f2e95c2b13",
+      "facultyId": "siit",
+      "nameTh": "B.Eng. Chemical Engineering",
+      "nameEn": "B.Eng. Chemical Engineering",
+      "sourceLanguage": "en",
+      "sourceUrl": "https://admissions.siit.tu.ac.th/undergraduate/"
+    },
+    {
+      "id": "siit-f47cd9c7b969",
+      "facultyId": "siit",
+      "nameTh": "B.Eng. Civil Engineering",
+      "nameEn": "B.Eng. Civil Engineering",
+      "sourceLanguage": "en",
+      "sourceUrl": "https://admissions.siit.tu.ac.th/undergraduate/"
+    },
+    {
+      "id": "siit-4048d5c8b6a8",
+      "facultyId": "siit",
+      "nameTh": "B.Eng. Computer Engineering",
+      "nameEn": "B.Eng. Computer Engineering",
+      "sourceLanguage": "en",
+      "sourceUrl": "https://admissions.siit.tu.ac.th/undergraduate/"
+    },
+    {
+      "id": "siit-b23359fd2c61",
+      "facultyId": "siit",
+      "nameTh": "B.Eng. Digital Engineering",
+      "nameEn": "B.Eng. Digital Engineering",
+      "sourceLanguage": "en",
+      "sourceUrl": "https://admissions.siit.tu.ac.th/undergraduate/"
+    },
+    {
+      "id": "siit-acc4777501c3",
+      "facultyId": "siit",
+      "nameTh": "B.Eng. Electrical Engineering",
+      "nameEn": "B.Eng. Electrical Engineering",
+      "sourceLanguage": "en",
+      "sourceUrl": "https://admissions.siit.tu.ac.th/undergraduate/"
+    },
+    {
+      "id": "siit-93010d92a93f",
+      "facultyId": "siit",
+      "nameTh": "B.Eng. Industrial Engineering and Smart Logistics",
+      "nameEn": "B.Eng. Industrial Engineering and Smart Logistics",
+      "sourceLanguage": "en",
+      "sourceUrl": "https://admissions.siit.tu.ac.th/undergraduate/"
+    },
+    {
+      "id": "siit-79036303924f",
+      "facultyId": "siit",
+      "nameTh": "B.Eng. Mechanical Engineering",
+      "nameEn": "B.Eng. Mechanical Engineering",
+      "sourceLanguage": "en",
+      "sourceUrl": "https://admissions.siit.tu.ac.th/undergraduate/"
+    },
+    {
+      "id": "siit-daa2a7f53b9b",
+      "facultyId": "siit",
+      "nameTh": "B.Sc. Business and Supply Chain Analytics",
+      "nameEn": "B.Sc. Business and Supply Chain Analytics",
+      "sourceLanguage": "en",
+      "sourceUrl": "https://admissions.siit.tu.ac.th/undergraduate/"
+    },
+    {
+      "id": "business-acc03835fb20",
+      "facultyId": "business",
+      "nameTh": "บัญชีบัณฑิต (หลักสูตรนานาชาติ) — การบัญชี",
+      "nameEn": "B.Acc. International — Accounting",
+      "sourceLanguage": "en",
+      "sourceUrl": "https://bba.tbs.tu.ac.th/coursestructure.php"
+    },
+    {
+      "id": "business-9525c8bcfc03",
+      "facultyId": "business",
+      "nameTh": "B.B.A. International — Finance concentration",
+      "nameEn": "B.B.A. International — Finance concentration",
+      "sourceLanguage": "en",
+      "sourceUrl": "https://bba.tbs.tu.ac.th/coursestructure.php"
+    },
+    {
+      "id": "business-a1b0dc37f6cf",
+      "facultyId": "business",
+      "nameTh": "B.B.A. International — Marketing concentration",
+      "nameEn": "B.B.A. International — Marketing concentration",
+      "sourceLanguage": "en",
+      "sourceUrl": "https://bba.tbs.tu.ac.th/coursestructure.php"
+    },
+    {
+      "id": "business-76211b8033ef",
+      "facultyId": "business",
+      "nameTh": "B.B.A. Thai — Finance major",
+      "nameEn": "B.B.A. Thai — Finance major",
+      "sourceLanguage": "en",
+      "sourceUrl": "https://tbs.tu.ac.th/undergraduate-degree-thai-programs/"
+    },
+    {
+      "id": "business-19fe22c0870a",
+      "facultyId": "business",
+      "nameTh": "B.B.A. Thai — International Business, Logistics and Transportation major",
+      "nameEn": "B.B.A. Thai — International Business, Logistics and Transportation major",
+      "sourceLanguage": "en",
+      "sourceUrl": "https://tbs.tu.ac.th/undergraduate-degree-thai-programs/"
+    },
+    {
+      "id": "business-e6d641b5ad2e",
+      "facultyId": "business",
+      "nameTh": "B.B.A. Thai — Management Information Systems major",
+      "nameEn": "B.B.A. Thai — Management Information Systems major",
+      "sourceLanguage": "en",
+      "sourceUrl": "https://tbs.tu.ac.th/undergraduate-degree-thai-programs/"
+    },
+    {
+      "id": "business-66068ae47474",
+      "facultyId": "business",
+      "nameTh": "B.B.A. Thai — Marketing major",
+      "nameEn": "B.B.A. Thai — Marketing major",
+      "sourceLanguage": "en",
+      "sourceUrl": "https://tbs.tu.ac.th/undergraduate-degree-thai-programs/"
+    },
+    {
+      "id": "business-ada67408ff9f",
+      "facultyId": "business",
+      "nameTh": "B.B.A. Thai — Operations Management major",
+      "nameEn": "B.B.A. Thai — Operations Management major",
+      "sourceLanguage": "en",
+      "sourceUrl": "https://tbs.tu.ac.th/undergraduate-degree-thai-programs/"
+    },
+    {
+      "id": "business-bfd270c289df",
+      "facultyId": "business",
+      "nameTh": "B.B.A. Thai — Organization, Entrepreneurship and Human Resource Management major",
+      "nameEn": "B.B.A. Thai — Organization, Entrepreneurship and Human Resource Management major",
+      "sourceLanguage": "en",
+      "sourceUrl": "https://tbs.tu.ac.th/undergraduate-degree-thai-programs/"
+    },
+    {
+      "id": "architecture-e1a671b8b1c2",
+      "facultyId": "architecture",
+      "nameTh": "Bachelor of Interior Architecture Program",
+      "nameEn": "Bachelor of Interior Architecture Program",
+      "sourceLanguage": "en",
+      "sourceUrl": "https://tds.tu.ac.th/undergraduate/"
+    },
+    {
+      "id": "architecture-d79a1314fa9c",
+      "facultyId": "architecture",
+      "nameTh": "Bachelor of Landscape Architecture Program",
+      "nameEn": "Bachelor of Landscape Architecture Program",
+      "sourceLanguage": "en",
+      "sourceUrl": "https://tds.tu.ac.th/undergraduate/"
+    },
+    {
+      "id": "architecture-de5e58ed3f85",
+      "facultyId": "architecture",
+      "nameTh": "Bachelor of Science Program in Architecture",
+      "nameEn": "Bachelor of Science Program in Architecture",
+      "sourceLanguage": "en",
+      "sourceUrl": "https://tds.tu.ac.th/undergraduate/"
+    },
+    {
+      "id": "architecture-b9d0a0ef5077",
+      "facultyId": "architecture",
+      "nameTh": "Bachelor of Science Program in Architecture for Real Estate Development",
+      "nameEn": "Bachelor of Science Program in Architecture for Real Estate Development",
+      "sourceLanguage": "en",
+      "sourceUrl": "https://tds.tu.ac.th/undergraduate/"
+    },
+    {
+      "id": "architecture-cb070477c8b4",
+      "facultyId": "architecture",
+      "nameTh": "Bachelor of Urban Design and Development Program",
+      "nameEn": "Bachelor of Urban Design and Development Program",
+      "sourceLanguage": "en",
+      "sourceUrl": "https://www.tds.tu.ac.th/programs-uddi/"
+    },
+    {
+      "id": "architecture-cf2d024bf290",
+      "facultyId": "architecture",
+      "nameTh": "Bachelor of Urban Environmental Planning and Development Program",
+      "nameEn": "Bachelor of Urban Environmental Planning and Development Program",
+      "sourceLanguage": "en",
+      "sourceUrl": "https://tds.tu.ac.th/undergraduate/"
+    },
+    {
+      "id": "architecture-a6670f399eed",
+      "facultyId": "architecture",
+      "nameTh": "Design, Business and Technology Management (International Program)",
+      "nameEn": "Design, Business and Technology Management (International Program)",
+      "sourceLanguage": "en",
+      "sourceUrl": "https://tds.tu.ac.th/undergraduate/"
+    },
+    {
+      "id": "dentistry-6291fd7042e1",
+      "facultyId": "dentistry",
+      "nameTh": "ทันตแพทยศาสตรบัณฑิต",
+      "nameEn": "ทันตแพทยศาสตรบัณฑิต",
+      "sourceLanguage": "th",
+      "sourceUrl": "www.dentistry.tu.ac.th"
+    },
+    {
+      "id": "dentistry-42e015886aad",
+      "facultyId": "dentistry",
+      "nameTh": "ทันตแพทยศาสตรบัณฑิต (หลักสูตรทวิภาษา) (โครงการพิเศษ)",
+      "nameEn": "ทันตแพทยศาสตรบัณฑิต (หลักสูตรทวิภาษา) (โครงการพิเศษ)",
+      "sourceLanguage": "th",
+      "sourceUrl": "www.cicm.tu.ac.th"
+    },
+    {
+      "id": "law-847d8d25bfdf",
+      "facultyId": "law",
+      "nameTh": "นิติศาสตรบัณฑิต",
+      "nameEn": "นิติศาสตรบัณฑิต",
+      "sourceLanguage": "th",
+      "sourceUrl": "http://www.law.tu.ac.th"
+    },
+    {
+      "id": "law-93b780c4a1fb",
+      "facultyId": "law",
+      "nameTh": "นิติศาสตรบัณฑิต (ศึกษาที่ มธ.ศูนย์ลำปาง)",
+      "nameEn": "นิติศาสตรบัณฑิต (ศึกษาที่ มธ.ศูนย์ลำปาง)",
+      "sourceLanguage": "th",
+      "sourceUrl": "https://www.law.tu.ac.th/"
+    },
+    {
+      "id": "law-18befcfbddba",
+      "facultyId": "law",
+      "nameTh": "นิติศาสตร์บัณฑิต สาขาวิชากฎหมายธุรกิจ (หลักสูตรนานาชาติ) (ศึกษาที่ มธ.ท่าพระจันทร์) (โครงการพิเศษ)",
+      "nameEn": "นิติศาสตร์บัณฑิต สาขาวิชากฎหมายธุรกิจ (หลักสูตรนานาชาติ) (ศึกษาที่ มธ.ท่าพระจันทร์) (โครงการพิเศษ)",
+      "sourceLanguage": "th",
+      "sourceUrl": "https://interprograms.law.tu.ac.th/"
+    },
+    {
+      "id": "nursing-d825e66320cf",
+      "facultyId": "nursing",
+      "nameTh": "พยาบาลศาสตรบัณฑิต",
+      "nameEn": "พยาบาลศาสตรบัณฑิต",
+      "sourceLanguage": "th",
+      "sourceUrl": "http://www.nurse.tu.ac.th"
+    },
+    {
+      "id": "business-a494962702dc",
+      "facultyId": "business",
+      "nameTh": "การบัญชีบัณฑิต (หลักสูตรนานาชาติ) (ศึกษาที่ มธ.ท่าพระจันทร์) (โครงการพิเศษ)",
+      "nameEn": "การบัญชีบัณฑิต (หลักสูตรนานาชาติ) (ศึกษาที่ มธ.ท่าพระจันทร์) (โครงการพิเศษ)",
+      "sourceLanguage": "th",
+      "sourceUrl": "https://bba.tbs.tu.ac.th"
+    },
+    {
+      "id": "business-b27c023992bb",
+      "facultyId": "business",
+      "nameTh": "ควบบัญชีบัณฑิต สาขาวิชาการบัญชีธุรกิจแบบบูรณาการ (ศึกษาที่ มธ.ท่าพระจันทร์)",
+      "nameEn": "ควบบัญชีบัณฑิต สาขาวิชาการบัญชีธุรกิจแบบบูรณาการ (ศึกษาที่ มธ.ท่าพระจันทร์)",
+      "sourceLanguage": "th",
+      "sourceUrl": "www.tbs.tu.ac.th"
+    },
+    {
+      "id": "business-aa0e020f3dcd",
+      "facultyId": "business",
+      "nameTh": "บริหารธุรกิจบัญฑิต สาขาวิชาการจัดการธุกิจแบบบูรณาการ (ศึกษาที่ มธ.ท่าพระจันทร์)",
+      "nameEn": "บริหารธุรกิจบัญฑิต สาขาวิชาการจัดการธุกิจแบบบูรณาการ (ศึกษาที่ มธ.ท่าพระจันทร์)",
+      "sourceLanguage": "th",
+      "sourceUrl": "www.tbs.tu.ac.th"
+    },
+    {
+      "id": "business-06b35a75eea2",
+      "facultyId": "business",
+      "nameTh": "บริหารธุรกิจบัณฑิต",
+      "nameEn": "บริหารธุรกิจบัณฑิต",
+      "sourceLanguage": "th",
+      "sourceUrl": "www.tbs.tu.ac.th"
+    },
+    {
+      "id": "business-f78c3d202bbe",
+      "facultyId": "business",
+      "nameTh": "บริหารธุรกิจบัณฑิต (หลักสูตรนานาชาติ) (ศึกษาที่ มธ.ท่าพระจันทร์) (โครงการพิเศษ)",
+      "nameEn": "บริหารธุรกิจบัณฑิต (หลักสูตรนานาชาติ) (ศึกษาที่ มธ.ท่าพระจันทร์) (โครงการพิเศษ)",
+      "sourceLanguage": "th",
+      "sourceUrl": "https://bba.tbs.tu.ac.th"
+    },
+    {
+      "id": "business-b3f8d2dc3445",
+      "facultyId": "business",
+      "nameTh": "บริหารธุรกิจบัณฑิต สาขาวิชาการจัดการธุรกิจแบบบูรณาการ (หลักสูตรนานาชาติ) (BBM)",
+      "nameEn": "บริหารธุรกิจบัณฑิต สาขาวิชาการจัดการธุรกิจแบบบูรณาการ (หลักสูตรนานาชาติ) (BBM)",
+      "sourceLanguage": "th",
+      "sourceUrl": "https://bbm.tbs.tu.ac.th"
+    },
+    {
+      "id": "business-046f33dcb3d5",
+      "facultyId": "business",
+      "nameTh": "บัญชีบัณฑิต",
+      "nameEn": "บัญชีบัณฑิต",
+      "sourceLanguage": "th",
+      "sourceUrl": "www.tbs.tu.ac.th"
+    },
+    {
+      "id": "political-science-c59123a7db69",
+      "facultyId": "political-science",
+      "nameTh": "รัฐศาสตรบัณฑิต วิชาเอกการระหว่างประเทศ",
+      "nameEn": "รัฐศาสตรบัณฑิต วิชาเอกการระหว่างประเทศ",
+      "sourceLanguage": "th",
+      "sourceUrl": "https://polsci.tu.ac.th"
+    },
+    {
+      "id": "political-science-5de206cd398f",
+      "facultyId": "political-science",
+      "nameTh": "รัฐศาสตรบัณฑิต วิชาเอกการเมืองการปกครอง",
+      "nameEn": "รัฐศาสตรบัณฑิต วิชาเอกการเมืองการปกครอง",
+      "sourceLanguage": "th",
+      "sourceUrl": "https://polsci.tu.ac.th"
+    },
+    {
+      "id": "political-science-0e6dd93aec31",
+      "facultyId": "political-science",
+      "nameTh": "รัฐศาสตรบัณฑิต วิชาเอกบริหารรัฐกิจ",
+      "nameEn": "รัฐศาสตรบัณฑิต วิชาเอกบริหารรัฐกิจ",
+      "sourceLanguage": "th",
+      "sourceUrl": "https://polsci.tu.ac.th"
+    },
+    {
+      "id": "political-science-10d3efaad4f4",
+      "facultyId": "political-science",
+      "nameTh": "รัฐศาสตรบัณฑิต สาขาวิชาการเมืองและการระหว่างประเทศ (หลักสูตรนานาชาติ) (ศึกษาที่ มธ.ท่าพระจันทร์) (โครงการพิเศษ)",
+      "nameEn": "รัฐศาสตรบัณฑิต สาขาวิชาการเมืองและการระหว่างประเทศ (หลักสูตรนานาชาติ) (ศึกษาที่ มธ.ท่าพระจันทร์) (โครงการพิเศษ)",
+      "sourceLanguage": "th",
+      "sourceUrl": "www.birpolsci.com"
+    },
+    {
+      "id": "journalism-808032ba4732",
+      "facultyId": "journalism",
+      "nameTh": "วารสารศาสตรบัณฑิต",
+      "nameEn": "วารสารศาสตรบัณฑิต",
+      "sourceLanguage": "th",
+      "sourceUrl": "www.jc.tu.ac.th"
+    },
+    {
+      "id": "journalism-b34216eb1645",
+      "facultyId": "journalism",
+      "nameTh": "วารสารศาสตรบัณฑิต สาขาวิชาสื่อศึกษา (หลักสูตรนานาชาติ) (ศึกษาที่ มธ.ท่าพระจันทร์) (โครงการพิเศษ)",
+      "nameEn": "วารสารศาสตรบัณฑิต สาขาวิชาสื่อศึกษา (หลักสูตรนานาชาติ) (ศึกษาที่ มธ.ท่าพระจันทร์) (โครงการพิเศษ)",
+      "sourceLanguage": "th",
+      "sourceUrl": "www.bjm.jc.tu.ac.th"
+    },
+    {
+      "id": "learning-sciences-82b338010b3f",
+      "facultyId": "learning-sciences",
+      "nameTh": "ศิลปศาสตรบัณฑิต สาขาวิชาวิทยาการเรียนรู้",
+      "nameEn": "ศิลปศาสตรบัณฑิต สาขาวิชาวิทยาการเรียนรู้",
+      "sourceLanguage": "th",
+      "sourceUrl": "https://lsed.tu.ac.th/"
+    },
+    {
+      "id": "learning-sciences-199651d1bbd2",
+      "facultyId": "learning-sciences",
+      "nameTh": "ศิลปศาสตรบัณฑิต สาขาวิชาศักยภาพมนุษย์และสุขภาวะ (โครงการพิเศษ)",
+      "nameEn": "ศิลปศาสตรบัณฑิต สาขาวิชาศักยภาพมนุษย์และสุขภาวะ (โครงการพิเศษ)",
+      "sourceLanguage": "th",
+      "sourceUrl": "https://lsed.tu.ac.th/"
+    },
+    {
+      "id": "science-52fb4edd143e",
+      "facultyId": "science",
+      "nameTh": "วิทยาศาสตรบัณฑิต สาขาวิชาคณิตศาสตร์",
+      "nameEn": "วิทยาศาสตรบัณฑิต สาขาวิชาคณิตศาสตร์",
+      "sourceLanguage": "th",
+      "sourceUrl": "www.sci.tu.ac.th"
+    },
+    {
+      "id": "science-b7117e9447fc",
+      "facultyId": "science",
+      "nameTh": "วิทยาศาสตรบัณฑิต สาขาวิชาคณิตศาสตร์ (โครงการพิเศษ)",
+      "nameEn": "วิทยาศาสตรบัณฑิต สาขาวิชาคณิตศาสตร์ (โครงการพิเศษ)",
+      "sourceLanguage": "th",
+      "sourceUrl": "www.sci.tu.ac.th"
+    },
+    {
+      "id": "science-235f368e8457",
+      "facultyId": "science",
+      "nameTh": "วิทยาศาสตรบัณฑิต สาขาวิชาคณิตศาสตร์การจัดการ (โครงการพิเศษ)",
+      "nameEn": "วิทยาศาสตรบัณฑิต สาขาวิชาคณิตศาสตร์การจัดการ (โครงการพิเศษ)",
+      "sourceLanguage": "th",
+      "sourceUrl": "www.sci.tu.ac.th"
+    },
+    {
+      "id": "science-feec2843f5ef",
+      "facultyId": "science",
+      "nameTh": "วิทยาศาสตรบัณฑิต สาขาวิชาคณิตศาสตร์ประยุกต์",
+      "nameEn": "วิทยาศาสตรบัณฑิต สาขาวิชาคณิตศาสตร์ประยุกต์",
+      "sourceLanguage": "th",
+      "sourceUrl": "www.sci.tu.ac.th"
+    },
+    {
+      "id": "science-01a5598d73b8",
+      "facultyId": "science",
+      "nameTh": "วิทยาศาสตรบัณฑิต สาขาวิชาคอมพิวเตอร์เครือข่ายและความปลอดภัยทางไซเบอร์ (โครงการพิเศษ)",
+      "nameEn": "วิทยาศาสตรบัณฑิต สาขาวิชาคอมพิวเตอร์เครือข่ายและความปลอดภัยทางไซเบอร์ (โครงการพิเศษ)",
+      "sourceLanguage": "th",
+      "sourceUrl": "www.sci.tu.ac.th"
+    },
+    {
+      "id": "science-8da20de0ccc5",
+      "facultyId": "science",
+      "nameTh": "วิทยาศาสตรบัณฑิต สาขาวิชาพัฒนาผลิตภัณฑ์และนวัตกรรมทางอาหาร",
+      "nameEn": "วิทยาศาสตรบัณฑิต สาขาวิชาพัฒนาผลิตภัณฑ์และนวัตกรรมทางอาหาร",
+      "sourceLanguage": "th",
+      "sourceUrl": "www.sci.tu.ac.th"
+    },
+    {
+      "id": "science-0508b190107b",
+      "facultyId": "science",
+      "nameTh": "วิทยาศาสตรบัณฑิต สาขาวิชาฟิสิกส์",
+      "nameEn": "วิทยาศาสตรบัณฑิต สาขาวิชาฟิสิกส์",
+      "sourceLanguage": "th",
+      "sourceUrl": "www.sci.tu.ac.th"
+    },
+    {
+      "id": "science-f3b3b36be654",
+      "facultyId": "science",
+      "nameTh": "วิทยาศาสตรบัณฑิต สาขาวิชาฟิสิกส์อิเล็กทรอนิกส์",
+      "nameEn": "วิทยาศาสตรบัณฑิต สาขาวิชาฟิสิกส์อิเล็กทรอนิกส์",
+      "sourceLanguage": "th",
+      "sourceUrl": "www.sci.tu.ac.th"
+    },
+    {
+      "id": "science-298d63ce0961",
+      "facultyId": "science",
+      "nameTh": "วิทยาศาสตรบัณฑิต สาขาวิชาวัสดุศาสตร์",
+      "nameEn": "วิทยาศาสตรบัณฑิต สาขาวิชาวัสดุศาสตร์",
+      "sourceLanguage": "th",
+      "sourceUrl": "www.sci.tu.ac.th"
+    },
+    {
+      "id": "science-d0afe55df7c3",
+      "facultyId": "science",
+      "nameTh": "วิทยาศาสตรบัณฑิต สาขาวิชาวิทยาการคอมพิวเตอร์",
+      "nameEn": "วิทยาศาสตรบัณฑิต สาขาวิชาวิทยาการคอมพิวเตอร์",
+      "sourceLanguage": "th",
+      "sourceUrl": "www.sci.tu.ac.th"
+    },
+    {
+      "id": "science-d91c46418b12",
+      "facultyId": "science",
+      "nameTh": "วิทยาศาสตรบัณฑิต สาขาวิชาวิทยาการคอมพิวเตอร์ (โครงการพิเศษ)",
+      "nameEn": "วิทยาศาสตรบัณฑิต สาขาวิชาวิทยาการคอมพิวเตอร์ (โครงการพิเศษ)",
+      "sourceLanguage": "th",
+      "sourceUrl": "www.sci.tu.ac.th"
+    },
+    {
+      "id": "science-1afa0b6ba00a",
+      "facultyId": "science",
+      "nameTh": "วิทยาศาสตรบัณฑิต สาขาวิชาวิทยาการประกันภัย (โครงการพิเศษ)",
+      "nameEn": "วิทยาศาสตรบัณฑิต สาขาวิชาวิทยาการประกันภัย (โครงการพิเศษ)",
+      "sourceLanguage": "th",
+      "sourceUrl": "www.sci.tu.ac.th"
+    },
+    {
+      "id": "science-50a236b6efc0",
+      "facultyId": "science",
+      "nameTh": "วิทยาศาสตรบัณฑิต สาขาวิชาวิทยาศาสตร์สิ่งแวดล้อม",
+      "nameEn": "วิทยาศาสตรบัณฑิต สาขาวิชาวิทยาศาสตร์สิ่งแวดล้อม",
+      "sourceLanguage": "th",
+      "sourceUrl": "www.sci.tu.ac.th"
+    },
+    {
+      "id": "science-13e57637d6a3",
+      "facultyId": "science",
+      "nameTh": "วิทยาศาสตรบัณฑิต สาขาวิชาวิทยาศาสตร์และเทคโนโลยีการอาหาร",
+      "nameEn": "วิทยาศาสตรบัณฑิต สาขาวิชาวิทยาศาสตร์และเทคโนโลยีการอาหาร",
+      "sourceLanguage": "th",
+      "sourceUrl": "www.sci.tu.ac.th"
+    },
+    {
+      "id": "science-d3e7fd73a7bb",
+      "facultyId": "science",
+      "nameTh": "วิทยาศาสตรบัณฑิต สาขาวิชาวิทยาศาสตร์และเทคโนโลยีสิ่งทอ",
+      "nameEn": "วิทยาศาสตรบัณฑิต สาขาวิชาวิทยาศาสตร์และเทคโนโลยีสิ่งทอ",
+      "sourceLanguage": "th",
+      "sourceUrl": "www.sci.tu.ac.th"
+    },
+    {
+      "id": "science-d8882ff5dcad",
+      "facultyId": "science",
+      "nameTh": "วิทยาศาสตรบัณฑิต สาขาวิชาสถิติ",
+      "nameEn": "วิทยาศาสตรบัณฑิต สาขาวิชาสถิติ",
+      "sourceLanguage": "th",
+      "sourceUrl": "www.sci.tu.ac.th"
+    },
+    {
+      "id": "science-b54a1bd8bfa1",
+      "facultyId": "science",
+      "nameTh": "วิทยาศาสตรบัณฑิต สาขาวิชาสถิติ (โครงการพิเศษ)",
+      "nameEn": "วิทยาศาสตรบัณฑิต สาขาวิชาสถิติ (โครงการพิเศษ)",
+      "sourceLanguage": "th",
+      "sourceUrl": "www.sci.tu.ac.th"
+    },
+    {
+      "id": "science-f81ce3e8299f",
+      "facultyId": "science",
+      "nameTh": "วิทยาศาสตรบัณฑิต สาขาวิชาเคมี",
+      "nameEn": "วิทยาศาสตรบัณฑิต สาขาวิชาเคมี",
+      "sourceLanguage": "th",
+      "sourceUrl": "www.sci.tu.ac.th"
+    },
+    {
+      "id": "science-cfd6590e0668",
+      "facultyId": "science",
+      "nameTh": "วิทยาศาสตรบัณฑิต สาขาวิชาเทคโนโลยีการเกษตร",
+      "nameEn": "วิทยาศาสตรบัณฑิต สาขาวิชาเทคโนโลยีการเกษตร",
+      "sourceLanguage": "th",
+      "sourceUrl": "www.sci.tu.ac.th"
+    },
+    {
+      "id": "science-9c9a707faab9",
+      "facultyId": "science",
+      "nameTh": "วิทยาศาสตรบัณฑิต สาขาวิชาเทคโนโลยีชีวภาพ",
+      "nameEn": "วิทยาศาสตรบัณฑิต สาขาวิชาเทคโนโลยีชีวภาพ",
+      "sourceLanguage": "th",
+      "sourceUrl": "www.sci.tu.ac.th"
+    },
+    {
+      "id": "science-f08969419d19",
+      "facultyId": "science",
+      "nameTh": "วิทยาศาสตรบัณฑิต สาขาวิชาเทคโนโลยีพลังงานชีวภาพและการแปรรูปเคมีชีวภาพ (โครงการพิเศษ)",
+      "nameEn": "วิทยาศาสตรบัณฑิต สาขาวิชาเทคโนโลยีพลังงานชีวภาพและการแปรรูปเคมีชีวภาพ (โครงการพิเศษ)",
+      "sourceLanguage": "th",
+      "sourceUrl": "www.sci.tu.ac.th"
+    },
+    {
+      "id": "science-f10c8e66323f",
+      "facultyId": "science",
+      "nameTh": "วิทยาศาสตรบัณฑิต สาขาวิชาเทคโนโลยีวิศวกรรมเพื่อการพัฒนายั่งยืน",
+      "nameEn": "วิทยาศาสตรบัณฑิต สาขาวิชาเทคโนโลยีวิศวกรรมเพื่อการพัฒนายั่งยืน",
+      "sourceLanguage": "th",
+      "sourceUrl": "www.sci.tu.ac.th"
+    },
+    {
+      "id": "science-dfc1b727dc12",
+      "facultyId": "science",
+      "nameTh": "วิทยาศาสตรบัณฑิต สาขาวิชาเทคโนโลยีและนวัตกรรมดิจิทัล (ศึกษาที่ มธ.ศูนย์ลำปาง)",
+      "nameEn": "วิทยาศาสตรบัณฑิต สาขาวิชาเทคโนโลยีและนวัตกรรมดิจิทัล (ศึกษาที่ มธ.ศูนย์ลำปาง)",
+      "sourceLanguage": "th",
+      "sourceUrl": "www.sci.tu.ac.th"
+    },
+    {
+      "id": "engineering-7d9cfbfd4d07",
+      "facultyId": "engineering",
+      "nameTh": "วิศวกรรมศาสตรบัณฑิต (หลักสูตรนานาชาติ) (หลักสูตรสองสถาบัน) (TEP) และ วิศวกรรมศาสตรบัณฑิต (หลักสูตรนานาชาติ) (TEPE)",
+      "nameEn": "วิศวกรรมศาสตรบัณฑิต (หลักสูตรนานาชาติ) (หลักสูตรสองสถาบัน) (TEP) และ วิศวกรรมศาสตรบัณฑิต (หลักสูตรนานาชาติ) (TEPE)",
+      "sourceLanguage": "th",
+      "sourceUrl": "www.tep.engr.tu.ac.th"
+    },
+    {
+      "id": "engineering-0edafac2c4cc",
+      "facultyId": "engineering",
+      "nameTh": "วิศวกรรมศาสตรบัณฑิต สาขาวิชาวิศวกรรมคอมพิวเตอร์",
+      "nameEn": "วิศวกรรมศาสตรบัณฑิต สาขาวิชาวิศวกรรมคอมพิวเตอร์",
+      "sourceLanguage": "th",
+      "sourceUrl": "www.tuadmissions.in.th และ https://admission.engr.tu.ac.th/"
+    },
+    {
+      "id": "engineering-5030cd7083f0",
+      "facultyId": "engineering",
+      "nameTh": "วิศวกรรมศาสตรบัณฑิต สาขาวิชาวิศวกรรมซอฟต์แวร์ (โครงการพิเศษ)",
+      "nameEn": "วิศวกรรมศาสตรบัณฑิต สาขาวิชาวิศวกรรมซอฟต์แวร์ (โครงการพิเศษ)",
+      "sourceLanguage": "th",
+      "sourceUrl": "www.tupine.engr.tu.ac.th"
+    },
+    {
+      "id": "engineering-e1f457ebfe06",
+      "facultyId": "engineering",
+      "nameTh": "วิศวกรรมศาสตรบัณฑิต สาขาวิชาวิศวกรรมยานยนต์และระบบอัตโนมัติ (ศึกษาที่ มธ.ศูนย์พัทยา) (โครงการพิเศษ)",
+      "nameEn": "วิศวกรรมศาสตรบัณฑิต สาขาวิชาวิศวกรรมยานยนต์และระบบอัตโนมัติ (ศึกษาที่ มธ.ศูนย์พัทยา) (โครงการพิเศษ)",
+      "sourceLanguage": "th",
+      "sourceUrl": "www.tupine.engr.tu.ac.th"
+    },
+    {
+      "id": "engineering-8a2ea443305a",
+      "facultyId": "engineering",
+      "nameTh": "วิศวกรรมศาสตรบัณฑิต สาขาวิชาวิศวกรรมอุตสาหการ",
+      "nameEn": "วิศวกรรมศาสตรบัณฑิต สาขาวิชาวิศวกรรมอุตสาหการ",
+      "sourceLanguage": "th",
+      "sourceUrl": "www.tuadmissions.in.th และ https://admission.engr.tu.ac.th/"
+    },
+    {
+      "id": "engineering-e3e243fa0933",
+      "facultyId": "engineering",
+      "nameTh": "วิศวกรรมศาสตรบัณฑิต สาขาวิชาวิศวกรรมเคมี",
+      "nameEn": "วิศวกรรมศาสตรบัณฑิต สาขาวิชาวิศวกรรมเคมี",
+      "sourceLanguage": "th",
+      "sourceUrl": "www.tuadmissions.in.th และ https://admission.engr.tu.ac.th/"
+    },
+    {
+      "id": "engineering-fa99fe0b64e2",
+      "facultyId": "engineering",
+      "nameTh": "วิศวกรรมศาสตรบัณฑิต สาขาวิชาวิศวกรรมเครื่องกล",
+      "nameEn": "วิศวกรรมศาสตรบัณฑิต สาขาวิชาวิศวกรรมเครื่องกล",
+      "sourceLanguage": "th",
+      "sourceUrl": "www.tuadmissions.in.th และ https://admission.engr.tu.ac.th/"
+    },
+    {
+      "id": "engineering-650e4ffbc855",
+      "facultyId": "engineering",
+      "nameTh": "วิศวกรรมศาสตรบัณฑิต สาขาวิชาวิศวกรรมโยธา",
+      "nameEn": "วิศวกรรมศาสตรบัณฑิต สาขาวิชาวิศวกรรมโยธา",
+      "sourceLanguage": "th",
+      "sourceUrl": "www.tuadmissions.in.th และ https://admission.engr.tu.ac.th/"
+    },
+    {
+      "id": "engineering-b2d5e011e2d2",
+      "facultyId": "engineering",
+      "nameTh": "วิศวกรรมศาสตรบัณฑิต สาขาวิชาวิศวกรรมโยธาและการบริหารการก่อสร้าง (โครงการพิเศษ)",
+      "nameEn": "วิศวกรรมศาสตรบัณฑิต สาขาวิชาวิศวกรรมโยธาและการบริหารการก่อสร้าง (โครงการพิเศษ)",
+      "sourceLanguage": "th",
+      "sourceUrl": "www.tupine.engr.tu.ac.th"
+    },
+    {
+      "id": "engineering-6ae172b33e83",
+      "facultyId": "engineering",
+      "nameTh": "วิศวกรรมศาสตรบัณฑิต สาขาวิชาวิศวกรรมไฟฟ้า",
+      "nameEn": "วิศวกรรมศาสตรบัณฑิต สาขาวิชาวิศวกรรมไฟฟ้า",
+      "sourceLanguage": "th",
+      "sourceUrl": "www.tuadmissions.in.th และ https://admission.engr.tu.ac.th/"
+    },
+    {
+      "id": "engineering-06520564d4d4",
+      "facultyId": "engineering",
+      "nameTh": "วิศวกรรมศาสตรบัณฑิต สาขาวิชาวิศวกรรมไฟฟ้าและการจัดการอุตสาหกรรม (โครงการพิเศษ)",
+      "nameEn": "วิศวกรรมศาสตรบัณฑิต สาขาวิชาวิศวกรรมไฟฟ้าและการจัดการอุตสาหกรรม (โครงการพิเศษ)",
+      "sourceLanguage": "th",
+      "sourceUrl": "www.tupine.engr.tu.ac.th"
+    },
+    {
+      "id": "fine-arts-45aec0bdff56",
+      "facultyId": "fine-arts",
+      "nameTh": "ศิลปกรรมศาสตรบัณฑิต สาขาวิชาการบริหารจัดการศิลปะ (โครงการพิเศษ)",
+      "nameEn": "ศิลปกรรมศาสตรบัณฑิต สาขาวิชาการบริหารจัดการศิลปะ (โครงการพิเศษ)",
+      "sourceLanguage": "th",
+      "sourceUrl": "www.fineart.tu.ac.th"
+    },
+    {
+      "id": "fine-arts-dcd7ee987ff5",
+      "facultyId": "fine-arts",
+      "nameTh": "ศิลปกรรมศาสตรบัณฑิต สาขาวิชาการละคอน",
+      "nameEn": "ศิลปกรรมศาสตรบัณฑิต สาขาวิชาการละคอน",
+      "sourceLanguage": "th",
+      "sourceUrl": "www.fineart.tu.ac.th"
+    },
+    {
+      "id": "fine-arts-7384647700c1",
+      "facultyId": "fine-arts",
+      "nameTh": "ศิลปกรรมศาสตรบัณฑิต สาขาวิชาศิลปะการออกแบบพัสตราภรณ์ วิชาเอกออกแบบสิ่งทอ",
+      "nameEn": "ศิลปกรรมศาสตรบัณฑิต สาขาวิชาศิลปะการออกแบบพัสตราภรณ์ วิชาเอกออกแบบสิ่งทอ",
+      "sourceLanguage": "th",
+      "sourceUrl": "www.fineart.tu.ac.th"
+    },
+    {
+      "id": "fine-arts-ebf62fa28284",
+      "facultyId": "fine-arts",
+      "nameTh": "ศิลปกรรมศาสตรบัณฑิต สาขาวิชาศิลปะการออกแบบพัสตราภรณ์ วิชาเอกออกแบบแฟชั่น",
+      "nameEn": "ศิลปกรรมศาสตรบัณฑิต สาขาวิชาศิลปะการออกแบบพัสตราภรณ์ วิชาเอกออกแบบแฟชั่น",
+      "sourceLanguage": "th",
+      "sourceUrl": "www.fineart.tu.ac.th"
+    },
+    {
+      "id": "fine-arts-c7ab0c559880",
+      "facultyId": "fine-arts",
+      "nameTh": "ศิลปกรรมศาสตรบัณฑิต สาขาวิชาออกแบบหัตถอุตสาหกรรมสร้างสรรค์ (ศึกษาที่ มธ.ศูนย์ลำปาง)",
+      "nameEn": "ศิลปกรรมศาสตรบัณฑิต สาขาวิชาออกแบบหัตถอุตสาหกรรมสร้างสรรค์ (ศึกษาที่ มธ.ศูนย์ลำปาง)",
+      "sourceLanguage": "th",
+      "sourceUrl": "www.fineart.tu.ac.th"
+    },
+    {
+      "id": "liberal-arts-977aa64a2d84",
+      "facultyId": "liberal-arts",
+      "nameTh": "วิทยาศาสตรบัณฑิต สาขาวิชาจิตวิทยา",
+      "nameEn": "วิทยาศาสตรบัณฑิต สาขาวิชาจิตวิทยา",
+      "sourceLanguage": "th",
+      "sourceUrl": "https://arts.tu.ac.th/"
+    },
+    {
+      "id": "liberal-arts-222fca763f79",
+      "facultyId": "liberal-arts",
+      "nameTh": "วิทยาศาสตรบัณฑิต สาขาวิชาภูมิศาสตร์และภูมิสารสนเทศ",
+      "nameEn": "วิทยาศาสตรบัณฑิต สาขาวิชาภูมิศาสตร์และภูมิสารสนเทศ",
+      "sourceLanguage": "th",
+      "sourceUrl": "https://arts.tu.ac.th/"
+    },
+    {
+      "id": "liberal-arts-8e37fb1c42a4",
+      "facultyId": "liberal-arts",
+      "nameTh": "ศิลปศาสตรบัณฑิต วิชาเอกบรรณารักษศาสตร์และสารสนเทศศาสตร์",
+      "nameEn": "ศิลปศาสตรบัณฑิต วิชาเอกบรรณารักษศาสตร์และสารสนเทศศาสตร์",
+      "sourceLanguage": "th",
+      "sourceUrl": "https://arts.tu.ac.th/"
+    },
+    {
+      "id": "liberal-arts-b42aa900c0fd",
+      "facultyId": "liberal-arts",
+      "nameTh": "ศิลปศาสตรบัณฑิต วิชาเอกประวัติศาสตร์",
+      "nameEn": "ศิลปศาสตรบัณฑิต วิชาเอกประวัติศาสตร์",
+      "sourceLanguage": "th",
+      "sourceUrl": "https://arts.tu.ac.th/"
+    },
+    {
+      "id": "liberal-arts-6a70bc7c6bed",
+      "facultyId": "liberal-arts",
+      "nameTh": "ศิลปศาสตรบัณฑิต วิชาเอกปรัชญา",
+      "nameEn": "ศิลปศาสตรบัณฑิต วิชาเอกปรัชญา",
+      "sourceLanguage": "th",
+      "sourceUrl": "https://arts.tu.ac.th/"
+    },
+    {
+      "id": "liberal-arts-4c0d36eacc5d",
+      "facultyId": "liberal-arts",
+      "nameTh": "ศิลปศาสตรบัณฑิต วิชาเอกภาษาญี่ปุ่น",
+      "nameEn": "ศิลปศาสตรบัณฑิต วิชาเอกภาษาญี่ปุ่น",
+      "sourceLanguage": "th",
+      "sourceUrl": "https://arts.tu.ac.th/"
+    },
+    {
+      "id": "liberal-arts-ec60440f1cca",
+      "facultyId": "liberal-arts",
+      "nameTh": "ศิลปศาสตรบัณฑิต วิชาเอกภาษาฝรั่งเศส",
+      "nameEn": "ศิลปศาสตรบัณฑิต วิชาเอกภาษาฝรั่งเศส",
+      "sourceLanguage": "th",
+      "sourceUrl": "https://arts.tu.ac.th/"
+    },
+    {
+      "id": "liberal-arts-8f64c8307690",
+      "facultyId": "liberal-arts",
+      "nameTh": "ศิลปศาสตรบัณฑิต วิชาเอกภาษารัสเซีย",
+      "nameEn": "ศิลปศาสตรบัณฑิต วิชาเอกภาษารัสเซีย",
+      "sourceLanguage": "th",
+      "sourceUrl": "https://arts.tu.ac.th/"
+    },
+    {
+      "id": "liberal-arts-90540509ff0b",
+      "facultyId": "liberal-arts",
+      "nameTh": "ศิลปศาสตรบัณฑิต วิชาเอกภาษาศาสตร์",
+      "nameEn": "ศิลปศาสตรบัณฑิต วิชาเอกภาษาศาสตร์",
+      "sourceLanguage": "th",
+      "sourceUrl": "https://arts.tu.ac.th/"
+    },
+    {
+      "id": "liberal-arts-f13020534c8d",
+      "facultyId": "liberal-arts",
+      "nameTh": "ศิลปศาสตรบัณฑิต วิชาเอกภาษาเยอรมัน",
+      "nameEn": "ศิลปศาสตรบัณฑิต วิชาเอกภาษาเยอรมัน",
+      "sourceLanguage": "th",
+      "sourceUrl": "https://arts.tu.ac.th/"
+    },
+    {
+      "id": "liberal-arts-a4291acb15dc",
+      "facultyId": "liberal-arts",
+      "nameTh": "ศิลปศาสตรบัณฑิต วิชาเอกภาษาและวรรณคดีอังกฤษ",
+      "nameEn": "ศิลปศาสตรบัณฑิต วิชาเอกภาษาและวรรณคดีอังกฤษ",
+      "sourceLanguage": "th",
+      "sourceUrl": "https://arts.tu.ac.th/"
+    },
+    {
+      "id": "liberal-arts-9604ae2ce2f5",
+      "facultyId": "liberal-arts",
+      "nameTh": "ศิลปศาสตรบัณฑิต วิชาเอกภาษาและวัฒนธรรมจีน",
+      "nameEn": "ศิลปศาสตรบัณฑิต วิชาเอกภาษาและวัฒนธรรมจีน",
+      "sourceLanguage": "th",
+      "sourceUrl": "https://arts.tu.ac.th/"
+    },
+    {
+      "id": "liberal-arts-43cc85713261",
+      "facultyId": "liberal-arts",
+      "nameTh": "ศิลปศาสตรบัณฑิต วิชาเอกสเปนและลาตินอเมริกันศึกษา",
+      "nameEn": "ศิลปศาสตรบัณฑิต วิชาเอกสเปนและลาตินอเมริกันศึกษา",
+      "sourceLanguage": "th",
+      "sourceUrl": "https://arts.tu.ac.th/"
+    },
+    {
+      "id": "liberal-arts-be9b069c22f1",
+      "facultyId": "liberal-arts",
+      "nameTh": "ศิลปศาสตรบัณฑิต สาขาวิชาการสื่อสารเชิงธุรกิจ (หลักสูตรนานาชาติ) (ศึกษาที่ มธ.ท่าพระจันทร์, Woosong University ประเทศเกาหลี) (BC/BBA) (ปริญญาคู่)",
+      "nameEn": "ศิลปศาสตรบัณฑิต สาขาวิชาการสื่อสารเชิงธุรกิจ (หลักสูตรนานาชาติ) (ศึกษาที่ มธ.ท่าพระจันทร์, Woosong University ประเทศเกาหลี) (BC/BBA) (ปริญญาคู่)",
+      "sourceLanguage": "th",
+      "sourceUrl": "https://arts.tu.ac.th/sip"
+    },
+    {
+      "id": "liberal-arts-421ed5f7b08c",
+      "facultyId": "liberal-arts",
+      "nameTh": "ศิลปศาสตรบัณฑิต สาขาวิชาการสื่อสารเชิงธุรกิจ วิชาเอกสาขาภาษาญี่ปุ่นเชิงธุรกิจ (หลักสูตรนานาชาติ) (BC)",
+      "nameEn": "ศิลปศาสตรบัณฑิต สาขาวิชาการสื่อสารเชิงธุรกิจ วิชาเอกสาขาภาษาญี่ปุ่นเชิงธุรกิจ (หลักสูตรนานาชาติ) (BC)",
+      "sourceLanguage": "th",
+      "sourceUrl": "https://arts.tu.ac.th/sip"
+    },
+    {
+      "id": "liberal-arts-6b72ecfbffe7",
+      "facultyId": "liberal-arts",
+      "nameTh": "ศิลปศาสตรบัณฑิต สาขาวิชาการสื่อสารเชิงธุรกิจ วิชาเอกสาขาภาษาอังกฤษเชิงธุรกิจ (หลักสูตรนานาชาติ) (BC)",
+      "nameEn": "ศิลปศาสตรบัณฑิต สาขาวิชาการสื่อสารเชิงธุรกิจ วิชาเอกสาขาภาษาอังกฤษเชิงธุรกิจ (หลักสูตรนานาชาติ) (BC)",
+      "sourceLanguage": "th",
+      "sourceUrl": "https://arts.tu.ac.th/sip"
+    },
+    {
+      "id": "liberal-arts-4c617d4ab779",
+      "facultyId": "liberal-arts",
+      "nameTh": "ศิลปศาสตรบัณฑิต สาขาวิชาการสื่อสารเชิงธุรกิจ วิชาเอกสาขาสาขาภาษาจีนเชิงธุรกิจ (หลักสูตรนานาชาติ) (BC)",
+      "nameEn": "ศิลปศาสตรบัณฑิต สาขาวิชาการสื่อสารเชิงธุรกิจ วิชาเอกสาขาสาขาภาษาจีนเชิงธุรกิจ (หลักสูตรนานาชาติ) (BC)",
+      "sourceLanguage": "th",
+      "sourceUrl": "https://arts.tu.ac.th/sip"
+    },
+    {
+      "id": "liberal-arts-526ab5c3c137",
+      "facultyId": "liberal-arts",
+      "nameTh": "ศิลปศาสตรบัณฑิต สาขาวิชาการแปลและล่ามในยุคดิจิทัล (โครงการพิเศษ) (ศึกษาที่ มธ.ท่าพระจันทร์)",
+      "nameEn": "ศิลปศาสตรบัณฑิต สาขาวิชาการแปลและล่ามในยุคดิจิทัล (โครงการพิเศษ) (ศึกษาที่ มธ.ท่าพระจันทร์)",
+      "sourceLanguage": "th",
+      "sourceUrl": "-"
+    },
+    {
+      "id": "liberal-arts-80265ea2e15a",
+      "facultyId": "liberal-arts",
+      "nameTh": "ศิลปศาสตรบัณฑิต สาขาวิชานานาชาติศึกษาและการสื่อสารระดับสากล (หลักสูตรนานาชาติ) (โครงการพิเศษ) (ศึกษาที่ มธ.ท่าพระจันทร์) (IGC)",
+      "nameEn": "ศิลปศาสตรบัณฑิต สาขาวิชานานาชาติศึกษาและการสื่อสารระดับสากล (หลักสูตรนานาชาติ) (โครงการพิเศษ) (ศึกษาที่ มธ.ท่าพระจันทร์) (IGC)",
+      "sourceLanguage": "th",
+      "sourceUrl": "https://sip.arts.tu.ac.th/"
+    },
+    {
+      "id": "liberal-arts-cb8d0ea97cfd",
+      "facultyId": "liberal-arts",
+      "nameTh": "ศิลปศาสตรบัณฑิต สาขาวิชาภาษาอังกฤษ",
+      "nameEn": "ศิลปศาสตรบัณฑิต สาขาวิชาภาษาอังกฤษ",
+      "sourceLanguage": "th",
+      "sourceUrl": "https://arts.tu.ac.th/"
+    },
+    {
+      "id": "liberal-arts-8ad7d1ab227d",
+      "facultyId": "liberal-arts",
+      "nameTh": "ศิลปศาสตรบัณฑิต สาขาวิชาภาษาไทย",
+      "nameEn": "ศิลปศาสตรบัณฑิต สาขาวิชาภาษาไทย",
+      "sourceLanguage": "th",
+      "sourceUrl": "https://arts.tu.ac.th/"
+    },
+    {
+      "id": "liberal-arts-81964240d9cf",
+      "facultyId": "liberal-arts",
+      "nameTh": "ศิลปศาสตรบัณฑิต สาขาวิชาอาณาบริเวณศึกษา วิชาเอกรัสเซียและยูเรเซียศึกษา (โครงการพิเศษ) (ศึกษาที่ มธ.ท่าพระจันทร์)",
+      "nameEn": "ศิลปศาสตรบัณฑิต สาขาวิชาอาณาบริเวณศึกษา วิชาเอกรัสเซียและยูเรเซียศึกษา (โครงการพิเศษ) (ศึกษาที่ มธ.ท่าพระจันทร์)",
+      "sourceLanguage": "th",
+      "sourceUrl": "-"
+    },
+    {
+      "id": "liberal-arts-69c9bff03f01",
+      "facultyId": "liberal-arts",
+      "nameTh": "ศิลปศาสตรบัณฑิต สาขาวิชาอาณาบริเวณศึกษา วิชาเอกเกาหลีศึกษา (โครงการพิเศษ) (ศึกษาที่ มธ.ท่าพระจันทร์)",
+      "nameEn": "ศิลปศาสตรบัณฑิต สาขาวิชาอาณาบริเวณศึกษา วิชาเอกเกาหลีศึกษา (โครงการพิเศษ) (ศึกษาที่ มธ.ท่าพระจันทร์)",
+      "sourceLanguage": "th",
+      "sourceUrl": "-"
+    },
+    {
+      "id": "liberal-arts-28fa620e3bc7",
+      "facultyId": "liberal-arts",
+      "nameTh": "ศิลปศาสตรบัณฑิต สาขาวิชาอาณาบริเวณศึกษา วิชาเอกเอเชียตะวันออกเฉียงใต้ศึกษา (โครงการพิเศษ) (ศึกษาที่ มธ.ท่าพระจันทร์)",
+      "nameEn": "ศิลปศาสตรบัณฑิต สาขาวิชาอาณาบริเวณศึกษา วิชาเอกเอเชียตะวันออกเฉียงใต้ศึกษา (โครงการพิเศษ) (ศึกษาที่ มธ.ท่าพระจันทร์)",
+      "sourceLanguage": "th",
+      "sourceUrl": "-"
+    },
+    {
+      "id": "architecture-95977812ee32",
+      "facultyId": "architecture",
+      "nameTh": "การผังเมืองบัณฑิต (โครงการพิเศษ)",
+      "nameEn": "การผังเมืองบัณฑิต (โครงการพิเศษ)",
+      "sourceLanguage": "th",
+      "sourceUrl": "www.tds.tu.ac.th"
+    },
+    {
+      "id": "architecture-3f94fcf66732",
+      "facultyId": "architecture",
+      "nameTh": "ภูมิสถาปัตยกรรมศาสตรบัณฑิต (โครงการพิเศษ)",
+      "nameEn": "ภูมิสถาปัตยกรรมศาสตรบัณฑิต (โครงการพิเศษ)",
+      "sourceLanguage": "th",
+      "sourceUrl": "www.tds.tu.ac.th"
+    },
+    {
+      "id": "architecture-7c50f6143a2f",
+      "facultyId": "architecture",
+      "nameTh": "วิทยาศาสตรบัณฑิต สาขาวิชาการจัดการออกแบบธุรกิจและเทคโนโลยี (หลักสูตรนานาชาติ) (โครงการพิเศษ) (DBTM)",
+      "nameEn": "วิทยาศาสตรบัณฑิต สาขาวิชาการจัดการออกแบบธุรกิจและเทคโนโลยี (หลักสูตรนานาชาติ) (โครงการพิเศษ) (DBTM)",
+      "sourceLanguage": "th",
+      "sourceUrl": "https://dbtm.tds.tu.ac.th/"
+    },
+    {
+      "id": "architecture-ee3df146c8fc",
+      "facultyId": "architecture",
+      "nameTh": "วิทยาศาสตรบัณฑิต สาขาวิชาสถาปัตยกรรม (โครงการพิเศษ)",
+      "nameEn": "วิทยาศาสตรบัณฑิต สาขาวิชาสถาปัตยกรรม (โครงการพิเศษ)",
+      "sourceLanguage": "th",
+      "sourceUrl": "www.tds.tu.ac.th"
+    },
+    {
+      "id": "architecture-1c118e56c2b2",
+      "facultyId": "architecture",
+      "nameTh": "วิทยาศาสตรบัณฑิต สาขาวิชาสถาปัตยกรรมเพื่อการพัฒนาอสังหาริมทรัพย์ (โครงการพิเศษ)",
+      "nameEn": "วิทยาศาสตรบัณฑิต สาขาวิชาสถาปัตยกรรมเพื่อการพัฒนาอสังหาริมทรัพย์ (โครงการพิเศษ)",
+      "sourceLanguage": "th",
+      "sourceUrl": "www.tds.tu.ac.th"
+    },
+    {
+      "id": "architecture-d1c46a5172a3",
+      "facultyId": "architecture",
+      "nameTh": "สถาปัตยกรรมภายในบัณฑิต (โครงการพิเศษ)",
+      "nameEn": "สถาปัตยกรรมภายในบัณฑิต (โครงการพิเศษ)",
+      "sourceLanguage": "th",
+      "sourceUrl": "www.tds.tu.ac.th"
+    },
+    {
+      "id": "allied-health-d2c692308b76",
+      "facultyId": "allied-health",
+      "nameTh": "วิทยาศาสตรบัณฑิต สาขาวิชากายภาพบำบัด",
+      "nameEn": "วิทยาศาสตรบัณฑิต สาขาวิชากายภาพบำบัด",
+      "sourceLanguage": "th",
+      "sourceUrl": "http://allied.tu.ac.th/"
+    },
+    {
+      "id": "allied-health-aa7c52098076",
+      "facultyId": "allied-health",
+      "nameTh": "วิทยาศาสตรบัณฑิต สาขาวิชารังสีเทคนิค (โครงการพิเศษ)",
+      "nameEn": "วิทยาศาสตรบัณฑิต สาขาวิชารังสีเทคนิค (โครงการพิเศษ)",
+      "sourceLanguage": "th",
+      "sourceUrl": "http://allied.tu.ac.th/"
+    },
+    {
+      "id": "allied-health-992087c7606e",
+      "facultyId": "allied-health",
+      "nameTh": "วิทยาศาสตรบัณฑิต สาขาวิชาวิทยาศาสตร์การกีฬาและการออกกำลังกาย",
+      "nameEn": "วิทยาศาสตรบัณฑิต สาขาวิชาวิทยาศาสตร์การกีฬาและการออกกำลังกาย",
+      "sourceLanguage": "th",
+      "sourceUrl": "http://allied.tu.ac.th/"
+    },
+    {
+      "id": "allied-health-09c8cb29dbe3",
+      "facultyId": "allied-health",
+      "nameTh": "ศิลปศาสตรบัณฑิต สาขาวิชาการจัดการการกีฬา (โครงการพิเศษ)",
+      "nameEn": "ศิลปศาสตรบัณฑิต สาขาวิชาการจัดการการกีฬา (โครงการพิเศษ)",
+      "sourceLanguage": "th",
+      "sourceUrl": "http://allied.tu.ac.th/"
+    },
+    {
+      "id": "allied-health-b256ecff5373",
+      "facultyId": "allied-health",
+      "nameTh": "ศิลปศาสตรบัณฑิต สาขาวิชาการฝึกสอนกีฬา (โครงการพิเศษ)",
+      "nameEn": "ศิลปศาสตรบัณฑิต สาขาวิชาการฝึกสอนกีฬา (โครงการพิเศษ)",
+      "sourceLanguage": "th",
+      "sourceUrl": "http://allied.tu.ac.th/"
+    },
+    {
+      "id": "allied-health-195fd90acd83",
+      "facultyId": "allied-health",
+      "nameTh": "เทคนิคการแพทยบัณฑิต",
+      "nameEn": "เทคนิคการแพทยบัณฑิต",
+      "sourceLanguage": "th",
+      "sourceUrl": "http://allied.tu.ac.th/"
+    },
+    {
+      "id": "sociology-454c741b4a3d",
+      "facultyId": "sociology",
+      "nameTh": "สังคมวิทยาและมานุษยวิทยาบัณฑิต",
+      "nameEn": "สังคมวิทยาและมานุษยวิทยาบัณฑิต",
+      "sourceLanguage": "th",
+      "sourceUrl": "http://socanth.tu.ac.th และ www.tuadmissions.in.th"
+    },
+    {
+      "id": "sociology-031a436556ef",
+      "facultyId": "sociology",
+      "nameTh": "สังคมวิทยาและมานุษยวิทยาบัณฑิต สาขาวิชาการวิจัยทางสังคม (โครงการพิเศษ)",
+      "nameEn": "สังคมวิทยาและมานุษยวิทยาบัณฑิต สาขาวิชาการวิจัยทางสังคม (โครงการพิเศษ)",
+      "sourceLanguage": "th",
+      "sourceUrl": "http://socanth.tu.ac.th และ www.tuadmissions.in.th"
+    },
+    {
+      "id": "social-administration-0724562a4b23",
+      "facultyId": "social-administration",
+      "nameTh": "ศิลปศาสตรบัณฑิต สาขาวิชานโยบายสังคมและการพัฒนา (หลักสูตรนานาชาติ) (ศึกษาที่ มธ.ท่าพระจันทร์) (โครงการพิเศษ)",
+      "nameEn": "ศิลปศาสตรบัณฑิต สาขาวิชานโยบายสังคมและการพัฒนา (หลักสูตรนานาชาติ) (ศึกษาที่ มธ.ท่าพระจันทร์) (โครงการพิเศษ)",
+      "sourceLanguage": "th",
+      "sourceUrl": "www.spdtu.com"
+    },
+    {
+      "id": "social-administration-4ae02477ff20",
+      "facultyId": "social-administration",
+      "nameTh": "ศิลปศาสตรบัณฑิต สาขาวิชานโยบายสังคมและการพัฒนา (โครงการพิเศษ) (ศึกษาที่ มธ.ท่าพระจันทร์)",
+      "nameEn": "ศิลปศาสตรบัณฑิต สาขาวิชานโยบายสังคมและการพัฒนา (โครงการพิเศษ) (ศึกษาที่ มธ.ท่าพระจันทร์)",
+      "sourceLanguage": "th",
+      "sourceUrl": "www.spdtu.com"
+    },
+    {
+      "id": "social-administration-f2787d8571f4",
+      "facultyId": "social-administration",
+      "nameTh": "สังคมสงเคราะห์ศาสตรบัณฑิต",
+      "nameEn": "สังคมสงเคราะห์ศาสตรบัณฑิต",
+      "sourceLanguage": "th",
+      "sourceUrl": "www.socadmin.tu.ac.th"
+    },
+    {
+      "id": "social-administration-fd182dd059a3",
+      "facultyId": "social-administration",
+      "nameTh": "สังคมสงเคราะห์ศาสตรบัณฑิต (ศึกษาที่ มธ.ศูนย์ลำปาง)",
+      "nameEn": "สังคมสงเคราะห์ศาสตรบัณฑิต (ศึกษาที่ มธ.ศูนย์ลำปาง)",
+      "sourceLanguage": "th",
+      "sourceUrl": "https://socadmin.tu.ac.th/course"
+    },
+    {
+      "id": "public-health-acde7991b9d4",
+      "facultyId": "public-health",
+      "nameTh": "วิทยาศาสตรบัณฑิต สาขาวิชาการสร้างเสริมสุขภาพเชิงนวัตกรรม",
+      "nameEn": "วิทยาศาสตรบัณฑิต สาขาวิชาการสร้างเสริมสุขภาพเชิงนวัตกรรม",
+      "sourceLanguage": "th",
+      "sourceUrl": "www.fph.tu.ac.th"
+    },
+    {
+      "id": "public-health-797fe519c265",
+      "facultyId": "public-health",
+      "nameTh": "วิทยาศาสตรบัณฑิต สาขาวิชาอนามัยชุมชน (ศึกษาที่ มธ.ศูนย์ลำปาง)",
+      "nameEn": "วิทยาศาสตรบัณฑิต สาขาวิชาอนามัยชุมชน (ศึกษาที่ มธ.ศูนย์ลำปาง)",
+      "sourceLanguage": "th",
+      "sourceUrl": "www.fph.tu.ac.th"
+    },
+    {
+      "id": "public-health-16585c3bb6f1",
+      "facultyId": "public-health",
+      "nameTh": "วิทยาศาสตรบัณฑิต สาขาวิชาอนามัยสิ่งแวดล้อม",
+      "nameEn": "วิทยาศาสตรบัณฑิต สาขาวิชาอนามัยสิ่งแวดล้อม",
+      "sourceLanguage": "th",
+      "sourceUrl": "www.fph.tu.ac.th"
+    },
+    {
+      "id": "public-health-2ccb3c7f459e",
+      "facultyId": "public-health",
+      "nameTh": "วิทยาศาสตรบัณฑิต สาขาวิชาอนามัยสิ่งแวดล้อม (ศึกษาที่ มธ.ศูนย์ลำปาง)",
+      "nameEn": "วิทยาศาสตรบัณฑิต สาขาวิชาอนามัยสิ่งแวดล้อม (ศึกษาที่ มธ.ศูนย์ลำปาง)",
+      "sourceLanguage": "th",
+      "sourceUrl": "www.fph.tu.ac.th"
+    },
+    {
+      "id": "public-health-4357bb635fb4",
+      "facultyId": "public-health",
+      "nameTh": "วิทยาศาสตรบัณฑิต สาขาวิชาอาชีวอนามัยและความปลอดภัย",
+      "nameEn": "วิทยาศาสตรบัณฑิต สาขาวิชาอาชีวอนามัยและความปลอดภัย",
+      "sourceLanguage": "th",
+      "sourceUrl": "www.fph.tu.ac.th"
+    },
+    {
+      "id": "public-health-9ee435e88909",
+      "facultyId": "public-health",
+      "nameTh": "วิทยาศาสตรบัณฑิต สาขาวิชาอาชีวอนามัยและความปลอดภัย (ศึกษาที่ มธ.ศูนย์ลำปาง)",
+      "nameEn": "วิทยาศาสตรบัณฑิต สาขาวิชาอาชีวอนามัยและความปลอดภัย (ศึกษาที่ มธ.ศูนย์ลำปาง)",
+      "sourceLanguage": "th",
+      "sourceUrl": "www.fph.tu.ac.th"
+    },
+    {
+      "id": "pharmacy-0e098645e572",
+      "facultyId": "pharmacy",
+      "nameTh": "เภสัชศาสตรบัณฑิต",
+      "nameEn": "เภสัชศาสตรบัณฑิต",
+      "sourceLanguage": "th",
+      "sourceUrl": "https://pharm.tu.ac.th/"
+    },
+    {
+      "id": "economics-29f0bed123fa",
+      "facultyId": "economics",
+      "nameTh": "เศรษฐศาสตรบัณฑิต",
+      "nameEn": "เศรษฐศาสตรบัณฑิต",
+      "sourceLanguage": "th",
+      "sourceUrl": "www.admissions.econ.tu.ac.th"
+    },
+    {
+      "id": "economics-2d0c081b86cc",
+      "facultyId": "economics",
+      "nameTh": "เศรษฐศาสตร์บัณฑิต (หลักสูตรนานาชาติ) (ศึกษาที่ มธ.ท่าพระจันทร์) (โครงการพิเศษ)",
+      "nameEn": "เศรษฐศาสตร์บัณฑิต (หลักสูตรนานาชาติ) (ศึกษาที่ มธ.ท่าพระจันทร์) (โครงการพิเศษ)",
+      "sourceLanguage": "th",
+      "sourceUrl": "www.be.econ.tu.ac.th"
+    },
+    {
+      "id": "medicine-d0fab11369a9",
+      "facultyId": "medicine",
+      "nameTh": "การแพทย์แผนไทยประยุกต์บัณฑิต",
+      "nameEn": "การแพทย์แผนไทยประยุกต์บัณฑิต",
+      "sourceLanguage": "th",
+      "sourceUrl": "http://www.med.tu.ac.th/webmed/"
+    },
+    {
+      "id": "medicine-10e158abdddc",
+      "facultyId": "medicine",
+      "nameTh": "แพทยศาสตรบัณฑิต",
+      "nameEn": "แพทยศาสตรบัณฑิต",
+      "sourceLanguage": "th",
+      "sourceUrl": "http://www.med.tu.ac.th/webmed/"
+    },
+    {
+      "id": "medicine-d10708f95577",
+      "facultyId": "medicine",
+      "nameTh": "แพทยศาสตรบัณฑิต (หลักสูตรภาษาอังกฤษ) (โครงการพิเศษ)",
+      "nameEn": "แพทยศาสตรบัณฑิต (หลักสูตรภาษาอังกฤษ) (โครงการพิเศษ)",
+      "sourceLanguage": "th",
+      "sourceUrl": "www.cicm.tu.ac.th"
+    },
+    {
+      "id": "innovation-cc07fde39ebb",
+      "facultyId": "innovation",
+      "nameTh": "วิทยาศาสตรบัณฑิต สาขาวิชานวัตกรรม และการแปรรูปทางดิจิทัล (หลักสูตรนานาชาติ) (ศึกษาที่ มธ.ท่าพระจันทร์) (dXI)",
+      "nameEn": "วิทยาศาสตรบัณฑิต สาขาวิชานวัตกรรม และการแปรรูปทางดิจิทัล (หลักสูตรนานาชาติ) (ศึกษาที่ มธ.ท่าพระจันทร์) (dXI)",
+      "sourceLanguage": "th",
+      "sourceUrl": "https://www.citu.tu.ac.th/"
+    },
+    {
+      "id": "innovation-2eac5abf179c",
+      "facultyId": "innovation",
+      "nameTh": "วิทยาศาสตรบัณฑิต สาขาวิชานวัตกรรม และการแปรรูปทางดิจิทัล (โครงการพิเศษ) (ศึกษาที่ มธ.ท่าพระจันทร์)",
+      "nameEn": "วิทยาศาสตรบัณฑิต สาขาวิชานวัตกรรม และการแปรรูปทางดิจิทัล (โครงการพิเศษ) (ศึกษาที่ มธ.ท่าพระจันทร์)",
+      "sourceLanguage": "th",
+      "sourceUrl": "https://www.citu.tu.ac.th/"
+    },
+    {
+      "id": "innovation-39d937f94575",
+      "facultyId": "innovation",
+      "nameTh": "ศิลปศาสตรบัณฑิต สาขาวิชาการจัดการมรดกวัฒนธรรมและอุตสาหกรรมสร้างสรรค์ (โครงการพิเศษ) (ศึกษาที่ มธ.ท่าพระจันทร์)",
+      "nameEn": "ศิลปศาสตรบัณฑิต สาขาวิชาการจัดการมรดกวัฒนธรรมและอุตสาหกรรมสร้างสรรค์ (โครงการพิเศษ) (ศึกษาที่ มธ.ท่าพระจันทร์)",
+      "sourceLanguage": "th",
+      "sourceUrl": "https://www.citu.tu.ac.th/"
+    },
+    {
+      "id": "innovation-9bedd0a34865",
+      "facultyId": "innovation",
+      "nameTh": "ศิลปศาสตรบัณฑิต สาขาวิชานวัตกรรมการบริการ (หลักสูตรนานาชาติ) (ศึกษาที่ มธ.ท่าพระจันทร์) (BSI)",
+      "nameEn": "ศิลปศาสตรบัณฑิต สาขาวิชานวัตกรรมการบริการ (หลักสูตรนานาชาติ) (ศึกษาที่ มธ.ท่าพระจันทร์) (BSI)",
+      "sourceLanguage": "th",
+      "sourceUrl": "https://www.citu.tu.ac.th/"
+    },
+    {
+      "id": "pbic-b25255f368ff",
+      "facultyId": "pbic",
+      "nameTh": "ศิลปศาสตรบัณฑิต สาขาวิชาจีนศึกษา (หลักสูตรนานาชาติ)",
+      "nameEn": "ศิลปศาสตรบัณฑิต สาขาวิชาจีนศึกษา (หลักสูตรนานาชาติ)",
+      "sourceLanguage": "th",
+      "sourceUrl": "www.pbic.tu.ac.th"
+    },
+    {
+      "id": "pbic-318f75fcdaa2",
+      "facultyId": "pbic",
+      "nameTh": "ศิลปศาสตรบัณฑิต สาขาวิชาไทยศึกษา (หลักสูตรนานาชาติ)",
+      "nameEn": "ศิลปศาสตรบัณฑิต สาขาวิชาไทยศึกษา (หลักสูตรนานาชาติ)",
+      "sourceLanguage": "th",
+      "sourceUrl": "www.pbic.tu.ac.th"
+    },
+    {
+      "id": "development-studies-fcda324e1137",
+      "facultyId": "development-studies",
+      "nameTh": "ศิลปศาสตรบัณฑิต สาขาวิชานวัตกรรมการพัฒนามนุษย์และสังคมเพื่อความยั่งยืน (โครงการพิเศษ)",
+      "nameEn": "ศิลปศาสตรบัณฑิต สาขาวิชานวัตกรรมการพัฒนามนุษย์และสังคมเพื่อความยั่งยืน (โครงการพิเศษ)",
+      "sourceLanguage": "th",
+      "sourceUrl": "www.psds.tu.ac.th"
+    },
+    {
+      "id": "interdisciplinary-382f2e30f231",
+      "facultyId": "interdisciplinary",
+      "nameTh": "วิทยาศาสตรบัณฑิต สาขาวิชาการจัดการเพื่อความยั่งยืน (โครงการพิเศษ) (ศึกษาที่ มธ.ศูนย์รังสิต)",
+      "nameEn": "วิทยาศาสตรบัณฑิต สาขาวิชาการจัดการเพื่อความยั่งยืน (โครงการพิเศษ) (ศึกษาที่ มธ.ศูนย์รังสิต)",
+      "sourceLanguage": "th",
+      "sourceUrl": "www.cis.tu.ac.th"
+    },
+    {
+      "id": "interdisciplinary-65ac672f82c5",
+      "facultyId": "interdisciplinary",
+      "nameTh": "วิทยาศาสตรบัณฑิต สาขาวิชาวิทยาศาสตร์และนวัตกรรมข้อมูล (โครงการพิเศษ) (ศึกษาที่ มธ.ศูนย์รังสิต)",
+      "nameEn": "วิทยาศาสตรบัณฑิต สาขาวิชาวิทยาศาสตร์และนวัตกรรมข้อมูล (โครงการพิเศษ) (ศึกษาที่ มธ.ศูนย์รังสิต)",
+      "sourceLanguage": "th",
+      "sourceUrl": "https://www.cis.tu.ac.th/"
+    },
+    {
+      "id": "interdisciplinary-ef506d43f6ee",
+      "facultyId": "interdisciplinary",
+      "nameTh": "ศศ.บ.สาขาวิชาปรัชญาการเมืองและเศรษฐศาสตร์ (หลักสูตรนานาชาติ) (ศึกษาที่ มธ.ท่าพระจันทร์) (PPE)",
+      "nameEn": "ศศ.บ.สาขาวิชาปรัชญาการเมืองและเศรษฐศาสตร์ (หลักสูตรนานาชาติ) (ศึกษาที่ มธ.ท่าพระจันทร์) (PPE)",
+      "sourceLanguage": "th",
+      "sourceUrl": "https://cis.tu.ac.th/ www.ppetuinternational.org/"
+    },
+    {
+      "id": "interdisciplinary-eb94e0a2890c",
+      "facultyId": "interdisciplinary",
+      "nameTh": "ศิลปศาสตรบัณฑิต สาขาวิชาปรัชญาการเมืองและเศรษฐศาสตร์ (โครงการพิเศษ) (ศึกษาที่ มธ.ท่าพระจันทร์)",
+      "nameEn": "ศิลปศาสตรบัณฑิต สาขาวิชาปรัชญาการเมืองและเศรษฐศาสตร์ (โครงการพิเศษ) (ศึกษาที่ มธ.ท่าพระจันทร์)",
+      "sourceLanguage": "th",
+      "sourceUrl": "https://cis.tu.ac.th/"
+    },
+    {
+      "id": "interdisciplinary-6ed82dbadbb2",
+      "facultyId": "interdisciplinary",
+      "nameTh": "ศิลปศาสตรบัณฑิต สาขาวิชาปรัชญาการเมืองและเศรษฐศาสตร์ (โครงการพิเศษ) (ศึกษาที่ มธ.ศูนย์ลำปาง)",
+      "nameEn": "ศิลปศาสตรบัณฑิต สาขาวิชาปรัชญาการเมืองและเศรษฐศาสตร์ (โครงการพิเศษ) (ศึกษาที่ มธ.ศูนย์ลำปาง)",
+      "sourceLanguage": "th",
+      "sourceUrl": "https://cis.tu.ac.th/"
+    },
+    {
+      "id": "interdisciplinary-e58d85673e0a",
+      "facultyId": "interdisciplinary",
+      "nameTh": "ศิลปศาสตรบัณฑิต สาขาวิชาสหวิทยาการ (ศึกษาที่ มธ.ศูนย์ลำปาง)",
+      "nameEn": "ศิลปศาสตรบัณฑิต สาขาวิชาสหวิทยาการ (ศึกษาที่ มธ.ศูนย์ลำปาง)",
+      "sourceLanguage": "th",
+      "sourceUrl": "www.cis.tu.ac.th"
+    },
+    {
+      "id": "interdisciplinary-93b27a548160",
+      "facultyId": "interdisciplinary",
+      "nameTh": "ศิลปศาสตรบัณฑิต สาขาวิชาสหวิทยาการ (โครงการพิเศษ) (ศึกษาที่ มธ.ศูนย์รังสิต)",
+      "nameEn": "ศิลปศาสตรบัณฑิต สาขาวิชาสหวิทยาการ (โครงการพิเศษ) (ศึกษาที่ มธ.ศูนย์รังสิต)",
+      "sourceLanguage": "th",
+      "sourceUrl": "https://cis.tu.ac.th/"
+    },
+    {
+      "id": "cicm-71b3fcead12b",
+      "facultyId": "cicm",
+      "nameTh": "การแพทย์แผนจีนบัณฑิต (หลักสูตรนานาชาติ) (โครงการพิเศษ) (TCM)",
+      "nameEn": "การแพทย์แผนจีนบัณฑิต (หลักสูตรนานาชาติ) (โครงการพิเศษ) (TCM)",
+      "sourceLanguage": "th",
+      "sourceUrl": "cicm.tu.ac.th"
+    },
+    {
+      "id": "cicm-c6d76b5ca4ac",
+      "facultyId": "cicm",
+      "nameTh": "ทัศนมาตรศาสตรบัณฑิต (หลักสูตรนานาชาติ) (โครงการพิเศษ) (O.D.)",
+      "nameEn": "ทัศนมาตรศาสตรบัณฑิต (หลักสูตรนานาชาติ) (โครงการพิเศษ) (O.D.)",
+      "sourceLanguage": "th",
+      "sourceUrl": "cicm.tu.ac.th"
+    },
+    {
+      "id": "cicm-8fc1000ee7a2",
+      "facultyId": "cicm",
+      "nameTh": "วิทยาศาสตรบัณฑิต สาขาวิชาเทคโนโลยีหัวใจและทรวงอก (หลักสูตรนานาชาติ) (โครงการพิเศษ) (CVS)",
+      "nameEn": "วิทยาศาสตรบัณฑิต สาขาวิชาเทคโนโลยีหัวใจและทรวงอก (หลักสูตรนานาชาติ) (โครงการพิเศษ) (CVS)",
+      "sourceLanguage": "th",
+      "sourceUrl": "cicm.tu.ac.th"
+    },
+    {
+      "id": "cicm-0bef042f60cd",
+      "facultyId": "cicm",
+      "nameTh": "แพทยศาสตรบัณฑิต และวิทยาศาสตรบัณฑิต สาขาวิชาวิทยาศาสตร์การแพทย์ (หลักสูตรนานาชาติ)",
+      "nameEn": "แพทยศาสตรบัณฑิต และวิทยาศาสตรบัณฑิต สาขาวิชาวิทยาศาสตร์การแพทย์ (หลักสูตรนานาชาติ)",
+      "sourceLanguage": "th",
+      "sourceUrl": "www.cicm.tu.ac.th"
+    },
+    {
+      "id": "global-studies-995257f431b9",
+      "facultyId": "global-studies",
+      "nameTh": "ศิลปศาสตรบัณฑิต สาขาวิชาความยั่งยืนโลกและการประกอบการสังคม (หลักสูตรนานาชาติ) (GSSE)",
+      "nameEn": "ศิลปศาสตรบัณฑิต สาขาวิชาความยั่งยืนโลกและการประกอบการสังคม (หลักสูตรนานาชาติ) (GSSE)",
+      "sourceLanguage": "th",
+      "sourceUrl": "www.sgs.tu.ac.th"
+    },
+    {
+      "id": "siit-2d7e9bf27b2f",
+      "facultyId": "siit",
+      "nameTh": "วิทยาศาสตรบัณฑิต สาขาวิชาการวิเคราะห์ธุรกิจและโซ่อุปทาน (หลักสูตรนานาชาติ) (SIIT)",
+      "nameEn": "วิทยาศาสตรบัณฑิต สาขาวิชาการวิเคราะห์ธุรกิจและโซ่อุปทาน (หลักสูตรนานาชาติ) (SIIT)",
+      "sourceLanguage": "th",
+      "sourceUrl": "admissions.siit.tu.ac.th"
+    },
+    {
+      "id": "siit-ad5435d6e9c3",
+      "facultyId": "siit",
+      "nameTh": "วิศวกรรมศาสตรบัณฑิต สาขาวิชาวิศวกรรมดิจิทัล และวิศวกรรมคอมพิวเตอร์ (หลักสูตรนานาชาติ) (SIIT)",
+      "nameEn": "วิศวกรรมศาสตรบัณฑิต สาขาวิชาวิศวกรรมดิจิทัล และวิศวกรรมคอมพิวเตอร์ (หลักสูตรนานาชาติ) (SIIT)",
+      "sourceLanguage": "th",
+      "sourceUrl": "admissions.siit.tu.ac.th"
+    },
+    {
+      "id": "siit-0e08648eed5a",
+      "facultyId": "siit",
+      "nameTh": "สาขาวิชาวิศวกรรมไฟฟ้า วิศวกรรมโยธา วิศวกรรมเครื่องกล วิศวกรรมเคมี วิศวกรรมอุตสาหการ และโลจิสติกส์อัจฉริยะ (หลักสูตรนานาชาติ) (SIIT)",
+      "nameEn": "สาขาวิชาวิศวกรรมไฟฟ้า วิศวกรรมโยธา วิศวกรรมเครื่องกล วิศวกรรมเคมี วิศวกรรมอุตสาหการ และโลจิสติกส์อัจฉริยะ (หลักสูตรนานาชาติ) (SIIT)",
+      "sourceLanguage": "th",
+      "sourceUrl": "admissions.siit.tu.ac.th"
+    },
+    {
+      "id": "liberal-arts-831f11f1ecac",
+      "facultyId": "liberal-arts",
+      "nameTh": "ศิลปศาสตรบัณฑิต สาขาวิชาการสื่อสารเชิงธุรกิจ วิชาเอกภาษาเกาหลีเชิงธุรกิจ (หลักสูตรนานาชาติ) (BC)",
+      "nameEn": "Bachelor of Arts in Business Communication — Business Korean Communication (International Program)",
+      "sourceLanguage": "th",
+      "sourceUrl": "https://sip.arts.tu.ac.th/bc-international-program/"
+    }
+  ]
+}

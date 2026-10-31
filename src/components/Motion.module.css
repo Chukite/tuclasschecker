@@ -1,0 +1,109 @@
+.presence[data-motion-kind="dialog"] {
+  animation: scrimIn 180ms var(--ease-out) both;
+}
+
+.presence[data-motion-kind="dialog"] > :is([role="dialog"], [role="alertdialog"]) {
+  transform-origin: 50% 56%;
+  animation: dialogIn var(--motion-spring) var(--ease-spring) backwards,
+    surfaceFadeIn 180ms var(--ease-out) backwards;
+}
+
+.presence[data-motion-kind="popover"] {
+  transform-origin: var(--popover-origin, top center);
+  animation: popoverIn var(--motion-slow) var(--ease-spring) backwards,
+    surfaceFadeIn 140ms var(--ease-out) backwards;
+}
+
+.presence[data-motion-state="closing"] {
+  pointer-events: none;
+  animation: scrimOut 180ms var(--ease-in) both;
+}
+
+.presence[data-motion-kind="dialog"][data-motion-state="closing"] > :is([role="dialog"], [role="alertdialog"]) {
+  animation: dialogOut 180ms var(--ease-in) both;
+}
+
+.presence[data-motion-kind="popover"][data-motion-state="closing"] {
+  animation: popoverOut 180ms var(--ease-in) both;
+}
+
+.number {
+  display: inline-block;
+  font-variant-numeric: tabular-nums;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.tabs {
+  position: relative;
+  isolation: isolate;
+}
+
+.tabs > button {
+  position: relative;
+  z-index: 1;
+}
+
+.indicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.tabs[data-indicator-ready="true"] > .indicator {
+  opacity: 1;
+  /* The spring updates geometry directly and preserves velocity on retarget. */
+  transition: opacity var(--motion-fast) var(--ease-out);
+}
+
+@keyframes scrimIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes scrimOut {
+  to { opacity: 0; }
+}
+
+@keyframes dialogIn {
+  from { transform: translate3d(0, 18px, 0) scale(.965); }
+  to { transform: none; }
+}
+
+@keyframes surfaceFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes dialogOut {
+  to { opacity: 0; transform: translate3d(0, 8px, 0) scale(.98); }
+}
+
+@keyframes popoverIn {
+  from { transform: translate3d(0, -5px, 0) scale(.96); }
+  to { transform: none; }
+}
+
+@keyframes popoverOut {
+  to { opacity: 0; transform: translate3d(0, -3px, 0) scale(.985); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .presence[data-motion-kind],
+  .presence[data-motion-kind] > :is([role="dialog"], [role="alertdialog"]) {
+    animation: none;
+  }
+}
