@@ -3,12 +3,13 @@
 import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
+import type { FeedbackCategory } from "@/lib/content-types";
 import { FeedbackForm } from "./SupporterFeedback";
 import { MotionPresence } from "@/components/Motion";
 import type { Language } from "@/lib/types";
 import styles from "./SupporterFeedback.module.css";
 
-export default function FeedbackModal({ isOpen = true, language, onClose }: { isOpen?: boolean; language: Language; onClose: () => void }) {
+export default function FeedbackModal({ isOpen = true, language, onClose, initialCategory = "bug" }: { isOpen?: boolean; language: Language; onClose: () => void; initialCategory?: FeedbackCategory }) {
   const dialogRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -40,7 +41,7 @@ export default function FeedbackModal({ isOpen = true, language, onClose }: { is
     <MotionPresence>{isOpen && <div className={styles.feedbackModalBackdrop} onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
       <div aria-label={language === "th" ? "แจ้งปัญหาและเสนอแนะ" : "Report a bug or send feedback"} aria-modal="true" className={styles.feedbackModal} ref={dialogRef} role="dialog">
         <button aria-label={language === "th" ? "ปิด" : "Close"} className={styles.feedbackModalClose} onClick={onClose} type="button"><X size={18} /></button>
-        <FeedbackForm language={language} />
+        <FeedbackForm initialCategory={initialCategory} language={language} />
       </div>
     </div>}</MotionPresence>,
     document.body,

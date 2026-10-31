@@ -60,8 +60,8 @@ export function DonorShoutouts({ language, compact = false, shoutouts: suppliedS
 const FEEDBACK_COOLDOWN_MS = 30_000;
 const COOLDOWN_KEY = "tu-class-check:feedback-cooldown";
 
-export function FeedbackForm({ language }: { language: Language }) {
-  const [category, setCategory] = useState<FeedbackCategory>("bug");
+export function FeedbackForm({ language, initialCategory = "bug" }: { language: Language; initialCategory?: FeedbackCategory }) {
+  const [category, setCategory] = useState<FeedbackCategory>(initialCategory);
   const [message, setMessage] = useState("");
   const [contact, setContact] = useState("");
   const [website, setWebsite] = useState("");

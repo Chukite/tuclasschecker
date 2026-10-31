@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, GraduationCap, Languages, LoaderCircle, LockKeyhole, Printer, TriangleAlert } from "lucide-react";
+import dynamic from "next/dynamic";
+import { ArrowLeft, Check, GraduationCap, Languages, LoaderCircle, LockKeyhole, Printer, TriangleAlert } from "lucide-react";
 import GraduationProgress, { preloadGraduationProgress } from "@/components/GraduationProgressLoader";
 import ThemeToggle from "@/components/ThemeToggle";
 import {
@@ -18,6 +19,9 @@ import navbarStyles from "@/components/SiteNavbar.module.css";
 import SiteNavbar from "@/components/SiteNavbar";
 import styles from "./StudyReportPage.module.css";
 
+const FeedbackModal = dynamic(() => import("@/components/FeedbackModal"), { ssr: false });
+const REPORT_ACCURACY_STORAGE_PREFIX = "tu-class-check:study-report-accuracy-ack:v1";
+
 const copy = {
   th: {
     back: "กลับไปจัดตารางเรียน",
@@ -27,6 +31,11 @@ const copy = {
     gaps: "แผนยังขาดอะไร",
     courses: "รายวิชาของฉัน",
     navigation: "ส่วนต่าง ๆ ของรายงาน",
+    accuracyTitle: "ข้อมูลในรายงานอาจคลาดเคลื่อน",
+    accuracyDescription: "รายงานนี้เป็นเครื่องมือช่วยวางแผน ข้อมูลหลักสูตรและข้อกำหนดอาจไม่ครบถ้วน ไม่ถูกต้อง หรือไม่เป็นปัจจุบัน และไม่ใช่ข้อมูลทางการ โปรดใช้วิจารณญาณของตนเองและตรวจสอบข้อมูลจากมหาวิทยาลัยก่อนตัดสินใจทุกครั้ง",
+    accuracyAgreement: "ฉันเข้าใจว่ารายงานนี้อาจมีข้อมูลไม่ถูกต้อง และจะตรวจสอบกับข้อมูลทางการของมหาวิทยาลัยก่อนตัดสินใจ",
+    acceptAccuracy: "รับทราบและเปิดรายงาน",
+    reportAccuracy: "พบข้อมูลผิดพลาด? แจ้งให้เราทราบ",
     signInTitle: "เข้าสู่ระบบเพื่อดูรายงานการเรียน",
     signInHint: "รายงานนี้ใช้ข้อมูลบัญชีและแผนการเรียนส่วนตัว จึงเปิดได้เฉพาะผู้ใช้ที่เข้าสู่ระบบแล้ว",
     openAccount: "เปิดเมนูบัญชี",
@@ -47,6 +56,11 @@ const copy = {
     gaps: "Plan gaps",
     courses: "My courses",
     navigation: "Report sections",
+    accuracyTitle: "Study report information may be inaccurate",
+    accuracyDescription: "This report is a planning aid, not an official university record. Course and graduation requirement information may be incomplete, inaccurate, or out of date. Use it at your own discretion and always verify official university information before making decisions.",
+    accuracyAgreement: "I understand this report may contain inaccurate information and will check official university sources before making decisions.",
+    acceptAccuracy: "I understand and continue",
+    reportAccuracy: "Found incorrect information? Report it",
     signInTitle: "Log in to view your study report",
     signInHint: "This report uses your account and private study plan, so it is available only to signed-in users.",
     openAccount: "Open account menu",
@@ -69,8 +83,27 @@ export default function StudyReportPage() {
   const [courses, setCourses] = useState<PlannedCourse[]>([]);
   const [exemptedCourses, setExemptedCourses] = useState<ExemptedCourse[]>([]);
   const [loadState, setLoadState] = useState<LoadState>("loading");
+  const [hasAcceptedAccuracyNotice, setHasAcceptedAccuracyNotice] = useState(false);
+  const [hasConfirmedAccuracyNotice, setHasConfirmedAccuracyNotice] = useState(false);
+  const [showFeedbackModal, setShowFeedbackModal] = useState(false);
   const reportOwner = useRef<string | null>(null);
   const labels = copy[language];
+
+  useEffect(() => {
+    if (loadState !== "ready" || !user) {
+      setHasAcceptedAccuracyNotice(false);
+      setHasConfirmedAccuracyNotice(false);
+      return;
+    }
+
+    let acknowledged = false;
+    try {
+      acknowledged = window.localStorage.getItem(`${REPORT_ACCURACY_STORAGE_PREFIX}:${user.$id}`) === "true";
+    } catch {
+      // Keep the notice visible if browser storage is unavailable.
+    }
+    setHasAcceptedAccuracyNotice(acknowledged);
+  }, [loadState, user]);
 
   useEffect(() => {
     let active = true;
@@ -191,7 +224,7 @@ export default function StudyReportPage() {
             <ArrowLeft aria-hidden="true" size={16} />
             <span className={navbarStyles.navigationActionLabel}>{labels.back}</span>
           </Link>
-          {loadState === "ready" && user && (
+          {loadState === "ready" && user && hasAcceptedAccuracyNotice && (
             <button aria-label={labels.print} className={navbarStyles.navigationAction} onClick={() => window.print()} type="button">
               <Printer aria-hidden="true" size={15} />
               <span className={navbarStyles.navigationActionLabel}>{labels.print}</span>
@@ -260,16 +293,65 @@ export default function StudyReportPage() {
         )}
 
         {loadState === "ready" && user && (
-          <GraduationProgress
-            key={user.$id}
-            courses={courses}
-            exemptedCourses={exemptedCourses}
-            language={language}
-            onUserUpdated={setUser}
-            user={user}
-          />
+          <>
+            <aside aria-labelledby="accuracy-notice-title" className={styles.accuracyNotice}>
+              <span aria-hidden="true" className={styles.accuracyNoticeIcon}><TriangleAlert size={20} /></span>
+              <div className={styles.accuracyNoticeContent}>
+                <h2 id="accuracy-notice-title">{labels.accuracyTitle}</h2>
+                <p>{labels.accuracyDescription}</p>
+                {!hasAcceptedAccuracyNotice && (
+                  <label className={styles.accuracyAgreement}>
+                    <input checked={hasConfirmedAccuracyNotice} onChange={(event) => setHasConfirmedAccuracyNotice(event.target.checked)} type="checkbox" />
+                    <span>{labels.accuracyAgreement}</span>
+                  </label>
+                )}
+                <div className={styles.accuracyNoticeActions}>
+                  {!hasAcceptedAccuracyNotice && (
+                    <button
+                      className={styles.accuracyContinue}
+                      disabled={!hasConfirmedAccuracyNotice}
+                      onClick={() => {
+                        const key = `${REPORT_ACCURACY_STORAGE_PREFIX}:${user.$id}`;
+                        try {
+                          window.localStorage.setItem(key, "true");
+                        } catch {
+                          // The acknowledgement still applies for this visit.
+                        }
+                        setHasAcceptedAccuracyNotice(true);
+                      }}
+                      type="button"
+                    >
+                      <Check aria-hidden="true" size={16} />
+                      {labels.acceptAccuracy}
+                    </button>
+                  )}
+                  <button className={styles.accuracyReportAction} onClick={() => setShowFeedbackModal(true)} type="button">
+                    {labels.reportAccuracy}
+                  </button>
+                </div>
+              </div>
+            </aside>
+            {hasAcceptedAccuracyNotice && (
+              <GraduationProgress
+                key={user.$id}
+                courses={courses}
+                exemptedCourses={exemptedCourses}
+                language={language}
+                onUserUpdated={setUser}
+                user={user}
+              />
+            )}
+          </>
         )}
       </main>
+      {showFeedbackModal && (
+        <FeedbackModal
+          initialCategory="course-data"
+          isOpen
+          language={language}
+          onClose={() => setShowFeedbackModal(false)}
+        />
+      )}
     </div>
   );
 }

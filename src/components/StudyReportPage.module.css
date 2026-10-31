@@ -157,6 +157,119 @@
   line-height: 1.75;
 }
 
+.accuracyNotice {
+  margin: 0 0 22px;
+  padding: 18px 20px;
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  border: 1px solid color-mix(in srgb, #b66416 34%, var(--line));
+  border-radius: 16px;
+  background: color-mix(in srgb, #b66416 7%, var(--surface));
+  box-shadow: 0 8px 22px color-mix(in srgb, #b66416 5%, transparent);
+}
+
+.accuracyNoticeIcon {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  color: #9a570e;
+  background: color-mix(in srgb, #b66416 13%, var(--surface));
+}
+
+.accuracyNoticeContent {
+  min-width: 0;
+  flex: 1;
+}
+
+.accuracyNoticeContent h2 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.5;
+}
+
+.accuracyNoticeContent p {
+  max-width: 900px;
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.accuracyAgreement {
+  margin-top: 14px;
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.55;
+  cursor: pointer;
+}
+
+.accuracyAgreement input {
+  width: 17px;
+  height: 17px;
+  margin: 1px 0 0;
+  flex: 0 0 auto;
+  accent-color: var(--tu-red);
+}
+
+.accuracyNoticeActions {
+  margin-top: 13px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.accuracyContinue,
+.accuracyReportAction {
+  min-height: 42px;
+  padding: 0 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background .18s ease, border-color .18s ease, color .18s ease, transform .18s var(--report-ease);
+}
+
+.accuracyContinue {
+  border: 1px solid var(--tu-red);
+  color: #fff;
+  background: var(--tu-red);
+}
+
+.accuracyContinue:disabled {
+  border-color: color-mix(in srgb, var(--muted) 28%, var(--line));
+  color: color-mix(in srgb, var(--muted) 80%, var(--surface));
+  background: color-mix(in srgb, var(--line) 50%, var(--surface));
+  cursor: not-allowed;
+}
+
+.accuracyReportAction {
+  border: 1px solid color-mix(in srgb, #b66416 38%, var(--line));
+  color: var(--ink);
+  background: color-mix(in srgb, #b66416 5%, var(--surface));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .accuracyContinue:not(:disabled):hover { background: var(--tu-red-dark); transform: translateY(-1px); }
+  .accuracyReportAction:hover { border-color: #b66416; color: #8e4c08; background: color-mix(in srgb, #b66416 10%, var(--surface)); }
+}
+
+html[data-theme="dark"] .accuracyNoticeIcon { color: #efbd78; }
+html[data-theme="dark"] .accuracyReportAction:hover { color: #f2c381; }
+
 .sectionNavigation {
   display: flex;
   flex-wrap: wrap;
@@ -308,6 +421,31 @@
 
   .reportIntro p {
     font-size: 14px;
+  }
+
+  .accuracyNotice {
+    padding: 15px;
+    gap: 10px;
+    border-radius: 14px;
+  }
+
+  .accuracyNoticeIcon {
+    width: 34px;
+    height: 34px;
+  }
+
+  .accuracyNoticeContent p,
+  .accuracyAgreement {
+    font-size: 12px;
+  }
+
+  .accuracyNoticeActions {
+    align-items: stretch;
+  }
+
+  .accuracyContinue,
+  .accuracyReportAction {
+    width: 100%;
   }
 
   .reportIntro small { font-size: 10px; }
