@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Menu } from "lucide-react";
 import type { Language } from "@/lib/types";
+import { SPRING_DURATION } from "@/lib/motion";
 import styles from "./ScrollMorphHeader.module.css";
 
 const TOP_ZONE = 24;
@@ -10,7 +11,7 @@ const COLLAPSE_AFTER = 96;
 const DOWN_TRAVEL = 18;
 const UP_TRAVEL = 10;
 // Match the longest geometry transition in the motion stylesheet.
-const MORPH_DURATION = 620;
+const MORPH_DURATION = SPRING_DURATION;
 
 type HeaderGeometry = {
   top: number;

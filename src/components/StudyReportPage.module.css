@@ -2,7 +2,7 @@
   min-height: 100dvh;
   color: var(--ink);
   background: transparent;
-  --report-ease: cubic-bezier(.22, 1, .36, 1);
+  --report-ease: var(--ease-spring);
   --report-scroll-thumb: color-mix(in srgb, var(--tu-red) 32%, var(--line));
 }
 
@@ -25,34 +25,6 @@
   font-size: 13px;
   font-weight: 750;
   transition: color .18s ease, background .18s ease, border-color .18s ease, transform .18s var(--report-ease);
-}
-
-.printButton {
-  min-height: 44px;
-  padding: 0 12px;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  color: var(--ink);
-  background: var(--surface);
-  font-size: 13px;
-  font-weight: 700;
-  appearance: none;
-  cursor: pointer;
-  box-shadow: 0 2px 4px color-mix(in srgb, var(--shadow-color) 25%, transparent);
-  transition: color .18s ease, border-color .18s ease, background .18s ease, transform .18s var(--report-ease);
-}
-
-@media (hover: hover) and (pointer: fine) {
-
-.printButton:hover {
-  border-color: var(--tu-red);
-  color: var(--tu-red);
-  background: var(--accent-soft);
-  transform: translateY(-1px);
-}
 }
 
 .backLink {
@@ -453,10 +425,6 @@ html[data-theme="dark"] .accuracyReportAction:hover { color: #f2c381; }
   .backLink { font-size: 12px; }
   .sectionNavigation { gap: 6px; margin-bottom: 20px; }
   .sectionNavigation a { padding: 8px 12px; font-size: 11px; }
-
-  .printButton span {
-    display: none;
-  }
 
   .backLink {
     padding-inline: 7px;

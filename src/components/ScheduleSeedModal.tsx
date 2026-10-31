@@ -3,7 +3,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { HTMLAttributes } from "react";
 import { createPortal } from "react-dom";
-import { MotionPresence } from "@/components/Motion";
+import { MotionPresence, MotionTabList } from "@/components/Motion";
 import { Check, ClipboardCopy, Eye, FileInput, KeyRound, Link2, X } from "lucide-react";
 import {
   createScheduleSeed,
@@ -231,7 +231,7 @@ function OpenScheduleSeedModal({
       <section aria-describedby={`${dialogId}-hint`} aria-labelledby={`${dialogId}-title`} aria-modal={inline ? undefined : true} className={styles.seedDialog} ref={dialogRef} role={inline ? "region" : "dialog"} tabIndex={-1}>
         {!inline && <button aria-label={labels.close} className={styles.seedClose} onClick={onClose} type="button"><X size={18} /></button>}
         <div className={styles.seedHeading}><span><KeyRound size={23} /></span><div><h2 id={`${dialogId}-title`}>{labels.title}</h2><p id={`${dialogId}-hint`}>{labels.hint}</p></div></div>
-        <div aria-label={labels.title} className={styles.seedTabs} onKeyDown={(event) => {
+        <MotionTabList aria-label={labels.title} className={styles.seedTabs} indicatorClassName={styles.seedTabIndicator} value={mode} onKeyDown={(event) => {
           if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
           event.preventDefault();
           const nextMode = event.key === "Home" ? "export" : event.key === "End" ? "import" : mode === "export" ? "import" : "export";
@@ -240,7 +240,7 @@ function OpenScheduleSeedModal({
         }} role="tablist">
           <button aria-controls={`${dialogId}-export-panel`} aria-selected={mode === "export"} className={mode === "export" ? styles.seedTabActive : ""} id={`${dialogId}-export-tab`} onClick={() => changeMode("export")} role="tab" tabIndex={mode === "export" ? 0 : -1} type="button"><ClipboardCopy size={15} />{labels.export}</button>
           <button aria-controls={`${dialogId}-import-panel`} aria-selected={mode === "import"} className={mode === "import" ? styles.seedTabActive : ""} id={`${dialogId}-import-tab`} onClick={() => changeMode("import")} role="tab" tabIndex={mode === "import" ? 0 : -1} type="button"><FileInput size={15} />{labels.import}</button>
-        </div>
+        </MotionTabList>
 
         {mode === "export" ? <div aria-labelledby={`${dialogId}-export-tab`} className={styles.seedPanel} id={`${dialogId}-export-panel`} role="tabpanel">
           <p>{totalShareCount ? labels.exportHint(courses.length, exemptedCourses.length) : labels.emptyPlan}</p>

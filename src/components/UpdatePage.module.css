@@ -524,7 +524,7 @@
 }
 
 .productDemo[data-preview="sharing"] .demoInterface :global([role="tabpanel"]) {
-  animation: demoPanelIn 320ms var(--ease-out) both;
+  animation: var(--motion-content-enter);
 }
 
 .demoCursor {
@@ -611,7 +611,7 @@
   color: var(--update-ink);
   font-size: 13px;
   line-height: 1.6;
-  animation: demoCaptionIn 400ms var(--ease-out) both;
+  animation: var(--motion-feedback-enter);
 }
 
 .demoControls { display: flex; flex: 0 0 auto; gap: 4px; }
@@ -800,7 +800,7 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .launchWordmark span {
-    animation: wordmarkIn 800ms 100ms var(--ease-out) both;
+    animation: wordmarkIn var(--motion-spring) 100ms var(--ease-spring) backwards;
   }
 
   .launchHero[data-motion="paused"] * {

@@ -1,5 +1,8 @@
+"use client";
+
+import { useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, BookOpenCheck, CheckCircle2, ChevronDown, CircleDashed, ListChecks, Settings2 } from "lucide-react";
+import { ArrowUpRight, BookOpenCheck, CheckCircle2, ChevronDown, CircleDashed, ListChecks, Search, Settings2, X } from "lucide-react";
 import { normalizeCourseCode, parseCurriculumOptionPoolTarget, type CurriculumCourse, type CurriculumCourseList, type GraduationProgress, type RequirementGroupProgress } from "@/lib/curriculum-progress";
 import type { Language } from "@/lib/types";
 import styles from "./GraduationReport.module.css";
@@ -23,6 +26,14 @@ const copy = {
     creditOptions: "เลือกวิชาให้ครบหน่วยกิตที่ยังขาด ไม่จำเป็นต้องเรียนทุกวิชาในรายการ",
     creditOpenOptions: "รายการนี้เป็นวิชาในเอกสารสำหรับพิจารณา หมวดนี้อาจใช้วิชาอื่นได้ด้วย ตรวจเกณฑ์จากแหล่งข้อมูลหลักสูตรก่อนเลือกวิชา",
     creditNoOptions: "ยังไม่มีรหัสวิชาที่แสดงเพิ่มได้ ตรวจเกณฑ์ของหมวดจากแหล่งข้อมูลหลักสูตรและค้นหาวิชาในตัวจัดตาราง",
+    creditSearch: "ค้นหาในกลุ่มนี้",
+    creditSearchPlaceholder: "รหัสหรือชื่อวิชา",
+    creditClearSearch: "ล้างคำค้นหา",
+    creditNoMatches: "ไม่พบวิชาในกลุ่มนี้ ลองใช้รหัสหรือชื่อวิชาอื่น",
+    creditResultCount: (matching: number, total: number) => matching === total ? `${total} วิชาในกลุ่มนี้` : `พบ ${matching} จาก ${total} วิชา`,
+    creditPage: (current: number, total: number) => `หน้า ${current} จาก ${total}`,
+    creditPrevious: "ก่อนหน้า",
+    creditNext: "ถัดไป",
     review: "ตรวจวิชาที่ยังไม่จัดหมวดในรายการด้านล่างก่อนเพิ่มวิชาใหม่ เพราะอาจนับเข้าหมวดที่ยังขาดได้",
     sourceTitle: "รายวิชาที่พบในเอกสารหลักสูตร",
     sourceHint: "เปรียบเทียบรหัสวิชากับแผนของคุณ ส่วนนี้แสดงวิชาที่มีประเภทจากเอกสารหลักสูตร วิชาที่ไม่มีรหัสอาจต้องตรวจสอบด้วยตนเอง",
@@ -78,6 +89,14 @@ const copy = {
     creditOptions: "Choose enough courses to fill the credit gap. You do not need every subject listed.",
     creditOpenOptions: "These are listed courses to review. Other courses may also count; check this group’s requirements in the curriculum source before choosing.",
     creditNoOptions: "No additional course codes are listed here. Check the group’s requirements in the curriculum source and browse courses in the planner.",
+    creditSearch: "Search this group",
+    creditSearchPlaceholder: "Course code or name",
+    creditClearSearch: "Clear search",
+    creditNoMatches: "No courses match. Try another code or name.",
+    creditResultCount: (matching: number, total: number) => matching === total ? `${total} courses in this group` : `${matching} of ${total} courses match`,
+    creditPage: (current: number, total: number) => `Page ${current} of ${total}`,
+    creditPrevious: "Previous",
+    creditNext: "Next",
     review: "Review unassigned courses below before adding new ones; they may belong to a group that still has a gap.",
     sourceTitle: "Courses found in the curriculum source",
     sourceHint: "Coded courses are compared with your plan. This section shows courses with a source-backed required, choice, or elective type; entries without a code may still need manual review.",
@@ -274,6 +293,92 @@ function buildSourceOptionPools(courseList: CurriculumCourseList | null | undefi
     if (!courses.length) return [];
     return [{ ...group, key, courses, allCourses, target: sourceOptionPoolTarget(allCourses, progress) }];
   });
+}
+
+const CREDIT_GROUP_PAGE_SIZE = 6;
+const CREDIT_GROUP_BROWSE_THRESHOLD = 8;
+
+function CreditGapGroup({ group, title, language, sourceCoursesByCode, sourceHref }: {
+  group: RequirementGroupProgress & { missing: number; codes: string[]; openOptions: boolean };
+  title: string;
+  language: Language;
+  sourceCoursesByCode: Map<string, CurriculumCourse>;
+  sourceHref?: string | null;
+}) {
+  const labels = copy[language];
+  const [query, setQuery] = useState("");
+  const [page, setPage] = useState(0);
+  const pageSize = group.codes.length <= CREDIT_GROUP_BROWSE_THRESHOLD ? Math.max(1, group.codes.length) : CREDIT_GROUP_PAGE_SIZE;
+  const search = query.trim().toLocaleLowerCase();
+  const filteredCodes = search ? group.codes.filter((code) => {
+    const course = sourceCoursesByCode.get(normalizeCourseCode(code));
+    return [code, course?.nameTh, course?.nameEn].some((value) => value?.toLocaleLowerCase().includes(search));
+  }) : group.codes;
+  const pageCount = Math.max(1, Math.ceil(filteredCodes.length / pageSize));
+  const currentPage = Math.min(page, pageCount - 1);
+  const visibleCodes = filteredCodes.slice(currentPage * pageSize, (currentPage + 1) * pageSize);
+  const courseHref = (code: string, intent: "find" | "plan") => `/?course=${encodeURIComponent(code)}&intent=${intent}`;
+
+  return (
+    <details className={`${styles.gapGroupDisclosure} ${styles.creditGroupDisclosure}`} name="credit-gap-groups">
+      <summary>
+        <strong>{title}</strong>
+        <small>{group.codes.length} {labels.courseUnit}</small>
+        <span>{group.missing} {labels.creditUnit}</span>
+        <ChevronDown aria-hidden="true" size={16} />
+      </summary>
+      <div className={styles.creditGroupBody}>
+        <p>{group.codes.length ? labels.creditOptions : labels.creditNoOptions}</p>
+        {group.openOptions && group.codes.length > 0 && <p>{labels.creditOpenOptions}</p>}
+        {group.codes.length > CREDIT_GROUP_BROWSE_THRESHOLD && (
+          <div className={styles.creditGroupSearch}>
+            <label htmlFor={`credit-search-${group.id}`}>{labels.creditSearch}</label>
+            <div className={styles.creditGroupSearchField}>
+              <Search aria-hidden="true" size={16} />
+              <input
+                id={`credit-search-${group.id}`}
+                type="search"
+                value={query}
+                placeholder={labels.creditSearchPlaceholder}
+                onChange={(event) => { setQuery(event.target.value); setPage(0); }}
+              />
+              {query && <button type="button" aria-label={labels.creditClearSearch} onClick={() => { setQuery(""); setPage(0); }}><X aria-hidden="true" size={15} /></button>}
+            </div>
+          </div>
+        )}
+        {group.codes.length > 0 && <>
+          <div className={styles.creditGroupResults} aria-live="polite">{labels.creditResultCount(filteredCodes.length, group.codes.length)}</div>
+          {filteredCodes.length ? (
+            <ul className={styles.creditCourseList} aria-label={title}>
+              {visibleCodes.map((code) => {
+                const course = sourceCoursesByCode.get(normalizeCourseCode(code));
+                const courseName = course && (language === "th" ? course.nameTh || course.nameEn : course.nameEn || course.nameTh);
+                return <li key={code}>
+                  <div className={styles.creditCourseIdentity}>
+                    <code>{code}</code>
+                    {courseName && <span>{courseName}</span>}
+                  </div>
+                  <div className={styles.creditCourseActions}>
+                    <Link aria-label={`${labels.findCourse}: ${code}`} href={courseHref(code, "find")}>{labels.findCourse}</Link>
+                    <Link aria-label={`${labels.planCourse}: ${code}`} href={courseHref(code, "plan")}>{labels.planCourse}</Link>
+                  </div>
+                </li>;
+              })}
+            </ul>
+          ) : <p className={styles.creditGroupEmpty}>{labels.creditNoMatches}</p>}
+          {pageCount > 1 && <nav className={styles.creditGroupPagination} aria-label={`${title}: ${labels.creditPage(currentPage + 1, pageCount)}`}>
+            <button type="button" disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)}>{labels.creditPrevious}</button>
+            <span>{labels.creditPage(currentPage + 1, pageCount)}</span>
+            <button type="button" disabled={currentPage === pageCount - 1} onClick={() => setPage(currentPage + 1)}>{labels.creditNext}</button>
+          </nav>}
+        </>}
+        {(group.openOptions || !group.codes.length) && <div className={styles.creditGroupLinks}>
+          <Link className={styles.sourceLink} href="/">{labels.planner}<ArrowUpRight aria-hidden="true" size={14} /></Link>
+          {sourceHref && <a className={styles.sourceLink} href={sourceHref} rel="noreferrer" target="_blank">{labels.feasibilitySource}<ArrowUpRight aria-hidden="true" size={14} /></a>}
+        </div>}
+      </div>
+    </details>
+  );
 }
 
 export default function StudyPlanGaps({ progress, language, courseList, sourceHref, sourceNote, configurationRequired = false, onConfigure }: {
@@ -586,19 +691,10 @@ export default function StudyPlanGaps({ progress, language, courseList, sourceHr
         <div className={styles.gapSection}>
           <h3>{labels.credits}</h3>
           <p>{labels.creditHint}</p>
-          <ul className={styles.gapGrid}>
+          <ul className={`${styles.gapGrid} ${styles.creditGapGrid}`}>
             {creditGroups.map((group) => (
               <li key={group.id}>
-                <details className={styles.gapGroupDisclosure} open>
-                  <summary><strong>{name(group)}</strong><span>{group.missing} {labels.creditUnit}</span><ChevronDown aria-hidden="true" size={16} /></summary>
-                  <p>{group.codes.length ? labels.creditOptions : labels.creditNoOptions}</p>
-                  {group.openOptions && group.codes.length > 0 && <p>{labels.creditOpenOptions}</p>}
-                  {group.codes.length > 0 && <ul className={styles.gapCodes} aria-label={name(group)}>
-                    {group.codes.map((code) => renderMissingCode(code))}
-                  </ul>}
-                  {(group.openOptions || !group.codes.length) && <Link className={styles.sourceLink} href="/">{labels.planner}<ArrowUpRight aria-hidden="true" size={14} /></Link>}
-                  {sourceHref && (group.openOptions || !group.codes.length) && <a className={styles.sourceLink} href={sourceHref} rel="noreferrer" target="_blank">{labels.feasibilitySource}<ArrowUpRight aria-hidden="true" size={14} /></a>}
-                </details>
+                <CreditGapGroup group={group} title={name(group)} language={language} sourceCoursesByCode={sourceCoursesByCode} sourceHref={sourceHref} />
               </li>
             ))}
           </ul>

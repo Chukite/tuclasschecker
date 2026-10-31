@@ -1,15 +1,17 @@
 .presence[data-motion-kind="dialog"] {
-  animation: scrimIn var(--motion-standard) var(--ease-out) both;
+  animation: scrimIn 180ms var(--ease-out) both;
 }
 
 .presence[data-motion-kind="dialog"] > :is([role="dialog"], [role="alertdialog"]) {
-  transform-origin: 50% 60%;
-  animation: dialogIn var(--motion-slow) var(--ease-spring) both;
+  transform-origin: 50% 56%;
+  animation: dialogIn var(--motion-spring) var(--ease-spring) backwards,
+    surfaceFadeIn 180ms var(--ease-out) backwards;
 }
 
 .presence[data-motion-kind="popover"] {
   transform-origin: var(--popover-origin, top center);
-  animation: popoverIn var(--motion-standard) var(--ease-spring) both;
+  animation: popoverIn var(--motion-slow) var(--ease-spring) backwards,
+    surfaceFadeIn 140ms var(--ease-out) backwards;
 }
 
 .presence[data-motion-state="closing"] {
@@ -63,7 +65,8 @@
 
 .tabs[data-indicator-ready="true"] > .indicator {
   opacity: 1;
-  transition: transform var(--motion-slow) var(--ease-spring), width var(--motion-standard) var(--ease-out), height var(--motion-standard) var(--ease-out);
+  /* The spring updates geometry directly and preserves velocity on retarget. */
+  transition: opacity var(--motion-fast) var(--ease-out);
 }
 
 @keyframes scrimIn {
@@ -76,17 +79,22 @@
 }
 
 @keyframes dialogIn {
-  from { opacity: 0; transform: translate3d(0, 22px, 0) scale(.965); }
-  to { opacity: 1; transform: none; }
+  from { transform: translate3d(0, 18px, 0) scale(.965); }
+  to { transform: none; }
+}
+
+@keyframes surfaceFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 @keyframes dialogOut {
-  to { opacity: 0; transform: translate3d(0, 10px, 0) scale(.985); }
+  to { opacity: 0; transform: translate3d(0, 8px, 0) scale(.98); }
 }
 
 @keyframes popoverIn {
-  from { opacity: 0; transform: translate3d(0, -5px, 0) scale(.97); }
-  to { opacity: 1; transform: none; }
+  from { transform: translate3d(0, -5px, 0) scale(.96); }
+  to { transform: none; }
 }
 
 @keyframes popoverOut {

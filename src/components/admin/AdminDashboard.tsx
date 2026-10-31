@@ -33,6 +33,7 @@ import AdminScheduleViewer from "./AdminScheduleViewer";
 import type { AdminUserScheduleDetail, AdminUserScheduleSummary } from "@/lib/admin-schedule-store";
 import { signOut } from "@/lib/appwrite";
 import type { AdminDonorShoutout, AdminMaintenanceMode, AdminSiteNotification, NotificationPlacement, NotificationSeverity } from "@/lib/content-types";
+import { MotionTabList } from "@/components/Motion";
 import styles from "./Admin.module.css";
 import AdminAutoAuth from "./AdminAutoAuth";
 import useAdminSession from "./useAdminSession";
@@ -382,13 +383,13 @@ export default function AdminDashboard({
     <div className={styles.adminShell}>
       <aside className={styles.sidebar}>
         <Link className={styles.sidebarBrand} href="/"><span>TU</span><div><strong>Content desk</strong><small>TU Class Check</small></div></Link>
-        <nav aria-label="Admin sections">
-          <button className={section === "dashboard" ? styles.activeNav : ""} onClick={() => { setSection("dashboard"); setActiveViewingSchedule(null); }} type="button"><LayoutDashboard size={17} />Dashboard</button>
-          <button className={section === "notifications" ? styles.activeNav : ""} onClick={() => { setSection("notifications"); setActiveViewingSchedule(null); }} type="button"><BellRing size={17} />Notifications <b>{notifications.length}</b></button>
-          <button className={section === "donors" ? styles.activeNav : ""} onClick={() => { setSection("donors"); setActiveViewingSchedule(null); }} type="button"><HeartHandshake size={17} />Supporters <b>{donors.length}</b></button>
-          <button className={section === "schedules" ? styles.activeNav : ""} onClick={() => { setSection("schedules"); setActiveViewingSchedule(null); void loadSchedules(scheduleSearchInput, undefined, !scheduleSearchInput.trim()); }} type="button"><CalendarDays size={17} />User schedules</button>
+        <MotionTabList as="nav" aria-label="Admin sections" indicatorClassName={styles.navIndicator} value={section}>
+          <button aria-pressed={section === "dashboard"} className={section === "dashboard" ? styles.activeNav : ""} onClick={() => { setSection("dashboard"); setActiveViewingSchedule(null); }} type="button"><LayoutDashboard size={17} />Dashboard</button>
+          <button aria-pressed={section === "notifications"} className={section === "notifications" ? styles.activeNav : ""} onClick={() => { setSection("notifications"); setActiveViewingSchedule(null); }} type="button"><BellRing size={17} />Notifications <b>{notifications.length}</b></button>
+          <button aria-pressed={section === "donors"} className={section === "donors" ? styles.activeNav : ""} onClick={() => { setSection("donors"); setActiveViewingSchedule(null); }} type="button"><HeartHandshake size={17} />Supporters <b>{donors.length}</b></button>
+          <button aria-pressed={section === "schedules"} className={section === "schedules" ? styles.activeNav : ""} onClick={() => { setSection("schedules"); setActiveViewingSchedule(null); void loadSchedules(scheduleSearchInput, undefined, !scheduleSearchInput.trim()); }} type="button"><CalendarDays size={17} />User schedules</button>
           <Link className={styles.statisticsLink} href="/stastic"><BarChart3 size={17} />Website statistics</Link>
-        </nav>
+        </MotionTabList>
         <button className={styles.logoutButton} disabled={Boolean(busy)} onClick={logout} type="button"><LogOut size={16} />Sign out</button>
       </aside>
 
@@ -435,7 +436,7 @@ export default function AdminDashboard({
             <section className={styles.securityPanel}><h2>Security boundary</h2><p>Every read and mutation on this desk repeats server-side Appwrite account verification. Content tables are accessed only with the server API key.</p><ul><li>Verified-email allowlist</li><li>Optional stable user-ID match</li><li>HttpOnly short-lived admin cookie</li><li>No browser database write permissions</li><li>Read-only user schedule inspection</li></ul></section>
           </div>
         ) : section === "notifications" ? (
-          <div className={styles.contentArea}>
+          <div className={styles.contentArea} key={section}>
             <div className={styles.toolbar}><div className={styles.filterTabs}>{(["active", "scheduled", "expired", "draft", "published"] as NotificationFilter[]).map((filter) => <button className={notificationFilter === filter ? styles.activeFilter : ""} key={filter} onClick={() => setNotificationFilter(filter)} type="button">{filter}<b>{counts[filter]}</b></button>)}</div><button className={styles.primaryButton} disabled={Boolean(busy)} onClick={() => { setNotificationForm(emptyNotification); setEditingNotification("new"); }} type="button"><Plus size={16} />New notification</button></div>
             {editingNotification && <form className={styles.editor} onSubmit={saveNotification}>
               <div className={styles.editorHeading}><div><small>{editingNotification === "new" ? "CREATE" : "EDIT"}</small><h2>{editingNotification === "new" ? "New notification" : "Edit notification"}</h2></div><button aria-label="Close editor" disabled={Boolean(busy)} onClick={() => setEditingNotification(null)} type="button"><X size={18} /></button></div>
@@ -447,7 +448,7 @@ export default function AdminDashboard({
             <div className={styles.recordList}>{filteredNotifications.length ? filteredNotifications.map((record) => <article className={styles.recordCard} key={record.id}><div className={`${styles.severityBar} ${styles[`severity_${record.severity}`]}`} /><div className={styles.recordBody}><div className={styles.recordMeta}><span className={styles.statusTag}>{statusOf(record)}</span><span>{record.severity}</span>{record.showInBanner && <span>banner</span>}{record.showInNotificationCenter && <span>notification center</span>}</div><h3>{record.titleTh}</h3><p>{record.bodyTh}</p><small>Updated {new Date(record.updatedAt).toLocaleString()}</small></div><div className={styles.recordActions}><button disabled={Boolean(busy)} onClick={() => { setNotificationForm(notificationDraft(record)); setEditingNotification(record.id); }} title="Edit" type="button"><Pencil size={16} /></button><button disabled={Boolean(busy)} onClick={() => void toggleNotification(record)} title={record.isPublished ? "Unpublish" : "Publish"} type="button">{record.isPublished ? <EyeOff size={16} /> : <Eye size={16} />}</button><button className={styles.dangerButton} disabled={Boolean(busy)} onClick={() => void removeNotification(record)} title="Delete permanently" type="button"><Trash2 size={16} /></button></div></article>) : <div className={styles.emptyState}>No {notificationFilter} notifications.</div>}</div>
           </div>
         ) : section === "donors" ? (
-          <div className={styles.contentArea}>
+          <div className={styles.contentArea} key={section}>
             <div className={styles.toolbar}><p>Drag-free order controls remain keyboard accessible. The top item appears first.</p><button className={styles.primaryButton} disabled={Boolean(busy)} onClick={() => { setDonorForm({ ...emptyDonor, displayOrder: donors.length }); setEditingDonor("new"); }} type="button"><Plus size={16} />New supporter</button></div>
             {editingDonor && <form className={styles.editor} onSubmit={saveDonor}>
               <div className={styles.editorHeading}><div><small>{editingDonor === "new" ? "CREATE" : "EDIT"}</small><h2>{editingDonor === "new" ? "New donor shout-out" : "Edit donor shout-out"}</h2></div><button aria-label="Close editor" disabled={Boolean(busy)} onClick={() => setEditingDonor(null)} type="button"><X size={18} /></button></div>
@@ -466,7 +467,7 @@ export default function AdminDashboard({
               schedule={activeViewingSchedule}
             />
           ) : (
-            <div className={styles.contentArea}>
+            <div className={styles.contentArea} key={section}>
               <div className={styles.searchTypePills}>
                 <button
                   type="button"

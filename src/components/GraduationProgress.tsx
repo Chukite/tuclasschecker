@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { MotionTabList } from "@/components/Motion";
 import {
   BookOpenCheck,
   ArrowRight,
@@ -1030,11 +1031,11 @@ function CourseProgressAudit({
     <section id="report-courses" className={reportStyles.courseProgressAudit} aria-label={labels.courseAudit}>
       <div className={reportStyles.workspaceHeader}>
         {standalone ? <div className={reportStyles.courseWorkspaceTitle}><h2>{labels.myCourses}</h2><small>{labels.savedAutomatically}</small></div> : (
-        <div className={reportStyles.viewSwitch} role="group" aria-label={labels.courseAudit}>
+        <MotionTabList className={reportStyles.viewSwitch} indicatorClassName={reportStyles.viewIndicator} role="group" aria-label={labels.courseAudit} value={view}>
           <button type="button" aria-pressed={view === "courses"} onClick={() => setView("courses")}>{labels.myCourses}<span>{records.length}</span></button>
           <button type="button" aria-pressed={view === "curriculum"} onClick={() => setView("curriculum")}><BookOpenCheck aria-hidden="true" size={17} />{labels.curriculumView}</button>
           <button type="button" aria-pressed={view === "catalog"} onClick={() => setView("catalog")}><BookOpenCheck aria-hidden="true" size={17} />{labels.courseCatalogView}<span>{courseList?.courses.length ?? 0}</span></button>
-        </div>
+        </MotionTabList>
         )}
         <Link href="/" className={reportStyles.plannerLink}>{labels.openPlanner} ↗</Link>
       </div>
@@ -1663,7 +1664,7 @@ export default function GraduationProgress({ catalog, courses, exemptedCourses =
       {storedProgram && storedFaculty && progress && (
         <>
           <div className={reportStyles.reportWorkspace} ref={workspaceRef}>
-            <div className={reportStyles.taskTabs} role="tablist" aria-label={labels.workspaceLabel}>
+            <MotionTabList className={reportStyles.taskTabs} indicatorClassName={reportStyles.taskTabIndicator} role="tablist" aria-label={labels.workspaceLabel} value={reportView}>
               {([
                 { value: "curriculum", label: labels.checklistTab, hint: labels.checklistDescription, Icon: BookOpenCheck },
                 { value: "courses", label: labels.coursesTab, hint: labels.coursesDescription, Icon: Settings2 },
@@ -1696,7 +1697,7 @@ export default function GraduationProgress({ catalog, courses, exemptedCourses =
                   {value === "courses" && <b>{progress.courseProgress.length}</b>}
                 </button>
               ))}
-            </div>
+            </MotionTabList>
 
             {statusError && <p className={reportStyles.courseStatusError} role="alert">{statusError}</p>}
 

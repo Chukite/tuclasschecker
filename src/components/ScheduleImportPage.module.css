@@ -246,3 +246,5 @@
 :global(html[data-theme="dark"]) .modeOptions b { color: var(--muted); background: var(--soft); }
 :global(html[data-theme="dark"]) .category h3 b,
 :global(html[data-theme="dark"]) .conflictColumns h3 b { color: var(--muted); }
+
+.destructiveConfirm { animation: var(--motion-feedback-enter); }

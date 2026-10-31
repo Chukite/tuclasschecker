@@ -2,9 +2,9 @@
 
 import { cloneElement, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { HTMLAttributes, ReactElement, ReactNode, RefObject } from "react";
+import { advanceSpring, REDUCED_MOTION, SPRING_DURATION, springKeyframes, springProgress, type SpringValue } from "@/lib/motion";
 import styles from "./Motion.module.css";
 
-const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
 const EXIT_DURATION = 180;
 
 /** Defer optional UI until first use, then keep it mounted for exit animations. */
@@ -29,11 +29,18 @@ export function MotionPresence({ children, kind = "dialog" }: {
 
   useEffect(() => {
     if (children || !retained) return;
+    const media = window.matchMedia?.(REDUCED_MOTION);
+    const finish = () => setRetained(null);
     const timer = window.setTimeout(
-      () => setRetained(null),
-      window.matchMedia?.(REDUCED_MOTION).matches ? 0 : EXIT_DURATION,
+      finish,
+      media?.matches ? 0 : EXIT_DURATION,
     );
-    return () => window.clearTimeout(timer);
+    const onPreferenceChange = () => { if (media?.matches) finish(); };
+    media?.addEventListener?.("change", onPreferenceChange);
+    return () => {
+      window.clearTimeout(timer);
+      media?.removeEventListener?.("change", onPreferenceChange);
+    };
   }, [children, retained]);
 
   const content = children || retained;
@@ -77,17 +84,18 @@ export function AnimatedNumber({ value }: { value: number }) {
     node.textContent = String(from);
     const tick = (now: number) => {
       const progress = Math.min((now - started) / 460, 1);
-      const next = from + (value - from) * (1 - Math.pow(1 - progress, 4));
+      const response = Math.max(0, Math.min(1, springProgress(progress * SPRING_DURATION)));
+      const next = from + (value - from) * response;
       displayed.current = next;
       node.textContent = progress === 1 ? String(value) : next.toFixed(precision);
       if (progress < 1) frame = window.requestAnimationFrame(tick);
     };
     const onPreferenceChange = () => { if (media?.matches) finish(); };
     frame = window.requestAnimationFrame(tick);
-    media?.addEventListener("change", onPreferenceChange);
+    media?.addEventListener?.("change", onPreferenceChange);
     return () => {
       window.cancelAnimationFrame(frame);
-      media?.removeEventListener("change", onPreferenceChange);
+      media?.removeEventListener?.("change", onPreferenceChange);
     };
   }, [value]);
 
@@ -97,44 +105,141 @@ export function AnimatedNumber({ value }: { value: number }) {
 /** Move surviving course cards into their new slots without animating page layout. */
 export function useLayoutMotion(root: RefObject<HTMLElement | null>, revision: string) {
   const positions = useRef(new Map<string, { left: number; top: number }>());
+  const interrupted = useRef(new Map<string, { x: SpringValue; y: SpringValue }>());
 
   useLayoutEffect(() => {
     const container = root.current;
+    const movingOffsets = interrupted.current;
     const nodes = Array.from(container?.querySelectorAll<HTMLElement>("[data-motion-key]") ?? []);
     const next = new Map(nodes.map((node) => [node.dataset.motionKey!, { left: node.offsetLeft, top: node.offsetTop }]));
-    const animations: Animation[] = [];
+    const animations: { key: string; animation: Animation; x: SpringValue; y: SpringValue }[] = [];
     if (!window.matchMedia?.(REDUCED_MOTION).matches) {
       for (const node of nodes) {
-        const previous = positions.current.get(node.dataset.motionKey!);
-        const current = next.get(node.dataset.motionKey!)!;
+        const key = node.dataset.motionKey!;
+        const previous = positions.current.get(key);
+        const current = next.get(key)!;
         if (!previous || typeof node.animate !== "function") continue;
-        const x = previous.left - current.left;
-        const y = previous.top - current.top;
-        if (Math.abs(x) + Math.abs(y) < 1) continue;
-        animations.push(node.animate([
-          { transform: `translate3d(${x}px, ${y}px, 0)` },
-          { transform: "none" },
-        ], { duration: 480, easing: "cubic-bezier(.22, 1, .36, 1)" }));
+        const moving = movingOffsets.get(key);
+        const x = { value: previous.left - current.left + (moving?.x.value ?? 0), velocity: moving?.x.velocity ?? 0 };
+        const y = { value: previous.top - current.top + (moving?.y.value ?? 0), velocity: moving?.y.velocity ?? 0 };
+        if (Math.abs(x.value) + Math.abs(y.value) < 1 && Math.abs(x.velocity) + Math.abs(y.velocity) < .1) continue;
+        const animation = node.animate(springKeyframes((_, milliseconds) => {
+          const nextX = milliseconds === SPRING_DURATION ? 0 : advanceSpring(x, 0, milliseconds / 1000).value;
+          const nextY = milliseconds === SPRING_DURATION ? 0 : advanceSpring(y, 0, milliseconds / 1000).value;
+          return { transform: `translate3d(${nextX}px, ${nextY}px, 0)` };
+        }), { duration: SPRING_DURATION, easing: "linear" });
+        animations.push({ key, animation, x, y });
       }
     }
+    movingOffsets.clear();
     positions.current = next;
     const media = window.matchMedia?.(REDUCED_MOTION);
-    const stop = () => { if (media?.matches) for (const animation of animations) animation.cancel(); };
+    const stop = () => { if (media?.matches) for (const { animation } of animations) animation.cancel(); };
     media?.addEventListener("change", stop);
     let previousWidth = container?.clientWidth;
     const resize = typeof ResizeObserver !== "undefined" ? new ResizeObserver(() => {
       if (!container || container.clientWidth === previousWidth) return;
       previousWidth = container.clientWidth;
-      for (const animation of animations) animation.cancel();
+      for (const { animation } of animations) animation.cancel();
       positions.current = new Map(nodes.map((node) => [node.dataset.motionKey!, { left: node.offsetLeft, top: node.offsetTop }]));
     }) : null;
     if (container) resize?.observe(container);
     return () => {
-      for (const animation of animations) animation.cancel();
+      for (const { key, animation, x, y } of animations) {
+        const time = animation.currentTime;
+        if (typeof time === "number" && time < SPRING_DURATION) {
+          movingOffsets.set(key, {
+            x: advanceSpring(x, 0, time / 1000), y: advanceSpring(y, 0, time / 1000),
+          });
+        }
+        animation.cancel();
+      }
       media?.removeEventListener("change", stop);
       resize?.disconnect();
     };
   }, [root, revision]);
+}
+
+/** Shared capsule for segmented controls; caller-owned buttons keep their semantics. */
+export function MotionTabList({
+  value, children, className = "", indicatorClassName, as: Tag = "div", ...props
+}: HTMLAttributes<HTMLElement> & {
+  value: string | number;
+  indicatorClassName: string;
+  as?: "div" | "nav";
+}) {
+  const container = useRef<HTMLElement>(null);
+  const indicator = useRef<HTMLSpanElement>(null);
+  const geometry = useRef<Record<"x" | "y" | "width" | "height", SpringValue> | null>(null);
+
+  useLayoutEffect(() => {
+    const root = container.current;
+    const pill = indicator.current;
+    if (!root || !pill) return;
+    const axes = ["x", "y", "width", "height"] as const;
+    const media = window.matchMedia?.(REDUCED_MOTION);
+    let target = { x: 0, y: 0, width: 0, height: 0 };
+    let frame = 0;
+    let lastTime = 0;
+    const paint = () => {
+      const position = geometry.current!;
+      pill.style.width = `${position.width.value}px`;
+      pill.style.height = `${position.height.value}px`;
+      pill.style.transform = `translate3d(${position.x.value}px, ${position.y.value}px, 0)`;
+      root.dataset.indicatorReady = "true";
+    };
+    const finish = () => {
+      window.cancelAnimationFrame(frame);
+      geometry.current = {
+        x: { value: target.x, velocity: 0 }, y: { value: target.y, velocity: 0 },
+        width: { value: target.width, velocity: 0 }, height: { value: target.height, velocity: 0 },
+      };
+      paint();
+    };
+    const tick = (now: number) => {
+      const seconds = Math.max(0, (now - lastTime) / 1000);
+      lastTime = now;
+      for (const axis of axes) geometry.current![axis] = advanceSpring(geometry.current![axis], target[axis], seconds);
+      const settled = axes.every((axis) => Math.abs(geometry.current![axis].value - target[axis]) < .02
+        && Math.abs(geometry.current![axis].velocity) < .1);
+      if (settled) finish();
+      else {
+        paint();
+        frame = window.requestAnimationFrame(tick);
+      }
+    };
+    const measure = () => {
+      const active = root.querySelector<HTMLElement>('[aria-selected="true"], [aria-pressed="true"], [aria-current="step"]');
+      if (!active?.offsetWidth || !active.offsetHeight) return;
+      const next = { x: active.offsetLeft, y: active.offsetTop, width: active.offsetWidth, height: active.offsetHeight };
+      if (geometry.current && axes.every((axis) => target[axis] === next[axis])) return;
+      target = next;
+      window.cancelAnimationFrame(frame);
+      if (!geometry.current || !media || media.matches) finish();
+      else {
+        lastTime = performance.now();
+        frame = window.requestAnimationFrame(tick);
+      }
+    };
+    measure();
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
+    observer?.observe(root);
+    for (const button of root.querySelectorAll("button")) observer?.observe(button);
+    const onPreferenceChange = () => { if (media?.matches) finish(); };
+    media?.addEventListener("change", onPreferenceChange);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      observer?.disconnect();
+      media?.removeEventListener("change", onPreferenceChange);
+    };
+  }, [value]);
+
+  return (
+    <Tag {...props} className={`${className} ${styles.tabs}`} ref={(node) => { container.current = node; }}>
+      <span aria-hidden="true" className={`${styles.indicator} ${indicatorClassName}`} ref={indicator} />
+      {children}
+    </Tag>
+  );
 }
 
 export function SlidingTabs<T extends string | number>({
@@ -148,39 +253,14 @@ export function SlidingTabs<T extends string | number>({
   activeClassName: string;
   indicatorClassName: string;
 }) {
-  const container = useRef<HTMLDivElement>(null);
-  const indicator = useRef<HTMLSpanElement>(null);
-
-  useLayoutEffect(() => {
-    const root = container.current;
-    const pill = indicator.current;
-    if (!root || !pill) return;
-
-    const measure = () => {
-      const active = root.querySelector<HTMLButtonElement>('[aria-pressed="true"]');
-      if (!active) return;
-      pill.style.width = `${active.offsetWidth}px`;
-      pill.style.height = `${active.offsetHeight}px`;
-      pill.style.transform = `translate3d(${active.offsetLeft}px, ${active.offsetTop}px, 0)`;
-      root.dataset.indicatorReady = "true";
-    };
-    measure();
-    if (typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(measure);
-    observer.observe(root);
-    for (const button of root.querySelectorAll("button")) observer.observe(button);
-    return () => observer.disconnect();
-  }, [value, options]);
-
   return (
-    <div aria-label={label} className={`${className} ${styles.tabs}`} ref={container} role="group">
-      <span aria-hidden="true" className={`${styles.indicator} ${indicatorClassName}`} ref={indicator} />
+    <MotionTabList aria-label={label} className={className} indicatorClassName={indicatorClassName} role="group" value={value}>
       {options.map((option) => (
         <button aria-pressed={value === option.value} className={value === option.value ? activeClassName : undefined} key={option.value} onClick={() => onChange(option.value)} type="button">
           {option.label}
         </button>
       ))}
-    </div>
+    </MotionTabList>
   );
 }
 

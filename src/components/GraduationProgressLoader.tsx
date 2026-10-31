@@ -2,6 +2,7 @@
 
 import { lazy, Suspense, useEffect, useState } from "react";
 import { LoaderCircle } from "lucide-react";
+import { StudyReportContentSkeleton } from "@/components/StudyReportSkeleton";
 import { readAcademicProfile } from "@/lib/appwrite";
 import { loadCurriculumCatalog, loadCurriculumProgram } from "@/lib/curriculum-client";
 import type { CurriculumCatalog } from "@/lib/curriculum-data";
@@ -39,7 +40,9 @@ export default function GraduationProgressLoader(props: Omit<GraduationProgressP
     return () => { cancelled = true; };
   }, [programId, attempt]);
 
-  const loading = <p aria-live="polite" role="status"><LoaderCircle aria-hidden="true" className={styles.spinner} size={16} /> {language === "th" ? "กำลังโหลดหลักสูตร" : "Loading curriculum"}</p>;
+  const loading = mode === "report"
+    ? <StudyReportContentSkeleton language={language} />
+    : <p aria-live="polite" role="status"><LoaderCircle aria-hidden="true" className={styles.spinner} size={16} /> {language === "th" ? "กำลังโหลดหลักสูตร" : "Loading curriculum"}</p>;
   if (failure?.programId === programId && failure.attempt === attempt) return <div role="alert">
     <p>{language === "th" ? "โหลดหลักสูตรไม่สำเร็จ กรุณาลองอีกครั้ง" : "Unable to load curriculum. Please try again."}</p>
     <button onClick={() => setAttempt((value) => value + 1)} type="button">{language === "th" ? "ลองอีกครั้ง" : "Try again"}</button>

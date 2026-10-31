@@ -1414,10 +1414,10 @@ export default function Planner() {
                 onKeyDown: (event) => { if (event.key === "Escape") setShowSuggestions(false); },
                 "aria-autocomplete": "list", "aria-controls": "course-suggestions", "aria-expanded": showSuggestions, role: "combobox",
               }}>
-                  {showSuggestions && <div className={styles.suggestionBox} id="course-suggestions" role="listbox">
+                  <MotionPresence kind="popover">{showSuggestions && <div className={styles.suggestionBox} id="course-suggestions" role="listbox">
                     <div className={styles.suggestionHeading}><span>{t.suggestionTitle}</span>{isSuggesting && <LoaderCircle className={styles.spinner} size={14} />}</div>
                     {!isSuggesting && courseSuggestions.length === 0 ? <p>{t.noSuggestions}</p> : courseSuggestions.map((course) => <button aria-selected="false" key={isSectionSearch ? course.id : course.code} onMouseDown={(event) => event.preventDefault()} onClick={() => runSearch(course.code, isSectionSearch ? course.section : undefined)} role="option" type="button"><span><strong>{isSectionSearch ? `${t.section} ${course.section}` : course.code}</strong><small>{isSectionSearch ? `${course.code} · ${course.studyTime || "—"}` : language === "th" ? course.nameTh || course.nameEn : course.nameEn || course.nameTh}</small></span><ChevronRight size={15} /></button>)}
-                  </div>}
+                  </div>}</MotionPresence>
               </PlannerSearchFields>
               <div aria-label={t.filterTitle} className={styles.searchFilters}>
                 <div className={styles.searchFilterHeading}><span><Filter size={15} /></span><div><strong>{t.filterTitle}</strong><small>{hasSearched ? `${filteredResults.length} ${t.visibleClasses}` : t.filterHint}</small></div><button className={styles.filterReset} disabled={!canResetSearchFilter} onClick={resetSearchFilter} type="button">{t.resetFilter}</button></div>
@@ -1582,7 +1582,7 @@ export default function Planner() {
                 const hasMultipleSections = sections.length > 1;
                 const isPickerOpen = sectionPickerCourse === sectionKey;
 
-                return <article data-motion-key={`${course.id}-${course.planYear}-${course.planTerm}`} key={`${course.id}-${course.planYear}-${course.planTerm}`} style={{ "--course-color": COURSE_COLORS[index % COURSE_COLORS.length], "--item-delay": `${Math.min(index, 5) * 35}ms` } as React.CSSProperties}>
+                return <article className={isPickerOpen ? styles.sectionPickerOwner : undefined} data-motion-key={`${course.id}-${course.planYear}-${course.planTerm}`} key={`${course.id}-${course.planYear}-${course.planTerm}`} style={{ "--course-color": COURSE_COLORS[index % COURSE_COLORS.length], "--item-delay": `${Math.min(index, 5) * 35}ms` } as React.CSSProperties}>
                   <span className={styles.colorBar} /><div><strong>{course.code}</strong><h4>{language === "th" ? course.nameTh || course.nameEn : course.nameEn || course.nameTh}</h4><p>{t.section} {course.section} · {course.studyTime ? course.studyTime.replace(/\n/g, " · ") : t.noClassTime} · {course.credits} {t.credit}</p>{(course.campus || course.instructor) && <small className={styles.selectedCourseInfo}>{[course.campus, course.instructor].filter(Boolean).join(" · ")}</small>}
                     {hasMultipleSections && <div className={styles.sectionSwitch}>
                       <button aria-expanded={isPickerOpen} aria-controls={`sections-${course.id}`} className={styles.sectionSwitchButton} onClick={() => setSectionPickerCourse(isPickerOpen ? null : sectionKey)} type="button"><Repeat2 size={13} />{t.changeSection}<ChevronDown size={13} /></button>

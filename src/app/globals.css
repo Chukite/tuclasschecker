@@ -60,14 +60,27 @@
   --shadow-color: rgba(25, 35, 31, .12);
   --overlay: rgba(15, 23, 20, .52);
   --ease-out: cubic-bezier(.22, 1, .36, 1);
-  --ease-spring: cubic-bezier(.22, 1.18, .36, 1);
-  --ease-in: cubic-bezier(.4, 0, 1, 1);
+  --ease-spring: cubic-bezier(.2, .9, .25, 1.02);
+  --ease-spring-bounded: cubic-bezier(.2, .9, .25, 1);
+  --ease-in: cubic-bezier(.32, 0, .67, 0);
   --motion-fast: 160ms;
-  --motion-standard: 320ms;
-  --motion-slow: 560ms;
+  --motion-standard: 400ms;
+  --motion-slow: 640ms;
+  --motion-spring: 720ms;
+  --motion-content-enter: iosContentIn var(--motion-slow) var(--ease-spring) backwards;
+  --motion-feedback-enter: iosFeedbackIn 480ms var(--ease-spring) backwards;
   --scrollbar-track: var(--soft);
   --scrollbar-thumb: color-mix(in srgb, var(--tu-red) 62%, var(--muted));
   --scrollbar-thumb-hover: var(--tu-red);
+}
+
+/* Sampled from the same damped spring as the OTP surface and moving tab pills.
+   Older browsers use the cubic-bezier fallback above. */
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    --ease-spring: linear(0, .10449, .31528, .53415, .71633, .84882, .93504, .985, 1.00979, 1.01891, 1.01946, 1.01612, 1.01168, 1.00758, 1.00437, 1.00216, 1.00078, 1.00003, .9997, .9996, .99964, .99972, .9998, .99988, 1);
+    --ease-spring-bounded: linear(0, .10449, .31528, .53415, .71633, .84882, .93504, .985, 1 33.333%, 1);
+  }
 }
 
 :root[data-theme="dark"] {
@@ -172,14 +185,14 @@ select {
   cursor: pointer;
 }
 
-:where(button, a, input, select, textarea) {
+:where(button, a, input, select, textarea, summary, [role="button"]) {
   -webkit-tap-highlight-color: transparent;
   transition: color var(--motion-fast) var(--ease-out), background-color var(--motion-fast) var(--ease-out), border-color var(--motion-fast) var(--ease-out), box-shadow var(--motion-standard) var(--ease-out), transform var(--motion-standard) var(--ease-spring), scale var(--motion-standard) var(--ease-spring), opacity var(--motion-fast) var(--ease-out);
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  button:not(:disabled):active {
-    scale: .97;
+  :where(button, [role="button"], summary):not(:disabled):active {
+    scale: .975;
     transition-duration: 90ms;
   }
 }
@@ -205,13 +218,61 @@ a {
 
 @media (prefers-reduced-motion: reduce) {
 
+  :root {
+    --motion-fast: 0ms;
+    --motion-standard: 0ms;
+    --motion-slow: 0ms;
+    --motion-spring: 0ms;
+    --motion-content-enter: none;
+    --motion-feedback-enter: none;
+  }
+
   *,
   *::before,
   *::after {
     scroll-behavior: auto !important;
     transition-duration: .01ms !important;
+    transition-delay: 0ms !important;
     animation-duration: .01ms !important;
     animation-delay: 0ms !important;
     animation-iteration-count: 1 !important;
+  }
+}
+
+@keyframes iosContentIn {
+  from { opacity: 0; transform: translate3d(0, 8px, 0) scale(.992); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes iosFeedbackIn {
+  from { opacity: 0; transform: translate3d(0, 4px, 0) scale(.97); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  details[open] > :not(summary) {
+    animation: var(--motion-content-enter);
+  }
+
+  :where([role="alert"], [role="status"]):not(:empty) {
+    animation: var(--motion-feedback-enter);
+  }
+
+  input:is([type="checkbox"], [type="radio"]):active {
+    scale: .93;
+    transition-duration: 90ms;
+  }
+}
+
+@media print {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  [data-motion-reveal], [data-scroll-reveal-word] {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
   }
 }

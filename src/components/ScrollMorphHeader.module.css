@@ -1,7 +1,7 @@
 .slot {
-  --morph-duration: 620ms;
-  --morph-ease: cubic-bezier(.22, 1, .36, 1);
-  --morph-settle: cubic-bezier(.22, 1.12, .36, 1);
+  --morph-duration: var(--motion-spring);
+  --morph-ease: var(--ease-spring-bounded);
+  --morph-settle: var(--ease-spring);
   position: sticky;
   top: 0;
   z-index: 50;
@@ -32,18 +32,9 @@
 }
 
 .slot .shell[data-collapsed="true"] {
-  --morph-duration: 500ms;
+  --morph-duration: var(--motion-slow);
   overflow: hidden;
   box-shadow: 0 8px 24px rgba(20, 27, 24, .12), 0 2px 5px rgba(20, 27, 24, .04), inset 0 1px 0 rgba(255, 255, 255, .5);
-}
-
-/* A damped spring response without width overshoot at the viewport edge.
-   The height and corners have a very small, softer settling motion. */
-@supports (transition-timing-function: linear(0, 1)) {
-  .slot {
-    --morph-ease: linear(0, .028 3%, .116 8%, .295 16%, .522 28%, .733 43%, .88 60%, .969 80%, 1);
-    --morph-settle: linear(0, .086 4%, .314 12%, .642 25%, .883 40%, .989 55%, 1.012 70%, 1.006 85%, 1);
-  }
 }
 
 .content {

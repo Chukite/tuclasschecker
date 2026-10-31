@@ -168,7 +168,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  transition: all 0.15s ease;
+  transition: all var(--motion-standard) var(--ease-spring);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -203,7 +203,7 @@
   font-size: 10px;
   font-weight: 750;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: all var(--motion-standard) var(--ease-spring);
 }
 
 .styleToggle .activeStyle {
@@ -426,7 +426,7 @@
   overflow: hidden;
   box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15);
   cursor: pointer;
-  transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+  transition: transform var(--motion-standard) var(--ease-spring), scale var(--motion-standard) var(--ease-spring), box-shadow var(--motion-fast) var(--ease-out), filter var(--motion-fast) var(--ease-out);
   z-index: 2;
 }
 
@@ -771,3 +771,5 @@
     padding-bottom: 4px;
   }
 }
+
+.viewerShell { animation: var(--motion-content-enter); }

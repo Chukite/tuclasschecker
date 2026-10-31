@@ -101,7 +101,7 @@ describe("StudyReportPage", () => {
     );
     const configuredUser = {
       ...user,
-      prefs: { facultyId: "nursing", majorId: program?.id },
+      prefs: { ...user.prefs, facultyId: "nursing", majorId: program?.id },
     } as AuthUser;
     const exemption = {
       id: "exemption-ns111",

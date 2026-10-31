@@ -5,7 +5,7 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ArrowRight, ArrowUpRight, BookOpen, Check, ChevronLeft, X } from "lucide-react";
-import { MotionPresence } from "./Motion";
+import { MotionPresence, MotionTabList } from "./Motion";
 import GuideVisual from "./GuideVisual";
 import brandIcon from "./navbar-icon.png";
 import { guideHref, quickGuideSteps } from "@/lib/how-to-guide";
@@ -84,9 +84,9 @@ export default function HowToModal({ isOpen, language, dontShowAgain, onDontShow
         </Link>
         <button aria-label={th ? "ปิดคำแนะนำการใช้งาน" : "Close how-to guide"} className={styles.close} data-guide-close onClick={close} type="button"><X aria-hidden="true" size={20} /></button>
       </header>
-      <nav aria-label={th ? "ขั้นตอนการใช้งาน" : "Guide steps"} className={styles.steps}>
+      <MotionTabList as="nav" aria-label={th ? "ขั้นตอนการใช้งาน" : "Guide steps"} className={styles.steps} indicatorClassName={styles.stepIndicator} value={activeStep}>
         {steps.map(({ scene, label }, index) => <button aria-current={activeStep === index ? "step" : undefined} aria-label={`${th ? "ขั้นตอน" : "Step"} ${index + 1}: ${label}`} key={scene} onClick={() => chooseStep(index)} type="button"><span>{index + 1}</span><b>{label}</b></button>)}
-      </nav>
+      </MotionTabList>
       <div className={styles.body} ref={bodyRef}>
         <div className={styles.slide} key={step.scene}>
           <div className={styles.copy}>

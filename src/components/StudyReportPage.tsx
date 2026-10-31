@@ -3,8 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
-import { ArrowLeft, Check, GraduationCap, Languages, LoaderCircle, LockKeyhole, Printer, TriangleAlert } from "lucide-react";
+import { ArrowLeft, Check, GraduationCap, Languages, LockKeyhole, TriangleAlert } from "lucide-react";
 import GraduationProgress, { preloadGraduationProgress } from "@/components/GraduationProgressLoader";
+import { StudyReportContentSkeleton } from "@/components/StudyReportSkeleton";
 import ThemeToggle from "@/components/ThemeToggle";
 import {
   getCurrentUser,
@@ -39,14 +40,12 @@ const copy = {
     signInTitle: "เข้าสู่ระบบเพื่อดูรายงานการเรียน",
     signInHint: "รายงานนี้ใช้ข้อมูลบัญชีและแผนการเรียนส่วนตัว จึงเปิดได้เฉพาะผู้ใช้ที่เข้าสู่ระบบแล้ว",
     openAccount: "เปิดเมนูบัญชี",
-    loading: "กำลังโหลดรายงาน",
     errorTitle: "โหลดรายงานไม่สำเร็จ",
     errorHint: "กรุณากลับไปที่ตัวจัดตารางและลองใหม่อีกครั้ง",
     unsupportedCampusTitle: "รายงานการเรียนยังไม่รองรับศูนย์นี้",
     unsupportedCampusHint: "รายงานนี้รองรับเฉพาะศูนย์รังสิต โปรดเลือกศูนย์รังสิตในเมนูบัญชี แล้วเปิดรายงานอีกครั้ง",
     retry: "กลับไปจัดตารางเรียน",
     language: "English",
-    print: "พิมพ์รายงานสำหรับอาจารย์ที่ปรึกษา",
   },
   en: {
     back: "Back to planner",
@@ -64,14 +63,12 @@ const copy = {
     signInTitle: "Log in to view your study report",
     signInHint: "This report uses your account and private study plan, so it is available only to signed-in users.",
     openAccount: "Open account menu",
-    loading: "Loading report",
     errorTitle: "The report could not be loaded",
     errorHint: "Return to the planner and try again.",
     unsupportedCampusTitle: "Study report isn’t supported for this campus",
     unsupportedCampusHint: "The report currently supports Rangsit Campus only. Choose Rangsit Campus in the account menu, then reopen the report.",
     retry: "Back to planner",
     language: "ไทย",
-    print: "Print advisor report",
   },
 };
 
@@ -90,22 +87,6 @@ export default function StudyReportPage() {
   const labels = copy[language];
 
   useEffect(() => {
-    if (loadState !== "ready" || !user) {
-      setHasAcceptedAccuracyNotice(false);
-      setHasConfirmedAccuracyNotice(false);
-      return;
-    }
-
-    let acknowledged = false;
-    try {
-      acknowledged = window.localStorage.getItem(`${REPORT_ACCURACY_STORAGE_PREFIX}:${user.$id}`) === "true";
-    } catch {
-      // Keep the notice visible if browser storage is unavailable.
-    }
-    setHasAcceptedAccuracyNotice(acknowledged);
-  }, [loadState, user]);
-
-  useEffect(() => {
     let active = true;
 
     async function loadReport() {
@@ -116,6 +97,15 @@ export default function StudyReportPage() {
           setLoadState("signed-out");
           return;
         }
+
+        let acknowledged = false;
+        try {
+          acknowledged = window.localStorage.getItem(`${REPORT_ACCURACY_STORAGE_PREFIX}:${currentUser.$id}`) === "true";
+        } catch {
+          // Keep the notice visible if browser storage is unavailable.
+        }
+        setHasAcceptedAccuracyNotice(acknowledged);
+        setHasConfirmedAccuracyNotice(false);
 
         reportOwner.current = currentUser.$id;
         setUser(currentUser);
@@ -224,12 +214,6 @@ export default function StudyReportPage() {
             <ArrowLeft aria-hidden="true" size={16} />
             <span className={navbarStyles.navigationActionLabel}>{labels.back}</span>
           </Link>
-          {loadState === "ready" && user && hasAcceptedAccuracyNotice && (
-            <button aria-label={labels.print} className={navbarStyles.navigationAction} onClick={() => window.print()} type="button">
-              <Printer aria-hidden="true" size={15} />
-              <span className={navbarStyles.navigationActionLabel}>{labels.print}</span>
-            </button>
-          )}
           <ThemeToggle language={language} />
           <button
             aria-label={labels.language}
@@ -252,12 +236,7 @@ export default function StudyReportPage() {
           </div>
         </div>
 
-        {loadState === "loading" && (
-          <div aria-live="polite" className={styles.stateCard} role="status">
-            <LoaderCircle aria-hidden="true" className={styles.spinner} size={22} />
-            <span>{labels.loading}</span>
-          </div>
-        )}
+        {loadState === "loading" && <StudyReportContentSkeleton language={language} />}
 
         {loadState === "signed-out" && (
           <div className={styles.stateCard}>

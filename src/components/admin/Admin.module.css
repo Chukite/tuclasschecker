@@ -149,7 +149,7 @@ button.viewScheduleBtn {
   white-space: nowrap !important;
   cursor: pointer;
   box-shadow: 0 2px 6px rgba(23,66,128,.08);
-  transition: all 0.15s ease;
+  transition: all var(--motion-standard) var(--ease-spring);
 }
 @media (hover: hover) and (pointer: fine) {
 .recordActions button.viewScheduleBtn:hover,
@@ -253,7 +253,7 @@ button.viewScheduleBtn:hover {
   font-size: 11px;
   font-weight: 700;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: all var(--motion-standard) var(--ease-spring);
 }
 @media (hover: hover) and (pointer: fine) {
 .searchTypePills button:hover {
@@ -358,7 +358,7 @@ button.viewScheduleBtn:hover {
   font-size: 11px;
   font-weight: 750;
   cursor: pointer;
-  transition: all 0.12s ease;
+  transition: all var(--motion-standard) var(--ease-spring);
 }
 @media (hover: hover) and (pointer: fine) {
 .portalQuickExamples button:hover {
@@ -380,3 +380,8 @@ button.viewScheduleBtn:hover {
 @media (hover: hover) and (pointer: fine) {
 :global(html[data-theme="dark"]) .portalQuickExamples button:hover { background: #3d1721; border-color: #612130; } }
 
+
+.navIndicator { border-radius: 8px; background: #2b3531; }
+.sidebar nav[data-indicator-ready="true"] .activeNav { background: transparent; }
+.contentArea, .summaryPanel, .statusPanel, .securityPanel, .maintenancePanel { animation: var(--motion-content-enter); }
+.loginCard, .editor { animation: var(--motion-content-enter); }

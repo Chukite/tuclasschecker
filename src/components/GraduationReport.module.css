@@ -2,7 +2,7 @@
   --report-completed: #216e52;
   --report-active: #236c9f;
   --report-planned: #916116;
-  --report-ease: cubic-bezier(.22, 1, .36, 1);
+  --report-ease: var(--ease-spring);
   --report-shadow: 0 4px 6px color-mix(in srgb, var(--shadow-color) 15%, transparent), 0 16px 42px color-mix(in srgb, var(--shadow-color) 28%, transparent);
   display: grid;
   gap: 20px;
@@ -25,7 +25,7 @@
 .graduationPanel button { cursor: pointer; }
 .graduationPanel button:disabled { cursor: not-allowed; }
 .graduationPanel :is(button, a, summary) { -webkit-tap-highlight-color: transparent; }
-.graduationPanel :is(button, a) { transition: color .18s ease, background .18s ease, border-color .18s ease, box-shadow .18s ease; }
+.graduationPanel :is(button, a) { transition: color var(--motion-fast) var(--ease-out), background var(--motion-fast) var(--ease-out), border-color var(--motion-fast) var(--ease-out), box-shadow var(--motion-standard) var(--ease-out), scale var(--motion-standard) var(--ease-spring), transform var(--motion-standard) var(--ease-spring); }
 .graduationPanel summary { list-style: none; }
 .graduationPanel summary::marker { content: ""; }
 .graduationPanel summary::-webkit-details-marker { display: none; }
@@ -85,7 +85,7 @@
 .progressCaption strong { font-variant-numeric: tabular-nums; font-weight: 500; }
 .graduationBar { position: relative; display: flex; height: 18px; overflow: hidden; border: 3px solid var(--soft); border-radius: 999px; background: var(--soft); }
 .graduationBar::after { position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent, transparent calc(25% - 1px), color-mix(in srgb, var(--surface) 70%, transparent) calc(25% - 1px), color-mix(in srgb, var(--surface) 70%, transparent) 25%); content: ""; pointer-events: none; }
-.graduationBar > div { flex-shrink: 0; transition: width .6s var(--report-ease); transform-origin: left; animation: creditFill .9s var(--report-ease) .18s backwards; }
+.graduationBar > div { flex-shrink: 0; transition: width var(--motion-spring) var(--ease-spring-bounded); transform-origin: left; animation: creditFill .9s var(--report-ease) .18s backwards; }
 .graduationBarCompleted { background: var(--report-completed); }
 .graduationBarInProgress { background: var(--report-active); }
 .graduationBarPlanned { background: var(--report-planned); }
@@ -142,7 +142,7 @@
 .resultsMeta button:hover, .emptyState button:hover { background: var(--accent-soft); border-color: var(--line); }
 }
 .courseAuditList, .courseGroupTree, .courseGroupChildren, .requirementAudit ul { list-style: none; margin: 0; padding: 0; }
-.courseYearGroups { display: grid; gap: 14px; padding: 0 24px 24px; animation: courseTermReveal .3s var(--report-ease) both; }
+.courseYearGroups { display: grid; gap: 14px; padding: 0 24px 24px; animation: var(--motion-content-enter); }
 .courseYearGroup { overflow: hidden; border: 1px solid var(--line); border-radius: 13px; background: var(--surface-raised); box-shadow: 0 5px 18px color-mix(in srgb, var(--shadow-color) 12%, transparent); }
 .exemptedCourseSection { margin: 0 24px 24px; overflow: hidden; border: 1px solid color-mix(in srgb, var(--report-completed) 28%, var(--line)); border-radius: 13px; background: var(--surface-raised); box-shadow: 0 5px 18px color-mix(in srgb, var(--shadow-color) 12%, transparent); }
 .exemptedCourseSection .courseYearHeading { background: color-mix(in srgb, var(--report-completed) 7%, var(--surface-muted)); }
@@ -160,7 +160,7 @@
 .courseTermToggle[aria-expanded="true"] > svg { transform: rotate(180deg); }
 .courseTermTitle { flex: 1; font-size: 13px; font-weight: 500; }
 .courseTermCount { padding: 3px 8px; border-radius: 999px; color: var(--muted); background: var(--surface-muted); font-size: 10px; white-space: nowrap; }
-.courseTermList { border-top: 1px solid var(--line); animation: courseTermReveal .24s var(--report-ease) both; }
+.courseTermList { border-top: 1px solid var(--line); animation: var(--motion-content-enter); }
 .courseProgramCategory { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 7px; }
 .courseProgramCategory b { padding: 2px 7px; border-radius: 5px; color: var(--tu-red); background: var(--accent-soft); font-size: 12px; font-weight: 500; line-height: 1.5; }
 .courseProgramCategory span { color: var(--muted); font-size: 10px; line-height: 1.5; }
@@ -208,7 +208,7 @@
 @media (hover: hover) and (pointer: fine) {
 .courseGroupEditor .courseGroupAssignTrigger:hover { border-color: var(--tu-red); color: var(--tu-red); }
 }
-.courseStatusPopup, .courseGroupAssignPopup, .reportSelectPopup { padding: 6px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface-raised); box-shadow: 0 12px 40px var(--shadow-color); scrollbar-color: var(--scrollbar-thumb) var(--surface-raised); scrollbar-width: thin; animation: selectReveal .18s cubic-bezier(.22, 1, .36, 1) backwards; }
+.courseStatusPopup, .courseGroupAssignPopup, .reportSelectPopup { padding: 6px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface-raised); box-shadow: 0 12px 40px var(--shadow-color); scrollbar-color: var(--scrollbar-thumb) var(--surface-raised); scrollbar-width: thin; animation: var(--motion-content-enter); }
 .courseStatusPopup button, .courseGroupAssignPopup button, .reportSelectPopup button { min-height: 44px; padding: 10px 12px; border-radius: 9px; color: var(--ink); font: 400 13px/1.5 "Noto Sans Thai", Tahoma, Arial, sans-serif; }
 .courseStatusPopup button:is(:focus-visible, [aria-selected="true"]), .courseGroupAssignPopup button:is(:focus-visible, [aria-selected="true"]), .reportSelectPopup button:is(:focus-visible, [aria-selected="true"]) { color: var(--tu-red); background: var(--accent-soft); outline: none; }
 @media (hover: hover) and (pointer: fine) {
@@ -365,7 +365,9 @@ details[open] > .groupToggle > .chevron, .requirementAudit[open] > summary > .ch
 .gapSection h3 { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 0 0 12px; font-size: 16px; }
 .gapSection h3 > span { padding: 2px 8px; border-radius: 6px; background: var(--accent-soft); color: var(--tu-red); font: 500 12px/1.6 "Noto Sans Thai", sans-serif; }
 .gapGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 16px; margin: 0; padding: 0; list-style: none; }
+.creditGapGrid { grid-template-columns: minmax(0, 1fr); }
 .gapGrid > li { min-width: 0; padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface-muted); }
+.creditGapGrid > li { overflow: hidden; padding: 0; background: var(--surface-raised); }
 .gapGrid h4 { margin: 0 0 8px; font: 500 14px/1.6 "Noto Sans Thai", sans-serif; }
 .gapGrid p { margin: 0 0 10px; color: var(--muted); font-size: 13px; }
 .gapGrid p strong { color: var(--ink); font-weight: 600; }
@@ -580,6 +582,9 @@ details[open] > .groupToggle > .chevron, .requirementAudit[open] > summary > .ch
 }
 .taskPanel { display: grid; gap: 16px; min-width: 0; margin-top: 16px; }
 .taskPanel[hidden] { display: none; }
+.taskPanel:not([hidden]) { animation: var(--motion-content-enter); }
+.taskTabIndicator, .viewIndicator { border: 1px solid var(--line); border-radius: 9px; background: var(--surface-raised); box-shadow: 0 2px 5px color-mix(in srgb, var(--shadow-color) 20%, transparent); }
+.taskTabs[data-indicator-ready="true"] > button[aria-selected="true"], .viewSwitch[data-indicator-ready="true"] > button[aria-pressed="true"] { border-color: transparent; background: transparent; box-shadow: none; }
 .reviewBanner { display: flex; align-items: center; gap: 12px; padding: 14px 18px; border: 1px solid var(--line); border-left: 3px solid var(--report-planned); border-radius: 8px; background: var(--surface-raised); }
 .reviewBanner > svg { color: var(--report-planned); flex: 0 0 auto; }
 .reviewBanner > div { flex: 1; }
@@ -606,6 +611,39 @@ details[open] > .groupToggle > .chevron, .requirementAudit[open] > summary > .ch
 .gapGroupDisclosure > summary strong { flex: 1; font-size: 14px; font-weight: 600; }
 .gapGroupDisclosure > summary span { color: var(--tu-red); font-size: 12px; white-space: nowrap; }
 .gapGroupDisclosure[open] > summary { margin-bottom: 12px; }
+.creditGroupDisclosure > summary { gap: 12px; min-height: 68px; padding: 12px 18px; }
+.creditGroupDisclosure > summary strong { min-width: 0; line-height: 1.55; }
+.creditGroupDisclosure > summary small { flex: 0 0 auto; color: var(--muted); font-size: 12px; white-space: nowrap; }
+.creditGroupDisclosure > summary > span { flex: 0 0 auto; padding: 5px 9px; border-radius: 7px; background: var(--accent-soft); font-variant-numeric: tabular-nums; }
+.creditGroupDisclosure > summary > svg { flex: 0 0 auto; color: var(--muted); transition: transform var(--motion-standard) var(--ease-out); }
+.creditGroupDisclosure[open] > summary { margin-bottom: 0; border-bottom: 1px solid var(--line); }
+.creditGroupDisclosure[open] > summary > svg { transform: rotate(180deg); }
+.creditGroupBody { padding: 16px 18px 18px; }
+.creditGroupBody > p { max-width: 72ch; margin: 0 0 8px; line-height: 1.55; }
+.creditGroupSearch { display: grid; gap: 7px; margin-top: 17px; }
+.creditGroupSearch label { color: var(--ink); font-size: 12px; font-weight: 600; }
+.creditGroupSearchField { position: relative; display: flex; align-items: center; max-width: 440px; }
+.creditGroupSearchField > svg { position: absolute; left: 12px; color: var(--muted); pointer-events: none; }
+.creditGroupSearchField input { width: 100%; min-height: 42px; padding: 9px 42px 9px 39px; border: 1px solid var(--line); border-radius: 9px; outline: none; color: var(--ink); background: var(--surface-muted); font: inherit; font-size: 13px; }
+.creditGroupSearchField input:focus-visible { border-color: var(--tu-red); box-shadow: 0 0 0 3px color-mix(in srgb, var(--tu-red) 14%, transparent); }
+.creditGroupSearchField button { position: absolute; right: 5px; display: grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: 6px; color: var(--muted); background: transparent; }
+.creditGroupResults { margin: 14px 0 6px; color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.creditCourseList { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.creditCourseList > li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 56px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.creditCourseIdentity { display: flex; align-items: baseline; gap: 12px; min-width: 0; }
+.creditCourseIdentity code { flex: 0 0 76px; color: var(--ink); font: 700 12px/1.5 ui-monospace, Consolas, monospace; }
+.creditCourseIdentity span { min-width: 0; color: var(--ink); font-size: 12px; line-height: 1.45; }
+.creditCourseActions { display: flex; align-items: center; gap: 6px; }
+.creditCourseActions a, .creditGroupPagination button { display: inline-flex; align-items: center; justify-content: center; min-height: 34px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 7px; color: var(--tu-red); background: var(--surface-muted); font: 500 11px/1.4 "Noto Sans Thai", sans-serif; text-decoration: none; white-space: nowrap; }
+.creditCourseActions a:last-child { border-color: color-mix(in srgb, var(--tu-red) 28%, var(--line)); background: var(--accent-soft); }
+.creditGroupPagination { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 14px; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.creditGroupPagination button { color: var(--ink); }
+.creditGroupPagination button:disabled { opacity: .45; cursor: not-allowed; }
+.creditGroupEmpty { padding: 20px 12px; border: 1px dashed var(--line); border-radius: 8px; text-align: center; }
+.creditGroupLinks { display: flex; flex-wrap: wrap; gap: 0 18px; }
+@media (hover: hover) and (pointer: fine) {
+  .creditGroupSearchField button:hover, .creditCourseActions a:hover, .creditGroupPagination button:not(:disabled):hover { border-color: var(--tu-red); color: var(--tu-red); background: var(--accent-soft); }
+}
 .sourceReferenceDisclosure > summary { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 15px; cursor: pointer; }
 .sourceReferenceDisclosure > summary > span { flex: 1; color: var(--muted); font-size: 12px; }
 .sourceReferenceDisclosure > p { margin-block: 10px; color: var(--muted); font-size: 13px; }
@@ -641,6 +679,16 @@ details[open] > .groupToggle > .chevron, .requirementAudit[open] > summary > .ch
   .gapGroupDisclosure > summary { flex-wrap: wrap; }
   .gapGroupDisclosure > summary strong { flex-basis: calc(100% - 30px); }
   .gapGroupDisclosure > summary span { order: 2; flex-basis: 100%; }
+  .creditGroupDisclosure > summary { gap: 6px 10px; padding: 12px 14px; }
+  .creditGroupDisclosure > summary strong { flex-basis: calc(100% - 28px); }
+  .creditGroupDisclosure > summary small { order: 2; }
+  .creditGroupDisclosure > summary > span { order: 3; flex-basis: auto; }
+  .creditGroupBody { padding: 14px; }
+  .creditCourseList > li { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .creditCourseIdentity { display: grid; gap: 2px; }
+  .creditCourseIdentity code { flex-basis: auto; }
+  .creditCourseActions a { min-height: 32px; }
+  .creditGroupPagination { gap: 9px; }
 }
 @media print {
   .taskTabs, .startHere, .reviewBanner button, .reportGuide, .quickFilters, .referenceCatalog, .sourceReferenceDisclosure { display: none !important; }
@@ -688,7 +736,7 @@ details[open] > .groupToggle > .chevron, .requirementAudit[open] > summary > .ch
 .genEdAreaFilters button[aria-pressed="true"] span { color: var(--tu-red); }
 .genEdResultsMeta { display: flex; justify-content: space-between; gap: 12px; margin-top: 17px; color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
 .genEdCatalogList { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; gap: 10px; margin: 9px 0 0; padding: 0; list-style: none; }
-.genEdCourseCard { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 13px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-muted); animation: genEdCardReveal .36s var(--report-ease) both; transition: border-color .2s ease, transform .2s ease, box-shadow .2s ease; }
+.genEdCourseCard { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 13px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-muted); animation: var(--motion-content-enter); transition: border-color .2s ease, transform .2s ease, box-shadow .2s ease; }
 @media (hover: hover) and (pointer: fine) {
 .genEdCourseCard:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--tu-red) 42%, var(--line)); box-shadow: 0 8px 18px color-mix(in srgb, var(--shadow-color) 18%, transparent); }
 }

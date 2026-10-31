@@ -31,6 +31,7 @@ import { ANALYTICS_RANGES, ANALYTICS_SECTIONS } from "@/lib/cloudflare-analytics
 import AdminAutoAuth from "./AdminAutoAuth";
 import useAdminSession from "./useAdminSession";
 import StatisticsChart from "./StatisticsChart";
+import { MotionTabList } from "@/components/Motion";
 import styles from "./StatisticsDashboard.module.css";
 
 type Language = "th" | "en";
@@ -536,12 +537,12 @@ export default function StatisticsDashboard({ defaultHostname, hostnames }: Stat
           <span><Database size={18} /></span><div><h2>{currentTexts.setupTitle}</h2><p>{currentTexts.setupBody}</p></div>
         </section>}
 
-        <div className={styles.tablist} role="tablist" aria-label={language === "th" ? "หมวดหมู่สถิติ" : "Statistics categories"}>
+        <MotionTabList className={styles.tablist} indicatorClassName={styles.tabIndicator} value={section} role="tablist" aria-label={language === "th" ? "หมวดหมู่สถิติ" : "Statistics categories"}>
           {sectionOrder.map((key) => <button key={key} id={`tab-${key}`} role="tab" aria-controls="panel-${key}" aria-selected={section === key} className={section === key ? styles.activeTab : ""} onClick={() => updateSection(key)} type="button">{currentTexts[key]}</button>)}
           {loading && <span className={styles.tabLoading}><LoaderCircle className={styles.spinning} size={14} />{currentTexts.refreshing}</span>}
-        </div>
+        </MotionTabList>
 
-        <section className={styles.tabPanel} id={`panel-${section}`} role="tabpanel" aria-labelledby={`tab-${section}`} aria-busy={loading}>
+        <section className={styles.tabPanel} id={`panel-${section}`} key={section} role="tabpanel" aria-labelledby={`tab-${section}`} aria-busy={loading}>
           {selectedData?.status === "stale" && <div className={styles.staleNotice} role="status"><Activity size={16} />{text(language, "delayedData")}</div>}
           {selectedData?.status === "error" && <div className={styles.errorNotice} role="status"><ShieldAlert size={16} />{selectedData.reason ? reasonLabel(selectedData.reason, language) : currentTexts.apiError}</div>}
           {selectedData?.status === "unsupported" && selectedData.reason && <div className={styles.infoNotice}><Activity size={16} />{reasonLabel(selectedData.reason, language)}</div>}

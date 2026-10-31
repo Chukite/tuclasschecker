@@ -30,11 +30,11 @@
 .icon {
   display: grid;
   place-items: center;
-  animation: iconIn var(--motion-standard) var(--ease-spring);
+  animation: iconIn var(--motion-slow) var(--ease-spring);
 }
 
 @keyframes iconIn {
-  from { opacity: 0; transform: rotate(-55deg) scale(.65); }
+  from { opacity: 0; transform: rotate(-18deg) scale(.84); }
   to { opacity: 1; transform: none; }
 }
 

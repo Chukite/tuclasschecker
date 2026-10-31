@@ -2,6 +2,7 @@
 
 import { useLayoutEffect, useRef, useState } from "react";
 import { Check } from "lucide-react";
+import { REDUCED_MOTION, SPRING_DURATION, springProgress } from "@/lib/motion";
 import styles from "./OtpInput.module.css";
 
 export type OtpInputState = "idle" | "verifying" | "verified" | "error";
@@ -56,7 +57,7 @@ export default function OtpInput({
     const surface = surfaceRef.current;
     if (!field || !surface) return;
 
-    const media = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+    const media = window.matchMedia?.(REDUCED_MOTION);
     const destination = state === "verified" ? 1 : 0;
     let frame = 0;
     const paint = (progress: number) => {
@@ -76,18 +77,11 @@ export default function OtpInput({
 
     // An underdamped spring gives the contraction a small rebound and a soft
     // settling tail. Update only this SVG and its glyphs, without React renders.
-    const damping = .78;
-    const frequency = 17.5;
-    const decay = damping * frequency;
-    const oscillation = frequency * Math.sqrt(1 - damping * damping);
     const started = performance.now();
     const tick = (now: number) => {
-      const elapsed = (now - started) / 1000;
-      const progress = 1 - Math.exp(-decay * elapsed) * (
-        Math.cos(oscillation * elapsed) + decay / oscillation * Math.sin(oscillation * elapsed)
-      );
-      paint(progress);
-      if (elapsed < .72) frame = window.requestAnimationFrame(tick);
+      const elapsed = now - started;
+      paint(springProgress(elapsed));
+      if (elapsed < SPRING_DURATION) frame = window.requestAnimationFrame(tick);
       else finish();
     };
     const onPreferenceChange = () => { if (media.matches) finish(); };
