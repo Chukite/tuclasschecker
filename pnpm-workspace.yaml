@@ -1,3 +1,5 @@
+packages:
+  - .
 allowBuilds:
   '@ybouane/liquidglass': false
   core-js: true
