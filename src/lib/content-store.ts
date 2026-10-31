@@ -264,6 +264,10 @@ function maintenanceModeOff(): MaintenanceMode {
   return { enabled: false };
 }
 
+function isDevVercelDeployment(): boolean {
+  return process.env.VERCEL === "1" && process.env.VERCEL_GIT_COMMIT_REF === "dev";
+}
+
 export async function getAdminMaintenanceMode(): Promise<AdminMaintenanceMode> {
   const { siteSettingsTableId } = getAppwriteServerConfig();
   try {
@@ -276,6 +280,8 @@ export async function getAdminMaintenanceMode(): Promise<AdminMaintenanceMode> {
 }
 
 export async function getPublicMaintenanceMode(): Promise<MaintenanceMode> {
+  if (isDevVercelDeployment()) return maintenanceModeOff();
+
   const { siteSettingsTableId } = getAppwriteServerConfig();
   try {
     const row = await appwriteServerFetch<AppwriteRow>(
