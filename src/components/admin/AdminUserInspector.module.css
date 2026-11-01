@@ -1,0 +1,50 @@
+.inspector, .directory { display: grid; gap: 18px; min-width: 0; color: var(--ink); }
+.inspector button, .directory button { min-height: 40px; padding: 9px 13px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--ink); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+.inspector button:disabled, .directory button:disabled { opacity: .5; cursor: default; }
+.inspector button:focus-visible, .directory button:focus-visible, .inspector summary:focus-visible, .directory input:focus-visible { outline: 2px solid var(--tu-red); outline-offset: 3px; }
+.sectionHeading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.sectionHeading h2, .sectionHeading h3 { margin: 0; }
+.sectionHeading p, .panel > p { margin: 7px 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
+.profileHeader { padding: 22px; border: 1px solid var(--line); border-left: 4px solid var(--tu-red); border-radius: 12px; background: var(--paper); overflow-wrap: anywhere; }
+.profileHeader > small { color: var(--tu-red); font: 800 10px ui-monospace, monospace; letter-spacing: .08em; }
+.profileHeader h2 { margin: 9px 0; font-size: 24px; }
+.profileHeader p { margin: 0 0 9px; }
+.profileHeader code, .userCard code { font-size: 12px; }
+.notice { margin: 0; padding: 13px 16px; border: 1px solid var(--line); border-radius: 9px; background: var(--soft); color: var(--muted); font-size: 12px; line-height: 1.7; }
+.sections { display: flex; flex-wrap: wrap; gap: 7px; }
+.sections button[aria-pressed="true"] { border-color: var(--tu-red); color: var(--tu-red); background: var(--soft); }
+.panel { min-width: 0; padding: 22px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); }
+.panel > h3 { margin: 0 0 16px; }
+.fields { margin: 0; min-width: 0; }
+.field { display: grid; grid-template-columns: minmax(130px, 1fr) minmax(0, 3fr); gap: 18px; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 13px; line-height: 1.6; }
+.field:last-child { border-bottom: 0; }
+.field dt { font-weight: 700; overflow-wrap: anywhere; }
+.field dt small { display: block; color: var(--muted); font: 10px ui-monospace, monospace; font-weight: 400; }
+.field dd { min-width: 0; margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+.field dd > span { white-space: pre-wrap; }
+.inspector summary { padding: 9px 3px; cursor: pointer; font-size: 13px; font-weight: 700; overflow-wrap: anywhere; }
+.detailBody { min-width: 0; margin: 4px 0; padding: 8px 12px; border-left: 2px solid var(--line); }
+.nestedList { display: grid; gap: 8px; }
+.resourceRecord { margin-top: 10px; padding: 4px 12px; border: 1px solid var(--line); border-radius: 8px; }
+.emptyValue, .pageStatus { color: var(--muted); font-size: 12px; }
+.error { margin: 0; padding: 13px 16px; border: 1px solid #d6a39e; border-radius: 8px; background: #fff0ee; color: #842b23; font-size: 13px; line-height: 1.6; }
+.searchForm { display: grid; gap: 8px; }
+.searchForm label { font-size: 12px; font-weight: 700; }
+.searchForm > div { display: flex; flex-wrap: wrap; gap: 8px; }
+.searchForm input { flex: 1; min-width: 150px; min-height: 42px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--ink); font: inherit; font-size: 13px; }
+.userList { display: grid; gap: 10px; }
+.userCard { min-width: 0; padding: 20px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); }
+.userCard > div { min-width: 0; overflow-wrap: anywhere; }
+.userCard h3 { margin: 0 0 6px; font-size: 17px; }
+.userCard p { margin: 0 0 8px; font-size: 13px; }
+.userCard small { display: block; margin-top: 10px; color: var(--muted); }
+.badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.badges span { padding: 4px 8px; border-radius: 5px; background: var(--soft); font-size: 11px; }
+.pagination { display: flex; justify-content: space-between; gap: 12px; margin-top: 16px; }
+@media (max-width: 600px) {
+  .panel, .profileHeader, .userCard { padding: 15px; }
+  .field { grid-template-columns: minmax(0, 1fr); gap: 5px; }
+  .sections { flex-wrap: nowrap; overflow-x: auto; padding: 4px 3px 10px; }
+  .sections button { flex: 0 0 auto; }
+  .detailBody { padding-right: 0; }
+}

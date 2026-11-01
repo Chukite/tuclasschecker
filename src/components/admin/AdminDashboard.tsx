@@ -27,10 +27,13 @@ import {
   Save,
   Search,
   Trash2,
+  Users,
   X,
 } from "lucide-react";
-import AdminScheduleViewer from "./AdminScheduleViewer";
-import type { AdminUserScheduleDetail, AdminUserScheduleSummary } from "@/lib/admin-schedule-store";
+import AdminUserDirectory from "./AdminUserDirectory";
+import AdminUserInspector from "./AdminUserInspector";
+import type { AdminUserScheduleSummary } from "@/lib/admin-schedule-store";
+import type { AdminUserInspection } from "@/lib/admin-user-types";
 import { signOut } from "@/lib/appwrite";
 import type { AdminDonorShoutout, AdminMaintenanceMode, AdminSiteNotification, NotificationPlacement, NotificationSeverity } from "@/lib/content-types";
 import { MotionTabList } from "@/components/Motion";
@@ -38,7 +41,7 @@ import styles from "./Admin.module.css";
 import AdminAutoAuth from "./AdminAutoAuth";
 import useAdminSession from "./useAdminSession";
 
-type Section = "dashboard" | "notifications" | "donors" | "schedules";
+type Section = "dashboard" | "notifications" | "donors" | "users" | "schedules";
 type NotificationFilter = "active" | "scheduled" | "expired" | "draft" | "published";
 type NotificationDraft = {
   titleTh: string;
@@ -143,7 +146,7 @@ export default function AdminDashboard({
   const [scheduleSearchInput, setScheduleSearchInput] = useState("");
   const [scheduleSearchType, setScheduleSearchType] = useState<"auto" | "course" | "user">("auto");
   const [hasSearchedSchedules, setHasSearchedSchedules] = useState(false);
-  const [activeViewingSchedule, setActiveViewingSchedule] = useState<AdminUserScheduleDetail | null>(null);
+  const [activeViewingSchedule, setActiveViewingSchedule] = useState<AdminUserInspection | null>(null);
   const [loadingScheduleUserId, setLoadingScheduleUserId] = useState<string | null>(null);
   const adminSession = useAdminSession();
 
@@ -192,15 +195,15 @@ export default function AdminDashboard({
     setLoadingScheduleUserId(userId);
     setError("");
     try {
-      const result = await api<{ schedule: AdminUserScheduleDetail }>(
-        `/api/admin/schedules/${encodeURIComponent(userId)}`,
+      const result = await api<AdminUserInspection>(
+        `/api/admin/users/${encodeURIComponent(userId)}`,
       );
       const schedule = result.schedule;
       if (targetYear && targetTerm) {
         schedule.activePlanYear = targetYear;
         schedule.activePlanTerm = targetTerm;
       }
-      setActiveViewingSchedule(schedule);
+      setActiveViewingSchedule(result);
     } catch (inspectError) {
       setError(inspectError instanceof Error ? inspectError.message : "Unable to load schedule for this user.");
     } finally {
@@ -387,6 +390,7 @@ export default function AdminDashboard({
           <button aria-pressed={section === "dashboard"} className={section === "dashboard" ? styles.activeNav : ""} onClick={() => { setSection("dashboard"); setActiveViewingSchedule(null); }} type="button"><LayoutDashboard size={17} />Dashboard</button>
           <button aria-pressed={section === "notifications"} className={section === "notifications" ? styles.activeNav : ""} onClick={() => { setSection("notifications"); setActiveViewingSchedule(null); }} type="button"><BellRing size={17} />Notifications <b>{notifications.length}</b></button>
           <button aria-pressed={section === "donors"} className={section === "donors" ? styles.activeNav : ""} onClick={() => { setSection("donors"); setActiveViewingSchedule(null); }} type="button"><HeartHandshake size={17} />Supporters <b>{donors.length}</b></button>
+          <button aria-pressed={section === "users"} className={section === "users" ? styles.activeNav : ""} onClick={() => { setSection("users"); setActiveViewingSchedule(null); }} type="button"><Users size={17} />Users</button>
           <button aria-pressed={section === "schedules"} className={section === "schedules" ? styles.activeNav : ""} onClick={() => { setSection("schedules"); setActiveViewingSchedule(null); void loadSchedules(scheduleSearchInput, undefined, !scheduleSearchInput.trim()); }} type="button"><CalendarDays size={17} />User schedules</button>
           <Link className={styles.statisticsLink} href="/stastic"><BarChart3 size={17} />Website statistics</Link>
         </MotionTabList>
@@ -397,7 +401,7 @@ export default function AdminDashboard({
         <header className={styles.adminHeader}>
           <div>
             <small>SERVER-AUTHORIZED WORKSPACE</small>
-            <h1>{section === "dashboard" ? "Dashboard" : section === "notifications" ? "Notifications" : section === "donors" ? "Donor shout-outs" : "User schedules"}</h1>
+            <h1>{section === "dashboard" ? "Dashboard" : section === "notifications" ? "Notifications" : section === "donors" ? "Donor shout-outs" : section === "users" ? "Users" : "User schedules"}</h1>
           </div>
           <button disabled={loading || schedulesLoading || Boolean(busy)} onClick={() => void load()} type="button"><RefreshCw className={loading || schedulesLoading ? styles.spinner : ""} size={16} />Refresh</button>
         </header>
@@ -459,12 +463,23 @@ export default function AdminDashboard({
             </form>}
             <div className={styles.recordList}>{donors.length ? donors.map((record, index) => <article className={styles.recordCard} key={record.id}><div className={styles.orderControls}><button aria-label={`Move ${record.displayName} up`} disabled={Boolean(busy) || index === 0} onClick={() => void moveDonor(index, -1)} type="button"><ArrowUp size={15} /></button><b>{index + 1}</b><button aria-label={`Move ${record.displayName} down`} disabled={Boolean(busy) || index === donors.length - 1} onClick={() => void moveDonor(index, 1)} type="button"><ArrowDown size={15} /></button></div><div className={styles.recordBody}><div className={styles.recordMeta}><span className={styles.statusTag}>{record.isPublished ? "published" : "draft"}</span>{record.isAnonymous && <span>anonymous</span>}{record.donationAmount !== undefined && <span>฿{record.donationAmount.toLocaleString("th-TH", { maximumFractionDigits: 2 })}</span>}{record.donationLabel && <span>{record.donationLabel}</span>}</div><h3>{record.isAnonymous ? "Anonymous Supporter" : record.displayName}</h3>{record.message && !record.isAnonymous && <p>{record.message}</p>}<small>{record.donatedAt ? `Donated ${new Date(record.donatedAt).toLocaleDateString()} · ` : ""}Updated {new Date(record.updatedAt).toLocaleString()}</small></div><div className={styles.recordActions}><button disabled={Boolean(busy)} onClick={() => { setDonorForm(donorDraft(record)); setEditingDonor(record.id); }} title="Edit" type="button"><Pencil size={16} /></button><button disabled={Boolean(busy)} onClick={() => void toggleDonor(record)} title={record.isPublished ? "Unpublish" : "Publish"} type="button">{record.isPublished ? <EyeOff size={16} /> : <Eye size={16} />}</button><button className={styles.dangerButton} disabled={Boolean(busy)} onClick={() => void removeDonor(record)} title="Delete permanently" type="button"><Trash2 size={16} /></button></div></article>) : <div className={styles.emptyState}>No supporter shout-outs yet.</div>}</div>
           </div>
+        ) : section === "users" ? (
+          activeViewingSchedule ? <AdminUserInspector
+            key={activeViewingSchedule.schedule.userId}
+            inspection={activeViewingSchedule}
+            onBack={() => setActiveViewingSchedule(null)}
+            onRefresh={() => void inspectUserSchedule(activeViewingSchedule.schedule.userId)}
+            refreshing={loadingScheduleUserId !== null}
+          /> : <AdminUserDirectory onInspect={(userId) => void inspectUserSchedule(userId)} inspectingUserId={loadingScheduleUserId} />
         ) : (
           /* section === "schedules" */
           activeViewingSchedule ? (
-            <AdminScheduleViewer
+            <AdminUserInspector
+              key={activeViewingSchedule.schedule.userId}
               onBack={() => setActiveViewingSchedule(null)}
-              schedule={activeViewingSchedule}
+              inspection={activeViewingSchedule}
+              onRefresh={() => void inspectUserSchedule(activeViewingSchedule.schedule.userId)}
+              refreshing={loadingScheduleUserId !== null}
             />
           ) : (
             <div className={styles.contentArea} key={section}>
@@ -693,7 +708,6 @@ export default function AdminDashboard({
                           )}
                         </div>
                         <div className={styles.recordActions}>
-                          {record.hasCloudSchedule !== false ? (
                             <button
                               className={styles.viewScheduleBtn}
                               disabled={loadingScheduleUserId === record.userId}
@@ -702,7 +716,7 @@ export default function AdminDashboard({
                                 const targetTerm = (record.matchedCourses?.[0]?.planTerm as (1 | 2 | 3) | undefined);
                                 void inspectUserSchedule(record.userId, targetYear, targetTerm);
                               }}
-                              title="View student schedule (Read-only)"
+                              title="View all user details (Read-only)"
                               type="button"
                             >
                               {loadingScheduleUserId === record.userId ? (
@@ -710,19 +724,8 @@ export default function AdminDashboard({
                               ) : (
                                 <Eye size={15} />
                               )}
-                              Inspect schedule
+                              Inspect user
                             </button>
-                          ) : (
-                            <button
-                              className={styles.viewScheduleBtn}
-                              disabled
-                              style={{ opacity: 0.5, cursor: "not-allowed" }}
-                              type="button"
-                            >
-                              <EyeOff size={15} />
-                              No schedule
-                            </button>
-                          )}
                         </div>
                       </article>
                     ))}

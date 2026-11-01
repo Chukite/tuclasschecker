@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({ fetch: vi.fn() }));
 vi.mock("./appwrite-server", async () => ({ ...await vi.importActual<typeof import("./appwrite-server")>("./appwrite-server"), appwriteServerFetch: mocks.fetch }));
 import { AppwriteServerError } from "./appwrite-server";
-import { mutateSharedRealtime, sharedRealtimeLeaseActive, sharedRealtimeStatus } from "./realtime-sync-shared-store";
+import { inspectSharedRealtimeUser, mutateSharedRealtime, sharedRealtimeLeaseActive, sharedRealtimeStatus } from "./realtime-sync-shared-store";
 
 type Row = { $id: string; kind: string; payload: string; expires_at: string; revision: number };
 type Transaction = { versions: Map<string, number>; rows: Map<string, Row> };
@@ -96,8 +96,22 @@ describe("shared realtime leases", () => {
     now += 46_000;
     expect(await sharedRealtimeLeaseActive("old-user", "old-device")).toBe(false);
     for (const user of ["new-a", "new-b", "new-c"]) await mutateSharedRealtime(user, "device", "join");
+    const inspection = await inspectSharedRealtimeUser("old-user");
+    expect(inspection.userState?.payload.devices).toEqual([{ id: "old-device", seen: now - 46_000 }]);
+    expect(inspection.slot).toBeNull();
+    expect(inspection.activeDevices).toEqual([]);
     expect(await sharedRealtimeLeaseActive("old-user", "old-device")).toBe(false);
     expect(await mutateSharedRealtime("old-user", "old-device", "heartbeat")).toMatchObject({ ok: false, error: "capacity-full" });
+  });
+  it("inspects saved sync device details without modifying leases", async () => {
+    await mutateSharedRealtime("user-a", "device-a", "join");
+    const before = structuredClone([...rows.entries()]);
+    expect(await inspectSharedRealtimeUser("user-a")).toMatchObject({
+      source: "appwrite", userActive: true,
+      userState: { payload: { devices: [{ id: "device-a", seen: now }] } },
+      activeDevices: [{ deviceId: "device-a", lastSeen: new Date(now).toISOString() }],
+    });
+    expect([...rows.entries()]).toEqual(before);
   });
   it("releases the user slot only after the final device leaves", async () => {
     await mutateSharedRealtime("a", "device-a", "join");

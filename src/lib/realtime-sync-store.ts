@@ -1,5 +1,5 @@
 import "server-only";
-import { mutateSharedRealtime, sharedRealtimeLeaseActive, sharedRealtimeStatus } from "./realtime-sync-shared-store";
+import { inspectSharedRealtimeUser, mutateSharedRealtime, sharedRealtimeLeaseActive, sharedRealtimeStatus } from "./realtime-sync-shared-store";
 
 export const MAX_REALTIME_USERS = 250;
 export const MAX_DEVICES_PER_USER = 2;
@@ -169,6 +169,16 @@ export function _resetStoreForTesting() {
 
 export async function realtimeStatus(userId?: string) {
   return process.env.NODE_ENV === "production" ? sharedRealtimeStatus(userId) : getRealtimeSyncStatus(userId);
+}
+
+export async function inspectRealtimeUser(userId: string) {
+  if (process.env.NODE_ENV === "production") return inspectSharedRealtimeUser(userId);
+  pruneExpiredSessions();
+  const devices = [...(activeUsers.get(userId)?.devices.values() ?? [])];
+  return {
+    source: "local-server", userActive: devices.length > 0,
+    activeDevices: devices.map((device) => ({ deviceId: device.deviceId, lastSeen: new Date(device.lastSeen).toISOString(), expiresAt: new Date(device.lastSeen + SESSION_TTL_MS).toISOString() })),
+  };
 }
 
 export async function mutateRealtime(userId: string, deviceId: string, action: "join" | "heartbeat" | "leave") {

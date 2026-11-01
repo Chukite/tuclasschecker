@@ -53,6 +53,24 @@ export async function sharedRealtimeStatus(userId?: string): Promise<RealtimeSyn
   return { activeUsers, maxUsers: MAX_USERS, userActive: deviceCount > 0, deviceCount, maxDevices: MAX_DEVICES };
 }
 
+/** Read-only administrator snapshot; a reclaimed slot belongs to another user. */
+export async function inspectSharedRealtimeUser(userId: string) {
+  const now = Date.now();
+  const row = await getRow(userRowId(userId));
+  if (!row) return { source: "appwrite", userActive: false, userState: null, slot: null, activeDevices: [] };
+  const payload = JSON.parse(row.payload || "{}");
+  const state = readState(row, now);
+  const slot = state.slotId ? await getRow(state.slotId) : null;
+  const slotPayload = slot ? JSON.parse(slot.payload || "{}") : null;
+  const ownedSlot = slot && slotPayload?.userId === userId ? { ...slot, payload: slotPayload } : null;
+  return {
+    source: "appwrite", userActive: Boolean(ownedSlot && Date.parse(ownedSlot.expires_at) > now && state.devices.length),
+    userState: { ...row, payload }, slot: ownedSlot,
+    activeDevices: ownedSlot && Date.parse(ownedSlot.expires_at) > now
+      ? state.devices.map((device) => ({ deviceId: device.id, lastSeen: new Date(device.seen).toISOString(), expiresAt: new Date(device.seen + TTL_MS).toISOString() })) : [],
+  };
+}
+
 export async function sharedRealtimeLeaseActive(userId: string, deviceId: string) {
   const row = await getRow(userRowId(userId));
   if (!row) return false;

@@ -29,7 +29,7 @@ describe("admin console features", () => {
             ),
           );
         }
-        if (url.includes("/api/admin/schedules/user-456")) {
+        if (url.includes("/api/admin/users/user-456")) {
           return Promise.resolve(
             new Response(
               JSON.stringify({
@@ -58,6 +58,10 @@ describe("admin console features", () => {
                   updatedAt: "2026-09-02T00:00:00.000Z",
                   hasCloudSchedule: true,
                 },
+                account: { status: "ready", data: { emailVerification: true } },
+                preferences: { majorId: "science-cs" },
+                cloudSchedule: { status: "ready", data: {} },
+                fetchedAt: "2026-11-01T00:00:00.000Z",
               }),
               { status: 200, headers: { "Content-Type": "application/json" } },
             ),
@@ -195,17 +199,17 @@ describe("admin console features", () => {
     expect(await screen.findByText("Somchai TU")).toBeInTheDocument();
     expect(screen.getByText("student456@tu.ac.th")).toBeInTheDocument();
 
-    // Click Inspect schedule
-    const inspectBtn = screen.getByRole("button", { name: /Inspect schedule/i });
+    const inspectBtn = screen.getByRole("button", { name: /Inspect user/i });
     fireEvent.click(inspectBtn);
 
-    // Verify read-only viewer opened
+    expect(await screen.findByRole("heading", { name: "Account details" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Cloud plan" }));
     expect(await screen.findByText(/Read-Only User Schedule Inspector/i)).toBeInTheDocument();
     expect(screen.getAllByText("MA111").length).toBeGreaterThan(0);
     expect(screen.getAllByText(/แคลคูลัส 1/i).length).toBeGreaterThan(0);
 
     // Click back
-    fireEvent.click(screen.getByRole("button", { name: /Back to user list/i }));
+    fireEvent.click(screen.getAllByRole("button", { name: /Back to user list/i })[0]);
     expect(await screen.findByText("Somchai TU")).toBeInTheDocument();
   });
 

@@ -56,7 +56,7 @@ The application also sends MIME-sniffing, clickjacking, referrer, HSTS, opener-i
 - Set a random `FEEDBACK_RATE_LIMIT_SECRET`; do not reuse the Appwrite project ID.
 - Keep Appwrite password minimum length at 8 or higher (the app enforces `MIN_PASSWORD_LENGTH`) and enable password dictionary, password history, and personal-data checks in Auth security settings.
 - Enable Appwrite Email OTP in Auth settings. Email/password registration and unverified email/password logins use Appwrite's six-digit email token before the application accepts a session; Appwrite tokens expire after 15 minutes.
-- Give the Appwrite server API key only the scopes required by the course/content tables.
+- Give the Appwrite server API key only the scopes required by the course/content tables and the existing private schedule/sync services, plus `users.read` for read-only admin user inspection. Do not grant user-write or impersonation access for inspection.
 - Keep Cloudflare or deployment-proxy request limits as additional protection. Application counters are shared in production; the process-local implementation is restricted to development and tests.
 - Rotate the Discord webhook and Appwrite API key immediately if either appears in logs, source control, or browser bundles.
 

@@ -98,12 +98,28 @@ No index is needed because the server reads the fixed row ID directly. The publi
 ## Permissions and API key
 
 - Leave all content and settings tables without client table permissions. Rows are created with an explicit empty permission list.
-- Grant the server API key only the database/table/row scopes needed to read, create, update, and delete rows in the configured database. Do not grant user-management or unrelated project scopes.
+- Grant the server API key the database/table/row scopes needed by the existing app and `users.read` for the administrator's user directory and inspection. No user-write, session-write, or impersonation scope is needed for inspection.
 - Public users read sanitized DTOs only through `/api/public/notifications` and `/api/public/donor-shoutouts`.
 - Successful public reads use a short shared cache (60 seconds by default, configurable from 15 to 3600 seconds) and select only public columns. Admin mutations expire the matching Next.js data-cache tag immediately; upstream-error fallbacks remain `no-store`.
 - Admin reads and mutations use `/api/admin/*`; every handler calls `requireAdmin()` independently before touching Appwrite.
 - Audit values are Appwrite user IDs and are removed from public responses.
 - The dashboard's combined `/api/admin/content` read authorizes once and loads update mode, notifications, and supporters in parallel. Reordering writes only records whose `display_order` changed.
+
+## User inspection
+
+Open **Users** in `/admin` to browse every Appwrite Auth account, including accounts without a cloud schedule. Search by name, email, phone, or exact user ID, and page through results in groups of 25. Existing user/course schedule searches also open the full inspector.
+
+The read-only inspector provides:
+
+- All account metadata, verification flags, labels, contact information, registration/access timestamps, and security status returned by Appwrite.
+- Every persisted account preference, including academic profile, course progress, academic history, group assignments, and display/sync preferences. Unknown preference fields remain inspectable.
+- The complete saved cloud row and decoded schedule payload, including exemptions, original course/term data and additional fields, alongside the existing timetable and conflict viewer. Malformed saved plans remain visible with a parsing notice.
+- Sessions (device/browser/OS, IP, location, provider, timestamps and MFA metadata), linked identities, memberships, messaging targets, MFA factors, passkeys and sync device details. Production sync inspection includes the user's persisted lease and its slot only while that slot still belongs to the user; local development shows the current server's in-memory devices. Each section loads when opened; lists are paginated without silently limiting inspection to the first page.
+- User activity logs when supported by the configured Appwrite version. Some Cloud versions no longer expose `/users/{userId}/logs`; an unavailable notice distinguishes that condition from an empty log list. Consult Appwrite Console activity for logs unavailable through the server API.
+
+`/api/admin/users` and `/api/admin/users/[userId]` repeat administrator authorization on every read and send `Cache-Control: private, no-store`, including errors. Resource names and IDs are validated server-side. Identities are filtered by the inspected user ID. Credentials such as password hashes, session secrets, OAuth access/refresh tokens, API keys and recovery codes are redacted before reaching the browser. MFA recovery-code availability remains visible as a boolean; the inspector never requests recovery codes or creates a user session.
+
+Inspection reads server-saved data only. Unsynced plans, local recovery snapshots, dismissed notices and other browser-only state cannot be read from another person's device. Private feedback is sent anonymously to Discord without an account association, so it is not attributed to a user here.
 
 ## Discord webhook and rate limiting
 
