@@ -8,6 +8,22 @@ export type AdminDataSection = {
   message?: string;
 };
 
+export type AdminAcademicSelection = {
+  id: string | null;
+  nameTh: string | null;
+  nameEn: string | null;
+};
+
+export type AdminUserAcademicProfile = {
+  campus: AdminAcademicSelection;
+  faculty: AdminAcademicSelection;
+  major: AdminAcademicSelection;
+  pathway: AdminAcademicSelection;
+  focus: AdminAcademicSelection;
+  studyYear: number | null;
+  term: 1 | 2 | 3 | null;
+};
+
 export const ADMIN_USER_RESOURCES = ["sessions", "identities", "memberships", "targets", "mfa", "logs", "passkeys", "sync"] as const;
 export type AdminUserResource = typeof ADMIN_USER_RESOURCES[number];
 
@@ -15,6 +31,7 @@ export type AdminUserInspection = {
   schedule: AdminUserScheduleDetail;
   account: AdminDataSection;
   preferences: AdminDataRecord;
+  academicProfile?: AdminUserAcademicProfile | null;
   cloudSchedule: AdminDataSection;
   scheduleParseError?: string;
   fetchedAt: string;

@@ -10,6 +10,11 @@
 .profileHeader h2 { margin: 9px 0; font-size: 24px; }
 .profileHeader p { margin: 0 0 9px; }
 .profileHeader code, .userCard code { font-size: 12px; }
+.academicProfile { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 20px; }
+.academicProfile > div { min-width: 0; }
+.academicProfile dt { margin-bottom: 7px; color: var(--muted); font-size: 12px; font-weight: 700; }
+.academicProfile dd { margin: 0; display: grid; gap: 4px; overflow-wrap: anywhere; font-size: 14px; line-height: 1.6; }
+.academicProfile code { color: var(--muted); font-size: 10px; }
 .notice { margin: 0; padding: 13px 16px; border: 1px solid var(--line); border-radius: 9px; background: var(--soft); color: var(--muted); font-size: 12px; line-height: 1.7; }
 .sections { display: flex; flex-wrap: wrap; gap: 7px; }
 .sections button[aria-pressed="true"] { border-color: var(--tu-red); color: var(--tu-red); background: var(--soft); }

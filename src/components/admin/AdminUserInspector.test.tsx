@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { AdminUserInspection } from "@/lib/admin-user-types";
 import AdminUserDirectory from "./AdminUserDirectory";
@@ -14,6 +14,25 @@ const inspection: AdminUserInspection = {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("full user inspector", () => {
+  it("shows faculty and major names immediately with campus, study position and explicit missing selections", () => {
+    const notProvided = { id: null, nameTh: null, nameEn: null };
+    render(<AdminUserInspector inspection={{ ...inspection, academicProfile: {
+      faculty: { id: "science", nameTh: "คณะวิทยาศาสตร์และเทคโนโลยี", nameEn: "Faculty of Science and Technology" },
+      major: { id: "science-cs", nameTh: "วิทยาการคอมพิวเตอร์", nameEn: "Computer Science" },
+      campus: { id: "2", nameTh: "ศูนย์รังสิต", nameEn: "Rangsit Campus" },
+      pathway: notProvided, focus: { id: "retired-focus", nameTh: null, nameEn: null }, studyYear: 2, term: 3,
+    } }} onBack={vi.fn()} onRefresh={vi.fn()} refreshing={false} />);
+    const profile = within(screen.getByRole("region", { name: "Academic profile" }));
+    expect(profile.getByText("คณะวิทยาศาสตร์และเทคโนโลยี")).toBeVisible();
+    expect(profile.getByText("Faculty of Science and Technology")).toBeVisible();
+    expect(profile.getByText("Computer Science")).toBeVisible();
+    expect(profile.getByText("Rangsit Campus")).toBeVisible();
+    expect(profile.getByText("Summer (3)")).toBeVisible();
+    expect(profile.getByText("Not provided")).toBeVisible();
+    expect(profile.getByText("retired-focus")).toBeVisible();
+    expect(profile.getByText("Saved selection is not in the current catalog")).toBeVisible();
+  });
+
   it("shows account data and academic preferences for users without a cloud plan", () => {
     render(<AdminUserInspector inspection={inspection} onBack={vi.fn()} onRefresh={vi.fn()} refreshing={false} />);
     expect(screen.getByText("+66123456789")).toBeVisible();

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { ArrowLeft, RefreshCw } from "lucide-react";
-import type { AdminDataRecord, AdminDataSection, AdminDataValue, AdminUserInspection, AdminUserResource, AdminUserResourcePage } from "@/lib/admin-user-types";
+import type { AdminAcademicSelection, AdminDataRecord, AdminDataSection, AdminDataValue, AdminUserAcademicProfile, AdminUserInspection, AdminUserResource, AdminUserResourcePage } from "@/lib/admin-user-types";
 import AdminScheduleViewer from "./AdminScheduleViewer";
 import styles from "./AdminUserInspector.module.css";
 
@@ -57,6 +57,30 @@ function SectionData({ section }: { section: AdminDataSection }) {
   return section.status === "ready" && section.data ? <DataFields data={section.data} /> : <p role={section.status === "unavailable" ? "alert" : undefined} className={section.status === "unavailable" ? styles.error : styles.emptyValue}>{section.message}</p>;
 }
 
+function AcademicSelection({ selection }: { selection: AdminAcademicSelection }) {
+  if (!selection.id) return <span className={styles.emptyValue}>Not provided</span>;
+  return <>
+    {selection.nameTh || selection.nameEn ? <>
+      {selection.nameTh && <span lang="th">{selection.nameTh}</span>}
+      {selection.nameEn && selection.nameEn !== selection.nameTh && <span lang="en">{selection.nameEn}</span>}
+    </> : <span>Saved selection is not in the current catalog</span>}
+    <code>{selection.id}</code>
+  </>;
+}
+
+function AcademicProfile({ profile }: { profile: AdminUserAcademicProfile }) {
+  return <section className={styles.panel} aria-label="Academic profile">
+    <h3>Academic profile</h3>
+    <dl className={styles.academicProfile}>
+      {([['faculty', 'Faculty'], ['major', 'Major / program'], ['campus', 'Campus'], ['pathway', 'Pathway'], ['focus', 'Focus / concentration']] as const).map(([key, label]) => <div key={key}>
+        <dt>{label}</dt><dd><AcademicSelection selection={profile[key]} /></dd>
+      </div>)}
+      <div><dt>Current study year</dt><dd>{profile.studyYear ?? <span className={styles.emptyValue}>Not provided</span>}</dd></div>
+      <div><dt>Current term</dt><dd>{profile.term === 3 ? "Summer (3)" : profile.term ?? <span className={styles.emptyValue}>Not provided</span>}</dd></div>
+    </dl>
+  </section>;
+}
+
 function UserResource({ userId, resource }: { userId: string; resource: AdminUserResource }) {
   const [query, setQuery] = useState({ offset: 0, revision: 0 });
   const [page, setPage] = useState<AdminUserResourcePage | null>(null);
@@ -107,6 +131,7 @@ export default function AdminUserInspector({ inspection, onBack, onRefresh, refr
       <button type="button" disabled={refreshing} onClick={onRefresh}><RefreshCw size={16} aria-hidden="true" />{refreshing ? "Refreshing…" : "Refresh user"}</button>
     </div>
     <header className={styles.profileHeader}><small>USER DETAILS · READ ONLY</small><h2>{schedule.name || schedule.email || schedule.userId}</h2><p>{schedule.email}</p><code>{schedule.userId}</code></header>
+    {inspection.account.status === "ready" && inspection.academicProfile && <AcademicProfile profile={inspection.academicProfile} />}
     <p className={styles.notice}>Snapshot loaded {new Date(inspection.fetchedAt).toLocaleString()}. Only data saved to the server is available; browser-only changes remain on the user’s device. Authentication credentials are redacted.</p>
     <nav className={styles.sections} aria-label="User detail sections">
       <button type="button" aria-pressed={section === "account"} onClick={() => setSection("account")}>Account</button>

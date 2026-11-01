@@ -60,6 +60,29 @@ describe("complete admin user inspection", () => {
     expect(result?.preferences.courseProgress).toEqual({ CS101: "completed" });
   });
 
+  it("resolves the saved faculty, major and campus to readable names and keeps the original preferences", async () => {
+    const prefs = { facultyId: "science", majorId: "science-52fb4edd143e", campusId: 2, currentPlanYear: 2, currentPlanTerm: 3 };
+    fetchMock.mockImplementation(async (path) => path === "/users/student-1" ? { ...user, prefs } : saved);
+    const result = await getAdminUserInspection("student-1");
+    expect(result?.academicProfile).toMatchObject({
+      faculty: { id: "science", nameTh: expect.stringContaining("วิทยาศาสตร์"), nameEn: expect.stringContaining("Science") },
+      major: { id: "science-52fb4edd143e", nameTh: "วิทยาศาสตรบัณฑิต สาขาวิชาคณิตศาสตร์" },
+      campus: { id: "2", nameTh: "ศูนย์รังสิต", nameEn: "Rangsit Campus" },
+      studyYear: 2, term: 3,
+    });
+    expect(result?.preferences).toEqual(prefs);
+  });
+
+  it("keeps unrecognized academic IDs visible and does not invent unset choices or study positions", async () => {
+    fetchMock.mockImplementation(async (path) => path === "/users/student-1" ? { ...user, prefs: { majorId: "retired-major" } } : saved);
+    const result = await getAdminUserInspection("student-1");
+    expect(result?.academicProfile).toMatchObject({
+      major: { id: "retired-major", nameTh: null, nameEn: null },
+      faculty: { id: null, nameTh: null, nameEn: null },
+      studyYear: null, term: null,
+    });
+  });
+
   it("retains orphaned cloud plans and reports a missing Auth account", async () => {
     fetchMock.mockImplementation(async (path) => {
       if (path.includes("/tables/")) return saved;
@@ -67,6 +90,7 @@ describe("complete admin user inspection", () => {
     });
     const result = await getAdminUserInspection("student-1");
     expect(result?.account.status).toBe("missing");
+    expect(result?.academicProfile).toBeNull();
     expect(result?.schedule.courses).toHaveLength(1);
   });
 

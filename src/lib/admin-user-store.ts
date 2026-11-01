@@ -4,7 +4,9 @@ import { AppwriteServerError, appwriteQuery, appwriteServerFetch, getAppwriteSer
 import { ContentValidationError } from "./content-validation";
 import { parsePlanTerm, parsePlanYear, restoreSchedule } from "./schedule-storage";
 import { inspectRealtimeUser } from "./realtime-sync-store";
-import type { AdminDataRecord, AdminDataSection, AdminDataValue, AdminUserDirectoryEntry, AdminUserDirectoryPage, AdminUserInspection, AdminUserResource, AdminUserResourcePage } from "./admin-user-types";
+import { CAMPUSES, parseCampusId } from "./campus";
+import { CURRICULUM_FACULTIES, findCurriculumFocusOption, findCurriculumPathway, findCurriculumProgram } from "./curriculum";
+import type { AdminAcademicSelection, AdminDataRecord, AdminDataSection, AdminDataValue, AdminUserAcademicProfile, AdminUserDirectoryEntry, AdminUserDirectoryPage, AdminUserInspection, AdminUserResource, AdminUserResourcePage } from "./admin-user-types";
 
 const PAGE_SIZE = 25;
 const ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]{0,35}$/;
@@ -53,6 +55,33 @@ function record(value: unknown): AdminDataRecord {
 }
 
 function text(value: unknown) { return typeof value === "string" ? value : ""; }
+
+function savedSelectionId(value: AdminDataValue | undefined) {
+  if (typeof value === "string") return value.trim() || null;
+  return typeof value === "number" && Number.isFinite(value) ? String(value) : null;
+}
+
+function academicSelection(id: string | null, names?: { nameTh: string; nameEn: string } | null): AdminAcademicSelection {
+  return { id, nameTh: names?.nameTh || null, nameEn: names?.nameEn || null };
+}
+
+function academicProfile(preferences: AdminDataRecord): AdminUserAcademicProfile {
+  const campus = CAMPUSES.find((item) => item.id === parseCampusId(preferences.campusId));
+  const facultyId = savedSelectionId(preferences.facultyId);
+  const majorId = savedSelectionId(preferences.majorId);
+  const pathwayId = savedSelectionId(preferences.pathwayId);
+  const focusId = savedSelectionId(preferences.focusId);
+  const program = findCurriculumProgram(majorId);
+  return {
+    campus: academicSelection(savedSelectionId(preferences.campusId), campus && { nameTh: campus.th, nameEn: campus.en }),
+    faculty: academicSelection(facultyId, CURRICULUM_FACULTIES.find((item) => item.id === facultyId)),
+    major: academicSelection(majorId, program),
+    pathway: academicSelection(pathwayId, findCurriculumPathway(program, pathwayId)),
+    focus: academicSelection(focusId, findCurriculumFocusOption(program, focusId, pathwayId)),
+    studyYear: parsePlanYear(preferences.currentPlanYear),
+    term: parsePlanTerm(preferences.currentPlanTerm),
+  };
+}
 
 export function validateAdminUserId(userId: string) {
   if (!ID_PATTERN.test(userId)) throw new ContentValidationError("Invalid user ID.");
@@ -132,6 +161,7 @@ export async function getAdminUserInspection(userId: string): Promise<AdminUserI
       hasCloudSchedule: cloudSchedule.status === "ready",
     },
     account: { ...account, data: account.data ? accountData : null }, preferences, cloudSchedule,
+    academicProfile: account.status === "ready" ? academicProfile(preferences) : null,
     scheduleParseError, fetchedAt: new Date().toISOString(),
   };
 }
