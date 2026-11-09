@@ -9,12 +9,9 @@ export type PlannerAnalytics = {
   generatedAt: string;
   nextRefreshAt: string;
   scope: {
+    coverage: "all";
     schedules: number;
     accounts: number;
-    scheduleLimit: number;
-    accountLimit: number;
-    schedulesCapped: boolean;
-    accountsCapped: boolean;
     unreadableSchedules: number;
   };
   summary: {

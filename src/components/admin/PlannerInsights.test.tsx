@@ -5,7 +5,7 @@ import PlannerInsights from "./PlannerInsights";
 
 const data: PlannerAnalytics = {
   generatedAt: "2026-11-09T12:00:00Z", nextRefreshAt: "2026-11-10T12:00:00Z",
-  scope: { schedules: 200, accounts: 500, scheduleLimit: 200, accountLimit: 500, schedulesCapped: true, accountsCapped: true, unreadableSchedules: 1 },
+  scope: { coverage: "all", schedules: 200, accounts: 500, unreadableSchedules: 1 },
   summary: { nonemptyPlans: 180, uniqueCourses: 11, courseSelections: 900, averageCourses: 4.5, profilesWithFaculty: 400 },
   courses: Array.from({ length: 11 }, (_, index) => ({ id: `TU${100 + index}`, label: `TU${100 + index}`, detail: `Course ${index}`, count: 100 - index })),
   faculties: [{ id: "science", label: "Faculty of Science and Technology", count: 250 }, { id: "__missing", label: "Not provided", count: 250 }],
@@ -14,9 +14,11 @@ const data: PlannerAnalytics = {
 };
 
 describe("planner insight charts", () => {
-  it("labels sample scope, omissions, denominators and timestamps with readable chart values", () => {
+  it("labels complete coverage, omissions, denominators and timestamps with readable chart values", () => {
     render(<PlannerInsights data={data} loading={false} error="" onReload={vi.fn()} />);
-    expect(screen.getByText(/Rankings describe this sample, not the entire user base/)).toBeVisible();
+    expect(screen.getByText(/Complete coverage: all 500 registered accounts and all 200 saved cloud plans/)).toBeVisible();
+    expect(screen.getByText(/Accounts without a saved plan are included in profile charts/)).toBeVisible();
+    expect(screen.queryByText(/sample|most recently registered|reads up to/i)).not.toBeInTheDocument();
     expect(screen.getByText(/Guest and unsynced plans are excluded/)).toBeVisible();
     expect(screen.getByText(/1 unreadable saved plan is excluded/)).toBeVisible();
     expect(screen.getAllByText(/09\/11\/2026, 19:00:00/)).toHaveLength(1);
@@ -34,7 +36,7 @@ describe("planner insight charts", () => {
     expect(screen.getByText("TU110")).toBeVisible();
     expect(reload).not.toHaveBeenCalled();
     fireEvent.click(screen.getByText("View daily counts"));
-    expect(screen.getByRole("table", { name: "Most recent save dates in sampled cloud plans" })).toBeVisible();
+    expect(screen.getByRole("table", { name: "Most recent save dates in all cloud plans" })).toBeVisible();
     expect(screen.getByRole("img", { name: "8 Nov: 10 plans; 9 Nov: 20 plans" })).toBeVisible();
   });
 

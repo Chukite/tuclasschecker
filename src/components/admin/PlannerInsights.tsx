@@ -39,14 +39,14 @@ function SaveActivity({ rows }: { rows: PlannerAnalytics["latestSaves"] }) {
   const total = rows.reduce((sum, row) => sum + row.count, 0);
   const dateLabel = (value: string) => new Date(`${value}T00:00:00+07:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "Asia/Bangkok" });
   return <section aria-label="Recent planning activity" className={styles.chart}>
-    <header><h3>Recent planning activity</h3><p>{integer.format(total)} sampled plans last saved in the past 14 days · Bangkok time</p></header>
+    <header><h3>Recent planning activity</h3><p>{integer.format(total)} plans last saved in the past 14 days · Bangkok time</p></header>
     <div className={styles.activity} role="img" aria-label={rows.map((row) => `${dateLabel(row.date)}: ${row.count} plans`).join("; ")}>
       {rows.map((row, index) => <div className={styles.day} key={row.date} title={`${dateLabel(row.date)}: ${row.count} plans`}>
         <b>{row.count || ""}</b><div className={styles.dayTrack}><span style={{ height: `${row.count / maximum * 100}%` }} /></div><small>{index === 0 || index === rows.length - 1 || index === 6 ? dateLabel(row.date) : ""}</small>
       </div>)}
     </div>
     <p className={styles.footnote}>Each plan appears on its most recent save date. This shows saved snapshots, not every edit.</p>
-    <details className={styles.dataTable}><summary>View daily counts</summary><table><caption>Most recent save dates in sampled cloud plans</caption><thead><tr><th scope="col">Date (Bangkok)</th><th scope="col">Plans</th></tr></thead><tbody>{rows.map((row) => <tr key={row.date}><th scope="row">{dateLabel(row.date)}</th><td>{row.count}</td></tr>)}</tbody></table></details>
+    <details className={styles.dataTable}><summary>View daily counts</summary><table><caption>Most recent save dates in all cloud plans</caption><thead><tr><th scope="col">Date (Bangkok)</th><th scope="col">Plans</th></tr></thead><tbody>{rows.map((row) => <tr key={row.date}><th scope="row">{dateLabel(row.date)}</th><td>{row.count}</td></tr>)}</tbody></table></details>
   </section>;
 }
 
@@ -67,7 +67,7 @@ export default function PlannerInsights({ data, loading, error, onReload }: Prop
     {!data && loading ? <p className={styles.loading} role="status"><LoaderCircle className={styles.spinner} size={20} aria-hidden="true" />Loading planner insights…</p> : null}
     {data ? <>
       <div className={styles.scope}>
-        <p>Based on {integer.format(data.scope.schedules)} {data.scope.schedulesCapped ? "most recently saved" : "saved"} cloud plans and {integer.format(data.scope.accounts)} {data.scope.accountsCapped ? "most recently registered" : "registered"} accounts. {data.scope.schedulesCapped || data.scope.accountsCapped ? "Rankings describe this sample, not the entire user base. " : ""}Guest and unsynced plans are excluded.</p>
+        <p>Complete coverage: all {integer.format(data.scope.accounts)} registered accounts and all {integer.format(data.scope.schedules)} saved cloud plans created through this snapshot. Accounts without a saved plan are included in profile charts. Guest and unsynced plans are excluded.</p>
         <p>Updated <time dateTime={data.generatedAt}>{new Date(data.generatedAt).toLocaleString("en-GB", { timeZone: "Asia/Bangkok" })} ICT</time> · Next refresh eligible after <time dateTime={data.nextRefreshAt}>{new Date(data.nextRefreshAt).toLocaleString("en-GB", { timeZone: "Asia/Bangkok" })} ICT</time>.</p>
         {data.scope.unreadableSchedules > 0 ? <p>{data.scope.unreadableSchedules} unreadable saved {data.scope.unreadableSchedules === 1 ? "plan is" : "plans are"} excluded from course and term counts.</p> : null}
       </div>
@@ -87,7 +87,7 @@ export default function PlannerInsights({ data, loading, error, onReload }: Prop
         <RankingChart title="Selected study year" description="Study year saved in account preferences" rows={data.studyYears} denominator={data.scope.accounts} unit="accounts" tone="gold" />
         <RankingChart title="Planner language" description="Language saved with cloud plans" rows={data.languages} denominator={data.scope.schedules} unit="plans" tone="green" />
       </div>
-      <p className={styles.quotaNote}>Shared for 24 hours. Each snapshot reads up to {data.scope.scheduleLimit} schedule rows and {data.scope.accountLimit} Auth accounts, with no course catalog reads or database writes. Refresh reuses the snapshot until it is eligible for renewal.</p>
+      <p className={styles.quotaNote}>Shared for 24 hours. Each complete snapshot reads every saved schedule once and lists all Auth accounts, with no course catalog reads or database writes. Refresh and chart controls reuse the cached snapshot.</p>
     </> : null}
   </section>;
 }

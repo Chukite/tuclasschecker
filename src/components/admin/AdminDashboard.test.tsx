@@ -16,7 +16,7 @@ describe("admin console features", () => {
         if (url.includes("/api/admin/planner-analytics")) {
           return Promise.resolve(new Response(JSON.stringify({
             generatedAt: "2026-11-09T00:00:00Z", nextRefreshAt: "2026-11-10T00:00:00Z",
-            scope: { schedules: 0, accounts: 0, scheduleLimit: 200, accountLimit: 500, schedulesCapped: false, accountsCapped: false, unreadableSchedules: 0 },
+            scope: { coverage: "all", schedules: 0, accounts: 0, unreadableSchedules: 0 },
             summary: { nonemptyPlans: 0, uniqueCourses: 0, courseSelections: 0, averageCourses: 0, profilesWithFaculty: 0 },
             courses: [], faculties: [], programs: [], campuses: [], studyYears: [], terms: [], languages: [], latestSaves: [],
           }), { status: 200, headers: { "Content-Type": "application/json" } }));

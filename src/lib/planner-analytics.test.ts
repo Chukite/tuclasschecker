@@ -8,7 +8,7 @@ const row = (id: string, value: unknown, extra = {}): AnalyticsScheduleRow => ({
 describe("planner analytics aggregation", () => {
   it("counts students once per normalized course, retains term selections, and excludes exemptions", () => {
     const data = buildPlannerAnalytics({
-      now, schedulesCapped: false, accountsCapped: false, accounts: [],
+      now, accounts: [],
       schedules: [
         row("one", [course("TU 100"), course("TU100", { section: "020001" }), course("tu-100", { planYear: 2 }), course("CS101")]),
         row("two", { courses: [course("TU100"), course("EX100", { exempted: true })], exemptedCourses: [course("EX200")] }),
@@ -26,7 +26,7 @@ describe("planner analytics aggregation", () => {
 
   it("uses saved academic selections, includes missing and unrecognized choices, and exposes no account data", () => {
     const data = buildPlannerAnalytics({
-      now, schedulesCapped: true, accountsCapped: true, schedules: [],
+      now, schedules: [],
       accounts: [
         { $id: "private-user-one", prefs: { facultyId: "science", campusId: 2, currentPlanYear: 2, password: "never-cache-this" } },
         { $id: "private-user-two", prefs: { facultyId: "science", campusId: "2" } },
@@ -39,13 +39,13 @@ describe("planner analytics aggregation", () => {
     expect(data.faculties.find((item) => item.id === "unknown-faculty")?.label).toContain("Unrecognized selection");
     expect(data.campuses.find((item) => item.id === "2")).toMatchObject({ label: "Rangsit Campus", count: 2 });
     expect(data.summary.profilesWithFaculty).toBe(2);
-    expect(data.scope).toMatchObject({ schedulesCapped: true, accountsCapped: true, accounts: 4 });
+    expect(data.scope).toMatchObject({ accounts: 4 });
     expect(JSON.stringify(data)).not.toMatch(/private-user|password|never-cache-this/);
   });
 
   it("reports malformed plans separately and uses Bangkok dates for the latest-save chart", () => {
     const data = buildPlannerAnalytics({
-      now, schedulesCapped: false, accountsCapped: false, accounts: [],
+      now, accounts: [],
       schedules: [
         { $id: "broken", schedule: "{invalid" },
         row("bad-envelope", { other: [] }),
@@ -64,7 +64,7 @@ describe("planner analytics aggregation", () => {
   });
 
   it("handles an empty installation without NaN or phantom activity", () => {
-    const data = buildPlannerAnalytics({ schedules: [], accounts: [], schedulesCapped: false, accountsCapped: false, now });
+    const data = buildPlannerAnalytics({ schedules: [], accounts: [], now });
     expect(data.summary.averageCourses).toBe(0);
     expect(data.courses).toEqual([]);
     expect(data.faculties).toEqual([]);
@@ -73,11 +73,24 @@ describe("planner analytics aggregation", () => {
 
   it("handles malformed academic preferences without failing the entire snapshot", () => {
     const data = buildPlannerAnalytics({
-      schedules: [], schedulesCapped: false, accountsCapped: false, now,
+      schedules: [], now,
       accounts: [{ $id: "one", prefs: { currentPlanYear: { toString: null, valueOf: null }, campusId: { toString: null } } }, { $id: "two", prefs: { campusId: 99 } }],
     });
     expect(data.scope.accounts).toBe(2);
     expect(data.studyYears).toEqual([{ id: "__missing", label: "Not provided", count: 2 }]);
     expect(data.campuses.find((item) => item.id === "99")?.label).toContain("Unrecognized selection");
+  });
+
+  it("includes all plans and accounts beyond the old sampling limits", () => {
+    const data = buildPlannerAnalytics({
+      now,
+      schedules: Array.from({ length: 601 }, (_, index) => row(String(index), [course(index === 600 ? "LATE101" : "TU100")])),
+      accounts: Array.from({ length: 1_001 }, (_, index) => ({ $id: String(index), prefs: { facultyId: index === 1_000 ? "engineering" : "science" } })),
+    });
+    expect(data.scope).toMatchObject({ coverage: "all", schedules: 601, accounts: 1_001 });
+    expect(data.courses.find((item) => item.id === "LATE101")?.count).toBe(1);
+    expect(data.faculties.find((item) => item.id === "engineering")?.count).toBe(1);
+    expect(data.summary.nonemptyPlans).toBe(601);
+    expect(data.summary.profilesWithFaculty).toBe(1_001);
   });
 });

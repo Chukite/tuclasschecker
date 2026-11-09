@@ -3,40 +3,54 @@ import "server-only";
 import { createHash } from "node:crypto";
 import { unstable_cache } from "next/cache";
 import { AppwriteServerError, appwriteQuery, appwriteServerFetch, getAppwriteServerConfig, tableRowsPath } from "./appwrite-server";
-import { buildPlannerAnalytics, PLANNER_ANALYTICS_ACCOUNT_LIMIT, PLANNER_ANALYTICS_CACHE_SECONDS, PLANNER_ANALYTICS_SCHEDULE_LIMIT, type AnalyticsAccount, type AnalyticsScheduleRow } from "./planner-analytics";
+import { createPlannerAnalyticsAccumulator, PLANNER_ANALYTICS_CACHE_SECONDS, type AnalyticsAccount, type AnalyticsScheduleRow } from "./planner-analytics";
 import type { PlannerAnalytics } from "./planner-analytics-types";
 
-const PAGE_SIZE = 100;
 const FAILURE_BACKOFF_MS = 5 * 60_000;
+let failure: { key: string; retryAt: number } | undefined;
 
-async function readBounded<T extends { $id: string }>(path: string, key: "rows" | "users", limit: number, order: string, fields?: string[]) {
-  const records: T[] = [];
-  const seen = new Set<string>();
-  let total = 0;
-  let fetched = 0;
+async function readAll<T extends { $id: string }>(options: {
+  path: string;
+  key: "rows" | "users";
+  pageSize: number;
+  createdThrough: string;
+  controller: AbortController;
+  consume: (records: T[]) => number;
+  fields?: string[];
+}) {
+  const { path, key, pageSize, createdThrough, controller, consume, fields } = options;
   let cursor: string | undefined;
-  // Bound both requests and rows. Never fall back to a full scan on failure.
-  for (let page = 0; page < Math.ceil(limit / PAGE_SIZE); page++) {
-    const size = Math.min(PAGE_SIZE, limit - fetched);
-    const query = new URLSearchParams();
-    query.append("queries[]", appwriteQuery("limit", undefined, [size]));
-    query.append("queries[]", appwriteQuery("orderDesc", order));
-    if (cursor) query.append("queries[]", appwriteQuery("cursorAfter", undefined, [cursor]));
-    if (fields) query.append("queries[]", appwriteQuery("select", undefined, fields));
-    const result = await appwriteServerFetch<{ total: number; rows?: T[]; users?: T[] }>(`${path}?${query}`);
-    const items = result[key];
-    if (!Array.isArray(items) || items.length > size || !Number.isInteger(result.total) || result.total < 0) throw new AppwriteServerError(503);
-    total = Math.max(total, result.total);
-    fetched += items.length;
-    for (const item of items) {
-      if (typeof item?.$id !== "string" || !item.$id) throw new AppwriteServerError(503);
-      if (!seen.has(item.$id)) { records.push(item); seen.add(item.$id); }
+  try {
+    while (true) {
+      controller.signal.throwIfAborted();
+      const query = new URLSearchParams();
+      query.append("queries[]", appwriteQuery("limit", undefined, [pageSize]));
+      // IDs and creation timestamps do not change when someone edits a plan or
+      // profile. Freeze membership at the start, then traverse in stable order.
+      query.append("queries[]", appwriteQuery("orderAsc", "$id"));
+      query.append("queries[]", appwriteQuery("lessThanEqual", "$createdAt", [createdThrough]));
+      if (cursor) query.append("queries[]", appwriteQuery("cursorAfter", undefined, [cursor]));
+      if (fields) query.append("queries[]", appwriteQuery("select", undefined, fields));
+      const result = await appwriteServerFetch<{ rows?: T[]; users?: T[] }>(`${path}?${query}`, {
+        signal: AbortSignal.any([controller.signal, AbortSignal.timeout(8_000)]),
+      });
+      controller.signal.throwIfAborted();
+      const items = result[key];
+      if (!Array.isArray(items) || items.length > pageSize || items.some((item) => typeof item?.$id !== "string" || !item.$id)) throw new AppwriteServerError(503);
+      // Appwrite can cap its reported total. Exhaust the cursor pages instead
+      // of stopping at total, and reject repeated pages rather than undercount.
+      if (consume(items) !== items.length) throw new AppwriteServerError(503);
+      if (items.length < pageSize) return;
+      const lastId = items.at(-1)?.$id;
+      if (!lastId || lastId === cursor) throw new AppwriteServerError(503);
+      cursor = lastId;
     }
-    const lastId = items.at(-1)?.$id;
-    if (!lastId || lastId === cursor || items.length < size || fetched >= total) break;
-    cursor = lastId;
+  } catch (error) {
+    // A failed source invalidates the entire census. Stop its sibling before
+    // it spends quota on more pages of a snapshot that cannot be published.
+    controller.abort();
+    throw error;
   }
-  return { records, capped: total > records.length };
 }
 
 // Cache only the aggregate. Raw account records, credentials, preferences and
@@ -44,22 +58,31 @@ async function readBounded<T extends { $id: string }>(path: string, key: "rows" 
 // Cache Components is not enabled in this project, so use its existing Data
 // Cache without changing the application-wide rendering configuration.
 const readCachedSnapshot = unstable_cache(async (scope: string) => {
-  void scope;
+  if (failure?.key === scope && failure.retryAt > Date.now()) throw new AppwriteServerError(503);
+  const startedAt = Date.now();
+  const createdThrough = new Date(startedAt).toISOString();
+  const controller = new AbortController();
+  const accumulator = createPlannerAnalyticsAccumulator(startedAt);
   const results = await Promise.allSettled([
-    readBounded<AnalyticsScheduleRow>(tableRowsPath(getAppwriteServerConfig().scheduleTableId), "rows", PLANNER_ANALYTICS_SCHEDULE_LIMIT, "$updatedAt", ["$id", "schedule", "language", "$updatedAt"]),
-    readBounded<AnalyticsAccount>("/users", "users", PLANNER_ANALYTICS_ACCOUNT_LIMIT, "$createdAt"),
+    readAll<AnalyticsScheduleRow>({
+      path: tableRowsPath(getAppwriteServerConfig().scheduleTableId), key: "rows", pageSize: 25,
+      createdThrough, controller, consume: accumulator.addSchedules,
+      fields: ["$id", "schedule", "language", "$updatedAt"],
+    }),
+    readAll<AnalyticsAccount>({
+      path: "/users", key: "users", pageSize: 100,
+      createdThrough, controller, consume: accumulator.addAccounts,
+    }),
   ]);
-  const [schedules, accounts] = results;
-  if (schedules.status === "rejected") throw schedules.reason;
-  if (accounts.status === "rejected") throw accounts.reason;
-  return buildPlannerAnalytics({
-    schedules: schedules.value.records, accounts: accounts.value.records,
-    schedulesCapped: schedules.value.capped, accountsCapped: accounts.value.capped,
-  });
-}, ["admin-planner-analytics-v1"], { revalidate: PLANNER_ANALYTICS_CACHE_SECONDS });
+  if (results.some((result) => result.status === "rejected")) {
+    failure = { key: scope, retryAt: Date.now() + FAILURE_BACKOFF_MS };
+    throw new AppwriteServerError(503);
+  }
+  failure = undefined;
+  return accumulator.finish();
+}, ["admin-planner-analytics-all-users-v2"], { revalidate: PLANNER_ANALYTICS_CACHE_SECONDS });
 
 let pending: { key: string; promise: Promise<PlannerAnalytics> } | undefined;
-let failure: { key: string; retryAt: number } | undefined;
 
 // Authorization must happen before calling this function, including cache hits.
 export async function getPlannerAnalytics(): Promise<PlannerAnalytics> {
@@ -68,16 +91,10 @@ export async function getPlannerAnalytics(): Promise<PlannerAnalytics> {
     config.endpoint, config.projectId, config.databaseId, config.scheduleTableId, config.apiKey,
   ])).digest("hex");
   if (pending?.key === key) return pending.promise;
-  if (failure?.key === key && failure.retryAt > Date.now()) throw new AppwriteServerError(503);
   const promise = readCachedSnapshot(key);
   pending = { key, promise };
   try {
-    const result = await promise;
-    failure = undefined;
-    return result;
-  } catch (error) {
-    failure = { key, retryAt: Date.now() + FAILURE_BACKOFF_MS };
-    throw error;
+    return await promise;
   } finally {
     if (pending?.promise === promise) pending = undefined;
   }
