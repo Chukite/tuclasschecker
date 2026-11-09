@@ -105,6 +105,23 @@ No index is needed because the server reads the fixed row ID directly. The publi
 - Audit values are Appwrite user IDs and are removed from public responses.
 - The dashboard's combined `/api/admin/content` read authorizes once and loads update mode, notifications, and supporters in parallel. Reordering writes only records whose `display_order` changed.
 
+## Planner insights and quota budget
+
+The default dashboard includes course popularity, saved faculty and program selections, campus, study year, planning terms, planner language, and a 14-day chart of each plan's latest save date. It is a snapshot of server-saved data, not an enrollment report or a record of every edit. Guests and unsynced browser plans are excluded.
+
+`GET /api/admin/planner-analytics` repeats `requireAdmin()` before every read, including cache hits, and sends `Cache-Control: private, no-store` on successes and errors. The server caches only aggregate counts, chart labels and timestamps in the Next.js Data Cache for 24 hours. Raw accounts, credentials, preferences, user IDs and schedule payloads are never placed in that cache or returned by this API. The cache scope includes the Appwrite endpoint, project, database, schedule table and a credential digest so environments and key rotations do not reuse each other's snapshots. No additional environment variables, tables, indexes or write scopes are required.
+
+Each snapshot has a fixed budget:
+
+- At most **200 schedule rows**, newest save first, in pages of at most 100. Only schedule payloads, IDs, language and update timestamps are selected; there are **no course catalog reads and no database writes**.
+- At most **500 Auth accounts**, newest registration first, in pages of at most 100, using preferences included by the Users API. There are no individual profile, session or preference requests.
+- Requests are cursor-paginated and stop at the budget even when Appwrite reports more results. There is no full-scan fallback, polling, cache-bypass query or per-edit tracking. Concurrent requests in one server process share the same pending build; failed cold builds back off for five minutes in that process.
+- Refreshing or reopening the dashboard reuses the daily snapshot. Expanding a ranking and opening the daily-count table use data already in the browser. Next.js can serve the previous snapshot while renewing it; the displayed generation and next-eligible timestamps show its actual age.
+
+With one successful build per day, the schedule portion is at most **6,000 estimated database row reads per 30 days per cache scope** (1.2% of the documented 500,000-read Free-plan allowance), plus at most 15,000 Auth account objects read separately. These are application estimates, not Appwrite billed-usage counters. Cache eviction, deployment or region boundaries and failed rebuilds can add reads; the fixed row cap still bounds each build. Selecting fewer columns saves response size, not row operations.
+
+The UI states how many plans and accounts were analyzed and whether either limit was reached. When capped, rankings describe the most recent sample, not the whole population. Faculty/program percentages include missing selections in the denominator and preserve unrecognized IDs without inferring a student's faculty from course codes. A student counts once per normalized course code across sections and years; course-and-term selections and term coverage are counted separately. Exemptions are excluded, unreadable plans are disclosed, and timestamps use Asia/Bangkok.
+
 ## User inspection
 
 Open **Users** in `/admin` to browse every Appwrite Auth account, including accounts without a cloud schedule. Search by name, email, phone, or exact user ID, and page through results in groups of 25. Existing user/course schedule searches also open the full inspector.

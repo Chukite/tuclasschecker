@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useCallback, useMemo, useState } from "react";
+import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   AlertCircle,
@@ -32,6 +32,8 @@ import {
 } from "lucide-react";
 import AdminUserDirectory from "./AdminUserDirectory";
 import AdminUserInspector from "./AdminUserInspector";
+import PlannerInsights from "./PlannerInsights";
+import type { PlannerAnalytics } from "@/lib/planner-analytics-types";
 import type { AdminUserScheduleSummary } from "@/lib/admin-schedule-store";
 import type { AdminUserInspection } from "@/lib/admin-user-types";
 import { signOut } from "@/lib/appwrite";
@@ -149,6 +151,24 @@ export default function AdminDashboard({
   const [activeViewingSchedule, setActiveViewingSchedule] = useState<AdminUserInspection | null>(null);
   const [loadingScheduleUserId, setLoadingScheduleUserId] = useState<string | null>(null);
   const adminSession = useAdminSession();
+  const [insights, setInsights] = useState<PlannerAnalytics | null>(null);
+  const [insightsLoading, setInsightsLoading] = useState(true);
+  const [insightsError, setInsightsError] = useState("");
+  const insightsRequest = useRef<Promise<void> | null>(null);
+
+  const loadInsights = useCallback(() => {
+    if (insightsRequest.current) return insightsRequest.current;
+    setInsightsLoading(true);
+    setInsightsError("");
+    const request = api<PlannerAnalytics>("/api/admin/planner-analytics")
+      .then(setInsights)
+      .catch(() => setInsightsError("Planner insights are temporarily unavailable. Check the Appwrite server read permissions or try again in a few minutes."))
+      .finally(() => { setInsightsLoading(false); insightsRequest.current = null; });
+    insightsRequest.current = request;
+    return request;
+  }, []);
+
+  useEffect(() => { void loadInsights(); }, [loadInsights]);
 
   const loadSchedules = useCallback(async (
     searchQuery = "",
@@ -214,6 +234,7 @@ export default function AdminDashboard({
   const load = useCallback(async () => {
     setLoading(true);
     setError("");
+    if (section === "dashboard") void loadInsights();
     try {
       const result = await api<{
         maintenance: AdminMaintenanceMode;
@@ -232,7 +253,7 @@ export default function AdminDashboard({
     } finally {
       setLoading(false);
     }
-  }, [section, loadSchedules, scheduleSearchInput]);
+  }, [section, loadSchedules, scheduleSearchInput, loadInsights]);
 
   const counts = useMemo(() => ({
     active: notifications.filter((item) => statusOf(item) === "active").length,
@@ -409,6 +430,7 @@ export default function AdminDashboard({
 
         {loading ? <div className={styles.loadingState}><LoaderCircle className={styles.spinner} size={28} /><span>Loading protected content…</span></div> : section === "dashboard" ? (
           <div className={styles.dashboardGrid}>
+            <PlannerInsights data={insights} loading={insightsLoading} error={insightsError} onReload={() => void loadInsights()} />
             <section className={`${styles.maintenancePanel} ${maintenance.enabled ? styles.maintenancePanelActive : ""}`}>
               <div className={styles.maintenanceIcon}><Construction size={21} /></div>
               <div className={styles.maintenanceCopy}>
