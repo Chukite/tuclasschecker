@@ -128,23 +128,86 @@ export async function readUserSchedule(userId: string) {
   return row ? scheduleFromRow(row).schedule : null;
 }
 
-export async function writeUserSchedule(userId: string, input: unknown) {
-  const incoming = validateCloudSchedule(input);
-  // A missing row is different from a missing table or an unreadable saved format.
-  const { row: existing, access } = await readRow(userId);
-  const previous = existing ? scheduleFromRow(existing) : null;
+function scheduleData(incoming: Omit<CloudSchedule, "updatedAt">, previous: StoredCloudSchedule | null) {
   const exempted = incoming.exemptedCourses ?? previous?.schedule.exemptedCourses ?? [];
   const payloadExtras = previous?.payloadExtras ?? {};
   const schedule = Object.keys(payloadExtras).length || exempted.length > 0
     ? { ...payloadExtras, courses: incoming.courses, ...(exempted.length > 0 ? { exemptedCourses: exempted } : {}) }
     : incoming.courses;
+  return {
+    schedule: JSON.stringify(schedule),
+    active_plan_year: incoming.activePlanYear, active_plan_term: incoming.activePlanTerm, language: incoming.language,
+  };
+}
+
+export async function writeUserSchedule(userId: string, input: unknown) {
+  const incoming = validateCloudSchedule(input);
+  // A missing row is different from a missing table or an unreadable saved format.
+  const { row: existing, access } = await readRow(userId);
+  const previous = existing ? scheduleFromRow(existing) : null;
   const row = await appwriteServerFetch<Pick<ScheduleRow, "$id" | "$updatedAt">>(tableRowsPath(getAppwriteServerConfig().scheduleTableId, userId), {
-    method: "PUT", body: { permissions: access === "legacy-development" ? ownerPermissions(userId) : [], data: {
-      schedule: JSON.stringify(schedule),
-      active_plan_year: incoming.activePlanYear, active_plan_term: incoming.activePlanTerm, language: incoming.language,
-    } },
+    method: "PUT", body: { permissions: access === "legacy-development" ? ownerPermissions(userId) : [], data: scheduleData(incoming, previous) },
   });
   return { $id: row.$id, $updatedAt: row.$updatedAt };
+}
+
+function sameSnapshot(before: ScheduleRow, after: ScheduleRow | null) {
+  return after !== null && before.$updatedAt === after.$updatedAt && before.schedule === after.schedule
+    && before.active_plan_year === after.active_plan_year && before.active_plan_term === after.active_plan_term
+    && before.language === after.language && JSON.stringify(before.$permissions) === JSON.stringify(after.$permissions);
+}
+
+/** Apply a targeted course change without replacing a newer copy of the plan. */
+export async function editUserScheduleCourses<T>(
+  userId: string,
+  initialSlot: Pick<PlannedCourse, "planYear" | "planTerm">,
+  edit: (current: CloudSchedule) => { courses?: PlannedCourse[]; result: T },
+) {
+  const { row: existing, access } = await readRow(userId);
+  const previous = existing ? scheduleFromRow(existing) : null;
+  const current = previous?.schedule ?? {
+    courses: [], activePlanYear: initialSlot.planYear, activePlanTerm: initialSlot.planTerm, language: "th" as const, updatedAt: 0,
+  };
+  const { courses, result } = edit(current);
+  if (!courses) return result;
+  const data = scheduleData(validateCloudSchedule({ ...current, courses }), previous);
+  const table = getAppwriteServerConfig().scheduleTableId;
+  try {
+    if (!existing) {
+      // Create-only: a concurrent first save must never be overwritten.
+      await appwriteServerFetch(tableRowsPath(table), { method: "POST", body: {
+        rowId: userId, data, permissions: access === "legacy-development" ? ownerPermissions(userId) : [],
+      } });
+      return result;
+    }
+
+    const { $id: transactionId } = await appwriteServerFetch<{ $id: string }>("/tablesdb/transactions", {
+      method: "POST", body: { ttl: 60 },
+    });
+    const transactionPath = `/tablesdb/transactions/${encodeURIComponent(transactionId)}`;
+    let committed = false;
+    try {
+      await appwriteServerFetch(tableRowsPath(table, userId), {
+        method: "PATCH", body: { transactionId, data: { schedule: data.schedule } },
+      });
+      // Appwrite checks for changes after staging. Recheck the live row to
+      // cover changes between our original read and staging as well.
+      if (!sameSnapshot(existing, (await readRow(userId)).row)) throw new RequestSecurityError(409);
+      await appwriteServerFetch(transactionPath, { method: "PATCH", body: { commit: true } });
+      committed = true;
+      return result;
+    } finally {
+      if (!committed) await appwriteServerFetch(transactionPath, {
+        method: "PATCH", body: { rollback: true },
+      }).catch(() => undefined);
+    }
+  } catch (error) {
+    if (error instanceof AppwriteServerError
+      && (error.status === 409 || (error.status === 404 && ["row_not_found", "document_not_found"].includes(error.type)))) {
+      throw new RequestSecurityError(409);
+    }
+    throw error;
+  }
 }
 
 export function resetScheduleBoundaryForTests() {

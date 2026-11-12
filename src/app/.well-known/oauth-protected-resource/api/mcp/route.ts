@@ -1,5 +1,5 @@
 import { getMcpConfig } from "@/lib/mcp/config";
-import { MCP_SCOPE } from "@/lib/mcp/shared";
+import { MCP_SCOPES } from "@/lib/mcp/shared";
 
 export function GET() {
   const config = getMcpConfig();
@@ -9,7 +9,7 @@ export function GET() {
     resource: config.resource,
     resource_name: "TU Class Check",
     authorization_servers: [config.issuer],
-    scopes_supported: [MCP_SCOPE],
+    scopes_supported: MCP_SCOPES,
     bearer_methods_supported: ["header"],
   }, { headers });
 }

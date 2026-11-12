@@ -41,7 +41,7 @@ function shortTimings(course: Course) {
   return { ...course, studyTime: course.studyTime.slice(0, 1024), testTime: course.testTime.slice(0, 1024) };
 }
 
-function timetableCourse(course: Course) {
+export function timetableCourse(course: Course) {
   return {
     ...label(course), code: course.code.slice(0, 24), section: course.section.slice(0, 32),
     academicYear: course.academicYear, semester: course.semester, credits: knownCredits(course),
@@ -53,6 +53,7 @@ function timetableCourse(course: Course) {
 function catalogCourse(course: Course) {
   return {
     ...timetableCourse(course),
+    sectionId: course.id,
     instructor: course.instructor.slice(0, 240),
     courseDetails: course.courseDetails?.slice(0, 1000) || null,
     registrationNotes: course.note.slice(0, 600) || null,
@@ -92,7 +93,7 @@ export function savedTimetable(schedule: CloudSchedule | null, slot: Slot) {
     slot: selectedSlot(schedule, slot),
     populatedSlots: [...populatedSlots.values()].sort((a, b) => a.planYear - b.planYear || a.planTerm - b.planTerm),
     knownCreditsInSlot: courses.reduce((sum, course) => sum + (knownCredits(course) ?? 0), 0),
-    courses: visible.map(timetableCourse),
+    courses: visible.map((course) => ({ ...timetableCourse(course), courseId: course.id })),
     conflicts: conflicts.slice(0, 20).map(({ kind, first, second, detail }) => ({ kind, first, second, detail })),
     truncated: visible.length < courses.length || conflicts.length > 20,
     note: schedule ? "The default slot is the last saved planner selection. Conflicts use the saved class and exam times."

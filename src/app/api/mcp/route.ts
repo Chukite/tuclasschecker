@@ -3,7 +3,7 @@ import { enforceRequestRateLimit } from "@/lib/api-rate-limit";
 import { authorizeMcp, readMcpAccessToken } from "@/lib/mcp/auth";
 import { getMcpConfig, type McpConfig } from "@/lib/mcp/config";
 import { createAdvisorServer } from "@/lib/mcp/server";
-import { MCP_SCOPE } from "@/lib/mcp/shared";
+import { MCP_READ_SCOPE } from "@/lib/mcp/shared";
 import { readRequestJson, RequestSecurityError } from "@/lib/request-security";
 
 export const runtime = "nodejs";
@@ -22,7 +22,7 @@ function failure(status: number, config?: McpConfig) {
   const responseHeaders = new Headers(headers);
   if (config && (status === 401 || status === 403)) responseHeaders.set(
     "WWW-Authenticate",
-    `Bearer resource_metadata="${config.metadata}", scope="${MCP_SCOPE}", error="${status === 401 ? "invalid_token" : "insufficient_scope"}"`,
+    `Bearer resource_metadata="${config.metadata}", scope="${MCP_READ_SCOPE}", error="${status === 401 ? "invalid_token" : "insufficient_scope"}"`,
   );
   if (status === 429) responseHeaders.set("Retry-After", "60");
   return Response.json({
@@ -61,8 +61,8 @@ export async function POST(request: Request) {
     const message = await readRequestJson(request, 32_768);
     if (!message || typeof message !== "object" || Array.isArray(message)) throw new RequestSecurityError(400);
     await enforceRequestRateLimit(request, "mcp-http", 60, 180);
-    const userId = await authorizeMcp(token, config);
-    const server = createAdvisorServer(userId);
+    const access = await authorizeMcp(token, config);
+    const server = createAdvisorServer(access, config.metadata);
     const transport = new WebStandardStreamableHTTPServerTransport({ enableJsonResponse: true });
     try {
       await server.connect(transport);

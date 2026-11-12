@@ -1,6 +1,6 @@
 import { Query } from "appwrite";
 import { appwriteClient } from "@/lib/appwrite";
-import { MCP_SCOPE } from "./shared";
+import { MCP_READ_SCOPE, MCP_SCOPES, MCP_WRITE_SCOPE } from "./shared";
 
 const appwriteId = /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,35}$/;
 
@@ -48,7 +48,7 @@ export async function resumeAuthorization(params: URLSearchParams, resource: str
   if (!clientId || clientId.length > 1024 || !redirect || !challenge || !/^[A-Za-z0-9_-]{43}$/.test(challenge)
     || params.get("response_type") !== "code" || params.get("code_challenge_method") !== "S256"
     || resources.length !== 1 || resources[0] !== resource || (state?.length ?? 0) > 1024
-    || !scope || scope.length > 512 || !scope.split(/\s+/).includes(MCP_SCOPE)) throw new Error("Invalid OAuth request.");
+    || !scope || scope.length > 512 || !scope.split(/\s+/).includes(MCP_READ_SCOPE)) throw new Error("Invalid OAuth request.");
   callbackUrl(redirect);
   const nonce = params.get("nonce");
   const prompt = params.get("prompt");
@@ -77,7 +77,7 @@ async function clientName(appId: string) {
 }
 
 function allowsMcp(record: { userId: string; scopes: string[]; resources: string[] }, userId: string, resource: string) {
-  return record.userId === userId && Array.isArray(record.scopes) && record.scopes.includes(MCP_SCOPE)
+  return record.userId === userId && Array.isArray(record.scopes) && record.scopes.includes(MCP_READ_SCOPE)
     && Array.isArray(record.resources) && record.resources.includes(resource);
 }
 
@@ -95,6 +95,7 @@ export async function loadGrant(grantId: string, userId: string, resource: strin
     redirectUri: grant.redirectUri,
     destination: url.host,
     name: await clientName(grant.appId) ?? url.host,
+    canWrite: grant.scopes.includes(MCP_WRITE_SCOPE),
   };
 }
 
@@ -104,7 +105,7 @@ export async function decideGrant(grant: ConnectionGrant, allow: boolean) {
   const result = await request<{ redirectUrl?: string }>("post", oauthPath(allow ? "/approve" : "/reject"), {
     grant_id: grant.grantId,
     // Do not pass through other scopes requested by the client.
-    ...(allow ? { scope: MCP_SCOPE } : {}),
+    ...(allow ? { scope: grant.canWrite ? MCP_SCOPES.join(" ") : MCP_READ_SCOPE } : {}),
   });
   return validatedCallback(result.redirectUrl, grant.redirectUri);
 }
@@ -116,6 +117,7 @@ export async function listConnections(userId: string, resource: string) {
   const matches = result.consents.filter((record) => appwriteId.test(record.$id) && allowsMcp(record, userId, resource)).slice(0, 10);
   return Promise.all(matches.map(async (record) => ({
     id: record.$id, name: await clientName(record.appId) ?? (record.cimdUrl || record.appId).slice(0, 80),
+    canWrite: record.scopes.includes(MCP_WRITE_SCOPE),
   })));
 }
 

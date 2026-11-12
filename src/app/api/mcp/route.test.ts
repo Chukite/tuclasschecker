@@ -28,6 +28,7 @@ vi.mock("@/lib/curriculum-data-server", () => {
 const resource = "https://study.example/api/mcp";
 const issuer = "https://auth.example/v1/oauth2/example-project";
 const scope = "tucc.schedule.read";
+const writeScope = "tucc.schedule.write";
 const token = "fake.access.token";
 const activeClaims = () => ({
   active: true, token_use: "access_token", iss: issuer, aud: [resource],
@@ -67,6 +68,18 @@ const sampleRows = [
 const seen: { path: string; method: string; queries: Record<string, unknown>[] }[] = [];
 let introspection: Partial<ReturnType<typeof activeClaims>>;
 let verified: boolean;
+const schedulePath = "/v1/tablesdb/tu_classes/tables/user_schedules/rows";
+type FixtureSchedule = { $id: string; $updatedAt: string; active_plan_year: number; active_plan_term: number; language: string; schedule: string };
+let schedules: Map<string, FixtureSchedule>;
+let staged: { userId: string; schedule: string } | undefined;
+let race: "before-stage" | "before-commit" | undefined;
+
+function simulateWebsiteEdit(userId: string) {
+  const existing = schedules.get(userId)!;
+  const payload = JSON.parse(existing.schedule);
+  existing.schedule = JSON.stringify({ ...payload, courses: [...payload.courses, { ...savedCourse, id: "another", code: "TU103" }] });
+  existing.$updatedAt = "2026-11-12T08:00:01.000Z";
+}
 
 function fixtureFetch(input: string | URL | Request, init?: RequestInit) {
   const url = new URL(input instanceof Request ? input.url : input.toString());
@@ -87,14 +100,51 @@ function fixtureFetch(input: string | URL | Request, init?: RequestInit) {
   if (url.pathname.endsWith("/tables/user_schedules")) {
     return Promise.resolve(Response.json({ $permissions: [], rowSecurity: false }));
   }
-  if (url.pathname.endsWith("/user_schedules/rows/student-one")) {
-    return Promise.resolve(Response.json({
-      $id: "student-one", $updatedAt: "2026-11-12T08:00:00.000Z", active_plan_year: 2, active_plan_term: 2, language: "en",
-      schedule: JSON.stringify({ courses: [savedCourse], internalField: "should-never-be-returned" }),
-    }));
+  if (url.pathname === schedulePath && init?.method === "POST") {
+    const { rowId, data, permissions } = JSON.parse(String(init.body));
+    expect(permissions).toEqual([]);
+    if (schedules.has(rowId)) return Promise.resolve(Response.json({}, { status: 409 }));
+    const created = { ...data, $id: rowId, $updatedAt: "2026-11-12T08:00:01.000Z" };
+    schedules.set(rowId, created);
+    return Promise.resolve(Response.json(created, { status: 201 }));
   }
-  if (url.pathname.endsWith("/user_schedules/rows/student-two") || url.pathname.endsWith("/rows/maintenance")) {
+  if (url.pathname.startsWith(`${schedulePath}/`)) {
+    const userId = url.pathname.split("/").at(-1)!;
+    const existing = schedules.get(userId);
+    if (!existing) return Promise.resolve(Response.json({ type: "row_not_found" }, { status: 404 }));
+    if (init?.method === "PATCH") {
+      const body = JSON.parse(String(init.body));
+      expect(body.transactionId).toBe("test-transaction");
+      expect(Object.keys(body.data)).toEqual(["schedule"]);
+      staged = { userId, schedule: body.data.schedule };
+      if (race === "before-stage") simulateWebsiteEdit(userId);
+      return Promise.resolve(Response.json({}));
+    }
+    return Promise.resolve(Response.json(existing));
+  }
+  if (url.pathname === "/v1/tablesdb/transactions" && init?.method === "POST") {
+    return Promise.resolve(Response.json({ $id: "test-transaction" }));
+  }
+  if (url.pathname === "/v1/tablesdb/transactions/test-transaction" && init?.method === "PATCH") {
+    const body = JSON.parse(String(init.body));
+    if (body.commit && staged) {
+      if (race === "before-commit") {
+        simulateWebsiteEdit(staged.userId);
+        return Promise.resolve(Response.json({ type: "transaction_conflict" }, { status: 409 }));
+      }
+      const existing = schedules.get(staged.userId)!;
+      existing.schedule = staged.schedule;
+      existing.$updatedAt = new Date(Date.parse(existing.$updatedAt) + 1000).toISOString();
+    }
+    staged = undefined;
+    return Promise.resolve(Response.json({}));
+  }
+  if (url.pathname.endsWith("/rows/maintenance")) {
     return Promise.resolve(Response.json({ type: "row_not_found" }, { status: 404 }));
+  }
+  if (url.pathname.includes("/class_sections/rows/")) {
+    const section = sampleRows.find((row) => url.pathname.endsWith(`/${row.$id}`));
+    return Promise.resolve(section ? Response.json(section) : Response.json({ type: "row_not_found" }, { status: 404 }));
   }
   if (url.pathname.endsWith("/class_sections/rows")) {
     const filter = seen.at(-1)?.queries.find((query) => query.attribute === "course_code");
@@ -109,6 +159,12 @@ beforeEach(() => {
   seen.length = 0;
   introspection = {};
   verified = true;
+  staged = undefined;
+  race = undefined;
+  schedules = new Map([["student-one", {
+    $id: "student-one", $updatedAt: "2026-11-12T08:00:00.000Z", active_plan_year: 2, active_plan_term: 2, language: "en",
+    schedule: JSON.stringify({ courses: [savedCourse], internalField: "should-never-be-returned" }),
+  }]]);
   vi.stubGlobal("fetch", vi.fn(fixtureFetch));
   for (const [key, value] of Object.entries({
     APPWRITE_ENDPOINT: "https://auth.example/v1", APPWRITE_PROJECT_ID: "example-project",
@@ -138,7 +194,7 @@ describe("TU Class Check MCP", () => {
       'resource_metadata="https://study.example/.well-known/oauth-protected-resource/api/mcp"',
     );
     await expect(metadata().json()).resolves.toMatchObject({
-      resource, authorization_servers: [issuer], scopes_supported: [scope],
+      resource, authorization_servers: [issuer], scopes_supported: [scope, writeScope],
     });
     expect((await POST(jsonRpc("tools/list", undefined, token, { origin: "https://foreign.example" }))).status).toBe(403);
     expect(seen).toEqual([]);
@@ -179,11 +235,16 @@ describe("TU Class Check MCP", () => {
     }));
     try {
       const { tools } = await client.listTools();
-      expect(tools.map(({ name }) => name)).toEqual(["lookup_course", "get_saved_timetable", "get_study_progress", "suggest_courses"]);
-      expect(tools.every(({ annotations }) => annotations?.readOnlyHint)).toBe(true);
+      expect(tools.filter(({ annotations }) => annotations?.readOnlyHint).map(({ name }) => name))
+        .toEqual(["lookup_course", "get_saved_timetable", "get_study_progress", "suggest_courses"]);
+      const edit = tools.find(({ name }) => name === "edit_schedule_course");
+      expect(edit).toMatchObject({
+        annotations: { readOnlyHint: false, destructiveHint: true },
+        _meta: { securitySchemes: [{ type: "oauth2", scopes: [scope, writeScope] }] },
+      });
       const timetable = await client.callTool({ name: "get_saved_timetable", arguments: {} });
       expect(timetable.structuredContent).toMatchObject({
-        slot: { planYear: 2, planTerm: 2 }, knownCreditsInSlot: 3, courses: [{ code: "TU100" }],
+        slot: { planYear: 2, planTerm: 2 }, knownCreditsInSlot: 3, courses: [{ code: "TU100", courseId: savedCourse.id }],
       });
       expect(JSON.stringify(timetable)).not.toMatch(/student-one|student@example|internalField|capacity|enrolled|"available"/);
       const degree = await client.callTool({ name: "get_study_progress", arguments: {} });
@@ -195,7 +256,7 @@ describe("TU Class Check MCP", () => {
         options: [{ code: "TU101", priority: "required", section: { section: "03", quotaOrPermissionNote: true } }],
       });
       const lookup = await client.callTool({ name: "lookup_course", arguments: { query: "TU 101", academicYear: 2569, semester: 2 } });
-      expect(lookup.structuredContent).toMatchObject({ sections: [{ section: "01" }, { section: "02" }, { section: "03" }] });
+      expect(lookup.structuredContent).toMatchObject({ sections: [{ sectionId: "TU101-01", section: "01" }, { section: "02" }, { section: "03" }] });
       expect(JSON.stringify(lookup)).not.toMatch(/"capacity"|"enrolled"|"available"/);
 
       introspection = { sub: "student-two" };
@@ -212,5 +273,67 @@ describe("TU Class Check MCP", () => {
     expect(catalogRequests.map(({ queries }) => queries.find(({ method }) => method === "limit")?.values)).toEqual([[49], [21]]);
     expect(catalogRequests[0].queries).toContainEqual({ method: "equal", attribute: "campus_id", values: [2] });
     expect(catalogRequests[0].queries).toContainEqual({ method: "equal", attribute: "course_code", values: ["TU101", "TU102"] });
+  });
+
+  const source = { planYear: 2, planTerm: 2 };
+  const add = { ...source, sectionId: "TU101-01" };
+  async function call(name: string, args: Record<string, unknown>) {
+    return (await (await POST(jsonRpc("tools/call", { name, arguments: args }))).json()).result;
+  }
+
+  it("challenges read-only tokens before accessing a plan or catalog section for a write", async () => {
+    const result = await call("add_schedule_course", add);
+    expect(result.isError).toBe(true);
+    expect(result._meta["mcp/www_authenticate"][0]).toContain(`scope="${scope} ${writeScope}"`);
+    expect(seen.map(({ path }) => path)).toEqual(["/v1/oauth2/example-project/introspect"]);
+  });
+
+  it("changes a single owned slot and preserves the rest of the saved plan", async () => {
+    introspection = { scope: `${scope} ${writeScope}` };
+    const existing = schedules.get("student-one")!;
+    const exemption = { ...savedCourse, id: "exempt", code: "TU105" };
+    const original = { ...savedCourse, progressStatus: "in-progress" };
+    existing.schedule = JSON.stringify({
+      ...JSON.parse(existing.schedule), courses: [original], exemptedCourses: [exemption],
+    });
+    await expect(call("add_schedule_course", add)).resolves.toMatchObject({
+      structuredContent: { status: "added", course: { courseId: "TU101-01" }, conflicts: [{ kind: "class", second: "TU100" }] },
+    });
+    const afterAdd = existing.schedule;
+    await expect(call("add_schedule_course", add)).resolves.toMatchObject({ structuredContent: { status: "unchanged" } });
+    expect(existing.schedule).toBe(afterAdd);
+    const destination = { planYear: 3, planTerm: 2 };
+    await expect(call("edit_schedule_course", { ...source, courseId: "TU101-01", newSectionId: "TU101-03", destination }))
+      .resolves.toMatchObject({ structuredContent: { status: "updated", slot: destination, course: { courseId: "TU101-03" } } });
+    await expect(call("remove_schedule_course", { ...destination, courseId: "TU101-03", userId: "student-two" }))
+      .resolves.toMatchObject({ isError: true });
+    await expect(call("remove_schedule_course", { ...destination, courseId: "TU101-03" }))
+      .resolves.toMatchObject({ structuredContent: { status: "removed" } });
+    expect(existing).toMatchObject({ active_plan_year: 2, active_plan_term: 2, language: "en" });
+    expect(JSON.parse(existing.schedule)).toMatchObject({
+      courses: [original], exemptedCourses: [{ id: exemption.id, code: exemption.code }], internalField: "should-never-be-returned",
+    });
+    expect(schedules.size).toBe(1);
+  });
+
+  it("initializes an empty plan only when a valid course is added", async () => {
+    introspection = { sub: "student-two", scope: `${scope} ${writeScope}` };
+    await expect(call("remove_schedule_course", { ...source, courseId: savedCourse.id }))
+      .resolves.toMatchObject({ structuredContent: { status: "not-in-slot" } });
+    await expect(call("add_schedule_course", { ...add, planTerm: 1 })).resolves.toMatchObject({ isError: true });
+    expect(schedules.has("student-two")).toBe(false);
+    await expect(call("add_schedule_course", add)).resolves.toMatchObject({ structuredContent: { status: "added" } });
+    expect(JSON.parse(schedules.get("student-two")!.schedule)).toMatchObject([{ id: "TU101-01", ...source }]);
+    expect(JSON.parse(schedules.get("student-one")!.schedule).courses).toEqual([savedCourse]);
+  });
+
+  it.each(["before-stage", "before-commit"] as const)("does not overwrite a concurrent saved plan change %s", async (when) => {
+    introspection = { scope: `${scope} ${writeScope}` };
+    race = when;
+    await expect(call("remove_schedule_course", { ...source, courseId: savedCourse.id })).resolves.toMatchObject({
+      isError: true, content: [{ text: expect.stringContaining("saved plan changed") }],
+    });
+    expect(staged).toBeUndefined();
+    expect(JSON.parse(schedules.get("student-one")!.schedule).courses.map(({ code }: { code: string }) => code)).toEqual(["TU100", "TU103"]);
   });
 });

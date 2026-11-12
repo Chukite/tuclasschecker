@@ -3,7 +3,7 @@ import "server-only";
 import { appwriteServerFetch, AppwriteServerError } from "@/lib/appwrite-server";
 import { readBearerToken, RequestSecurityError } from "@/lib/request-security";
 import type { McpConfig } from "./config";
-import { MCP_SCOPE } from "./shared";
+import { MCP_READ_SCOPE, MCP_WRITE_SCOPE } from "./shared";
 
 const userIdPattern = /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,35}$/;
 
@@ -33,11 +33,12 @@ export async function authorizeMcp(token: string, config: McpConfig) {
   if (claims.active !== true || claims.token_use !== "access_token" || claims.iss !== config.issuer
     || !audiences.includes(config.resource) || !Number.isSafeInteger(claims.exp) || claims.exp! <= Date.now() / 1000
     || typeof claims.sub !== "string" || !userIdPattern.test(claims.sub)) throw new RequestSecurityError(401);
-  if (typeof claims.scope !== "string" || !claims.scope.split(/\s+/).includes(MCP_SCOPE)) {
-    throw new RequestSecurityError(403);
-  }
-  return claims.sub;
+  const scopes = typeof claims.scope === "string" ? claims.scope.split(/\s+/) : [];
+  if (!scopes.includes(MCP_READ_SCOPE)) throw new RequestSecurityError(403);
+  return { userId: claims.sub, canWrite: scopes.includes(MCP_WRITE_SCOPE) };
 }
+
+export type McpAccountAccess = Awaited<ReturnType<typeof authorizeMcp>>;
 
 export async function readMcpAccount(userId: string) {
   let user;

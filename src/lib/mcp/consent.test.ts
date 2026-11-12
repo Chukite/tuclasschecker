@@ -10,6 +10,7 @@ vi.mock("@/lib/appwrite", () => ({
 const resource = "https://study.example/api/mcp";
 const callback = "http://127.0.0.1:1455/callback";
 const scope = "tucc.schedule.read";
+const writeScope = "tucc.schedule.write";
 const validGrant = {
   $id: "test-grant", appId: "test-app", userId: "test-student",
   scopes: [scope, "profile", "project:all"], resources: [resource], redirectUri: callback,
@@ -33,7 +34,7 @@ describe("MCP consent", () => {
     expect(call).toHaveBeenCalledTimes(1);
   });
 
-  it("requires the student's grant and limits approval to the single read scope", async () => {
+  it("requires the student's grant and keeps a read-only request read-only", async () => {
     call.mockResolvedValueOnce({ ...validGrant, userId: "another-user" });
     await expect(loadGrant("test-grant", "test-student", resource)).rejects.toThrow("Invalid grant");
 
@@ -41,6 +42,7 @@ describe("MCP consent", () => {
     const grant = await loadGrant("test-grant", "test-student", resource);
     expect(grant.name).toBe("Test AI client");
     expect(grant.destination).toBe("127.0.0.1:1455");
+    expect(grant.canWrite).toBe(false);
     call.mockResolvedValueOnce({ redirectUrl: `${callback}?code=sample-code` });
     await expect(decideGrant(grant, true)).resolves.toBe(`${callback}?code=sample-code`);
     expect(call).toHaveBeenLastCalledWith("post", new URL("https://auth.study.example/v1/oauth2/test-project/approve"),
@@ -55,25 +57,25 @@ describe("MCP consent", () => {
     call.mockResolvedValueOnce({
       consents: [own, { ...own, $id: "other-resource", resources: ["https://other.example"] }, { ...own, userId: "other-user" }],
     }).mockResolvedValueOnce({ name: "Test AI client" });
-    await expect(listConnections("test-student", resource)).resolves.toEqual([{ id: "this-consent", name: "Test AI client" }]);
+    await expect(listConnections("test-student", resource)).resolves.toEqual([{ id: "this-consent", name: "Test AI client", canWrite: false }]);
     await disconnectConnection("this-consent");
     expect(call).toHaveBeenLastCalledWith("delete", new URL("https://auth.study.example/v1/account/consents/this-consent"),
       expect.anything(), undefined);
   });
 
-  it("sends the grant ID and read scope in the browser SDK's HTTP request body", async () => {
+  it("shows when editing is requested and sends only the two planner scopes through the browser SDK", async () => {
+    call.mockResolvedValueOnce({ ...validGrant, scopes: [...validGrant.scopes, writeScope] }).mockResolvedValueOnce({ name: "Test AI client" });
+    const grant = await loadGrant("test-grant", "test-student", resource);
+    expect(grant.canWrite).toBe(true);
     const client = new Client().setEndpoint("https://auth.study.example/v1").setProject("test-project");
     const upstream = vi.fn().mockResolvedValue(Response.json({ redirectUrl: `${callback}?code=sample-code` }));
     vi.stubGlobal("fetch", upstream);
     call.mockImplementation(client.call.bind(client));
     try {
-      await decideGrant({
-        grantId: "test-grant", userId: "test-student", redirectUri: callback,
-        destination: "127.0.0.1:1455", name: "Test AI client",
-      }, true);
+      await decideGrant(grant, true);
       const [url, init] = upstream.mock.calls[0];
       expect(String(url)).toBe("https://auth.study.example/v1/oauth2/test-project/approve");
-      expect(JSON.parse(init.body)).toEqual({ grant_id: "test-grant", scope });
+      expect(JSON.parse(init.body)).toEqual({ grant_id: "test-grant", scope: `${scope} ${writeScope}` });
     } finally {
       vi.unstubAllGlobals();
     }

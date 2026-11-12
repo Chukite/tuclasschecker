@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { CalendarDays, GraduationCap, LockKeyhole } from "lucide-react";
+import { CalendarDays, GraduationCap, LockKeyhole, Pencil } from "lucide-react";
 import { getCurrentUser } from "@/lib/appwrite";
 import {
   decideGrant, disconnectConnection, listConnections, loadGrant, resumeAuthorization, type ConnectionGrant,
@@ -18,14 +18,15 @@ type View =
 const copy = {
   th: {
     title: "เชื่อมต่อกับ AI", consentTitle: "แชร์แผนการเรียนของคุณ",
-    intro: "เชื่อม TU Class Check กับ ChatGPT หรือ Codex เพื่อถามเรื่องรายวิชา ตารางเรียน และหน่วยกิตที่ยังขาด",
-    request: "แอปนี้ขอสิทธิ์อ่านข้อมูลการเรียนของบัญชี",
+    intro: "เชื่อม TU Class Check กับ ChatGPT หรือ Codex เพื่อถามเรื่องรายวิชา ตารางเรียน และหน่วยกิตที่ยังขาด หรือขอให้ช่วยแก้แผนที่ซิงก์ไว้",
+    request: "แอปนี้ขอสิทธิ์เข้าถึงแผนการเรียนของบัญชี",
     readOnly: "อ่านอย่างเดียว", timetable: "ตารางเรียนที่ซิงก์ไว้", progress: "หลักสูตรและความคืบหน้าในการเรียน",
-    disclosure: "ข้อมูลที่แอปอ่านอาจปรากฏในบทสนทนาของคุณ แอปแก้ไขแผนหรือลงทะเบียนเรียนแทนคุณไม่ได้",
+    readWrite: "อ่านและแก้ไขแผน", write: "เพิ่ม ย้าย เปลี่ยนกลุ่มเรียน หรือลบรายวิชาจากแผนที่ซิงก์ไว้",
+    disclosure: "ข้อมูลที่แอปอ่านอาจปรากฏในบทสนทนาของคุณ แอปลงทะเบียนเรียนกับมหาวิทยาลัยแทนคุณไม่ได้",
     loading: "กำลังตรวจสอบบัญชี…", signInHint: "เข้าสู่ระบบด้วยบัญชี TU Class Check ที่ยืนยันอีเมลแล้ว จากนั้นกลับมาที่หน้านี้",
     signIn: "เข้าสู่ระบบในแท็บใหม่", resume: "ดำเนินการต่อ", review: "ตรวจสอบสิทธิ์ที่ขอ",
     error: "เปิดการเชื่อมต่อไม่ได้ กรุณาลองอีกครั้ง หรือเริ่มเชื่อมต่อใหม่จากแอปที่คุณใช้",
-    actionError: "ทำรายการไม่สำเร็จ กรุณาลองอีกครั้ง", retry: "ลองอีกครั้ง", allow: "อนุญาตให้อ่านแผน", deny: "ไม่อนุญาต",
+    actionError: "ทำรายการไม่สำเร็จ กรุณาลองอีกครั้ง", retry: "ลองอีกครั้ง", allow: "อนุญาตให้อ่านแผน", allowWrite: "อนุญาตให้อ่านและแก้ไขแผน", deny: "ไม่อนุญาต",
     address: "ที่อยู่สำหรับเชื่อมต่อ", copy: "คัดลอก", copied: "คัดลอกแล้ว",
     instructions: "เพิ่มที่อยู่นี้เป็นเซิร์ฟเวอร์ MCP แบบกำหนดเองใน ChatGPT หรือ Codex แล้วเลือกเข้าสู่ระบบผ่าน OAuth",
     connected: "แอปที่เชื่อมต่อแล้ว", empty: "ยังไม่มีแอปที่เชื่อมต่อ", disconnect: "ยกเลิกการเชื่อมต่อ",
@@ -33,14 +34,15 @@ const copy = {
   },
   en: {
     title: "Connect to AI", consentTitle: "Share your study plan",
-    intro: "Connect TU Class Check to ChatGPT or Codex to ask about courses, your timetable, and credits you still need.",
-    request: "This app is asking to read study information for",
+    intro: "Connect TU Class Check to ChatGPT or Codex to ask about courses, your timetable, and credits you still need, or ask it to edit your synced plan.",
+    request: "This app is asking for study plan access for",
     readOnly: "Read-only access", timetable: "Synced class timetable", progress: "Curriculum and degree progress",
-    disclosure: "Data the app reads may appear in your chats. The app cannot change your plan or register for classes.",
+    readWrite: "Read and edit access", write: "Add, move, change sections, or remove courses in your synced plan",
+    disclosure: "Data the app reads may appear in your chats. The app cannot register you for classes with the university.",
     loading: "Checking your account…", signInHint: "Sign in with a verified TU Class Check account, then return to this tab.",
     signIn: "Sign in in a new tab", resume: "Continue", review: "Review access request",
     error: "This connection could not be loaded. Try again or start a new connection from your AI app.",
-    actionError: "This action could not be completed. Try again.", retry: "Try again", allow: "Allow plan access", deny: "Decline",
+    actionError: "This action could not be completed. Try again.", retry: "Try again", allow: "Allow plan access", allowWrite: "Allow reading and editing my plan", deny: "Decline",
     address: "Server address", copy: "Copy", copied: "Copied",
     instructions: "Add this address as a custom MCP server in ChatGPT or Codex, then sign in using OAuth.",
     connected: "Connected apps", empty: "No apps connected yet.", disconnect: "Disconnect",
@@ -146,15 +148,16 @@ export default function AiConnection({ resource }: { resource: string }) {
               </p>
               <p>{text.request} <strong>{view.email}</strong></p>
               <div className={styles.access}>
-                <strong><LockKeyhole size={17} aria-hidden="true" />{text.readOnly}</strong>
+                <strong><LockKeyhole size={17} aria-hidden="true" />{view.grant.canWrite ? text.readWrite : text.readOnly}</strong>
                 <ul>
                   <li><CalendarDays size={17} aria-hidden="true" />{text.timetable}</li>
                   <li><GraduationCap size={17} aria-hidden="true" />{text.progress}</li>
+                  {view.grant.canWrite && <li><Pencil size={17} aria-hidden="true" />{text.write}</li>}
                 </ul>
               </div>
               <p>{text.disclosure}</p>
               <div className={styles.actions}>
-                <button type="button" className={styles.primary} disabled={pending} onClick={() => void decide(true)}>{text.allow}</button>
+                <button type="button" className={styles.primary} disabled={pending} onClick={() => void decide(true)}>{view.grant.canWrite ? text.allowWrite : text.allow}</button>
                 <button type="button" disabled={pending} onClick={() => void decide(false)}>{text.deny}</button>
               </div>
             </>
@@ -188,7 +191,7 @@ export default function AiConnection({ resource }: { resource: string }) {
                     <>
                       <ul className={styles.connections}>
                         {view.connections.map((app) => (
-                          <li key={app.id}><span>{app.name}</span><button type="button" disabled={pending} onClick={() => void disconnect(app.id)} aria-label={`${text.disconnect}: ${app.name}`}>{text.disconnect}</button></li>
+                          <li key={app.id}><span>{app.name} · {app.canWrite ? text.readWrite : text.readOnly}</span><button type="button" disabled={pending} onClick={() => void disconnect(app.id)} aria-label={`${text.disconnect}: ${app.name}`}>{text.disconnect}</button></li>
                         ))}
                       </ul>
                       <p>{text.historyNote}</p>

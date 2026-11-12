@@ -55,7 +55,7 @@ import {
 import { CAMPUSES, type CampusFilter, type CampusId } from "@/lib/campus";
 import { loadCurriculumCatalog } from "@/lib/curriculum-client";
 import { createICalendar } from "@/lib/ical";
-import { courseNeedsQuotaCheck, findConflicts, parseExams, parseMeetings } from "@/lib/schedule";
+import { courseNeedsQuotaCheck, findConflicts, MAX_TERM_CREDITS, parseExams, parseMeetings } from "@/lib/schedule";
 import { courseSectionKey, findSectionRecommendations } from "@/lib/section-recommendations";
 import {
   parsePlanTerm,
@@ -84,7 +84,6 @@ const DAYS_TH = ["จันทร์", "อังคาร", "พุธ", "พ�
 const DAYS_EN = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const START_MINUTES = 7 * 60;
 const END_MINUTES = 23 * 60;
-const MAX_TERM_CREDITS = 22;
 const SUGGESTION_MIN_LENGTH = 2;
 const SEARCH_LEVELS = {
   all: "all",
