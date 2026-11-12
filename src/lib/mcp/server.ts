@@ -108,7 +108,9 @@ export function createAdvisorServer({ userId, canWrite }: McpAccountAccess, meta
   }
 
   async function catalogSection(sectionId: string) {
-    await limitCatalog();
+    // One exact row per request. Keep edits available if the broader catalog
+    // search budget is exhausted, without giving up the shared row cap.
+    if (!await consumeRateLimit("mcp-schedule-section-day", "all", 120, 86_400_000)) throw new RequestSecurityError(429);
     return resolveCatalogSection(sectionId);
   }
 
