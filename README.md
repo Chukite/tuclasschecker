@@ -79,6 +79,10 @@ pnpm dev
 - Seed formats preserve course IDs, codes, sections, academic terms, and study-plan positions, including extended study years, with the existing limits of 84 total courses and 24,000 characters.
 - Seeds stay in the URL fragment and contain no account data. Import fetches current course details before reviewing conflicts.
 
+### Connect your plan to ChatGPT or Codex
+
+The optional MCP connection lets a student look up courses, check their synced timetable and degree progress, and ask for course options for a specific semester. Students sign in and approve read access; they can disconnect at `/connect/ai`. See the [setup and testing guide](docs/mcp-setup.md) to enable it.
+
 ## Appwrite configuration
 
 กำหนดค่าต่อไปนี้ใน `.env.local`:

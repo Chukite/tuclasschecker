@@ -1,0 +1,208 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { CalendarDays, GraduationCap, LockKeyhole } from "lucide-react";
+import { getCurrentUser } from "@/lib/appwrite";
+import {
+  decideGrant, disconnectConnection, listConnections, loadGrant, resumeAuthorization, type ConnectionGrant,
+} from "@/lib/mcp/consent";
+import type { Language } from "@/lib/types";
+import styles from "./AiConnection.module.css";
+
+type View =
+  | { kind: "loading" | "signed-out" | "resume" | "error" }
+  | { kind: "grant"; grant: ConnectionGrant; email: string }
+  | { kind: "connections"; userId: string; connections: Awaited<ReturnType<typeof listConnections>> };
+
+const copy = {
+  th: {
+    title: "เชื่อมต่อกับ AI", consentTitle: "แชร์แผนการเรียนของคุณ",
+    intro: "เชื่อม TU Class Check กับ ChatGPT หรือ Codex เพื่อถามเรื่องรายวิชา ตารางเรียน และหน่วยกิตที่ยังขาด",
+    request: "แอปนี้ขอสิทธิ์อ่านข้อมูลการเรียนของบัญชี",
+    readOnly: "อ่านอย่างเดียว", timetable: "ตารางเรียนที่ซิงก์ไว้", progress: "หลักสูตรและความคืบหน้าในการเรียน",
+    disclosure: "ข้อมูลที่แอปอ่านอาจปรากฏในบทสนทนาของคุณ แอปแก้ไขแผนหรือลงทะเบียนเรียนแทนคุณไม่ได้",
+    loading: "กำลังตรวจสอบบัญชี…", signInHint: "เข้าสู่ระบบด้วยบัญชี TU Class Check ที่ยืนยันอีเมลแล้ว จากนั้นกลับมาที่หน้านี้",
+    signIn: "เข้าสู่ระบบในแท็บใหม่", resume: "ดำเนินการต่อ", review: "ตรวจสอบสิทธิ์ที่ขอ",
+    error: "เปิดการเชื่อมต่อไม่ได้ กรุณาลองอีกครั้ง หรือเริ่มเชื่อมต่อใหม่จากแอปที่คุณใช้",
+    actionError: "ทำรายการไม่สำเร็จ กรุณาลองอีกครั้ง", retry: "ลองอีกครั้ง", allow: "อนุญาตให้อ่านแผน", deny: "ไม่อนุญาต",
+    address: "ที่อยู่สำหรับเชื่อมต่อ", copy: "คัดลอก", copied: "คัดลอกแล้ว",
+    instructions: "เพิ่มที่อยู่นี้เป็นเซิร์ฟเวอร์ MCP แบบกำหนดเองใน ChatGPT หรือ Codex แล้วเลือกเข้าสู่ระบบผ่าน OAuth",
+    connected: "แอปที่เชื่อมต่อแล้ว", empty: "ยังไม่มีแอปที่เชื่อมต่อ", disconnect: "ยกเลิกการเชื่อมต่อ",
+    disconnected: "ยกเลิกการเชื่อมต่อแล้ว", historyNote: "การยกเลิกจะหยุดการเข้าถึงครั้งต่อไป ข้อมูลที่แชร์ในบทสนทนาเดิมจะยังอยู่",
+  },
+  en: {
+    title: "Connect to AI", consentTitle: "Share your study plan",
+    intro: "Connect TU Class Check to ChatGPT or Codex to ask about courses, your timetable, and credits you still need.",
+    request: "This app is asking to read study information for",
+    readOnly: "Read-only access", timetable: "Synced class timetable", progress: "Curriculum and degree progress",
+    disclosure: "Data the app reads may appear in your chats. The app cannot change your plan or register for classes.",
+    loading: "Checking your account…", signInHint: "Sign in with a verified TU Class Check account, then return to this tab.",
+    signIn: "Sign in in a new tab", resume: "Continue", review: "Review access request",
+    error: "This connection could not be loaded. Try again or start a new connection from your AI app.",
+    actionError: "This action could not be completed. Try again.", retry: "Try again", allow: "Allow plan access", deny: "Decline",
+    address: "Server address", copy: "Copy", copied: "Copied",
+    instructions: "Add this address as a custom MCP server in ChatGPT or Codex, then sign in using OAuth.",
+    connected: "Connected apps", empty: "No apps connected yet.", disconnect: "Disconnect",
+    disconnected: "App disconnected.", historyNote: "Disconnecting stops future access. Information already shared may remain in your chats.",
+  },
+};
+
+async function readView(resource: string, resume = false): Promise<View> {
+  const user = await getCurrentUser();
+  if (!user) return { kind: "signed-out" };
+  const params = new URLSearchParams(window.location.search);
+  let grantId = params.get("grant_id");
+  if (!grantId && params.has("client_id")) {
+    if (!resume) return { kind: "resume" };
+    const result = await resumeAuthorization(params, resource);
+    if (result.redirectUrl) {
+      window.location.replace(result.redirectUrl);
+      return { kind: "loading" };
+    }
+    grantId = result.grantId ?? null;
+    if (!grantId) return { kind: "error" };
+    const url = new URL(window.location.href);
+    url.search = new URLSearchParams({ grant_id: grantId }).toString();
+    window.history.replaceState(window.history.state, "", url);
+  }
+  if (grantId !== null) return { kind: "grant", grant: await loadGrant(grantId, user.$id, resource), email: user.email };
+  return { kind: "connections", userId: user.$id, connections: await listConnections(user.$id, resource) };
+}
+
+export default function AiConnection({ resource }: { resource: string }) {
+  const [language, setLanguage] = useState<Language>("th");
+  const [view, setView] = useState<View>({ kind: "loading" });
+  const [pending, setPending] = useState(false);
+  const [notice, setNotice] = useState<"error" | "disconnected" | "copied" | null>(null);
+  const text = copy[language];
+
+  useEffect(() => {
+    let current = true;
+    void readView(resource).then(
+      (next) => { if (current) setView(next); },
+      () => { if (current) setView({ kind: "error" }); },
+    );
+    return () => { current = false; };
+  }, [resource]);
+
+  async function reload() {
+    setView({ kind: "loading" });
+    setNotice(null);
+    try { setView(await readView(resource, true)); }
+    catch { setView({ kind: "error" }); }
+  }
+
+  async function decide(allow: boolean) {
+    if (view.kind !== "grant" || pending) return;
+    setPending(true);
+    setNotice(null);
+    try {
+      if ((await getCurrentUser())?.$id !== view.grant.userId) throw new Error("Account changed.");
+      window.location.replace(await decideGrant(view.grant, allow));
+    } catch {
+      setNotice("error");
+      setPending(false);
+    }
+  }
+
+  async function disconnect(id: string) {
+    if (view.kind !== "connections" || pending) return;
+    setPending(true);
+    setNotice(null);
+    try {
+      if ((await getCurrentUser())?.$id !== view.userId) throw new Error("Account changed.");
+      await disconnectConnection(id);
+      setView({ ...view, connections: view.connections.filter((app) => app.id !== id) });
+      setNotice("disconnected");
+    } catch { setNotice("error"); }
+    finally { setPending(false); }
+  }
+
+  async function copyAddress() {
+    try {
+      await navigator.clipboard.writeText(resource);
+      setNotice("copied");
+    } catch { setNotice("error"); }
+  }
+
+  const grant = view.kind === "grant" ? view.grant : null;
+  return (
+    <main className={styles.page} lang={language} aria-labelledby="connection-title">
+      <div className={styles.card}>
+        <header className={styles.header}>
+          <Link href="/" className={styles.brand}>TU Class Check</Link>
+          <button type="button" onClick={() => setLanguage(language === "th" ? "en" : "th")} lang={language === "th" ? "en" : "th"}>
+            {language === "th" ? "English" : "ไทย"}
+          </button>
+        </header>
+        <div className={styles.body}>
+          <h1 id="connection-title">{grant ? text.consentTitle : text.title}</h1>
+          {view.kind === "grant" ? (
+            <>
+              <p className={styles.identity}>
+                <strong>{view.grant.name}</strong>
+                {view.grant.name !== view.grant.destination && <span>{view.grant.destination}</span>}
+              </p>
+              <p>{text.request} <strong>{view.email}</strong></p>
+              <div className={styles.access}>
+                <strong><LockKeyhole size={17} aria-hidden="true" />{text.readOnly}</strong>
+                <ul>
+                  <li><CalendarDays size={17} aria-hidden="true" />{text.timetable}</li>
+                  <li><GraduationCap size={17} aria-hidden="true" />{text.progress}</li>
+                </ul>
+              </div>
+              <p>{text.disclosure}</p>
+              <div className={styles.actions}>
+                <button type="button" className={styles.primary} disabled={pending} onClick={() => void decide(true)}>{text.allow}</button>
+                <button type="button" disabled={pending} onClick={() => void decide(false)}>{text.deny}</button>
+              </div>
+            </>
+          ) : (
+            <>
+              <p>{text.intro}</p>
+              {view.kind === "loading" && <p role="status">{text.loading}</p>}
+              {view.kind === "signed-out" && (
+                <>
+                  <p>{text.signInHint}</p>
+                  <div className={styles.actions}>
+                    <Link href="/?account=1" target="_blank" rel="noopener noreferrer" className={styles.primary}>{text.signIn}</Link>
+                    <button type="button" onClick={() => void reload()}>{text.resume}</button>
+                  </div>
+                </>
+              )}
+              {view.kind === "resume" && <button type="button" className={styles.primary} onClick={() => void reload()}>{text.review}</button>}
+              {view.kind === "error" && <><p role="alert">{text.error}</p><button type="button" onClick={() => void reload()}>{text.retry}</button></>}
+              {view.kind === "connections" && (
+                <>
+                  <div className={styles.setup}>
+                    <label htmlFor="mcp-address">{text.address}</label>
+                    <div className={styles.actions}>
+                      <input id="mcp-address" type="url" value={resource} readOnly onFocus={(event) => event.currentTarget.select()} />
+                      <button type="button" onClick={() => void copyAddress()}>{text.copy}</button>
+                    </div>
+                    <p>{text.instructions}</p>
+                  </div>
+                  <h2>{text.connected}</h2>
+                  {view.connections.length ? (
+                    <>
+                      <ul className={styles.connections}>
+                        {view.connections.map((app) => (
+                          <li key={app.id}><span>{app.name}</span><button type="button" disabled={pending} onClick={() => void disconnect(app.id)} aria-label={`${text.disconnect}: ${app.name}`}>{text.disconnect}</button></li>
+                        ))}
+                      </ul>
+                      <p>{text.historyNote}</p>
+                    </>
+                  ) : <p>{text.empty}</p>}
+                </>
+              )}
+            </>
+          )}
+          {notice === "error" && <p role="alert">{text.actionError}</p>}
+          {notice === "copied" && <p role="status">{text.copied}</p>}
+          {notice === "disconnected" && <p role="status">{text.disconnected}</p>}
+        </div>
+      </div>
+    </main>
+  );
+}

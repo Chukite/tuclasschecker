@@ -1,0 +1,46 @@
+# Connect TU Class Check to ChatGPT or Codex
+
+TU Class Check serves a Streamable HTTP MCP endpoint at `/api/mcp`. A verified student can give an AI client read access to their own synced plan and degree progress. The tools use the app's existing catalog, conflict checker, and Study Report rules. A plan saved only in the browser is unavailable to the connection.
+
+| Try asking | What TU Class Check provides |
+| --- | --- |
+| “Tell me about TU100 in 2569/2 at Rangsit.” | Published section details, credit values, known class and exam times, and registration notes. |
+| “What should I register for next based on my timetable?” | A shortlist from named unmet curriculum requirements for the requested academic term, with checks against saved times in the selected planner slot. |
+| “How many credits do I still need? I can add 6 this term.” | Degree credits and requirement gaps from Study Report, plus individual course options within the stated budget. Suggestions are not a combined schedule. |
+
+The assistant asks for an academic year and semester when needed. The saved planner slot is a study year and term, which can contain sections copied from different academic years. Conflict checks are limited to comparable, known times. Curriculum progress and suggestions follow Study Report's Rangsit Campus coverage; course lookup and timetable reads also work for the other campuses. A degree credit gap, a semester credit ceiling, and a section's registration quota are different. The tools do not determine live seats, official credit limits, prerequisite eligibility, or registration approval.
+
+## Enable on a test deployment first
+
+1. Use an Appwrite Cloud test project with a verified test account, synced plan, and selected curriculum. The browser and server Appwrite project IDs must match. Keep the browser Appwrite endpoint on the existing same-site custom domain if needed for session cookies. For shared rate limits and schedule reads, complete the existing [security setup](security.md) for that environment.
+2. In **Appwrite Console → Auth → OAuth2 server**, enable the [OAuth2 server](https://appwrite.io/docs/products/auth/oauth-server/quick-start). Set its **Authorization URL** to `https://YOUR-SITE/connect/ai`, add the custom scope `tucc.schedule.read`, and require PKCE for confidential clients if using one. If the project already hosts an OAuth consent page, coordinate that change first: this consent page only handles TU Class Check's MCP resource.
+3. From the project's discovery document, copy its exact `issuer` value. It may use the regional Appwrite host even if the browser SDK uses a custom domain. Create a separate server-only API key with the `oauth2.introspect` scope. The existing runtime key still needs the app's usual schedule permissions and `users.read` to verify accounts.
+4. Add the following environment values on the test deployment. The endpoint and consent route remain unavailable until all three are set. Use the same public hostname on both URLs, and no trailing slash on the MCP URL.
+
+   ```dotenv
+   TUCC_MCP_URL=https://YOUR-SITE/api/mcp
+   TUCC_MCP_ISSUER=https://sgp.cloud.appwrite.io/v1/oauth2/YOUR-PROJECT-ID
+   TUCC_MCP_INTROSPECTION_KEY=
+   ```
+
+5. Deploy to the intended environment. Check that an unauthenticated POST to `/api/mcp` returns `401` with the protected resource metadata URL and that the metadata lists the expected issuer and exact resource URL. ChatGPT web needs a reachable HTTPS server or a [Secure MCP Tunnel](https://developers.openai.com/api/docs/guides/custom-mcp-server). A deployment login page in front of the endpoint or metadata will prevent discovery.
+
+## Connect a client
+
+- **ChatGPT web:** In Plugins, choose **Add custom MCP server**, enter the deployed MCP URL, and choose **OAuth**. Choose dynamic client registration when offered; Appwrite advertises a registration endpoint. Install the plugin, then select it with `@` in a chat. Availability depends on workspace settings. [OpenAI's custom MCP guide](https://developers.openai.com/api/docs/guides/custom-mcp-server)
+- **Codex:** In Settings → MCP servers, add the deployed URL as **Streamable HTTP**, then authenticate. For the CLI, run the commands below. [Codex MCP setup](https://learn.chatgpt.com/docs/extend/mcp?surface=cli)
+
+```sh
+codex mcp add tu-class-check --url https://YOUR-SITE/api/mcp
+codex mcp login tu-class-check
+```
+
+Sign in to TU Class Check when prompted, confirm the account and app on the consent screen, and allow plan access. If you needed to sign in in a new tab, return to the consent tab and select **Continue**. To revoke access, open **Connect to AI** from Study Report or go to `/connect/ai` and disconnect the app. Revocation stops future tool reads; it does not delete content already shared in a chat.
+
+Before enabling production, try the three sample prompts with the test account. Confirm that a second account sees only its own plan, an account without a synced plan gets a clear empty result, and disconnecting causes the old credential to be rejected. Test both ChatGPT and Codex against that deployment; local automated tests exercise the MCP transport and mock Appwrite OAuth.
+
+## Limits and data handling
+
+- Tools return explicit projections and cannot write schedules, change account settings, or register for classes. No account identifier, Appwrite key, or seat-availability counts are returned. The MCP server validates the provider's active access token, issuer, exact audience, expiry, and scope before opening any tool; it derives the account from the token.
+- Catalog reads share the normal server cache. Lookup asks for at most 21 rows and suggestions ask for at most 49 rows across up to eight course codes. An extra row indicates truncation. There are no scans or automatic retries across prior academic terms. The shared cap starts at 60 catalog calls per day (at most 2,940 requested course rows/day before caching); the app also applies per-user and request limits. Rate-limit counters have their own small Appwrite row cost.
+- No database or deployment configuration is changed by enabling the source code. To turn off the integration, unset `TUCC_MCP_URL` and redeploy. This leaves the existing planner and account login intact. Revoke existing app consents in Appwrite before reusing an issuer or endpoint for a new rollout.

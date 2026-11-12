@@ -253,8 +253,8 @@ const legalDocuments: Record<LegalDocument, LegalCopy> = {
       en: "You can plan without an account. Guest schedules stay in your browser. If you sign in, Appwrite handles authentication and syncs your related timetable and preferences across devices.",
     },
     updated: {
-      th: "อัปเดตล่าสุด 2 กันยายน 2569",
-      en: "Last updated 2 September 2026",
+      th: "อัปเดตล่าสุด 12 พฤศจิกายน 2569",
+      en: "Last updated 12 November 2026",
     },
     independent: {
       th: "เราเคารพข้อมูลของคุณ",
@@ -369,11 +369,13 @@ const legalDocuments: Record<LegalDocument, LegalCopy> = {
         paragraphs: {
           th: [
             "เราใช้ผู้ให้บริการที่จำเป็นต่อการทำงานของบริการ เช่น Appwrite สำหรับบัญชีและการซิงก์ และผู้ให้บริการโฮสต์/CDN เพื่อส่งมอบเว็บไซต์",
+            "หากคุณอนุญาตให้แอป AI เข้าถึงแผนการเรียน แอปนั้นจะอ่านตารางเรียนที่ซิงก์ไว้และความคืบหน้าในหลักสูตรเมื่อเรียกใช้ คุณยกเลิกสิทธิ์ได้จากหน้าเชื่อมต่อกับ AI ข้อมูลที่แชร์ไปแล้วอาจยังอยู่ในบทสนทนา",
             "หากคุณส่ง Feedback ข้อความที่คุณกรอก รวมถึงช่องทางติดต่อกลับที่เลือกกรอก จะถูกส่งผ่านระบบของ TU Class Check ไปยัง Discord ของผู้พัฒนาเพื่อให้ตรวจสอบและตอบกลับได้",
             "เราไม่ขายข้อมูลส่วนบุคคลของคุณ",
           ],
           en: [
             "We use service providers that are needed to operate the app, including Appwrite for accounts and sync and hosting/CDN providers to deliver the website.",
+            "If you grant an AI app access to your plan, it can read your synced timetable and degree progress when it uses the connection. You can revoke access from the Connect to AI page. Information already shared may remain in your chats.",
             "If you send Feedback, the message you enter, including any contact method you choose to provide, is sent through TU Class Check to the developer’s Discord so it can be reviewed and answered.",
             "We do not sell your personal information.",
           ],

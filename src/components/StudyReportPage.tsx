@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
-import { ArrowLeft, Check, GraduationCap, Languages, LockKeyhole, TriangleAlert } from "lucide-react";
+import { ArrowLeft, Check, GraduationCap, Languages, Link2, LockKeyhole, TriangleAlert } from "lucide-react";
 import GraduationProgress, { preloadGraduationProgress } from "@/components/GraduationProgressLoader";
 import { StudyReportContentSkeleton } from "@/components/StudyReportSkeleton";
 import ThemeToggle from "@/components/ThemeToggle";
@@ -14,6 +14,7 @@ import {
   type AuthUser,
 } from "@/lib/appwrite";
 import { parseCampusId, RANGSIT_CAMPUS_ID } from "@/lib/campus";
+import { MCP_CONSENT_PATH } from "@/lib/mcp/shared";
 import { readLocalSchedule, restoreCourses } from "@/lib/schedule-storage";
 import type { ExemptedCourse, Language, PlannedCourse } from "@/lib/types";
 import navbarStyles from "@/components/SiteNavbar.module.css";
@@ -28,6 +29,7 @@ const copy = {
     back: "กลับไปจัดตารางเรียน",
     title: "เช็กแผนเรียนของฉัน",
     subtitle: "อัปเดตวิชาที่เรียนแล้ว เช็กหน่วยกิตตามหมวด และดูว่าต้องเรียนอะไรเพิ่ม",
+    aiConnection: "เชื่อมต่อกับ AI",
     overview: "ภาพรวมหน่วยกิต",
     gaps: "แผนยังขาดอะไร",
     courses: "รายวิชาของฉัน",
@@ -51,6 +53,7 @@ const copy = {
     back: "Back to planner",
     title: "My degree checklist",
     subtitle: "Update your courses, check credits by group, and see what to take next.",
+    aiConnection: "Connect to AI",
     overview: "Credit overview",
     gaps: "Plan gaps",
     courses: "My courses",
@@ -74,7 +77,7 @@ const copy = {
 
 type LoadState = "loading" | "ready" | "signed-out" | "unsupported-campus" | "error";
 
-export default function StudyReportPage() {
+export default function StudyReportPage({ aiConnectionEnabled = false }: { aiConnectionEnabled?: boolean }) {
   const [language, setLanguage] = useState<Language>("th");
   const [user, setUser] = useState<AuthUser | null>(null);
   const [courses, setCourses] = useState<PlannedCourse[]>([]);
@@ -233,6 +236,11 @@ export default function StudyReportPage() {
           <div>
             <h1>{labels.title}</h1>
             <p>{labels.subtitle}</p>
+            {aiConnectionEnabled && user && (
+              <Link className={styles.aiConnection} href={MCP_CONSENT_PATH}>
+                <Link2 size={16} aria-hidden="true" /> {labels.aiConnection}
+              </Link>
+            )}
           </div>
         </div>
 

@@ -6,6 +6,7 @@ import {
   Models,
   OAuthProvider,
 } from "appwrite";
+import { isCourseProgressStatusPreference } from "./academic-preferences";
 import { parseCampusId, type CampusId } from "./campus";
 import { normalizeCourseCode, normalizeCourseGroupAssignmentKey } from "./course-code";
 import type { AcademicProfile, CourseGroupAssignments } from "./curriculum";
@@ -15,6 +16,8 @@ const endpoint = process.env.NEXT_PUBLIC_APPWRITE_ENDPOINT;
 const projectId = process.env.NEXT_PUBLIC_APPWRITE_PROJECT_ID;
 
 const client = new Client();
+export { client as appwriteClient };
+export { readAcademicProfile, readCourseProgress, readCourseGroupAssignments } from "./academic-preferences";
 
 export const isAppwriteConfigured = Boolean(endpoint && projectId);
 export const MIN_PASSWORD_LENGTH = 8;
@@ -30,18 +33,6 @@ export type TimetableStyle = "classic" | "period";
 // The hourly grid is what students are used to reading, so it stays the
 // default; the TU period grid is opt-in.
 export const DEFAULT_TIMETABLE_STYLE: TimetableStyle = "classic";
-
-function isStudyYearPreference(value: unknown): value is AcademicProfile["currentPlanYear"] {
-  return typeof value === "number" && Number.isInteger(value) && value >= 1 && value <= MAX_STUDY_PLAN_YEARS;
-}
-
-function isStudyTermPreference(value: unknown): value is AcademicProfile["currentPlanTerm"] {
-  return value === 1 || value === 2 || value === 3;
-}
-
-function isCourseProgressStatusPreference(value: unknown): value is CourseProgressStatus {
-  return value === "completed" || value === "in-progress" || value === "planned";
-}
 
 export type UserPreferences = Models.Preferences & {
   campusId?: CampusId;
@@ -336,40 +327,6 @@ export function readCampusPreference(user: AuthUser | null): CampusId | null {
   return parseCampusId(user?.prefs?.campusId);
 }
 
-export function readAcademicProfile(user: AuthUser | null): AcademicProfile {
-  const facultyId = typeof user?.prefs?.facultyId === "string" && user.prefs.facultyId.trim()
-    ? user.prefs.facultyId
-    : null;
-  const majorId = typeof user?.prefs?.majorId === "string" && user.prefs.majorId.trim()
-    ? user.prefs.majorId
-    : null;
-  const pathwayId = typeof user?.prefs?.pathwayId === "string" && user.prefs.pathwayId.trim()
-    ? user.prefs.pathwayId
-    : null;
-  const focusId = typeof user?.prefs?.focusId === "string" && user.prefs.focusId.trim()
-    ? user.prefs.focusId
-    : null;
-  return {
-    facultyId,
-    majorId,
-    pathwayId,
-    focusId,
-    currentPlanYear: isStudyYearPreference(user?.prefs?.currentPlanYear) ? user.prefs.currentPlanYear : 1,
-    currentPlanTerm: isStudyTermPreference(user?.prefs?.currentPlanTerm) ? user.prefs.currentPlanTerm : 1,
-  };
-}
-
-export function readCourseProgress(user: AuthUser | null): Record<string, CourseProgressStatus> {
-  const raw = user?.prefs?.courseProgress;
-  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
-
-  return Object.entries(raw).reduce<Record<string, CourseProgressStatus>>((result, [code, status]) => {
-    const normalizedCode = normalizeCourseCode(code);
-    if (normalizedCode && isCourseProgressStatusPreference(status)) result[normalizedCode] = status;
-    return result;
-  }, {});
-}
-
 export function readAcademicHistory(user: AuthUser | null): AcademicHistoryEntry[] {
   const raw = user?.prefs?.academicHistory;
   if (!Array.isArray(raw)) return [];
@@ -418,19 +375,6 @@ function normalizeAcademicHistory(entries: AcademicHistoryEntry[]) {
       ...(entry.term === 1 || entry.term === 2 || entry.term === 3 ? { term: entry.term } : {}),
     }];
   });
-}
-
-export function readCourseGroupAssignments(user: AuthUser | null): CourseGroupAssignments {
-  const raw = user?.prefs?.courseGroupAssignments;
-  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
-
-  return Object.entries(raw).reduce<CourseGroupAssignments>((result, [code, groupId]) => {
-    const assignmentKey = normalizeCourseGroupAssignmentKey(code);
-    if (assignmentKey && typeof groupId === "string" && groupId.trim()) {
-      result[assignmentKey] = groupId.trim();
-    }
-    return result;
-  }, {});
 }
 
 export function readTimetableStyle(user: AuthUser | null): TimetableStyle {

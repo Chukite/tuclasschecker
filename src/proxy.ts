@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isGoogleOAuthResult, parseGoogleOAuthCallback } from "./lib/oauth-callback";
+import { MCP_CONSENT_PATH } from "./lib/mcp/shared";
 
 const SENSITIVE_CALLBACK_PATHS = new Set(["/verify-email", "/reset-password"]);
 const GOOGLE_OAUTH_CALLBACK_PATH = "/auth/oauth/callback";
@@ -112,7 +113,7 @@ export function proxy(request: NextRequest) {
 
   const response = NextResponse.next({ request: { headers: requestHeaders } });
   response.headers.set("Content-Security-Policy", policy);
-  return isSensitiveCallback || isOAuthCallbackPath || isOAuthCallback
+  return isSensitiveCallback || isOAuthCallbackPath || isOAuthCallback || request.nextUrl.pathname === MCP_CONSENT_PATH
     ? hardenSensitiveResponse(response)
     : response;
 }

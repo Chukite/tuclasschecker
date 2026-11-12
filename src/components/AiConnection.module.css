@@ -1,0 +1,51 @@
+.page {
+  min-height: 100dvh;
+  display: grid;
+  align-items: start;
+  justify-items: center;
+  padding: clamp(1rem, 7vh, 4rem) 1rem;
+  color: var(--ink);
+  background: var(--paper);
+}
+
+.card {
+  width: min(100%, 39rem);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 1.2rem;
+  background: var(--surface);
+  box-shadow: 0 16px 40px var(--shadow-color);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  padding: .85rem clamp(1rem, 5vw, 2rem);
+  border-bottom: 3px solid #f7c842;
+  color: #fff9f0;
+  background: #7b1724;
+}
+
+.brand, .body :is(h1, h2), .body strong { font-family: "Thammasat Bold", sans-serif; }
+.body { padding: clamp(1rem, 5vw, 2rem); overflow-wrap: anywhere; }
+.body h1 { margin: 0; font-size: clamp(1.9rem, 6vw, 2.5rem); line-height: 1.2; }
+.body h2 { margin: 1.4rem 0 .5rem; font-size: 1.15rem; }
+.body p { margin: .8rem 0; color: var(--muted); line-height: 1.65; }
+.body strong { color: var(--ink); }
+.identity { display: flex; flex-wrap: wrap; align-items: baseline; gap: .35rem .75rem; }
+.identity span { font-size: .85rem; }
+.access, .setup { margin: 1.1rem 0; padding: .95rem; border: 1px solid var(--line); border-radius: .75rem; background: var(--surface-muted); }
+.access strong, .access li { display: flex; align-items: center; gap: .65rem; }
+.access ul, .connections { display: grid; gap: .6rem; padding: 0; margin: .7rem 0 0; list-style: none; }
+.access li { padding-inline-start: .65rem; border-inline-start: 2px solid var(--tu-red); }
+.access svg { flex: 0 0 auto; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: .8rem; }
+.actions input { flex: 1 1 14rem; min-width: 0; padding: .65rem; border: 1px solid var(--line); border-radius: .55rem; background: var(--surface); color: var(--ink); }
+.page button, .primary { min-height: 44px; padding: .55rem .9rem; border: 1px solid var(--line); border-radius: .55rem; background: var(--surface); color: var(--ink); }
+.page button:disabled { opacity: .6; cursor: wait; }
+.page :is(button, a, input):focus-visible { outline: 2px solid var(--tu-red); outline-offset: 3px; }
+.header :is(button, a):focus-visible { outline-color: #f7c842; }
+.page .primary { display: inline-flex; align-items: center; background: #7b1724; color: #fff9f0; border-color: #7b1724; }
+.connections li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .65rem; padding: .5rem 0; border-bottom: 1px solid var(--line); }
