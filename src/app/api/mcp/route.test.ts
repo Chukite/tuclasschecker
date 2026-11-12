@@ -193,10 +193,24 @@ describe("TU Class Check MCP", () => {
     expect(denied.headers.get("www-authenticate")).toContain(
       'resource_metadata="https://study.example/.well-known/oauth-protected-resource/api/mcp"',
     );
+    expect(denied.headers.get("www-authenticate")).toContain(`scope="${scope}"`);
     await expect(metadata().json()).resolves.toMatchObject({
       resource, authorization_servers: [issuer], scopes_supported: [scope, writeScope],
     });
     expect((await POST(jsonRpc("tools/list", undefined, token, { origin: "https://foreign.example" }))).status).toBe(403);
+    expect(seen).toEqual([]);
+  });
+
+  it("requests read and edit consent when a client first connects to the dev editing endpoint", async () => {
+    const devUrl = "https://tuclasscheck-mcp-dev.vercel.app/api/mcp";
+    vi.stubEnv("TUCC_MCP_URL", devUrl);
+    const response = await POST(new Request(devUrl, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }),
+    }));
+    expect(response.status).toBe(401);
+    expect(response.headers.get("www-authenticate")).toContain(`scope="${scope} ${writeScope}"`);
     expect(seen).toEqual([]);
   });
 

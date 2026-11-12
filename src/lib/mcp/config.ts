@@ -1,6 +1,6 @@
 import "server-only";
 
-import { MCP_METADATA_PATH, MCP_PATH } from "./shared";
+import { MCP_DEV_HOST, MCP_METADATA_PATH, MCP_PATH, MCP_READ_SCOPE, MCP_SCOPES } from "./shared";
 
 export function getMcpConfig() {
   const { TUCC_MCP_URL, TUCC_MCP_ISSUER, TUCC_MCP_INTROSPECTION_KEY, APPWRITE_PROJECT_ID } = process.env;
@@ -20,6 +20,9 @@ export function getMcpConfig() {
       origin: resource.origin,
       issuer: issuer.href,
       metadata: new URL(MCP_METADATA_PATH, resource).href,
+      // Dev is the schedule editing integration. Clients such as ChatGPT can
+      // use the first HTTP challenge to decide which permissions to request.
+      connectionScopes: resource.host === MCP_DEV_HOST ? MCP_SCOPES : [MCP_READ_SCOPE],
       projectId: APPWRITE_PROJECT_ID,
       introspectionKey: TUCC_MCP_INTROSPECTION_KEY,
     };

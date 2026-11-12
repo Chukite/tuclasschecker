@@ -3,7 +3,6 @@ import { enforceRequestRateLimit } from "@/lib/api-rate-limit";
 import { authorizeMcp, readMcpAccessToken } from "@/lib/mcp/auth";
 import { getMcpConfig, type McpConfig } from "@/lib/mcp/config";
 import { createAdvisorServer } from "@/lib/mcp/server";
-import { MCP_READ_SCOPE } from "@/lib/mcp/shared";
 import { readRequestJson, RequestSecurityError } from "@/lib/request-security";
 
 export const runtime = "nodejs";
@@ -22,7 +21,7 @@ function failure(status: number, config?: McpConfig) {
   const responseHeaders = new Headers(headers);
   if (config && (status === 401 || status === 403)) responseHeaders.set(
     "WWW-Authenticate",
-    `Bearer resource_metadata="${config.metadata}", scope="${MCP_READ_SCOPE}", error="${status === 401 ? "invalid_token" : "insufficient_scope"}"`,
+    `Bearer resource_metadata="${config.metadata}", scope="${config.connectionScopes.join(" ")}", error="${status === 401 ? "invalid_token" : "insufficient_scope"}"`,
   );
   if (status === 429) responseHeaders.set("Retry-After", "60");
   return Response.json({

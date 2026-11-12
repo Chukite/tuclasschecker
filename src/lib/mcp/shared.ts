@@ -1,4 +1,5 @@
 export const MCP_PATH = "/api/mcp";
+export const MCP_DEV_HOST = "tuclasscheck-mcp-dev.vercel.app";
 export const MCP_METADATA_PATH = `/.well-known/oauth-protected-resource${MCP_PATH}`;
 export const MCP_CONSENT_PATH = "/connect/ai";
 export const MCP_CONSENT_API_PATH = "/api/mcp/consent";

@@ -1,10 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isGoogleOAuthResult, parseGoogleOAuthCallback } from "./lib/oauth-callback";
-import { MCP_CONSENT_PATH, MCP_METADATA_PATH, MCP_PATH } from "./lib/mcp/shared";
+import { MCP_CONSENT_PATH, MCP_DEV_HOST, MCP_METADATA_PATH, MCP_PATH } from "./lib/mcp/shared";
 
 const SENSITIVE_CALLBACK_PATHS = new Set(["/verify-email", "/reset-password"]);
 const GOOGLE_OAUTH_CALLBACK_PATH = "/auth/oauth/callback";
-const MCP_DEV_HOST = "tuclasscheck-mcp-dev.vercel.app";
 
 function appwriteConnectSource() {
   const endpoint = process.env.NEXT_PUBLIC_APPWRITE_ENDPOINT || process.env.APPWRITE_ENDPOINT;

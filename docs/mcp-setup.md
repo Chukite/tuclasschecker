@@ -32,7 +32,7 @@ For the Vercel `dev` branch, `tuclasscheck-mcp-dev.vercel.app` is reserved for M
 
 ## Connect a client
 
-- **ChatGPT web:** In Plugins, choose **Add custom MCP server**, enter the deployed MCP URL, and choose **OAuth**. Choose dynamic client registration when offered; Appwrite advertises a registration endpoint. Install the plugin, then select it with `@` in a chat. For an existing connection, refresh its tools if the new actions are missing. A read-only connection must authorize editing the first time it uses a write tool. Availability depends on workspace settings. [OpenAI's custom MCP guide](https://developers.openai.com/api/docs/guides/custom-mcp-server)
+- **ChatGPT web:** In Plugins, choose **Add custom MCP server**, enter the deployed MCP URL, and choose **OAuth**. Choose dynamic client registration when offered; Appwrite advertises a registration endpoint. Install the plugin, then select it with `@` in a chat. A fresh connection to the dev editing endpoint requests both read and edit access. If a connection still uses an older read-only grant, reconnect from ChatGPT and approve **Allow reading and editing my plan**. Refresh the plugin's tools if the edit actions are missing. Availability depends on workspace settings. [OpenAI's custom MCP guide](https://developers.openai.com/api/docs/guides/custom-mcp-server)
 - **Codex:** In Settings → MCP servers, add the deployed URL as **Streamable HTTP**, then authenticate. For the CLI, run the commands below. [Codex MCP setup](https://learn.chatgpt.com/docs/extend/mcp?surface=cli)
 
 ```sh
