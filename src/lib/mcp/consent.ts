@@ -1,8 +1,14 @@
-import { Query } from "appwrite";
+import { AppwriteException, Query } from "appwrite";
 import { appwriteClient } from "@/lib/appwrite";
-import { MCP_READ_SCOPE, MCP_SCOPES, MCP_WRITE_SCOPE } from "./shared";
+import { MCP_SCOPES, MCP_WRITE_SCOPE } from "./shared";
 
 const appwriteId = /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,35}$/;
+
+export class ConnectionRequestUnavailable extends Error {}
+
+function plannerScopes(scopes: unknown) {
+  return Array.isArray(scopes) ? MCP_SCOPES.filter((scope) => scopes.includes(scope)) : [];
+}
 
 // The current Web SDK predates the OAuth server methods. Reuse its cookie and
 // fallback session handling while calling the documented Appwrite routes.
@@ -48,7 +54,9 @@ export async function resumeAuthorization(params: URLSearchParams, resource: str
   if (!clientId || clientId.length > 1024 || !redirect || !challenge || !/^[A-Za-z0-9_-]{43}$/.test(challenge)
     || params.get("response_type") !== "code" || params.get("code_challenge_method") !== "S256"
     || resources.length !== 1 || resources[0] !== resource || (state?.length ?? 0) > 1024
-    || !scope || scope.length > 512 || !scope.split(/\s+/).includes(MCP_READ_SCOPE)) throw new Error("Invalid OAuth request.");
+    || !scope || scope.length > 512 || !plannerScopes(scope.split(/\s+/)).length) {
+    throw new ConnectionRequestUnavailable("Invalid OAuth request.");
+  }
   callbackUrl(redirect);
   const nonce = params.get("nonce");
   const prompt = params.get("prompt");
@@ -77,25 +85,32 @@ async function clientName(appId: string) {
 }
 
 function allowsMcp(record: { userId: string; scopes: string[]; resources: string[] }, userId: string, resource: string) {
-  return record.userId === userId && Array.isArray(record.scopes) && record.scopes.includes(MCP_READ_SCOPE)
+  return record.userId === userId && plannerScopes(record.scopes).length > 0
     && Array.isArray(record.resources) && record.resources.includes(resource);
 }
 
 export async function loadGrant(grantId: string, userId: string, resource: string) {
-  if (!appwriteId.test(grantId)) throw new Error("Invalid grant.");
+  if (!appwriteId.test(grantId)) throw new ConnectionRequestUnavailable("Invalid grant.");
   const grant = await request<{
     $id: string; userId: string; appId: string; scopes: string[]; resources: string[]; redirectUri: string;
-  }>("get", oauthPath(`/grants/${encodeURIComponent(grantId)}`));
+  }>("get", oauthPath(`/grants/${encodeURIComponent(grantId)}`)).catch((error: unknown) => {
+    if (error instanceof AppwriteException && [401, 403, 404, 410].includes(error.code)) {
+      throw new ConnectionRequestUnavailable("The grant is not available for this account.");
+    }
+    throw error;
+  });
   if (grant.$id !== grantId || !allowsMcp(grant, userId, resource) || grant.resources.length !== 1) {
-    throw new Error("Invalid grant.");
+    throw new ConnectionRequestUnavailable("Invalid grant.");
   }
   const url = callbackUrl(grant.redirectUri);
+  const scopes = plannerScopes(grant.scopes);
   return {
     grantId, userId,
     redirectUri: grant.redirectUri,
     destination: url.host,
     name: await clientName(grant.appId) ?? url.host,
-    canWrite: grant.scopes.includes(MCP_WRITE_SCOPE),
+    scopes,
+    canWrite: scopes.includes(MCP_WRITE_SCOPE),
   };
 }
 
@@ -104,8 +119,8 @@ export type ConnectionGrant = Awaited<ReturnType<typeof loadGrant>>;
 export async function decideGrant(grant: ConnectionGrant, allow: boolean) {
   const result = await request<{ redirectUrl?: string }>("post", oauthPath(allow ? "/approve" : "/reject"), {
     grant_id: grant.grantId,
-    // Do not pass through other scopes requested by the client.
-    ...(allow ? { scope: grant.canWrite ? MCP_SCOPES.join(" ") : MCP_READ_SCOPE } : {}),
+    // Approve only the planner permissions actually present in this grant.
+    ...(allow ? { scope: grant.scopes.join(" ") } : {}),
   });
   return validatedCallback(result.redirectUrl, grant.redirectUri);
 }

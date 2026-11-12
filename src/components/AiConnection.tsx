@@ -5,13 +5,13 @@ import Link from "next/link";
 import { CalendarDays, GraduationCap, LockKeyhole, Pencil } from "lucide-react";
 import { getCurrentUser } from "@/lib/appwrite";
 import {
-  decideGrant, disconnectConnection, listConnections, loadGrant, resumeAuthorization, type ConnectionGrant,
+  ConnectionRequestUnavailable, decideGrant, disconnectConnection, listConnections, loadGrant, resumeAuthorization, type ConnectionGrant,
 } from "@/lib/mcp/consent";
 import type { Language } from "@/lib/types";
 import styles from "./AiConnection.module.css";
 
 type View =
-  | { kind: "loading" | "signed-out" | "resume" | "error" }
+  | { kind: "loading" | "signed-out" | "resume" | "unavailable" | "error" }
   | { kind: "grant"; grant: ConnectionGrant; email: string }
   | { kind: "connections"; userId: string; connections: Awaited<ReturnType<typeof listConnections>> };
 
@@ -26,6 +26,7 @@ const copy = {
     loading: "กำลังตรวจสอบบัญชี…", signInHint: "เข้าสู่ระบบด้วยบัญชี TU Class Check ที่ยืนยันอีเมลแล้ว จากนั้นกลับมาที่หน้านี้",
     signIn: "เข้าสู่ระบบในแท็บใหม่", resume: "ดำเนินการต่อ", review: "ตรวจสอบสิทธิ์ที่ขอ",
     error: "เปิดการเชื่อมต่อไม่ได้ กรุณาลองอีกครั้ง หรือเริ่มเชื่อมต่อใหม่จากแอปที่คุณใช้",
+    unavailable: "คำขอเชื่อมต่อนี้ใช้ไม่ได้แล้ว กรุณากลับไปที่ ChatGPT หรือ Codex แล้วเริ่มเชื่อมต่อใหม่",
     actionError: "ทำรายการไม่สำเร็จ กรุณาลองอีกครั้ง", retry: "ลองอีกครั้ง", allow: "อนุญาตให้อ่านแผน", allowWrite: "อนุญาตให้อ่านและแก้ไขแผน", deny: "ไม่อนุญาต",
     address: "ที่อยู่สำหรับเชื่อมต่อ", copy: "คัดลอก", copied: "คัดลอกแล้ว",
     instructions: "เพิ่มที่อยู่นี้เป็นเซิร์ฟเวอร์ MCP แบบกำหนดเองใน ChatGPT หรือ Codex แล้วเลือกเข้าสู่ระบบผ่าน OAuth",
@@ -42,6 +43,7 @@ const copy = {
     loading: "Checking your account…", signInHint: "Sign in with a verified TU Class Check account, then return to this tab.",
     signIn: "Sign in in a new tab", resume: "Continue", review: "Review access request",
     error: "This connection could not be loaded. Try again or start a new connection from your AI app.",
+    unavailable: "This connection request can no longer be used. Go back to ChatGPT or Codex and start a new connection.",
     actionError: "This action could not be completed. Try again.", retry: "Try again", allow: "Allow plan access", allowWrite: "Allow reading and editing my plan", deny: "Decline",
     address: "Server address", copy: "Copy", copied: "Copied",
     instructions: "Add this address as a custom MCP server in ChatGPT or Codex, then sign in using OAuth.",
@@ -72,6 +74,10 @@ async function readView(resource: string, resume = false): Promise<View> {
   return { kind: "connections", userId: user.$id, connections: await listConnections(user.$id, resource) };
 }
 
+function failureView(error: unknown): View {
+  return { kind: error instanceof ConnectionRequestUnavailable ? "unavailable" : "error" };
+}
+
 export default function AiConnection({ resource }: { resource: string }) {
   const [language, setLanguage] = useState<Language>("th");
   const [view, setView] = useState<View>({ kind: "loading" });
@@ -83,7 +89,7 @@ export default function AiConnection({ resource }: { resource: string }) {
     let current = true;
     void readView(resource).then(
       (next) => { if (current) setView(next); },
-      () => { if (current) setView({ kind: "error" }); },
+      (error: unknown) => { if (current) setView(failureView(error)); },
     );
     return () => { current = false; };
   }, [resource]);
@@ -92,7 +98,7 @@ export default function AiConnection({ resource }: { resource: string }) {
     setView({ kind: "loading" });
     setNotice(null);
     try { setView(await readView(resource, true)); }
-    catch { setView({ kind: "error" }); }
+    catch (error) { setView(failureView(error)); }
   }
 
   async function decide(allow: boolean) {
@@ -175,6 +181,7 @@ export default function AiConnection({ resource }: { resource: string }) {
                 </>
               )}
               {view.kind === "resume" && <button type="button" className={styles.primary} onClick={() => void reload()}>{text.review}</button>}
+              {view.kind === "unavailable" && <p role="alert">{text.unavailable}</p>}
               {view.kind === "error" && <><p role="alert">{text.error}</p><button type="button" onClick={() => void reload()}>{text.retry}</button></>}
               {view.kind === "connections" && (
                 <>

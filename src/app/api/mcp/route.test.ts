@@ -240,7 +240,7 @@ describe("TU Class Check MCP", () => {
       const edit = tools.find(({ name }) => name === "edit_schedule_course");
       expect(edit).toMatchObject({
         annotations: { readOnlyHint: false, destructiveHint: true },
-        _meta: { securitySchemes: [{ type: "oauth2", scopes: [scope, writeScope] }] },
+        _meta: { securitySchemes: [{ type: "oauth2", scopes: [writeScope] }] },
       });
       const timetable = await client.callTool({ name: "get_saved_timetable", arguments: {} });
       expect(timetable.structuredContent).toMatchObject({
@@ -284,7 +284,7 @@ describe("TU Class Check MCP", () => {
   it("challenges read-only tokens before accessing a plan or catalog section for a write", async () => {
     const result = await call("add_schedule_course", add);
     expect(result.isError).toBe(true);
-    expect(result._meta["mcp/www_authenticate"][0]).toContain(`scope="${scope} ${writeScope}"`);
+    expect(result._meta["mcp/www_authenticate"][0]).toContain(`scope="${writeScope}"`);
     expect(seen.map(({ path }) => path)).toEqual(["/v1/oauth2/example-project/introspect"]);
   });
 
@@ -316,13 +316,16 @@ describe("TU Class Check MCP", () => {
     expect(schedules.size).toBe(1);
   });
 
-  it("initializes an empty plan only when a valid course is added", async () => {
-    introspection = { sub: "student-two", scope: `${scope} ${writeScope}` };
+  it("accepts an incremental edit grant for the student's own reads and writes", async () => {
+    introspection = { sub: "student-two", scope: writeScope };
     await expect(call("remove_schedule_course", { ...source, courseId: savedCourse.id }))
       .resolves.toMatchObject({ structuredContent: { status: "not-in-slot" } });
     await expect(call("add_schedule_course", { ...add, planTerm: 1 })).resolves.toMatchObject({ isError: true });
     expect(schedules.has("student-two")).toBe(false);
     await expect(call("add_schedule_course", add)).resolves.toMatchObject({ structuredContent: { status: "added" } });
+    await expect(call("get_saved_timetable", source)).resolves.toMatchObject({
+      structuredContent: { courses: [{ courseId: "TU101-01" }] },
+    });
     expect(JSON.parse(schedules.get("student-two")!.schedule)).toMatchObject([{ id: "TU101-01", ...source }]);
     expect(JSON.parse(schedules.get("student-one")!.schedule).courses).toEqual([savedCourse]);
   });

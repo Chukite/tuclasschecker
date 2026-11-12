@@ -1,6 +1,6 @@
-import { Client } from "appwrite";
+import { AppwriteException, Client } from "appwrite";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { decideGrant, disconnectConnection, listConnections, loadGrant, resumeAuthorization } from "./consent";
+import { ConnectionRequestUnavailable, decideGrant, disconnectConnection, listConnections, loadGrant, resumeAuthorization } from "./consent";
 
 const call = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/appwrite", () => ({
@@ -52,12 +52,48 @@ describe("MCP consent", () => {
     await expect(decideGrant(grant, true)).rejects.toThrow("Invalid callback");
   });
 
+  it("accepts a ChatGPT upgrade grant that requests only edit access plus OIDC scopes", async () => {
+    const redirectUri = "https://chatgpt.com/connector_platform_oauth_redirect";
+    const requestedScopes = ["openid", "email", "profile", writeScope];
+    const params = new URLSearchParams({
+      client_id: "test-app", redirect_uri: redirectUri, response_type: "code", state: "upgrade-state",
+      code_challenge_method: "S256", code_challenge: "x".repeat(43), resource, scope: requestedScopes.join(" "),
+    });
+    call.mockResolvedValueOnce({ grantId: "test-grant" });
+    await expect(resumeAuthorization(params, resource)).resolves.toEqual({ grantId: "test-grant" });
+    expect(call).toHaveBeenLastCalledWith("post", new URL("https://auth.study.example/v1/oauth2/test-project/authorize"),
+      expect.anything(), expect.objectContaining({ resource: [resource], scope: requestedScopes.join(" "), state: "upgrade-state" }));
+
+    call.mockResolvedValueOnce({ ...validGrant, redirectUri, scopes: requestedScopes }).mockResolvedValueOnce({ name: "ChatGPT" });
+    const grant = await loadGrant("test-grant", "test-student", resource);
+    expect(grant).toMatchObject({ canWrite: true, scopes: [writeScope], name: "ChatGPT" });
+    call.mockResolvedValueOnce({ redirectUrl: `${redirectUri}?code=sample-code` });
+    await expect(decideGrant(grant, true)).resolves.toBe(`${redirectUri}?code=sample-code`);
+    expect(call).toHaveBeenLastCalledWith("post", new URL("https://auth.study.example/v1/oauth2/test-project/approve"),
+      expect.anything(), { grant_id: "test-grant", scope: writeScope });
+  });
+
+  it("asks for a new request when the grant is missing or for a different resource", async () => {
+    call.mockRejectedValueOnce(new AppwriteException("Grant not found", 404));
+    await expect(loadGrant("test-grant", "test-student", resource)).rejects.toBeInstanceOf(ConnectionRequestUnavailable);
+    call.mockResolvedValueOnce({ ...validGrant, scopes: [writeScope], resources: ["https://other.example/api/mcp"] });
+    await expect(loadGrant("test-grant", "test-student", resource)).rejects.toBeInstanceOf(ConnectionRequestUnavailable);
+    call.mockResolvedValueOnce({ ...validGrant, scopes: ["openid", "email", "profile"] });
+    await expect(loadGrant("test-grant", "test-student", resource)).rejects.toBeInstanceOf(ConnectionRequestUnavailable);
+  });
+
   it("lists only the student's MCP consents and revokes through the Appwrite Account API", async () => {
     const own = { ...validGrant, $id: "this-consent" };
     call.mockResolvedValueOnce({
-      consents: [own, { ...own, $id: "other-resource", resources: ["https://other.example"] }, { ...own, userId: "other-user" }],
-    }).mockResolvedValueOnce({ name: "Test AI client" });
-    await expect(listConnections("test-student", resource)).resolves.toEqual([{ id: "this-consent", name: "Test AI client", canWrite: false }]);
+      consents: [
+        own, { ...own, $id: "edit-consent", scopes: [writeScope] },
+        { ...own, $id: "other-resource", resources: ["https://other.example"] }, { ...own, userId: "other-user" },
+      ],
+    }).mockResolvedValueOnce({ name: "Test AI client" }).mockResolvedValueOnce({ name: "ChatGPT" });
+    await expect(listConnections("test-student", resource)).resolves.toEqual([
+      { id: "this-consent", name: "Test AI client", canWrite: false },
+      { id: "edit-consent", name: "ChatGPT", canWrite: true },
+    ]);
     await disconnectConnection("this-consent");
     expect(call).toHaveBeenLastCalledWith("delete", new URL("https://auth.study.example/v1/account/consents/this-consent"),
       expect.anything(), undefined);

@@ -12,7 +12,7 @@ import { MAX_STUDY_PLAN_YEARS } from "@/lib/types";
 import { degreeSummary, lookupCourse, savedTimetable, suggestCourses } from "./advisor";
 import { readMcpAccount, type McpAccountAccess } from "./auth";
 import { addScheduleCourse, editScheduleCourse, removeScheduleCourse, resolveCatalogSection, ScheduleEditError } from "./schedule-edits";
-import { MCP_READ_SCOPE, MCP_SCOPES } from "./shared";
+import { MCP_READ_SCOPE, MCP_WRITE_SCOPE } from "./shared";
 
 const termFields = {
   academicYear: z.number().int().min(2500).max(2700).describe("TU academic year in Buddhist Era, for example 2569."),
@@ -58,7 +58,7 @@ const readOnly = {
 function writeTool(destructiveHint: boolean) {
   return {
     annotations: { readOnlyHint: false, destructiveHint, idempotentHint: true, openWorldHint: false },
-    _meta: { securitySchemes: [{ type: "oauth2", scopes: [...MCP_SCOPES] }] },
+    _meta: { securitySchemes: [{ type: "oauth2", scopes: [MCP_WRITE_SCOPE] }] },
   };
 }
 
@@ -100,7 +100,7 @@ export function createAdvisorServer({ userId, canWrite }: McpAccountAccess, meta
       return {
         ...toolError(message),
         _meta: { "mcp/www_authenticate": [
-          `Bearer resource_metadata="${metadataUrl}", scope="${MCP_SCOPES.join(" ")}", error="insufficient_scope", error_description="${message}"`,
+          `Bearer resource_metadata="${metadataUrl}", scope="${MCP_WRITE_SCOPE}", error="insufficient_scope", error_description="${message}"`,
         ] },
       };
     }

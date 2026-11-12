@@ -34,8 +34,11 @@ export async function authorizeMcp(token: string, config: McpConfig) {
     || !audiences.includes(config.resource) || !Number.isSafeInteger(claims.exp) || claims.exp! <= Date.now() / 1000
     || typeof claims.sub !== "string" || !userIdPattern.test(claims.sub)) throw new RequestSecurityError(401);
   const scopes = typeof claims.scope === "string" ? claims.scope.split(/\s+/) : [];
-  if (!scopes.includes(MCP_READ_SCOPE)) throw new RequestSecurityError(403);
-  return { userId: claims.sub, canWrite: scopes.includes(MCP_WRITE_SCOPE) };
+  // The consent screen describes edit access as read and edit access.
+  // An incremental OAuth grant can issue only the higher permission.
+  const canWrite = scopes.includes(MCP_WRITE_SCOPE);
+  if (!canWrite && !scopes.includes(MCP_READ_SCOPE)) throw new RequestSecurityError(403);
+  return { userId: claims.sub, canWrite };
 }
 
 export type McpAccountAccess = Awaited<ReturnType<typeof authorizeMcp>>;
