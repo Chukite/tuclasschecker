@@ -42,6 +42,8 @@ codex mcp login tu-class-check --scopes tucc.schedule.read,tucc.schedule.write -
 
 For read-only access in Codex, pass only `--scopes tucc.schedule.read`. Sign in to TU Class Check when prompted, confirm the account and app, and approve the requested plan access. If you needed to sign in in a new tab, return to the consent tab and select **Continue**. To revoke access, open **Connect to AI** from Study Report or go to `/connect/ai` and disconnect the app. Revocation stops future access; it does not undo saved edits or delete content already shared in a chat.
 
+If the consent page says the request is for a different account, a previous Appwrite session started it. Open a private browser window, sign into ChatGPT and TU Class Check there, and start a new connection. The consent page only reviews and approves requests owned by the verified TU Class Check account shown on the page. An expired request needs a fresh connection from the AI app.
+
 Before enabling production, try the sample prompts with a test account. Confirm that a second account sees only its own plan, a read-only token cannot change a plan, the planner can read the saved edits, and disconnecting causes the old credential to be rejected. Test both ChatGPT and Codex against that deployment; local automated tests exercise the MCP transport and mock Appwrite OAuth.
 
 ## Limits and data handling
