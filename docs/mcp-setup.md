@@ -15,7 +15,7 @@ The assistant asks for an academic year and semester when needed. The saved plan
 1. Use an Appwrite Cloud test project with a verified test account, synced plan, and selected curriculum. The browser and server Appwrite project IDs must match. Keep the browser Appwrite endpoint on the existing same-site custom domain if needed for session cookies. For shared rate limits and schedule reads, complete the existing [security setup](security.md) for that environment.
 2. In **Appwrite Console → Auth → OAuth2 server**, enable the [OAuth2 server](https://appwrite.io/docs/products/auth/oauth-server/quick-start). Set its **Authorization URL** to `https://YOUR-SITE/connect/ai`, add the custom scope `tucc.schedule.read`, and require PKCE for confidential clients if using one. If the project already hosts an OAuth consent page, coordinate that change first: this consent page only handles TU Class Check's MCP resource.
 3. From the project's discovery document, copy its exact `issuer` value. It may use the regional Appwrite host even if the browser SDK uses a custom domain. Create a separate server-only API key with the `oauth2.introspect` scope. The existing runtime key still needs the app's usual schedule permissions and `users.read` to verify accounts.
-4. Add the following environment values on the test deployment. The endpoint and consent route remain unavailable until all three are set. Use the same public hostname on both URLs, and no trailing slash on the MCP URL.
+4. Add the following environment values on the test deployment. The endpoint and consent route remain unavailable until all three are set. Use the exact public URL that clients will add, with no trailing slash. The browser-facing consent page may use a separate protected hostname that testers can open.
 
    ```dotenv
    TUCC_MCP_URL=https://YOUR-SITE/api/mcp
@@ -24,6 +24,8 @@ The assistant asks for an academic year and semester when needed. The saved plan
    ```
 
 5. Deploy to the intended environment. Check that an unauthenticated POST to `/api/mcp` returns `401` with the protected resource metadata URL and that the metadata lists the expected issuer and exact resource URL. ChatGPT web needs a reachable HTTPS server or a [Secure MCP Tunnel](https://developers.openai.com/api/docs/guides/custom-mcp-server). A deployment login page in front of the endpoint or metadata will prevent discovery.
+
+For the Vercel `dev` branch, `tuclasscheck-mcp-dev.vercel.app` is reserved for MCP. The app rejects other routes on that hostname, including account and catalog APIs. Keep the normal preview behind Vercel Authentication and point Appwrite's Authorization URL at its `/connect/ai` page. Scope all three MCP variables to Preview → `dev`.
 
 ## Connect a client
 

@@ -1,8 +1,24 @@
 import { NextRequest } from "next/server";
+import { unstable_doesMiddlewareMatch } from "next/experimental/testing/server";
 import { describe, expect, it } from "vitest";
-import { contentSecurityPolicy, proxy } from "./proxy";
+import { config, contentSecurityPolicy, proxy } from "./proxy";
 
 describe("security proxy", () => {
+  it("limits the public development ingress to MCP and its discovery document", () => {
+    const host = "tuclasscheck-mcp-dev.vercel.app";
+    for (const path of ["/", "/connect/ai", "/api/courses", "/api/schedule", "/_next/static/chunk.js", "/icon.png"]) {
+      const url = `https://${host}${path}`;
+      expect(unstable_doesMiddlewareMatch({ config, url, headers: { host } })).toBe(true);
+      expect(proxy(new NextRequest(url)).status).toBe(404);
+    }
+    for (const path of ["/api/mcp", "/.well-known/oauth-protected-resource/api/mcp"]) {
+      const url = `https://${host}${path}`;
+      expect(unstable_doesMiddlewareMatch({ config, url, headers: { host } })).toBe(true);
+      expect(proxy(new NextRequest(url)).headers.get("x-middleware-next")).toBe("1");
+    }
+    expect(unstable_doesMiddlewareMatch({ config, url: "https://tucc.test/api/courses", headers: { host: "tucc.test" } })).toBe(false);
+  });
+
   it.each(["/verify-email", "/reset-password"])(
     "moves %s query credentials to a fragment before rendering",
     (path) => {

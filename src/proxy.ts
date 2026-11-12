@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isGoogleOAuthResult, parseGoogleOAuthCallback } from "./lib/oauth-callback";
-import { MCP_CONSENT_PATH } from "./lib/mcp/shared";
+import { MCP_CONSENT_PATH, MCP_METADATA_PATH, MCP_PATH } from "./lib/mcp/shared";
 
 const SENSITIVE_CALLBACK_PATHS = new Set(["/verify-email", "/reset-password"]);
 const GOOGLE_OAUTH_CALLBACK_PATH = "/auth/oauth/callback";
+const MCP_DEV_HOST = "tuclasscheck-mcp-dev.vercel.app";
 
 function appwriteConnectSource() {
   const endpoint = process.env.NEXT_PUBLIC_APPWRITE_ENDPOINT || process.env.APPWRITE_ENDPOINT;
@@ -93,6 +94,12 @@ function googleOAuthRedirect(request: NextRequest) {
 }
 
 export function proxy(request: NextRequest) {
+  if (request.nextUrl.hostname === MCP_DEV_HOST || request.headers.get("host")?.split(":")[0].toLowerCase() === MCP_DEV_HOST) {
+    const path = request.nextUrl.pathname;
+    if (path === MCP_PATH || path === MCP_METADATA_PATH) return NextResponse.next();
+    return hardenSensitiveResponse(new NextResponse(null, { status: 404 }));
+  }
+
   const isSensitiveCallback = SENSITIVE_CALLBACK_PATHS.has(request.nextUrl.pathname);
   const isOAuthCallbackPath = request.nextUrl.pathname === GOOGLE_OAUTH_CALLBACK_PATH;
   const isOAuthCallback = isGoogleOAuthResult(request.nextUrl.searchParams.get("oauth"));
@@ -120,6 +127,8 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
+    // The public dev ingress must catch API routes and static assets too.
+    { source: "/:path*", has: [{ type: "host", value: "tuclasscheck-mcp-dev\\.vercel\\.app" }] },
     "/((?!api|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|woff|woff2|ttf)$).*)",
   ],
 };
