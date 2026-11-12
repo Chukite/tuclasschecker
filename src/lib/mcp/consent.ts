@@ -1,11 +1,11 @@
 import { Query } from "appwrite";
 import { appwriteClient, createUserJwt } from "@/lib/appwrite";
-import { appwriteOAuthId, callbackUrl, MCP_CONSENT_API_PATH, MCP_WRITE_SCOPE, plannerScopes, validatedCallback, type ConnectionGrant } from "./shared";
+import { appwriteOAuthId, callbackUrl, devEditResource, MCP_CONSENT_API_PATH, MCP_WRITE_SCOPE, plannerScopes, validatedCallback, type ConnectionGrant } from "./shared";
 
 export type { ConnectionGrant } from "./shared";
 
 export class ConnectionRequestUnavailable extends Error {
-  constructor(message: string, readonly accountMismatch = false) { super(message); }
+  constructor(message: string, readonly reason: "unavailable" | "account-mismatch" | "edit-scope-required" = "unavailable") { super(message); }
 }
 
 // The current Web SDK predates the OAuth server methods. Reuse its cookie and
@@ -31,12 +31,19 @@ export async function resumeAuthorization(params: URLSearchParams, resource: str
   const scope = params.get("scope");
   const state = params.get("state");
   const resources = [...params.getAll("resource"), ...params.getAll("resource[]")];
+  const requested = resources[0];
+  const editResource = devEditResource(new URL(resource))?.href;
   if (!clientId || clientId.length > 1024 || !redirect || !challenge || !/^[A-Za-z0-9_-]{43}$/.test(challenge)
     || params.get("response_type") !== "code" || params.get("code_challenge_method") !== "S256"
-    || resources.length !== 1 || resources[0] !== resource || (state?.length ?? 0) > 1024
-    || !scope || scope.length > 512 || !plannerScopes(scope.split(/\s+/)).length) {
+    || resources.length !== 1 || (requested !== resource && requested !== editResource)
+    || (state?.length ?? 0) > 1024 || !scope || scope.length > 512) {
     throw new ConnectionRequestUnavailable("Invalid OAuth request.");
   }
+  const scopes = plannerScopes(scope.split(/\s+/));
+  if (requested === editResource && !scopes.includes(MCP_WRITE_SCOPE)) {
+    throw new ConnectionRequestUnavailable("Edit permission is required.", "edit-scope-required");
+  }
+  if (!scopes.length) throw new ConnectionRequestUnavailable("Invalid OAuth request.");
   callbackUrl(redirect);
   const nonce = params.get("nonce");
   const prompt = params.get("prompt");
@@ -46,7 +53,7 @@ export async function resumeAuthorization(params: URLSearchParams, resource: str
     response_type: "code",
     code_challenge: challenge,
     code_challenge_method: "S256",
-    resource: [resource],
+    resource: [requested],
     scope,
     ...(state ? { state } : {}),
     ...(nonce && nonce.length <= 1024 ? { nonce } : {}),
@@ -64,9 +71,9 @@ async function clientName(appId: string) {
   } catch { return null; }
 }
 
-function allowsMcp(record: { userId: string; scopes: string[]; resources: string[] }, userId: string, resource: string) {
+function allowsMcp(record: { userId: string; scopes: string[]; resources: string[] }, userId: string, resources: string[]) {
   return record.userId === userId && plannerScopes(record.scopes).length > 0
-    && Array.isArray(record.resources) && record.resources.includes(resource);
+    && Array.isArray(record.resources) && record.resources.some((resource) => resources.includes(resource));
 }
 
 async function grantRequest(grantId: string, userId: string, action: "review" | "approve" | "reject") {
@@ -80,7 +87,10 @@ async function grantRequest(grantId: string, userId: string, action: "review" | 
   const result = await response.json() as { grant?: ConnectionGrant; redirectUrl?: string; code?: string };
   if (!response.ok) {
     if (result.code === "account-mismatch" || result.code === "account-changed") {
-      throw new ConnectionRequestUnavailable("The grant is for a different account.", true);
+      throw new ConnectionRequestUnavailable("The grant is for a different account.", "account-mismatch");
+    }
+    if (result.code === "edit-scope-required") {
+      throw new ConnectionRequestUnavailable("Edit permission is required.", "edit-scope-required");
     }
     if (result.code === "grant-unavailable") throw new ConnectionRequestUnavailable("The grant is no longer available.");
     throw new Error("Could not load the OAuth request.");
@@ -103,7 +113,9 @@ export async function listConnections(userId: string, resource: string) {
   const result = await request<{
     consents: { $id: string; userId: string; appId: string; cimdUrl?: string; scopes: string[]; resources: string[] }[];
   }>("get", "/account/consents", { queries: [Query.limit(100)], total: false });
-  const matches = result.consents.filter((record) => appwriteOAuthId.test(record.$id) && allowsMcp(record, userId, resource)).slice(0, 10);
+  const editResource = devEditResource(new URL(resource));
+  const resources = editResource ? [resource, editResource.href] : [resource];
+  const matches = result.consents.filter((record) => appwriteOAuthId.test(record.$id) && allowsMcp(record, userId, resources)).slice(0, 10);
   return Promise.all(matches.map(async (record) => ({
     id: record.$id, name: await clientName(record.appId) ?? (record.cimdUrl || record.appId).slice(0, 80),
     canWrite: record.scopes.includes(MCP_WRITE_SCOPE),

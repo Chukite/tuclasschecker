@@ -92,6 +92,21 @@ describe("browser OAuth consent route", () => {
     expect(provider.mock.calls.some(([url]) => String(url).endsWith("/approve"))).toBe(false);
   });
 
+  it("requires edit consent for the edit-only resource and approves its exact edit scope", async () => {
+    const dev = "https://tuclasscheck-mcp-dev.vercel.app/api/mcp";
+    vi.stubEnv("TUCC_MCP_URL", dev);
+    grant.resources = [`${dev}/edit`];
+    const readOnly = await POST(request("approve"));
+    expect(readOnly.status).toBe(403);
+    await expect(readOnly.json()).resolves.toEqual({ code: "edit-scope-required" });
+    expect(provider.mock.calls.some(([url]) => String(url).endsWith("/approve"))).toBe(false);
+
+    grant.scopes = ["openid", "email", writeScope];
+    await expect((await POST(request("review"))).json()).resolves.toMatchObject({ grant: { canWrite: true } });
+    expect((await POST(request("approve"))).status).toBe(200);
+    expect(JSON.parse(provider.mock.calls.at(-1)![1].body)).toEqual({ grant_id: "test-grant", scope: writeScope });
+  });
+
   it("rejects stale grants and grants for another resource", async () => {
     grant.expire = "2000-01-01T00:00:00Z";
     expect((await POST(request("review"))).status).toBe(404);

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isGoogleOAuthResult, parseGoogleOAuthCallback } from "./lib/oauth-callback";
-import { MCP_CONSENT_PATH, MCP_DEV_HOST, MCP_METADATA_PATH, MCP_PATH } from "./lib/mcp/shared";
+import { MCP_CONSENT_PATH, MCP_DEV_HOST, MCP_EDIT_METADATA_PATH, MCP_EDIT_PATH, MCP_METADATA_PATH, MCP_PATH } from "./lib/mcp/shared";
 
 const SENSITIVE_CALLBACK_PATHS = new Set(["/verify-email", "/reset-password"]);
 const GOOGLE_OAUTH_CALLBACK_PATH = "/auth/oauth/callback";
@@ -95,7 +95,7 @@ function googleOAuthRedirect(request: NextRequest) {
 export function proxy(request: NextRequest) {
   if (request.nextUrl.hostname === MCP_DEV_HOST || request.headers.get("host")?.split(":")[0].toLowerCase() === MCP_DEV_HOST) {
     const path = request.nextUrl.pathname;
-    if (path === MCP_PATH || path === MCP_METADATA_PATH) return NextResponse.next();
+    if ([MCP_PATH, MCP_METADATA_PATH, MCP_EDIT_PATH, MCP_EDIT_METADATA_PATH].includes(path)) return NextResponse.next();
     return hardenSensitiveResponse(new NextResponse(null, { status: 404 }));
   }
 

@@ -7,11 +7,12 @@ import { getCurrentUser } from "@/lib/appwrite";
 import {
   ConnectionRequestUnavailable, decideGrant, disconnectConnection, listConnections, loadGrant, resumeAuthorization, type ConnectionGrant,
 } from "@/lib/mcp/consent";
+import { devEditResource } from "@/lib/mcp/shared";
 import type { Language } from "@/lib/types";
 import styles from "./AiConnection.module.css";
 
 type View =
-  | { kind: "loading" | "signed-out" | "resume" | "unavailable" | "account-mismatch" | "error" }
+  | { kind: "loading" | "signed-out" | "resume" | "unavailable" | "account-mismatch" | "edit-scope-required" | "error" }
   | { kind: "grant"; grant: ConnectionGrant; email: string }
   | { kind: "connections"; userId: string; connections: Awaited<ReturnType<typeof listConnections>> };
 
@@ -22,6 +23,9 @@ const copy = {
     request: "แอปนี้ขอสิทธิ์เข้าถึงแผนการเรียนของบัญชี",
     readOnly: "อ่านอย่างเดียว", timetable: "ตารางเรียนที่ซิงก์ไว้", progress: "หลักสูตรและความคืบหน้าในการเรียน",
     readWrite: "อ่านและแก้ไขแผน", write: "เพิ่ม ย้าย เปลี่ยนกลุ่มเรียน หรือลบรายวิชาจากแผนที่ซิงก์ไว้",
+    editSetup: "หากต้องการแก้ไขแผน ให้เพิ่มเซิร์ฟเวอร์ MCP แบบกำหนดเองใน ChatGPT ด้วยที่อยู่สำหรับแก้ไขแผน",
+    copyEditAddress: "คัดลอกที่อยู่สำหรับแก้ไขแผน",
+    editRequired: "แอปไม่ได้ขอสิทธิ์แก้ไขแผน ซึ่งจำเป็นสำหรับการเชื่อมต่อนี้",
     disclosure: "ข้อมูลที่แอปอ่านอาจปรากฏในบทสนทนาของคุณ แอปลงทะเบียนเรียนกับมหาวิทยาลัยแทนคุณไม่ได้",
     loading: "กำลังตรวจสอบบัญชี…", signInHint: "เข้าสู่ระบบด้วยบัญชี TU Class Check ที่ยืนยันอีเมลแล้ว จากนั้นกลับมาที่หน้านี้",
     signIn: "เข้าสู่ระบบในแท็บใหม่", resume: "ดำเนินการต่อ", review: "ตรวจสอบสิทธิ์ที่ขอ",
@@ -40,6 +44,9 @@ const copy = {
     request: "This app is asking for study plan access for",
     readOnly: "Read-only access", timetable: "Synced class timetable", progress: "Curriculum and degree progress",
     readWrite: "Read and edit access", write: "Add, move, change sections, or remove courses in your synced plan",
+    editSetup: "To edit your plan, add a new custom MCP server in ChatGPT using the editing address.",
+    copyEditAddress: "Copy editing address",
+    editRequired: "This connection requires edit access, but the app didn’t request it.",
     disclosure: "Data the app reads may appear in your chats. The app cannot register you for classes with the university.",
     loading: "Checking your account…", signInHint: "Sign in with a verified TU Class Check account, then return to this tab.",
     signIn: "Sign in in a new tab", resume: "Continue", review: "Review access request",
@@ -77,7 +84,7 @@ async function readView(resource: string, resume = false): Promise<View> {
 }
 
 function failureView(error: unknown): View {
-  if (error instanceof ConnectionRequestUnavailable) return { kind: error.accountMismatch ? "account-mismatch" : "unavailable" };
+  if (error instanceof ConnectionRequestUnavailable) return { kind: error.reason };
   return { kind: "error" };
 }
 
@@ -87,6 +94,8 @@ export default function AiConnection({ resource }: { resource: string }) {
   const [pending, setPending] = useState(false);
   const [notice, setNotice] = useState<"error" | "disconnected" | "copied" | null>(null);
   const text = copy[language];
+  const editAddress = devEditResource(new URL(resource))?.href;
+  const connectionAddress = editAddress ?? resource;
 
   useEffect(() => {
     let current = true;
@@ -110,7 +119,7 @@ export default function AiConnection({ resource }: { resource: string }) {
     setNotice(null);
     try {
       if ((await getCurrentUser())?.$id !== view.grant.userId) {
-        throw new ConnectionRequestUnavailable("Account changed.", true);
+        throw new ConnectionRequestUnavailable("Account changed.", "account-mismatch");
       }
       window.location.replace(await decideGrant(view.grant, allow));
     } catch (error) {
@@ -133,9 +142,9 @@ export default function AiConnection({ resource }: { resource: string }) {
     finally { setPending(false); }
   }
 
-  async function copyAddress() {
+  async function copyAddress(address: string) {
     try {
-      await navigator.clipboard.writeText(resource);
+      await navigator.clipboard.writeText(address);
       setNotice("copied");
     } catch { setNotice("error"); }
   }
@@ -167,6 +176,9 @@ export default function AiConnection({ resource }: { resource: string }) {
                   {view.grant.canWrite && <li><Pencil size={17} aria-hidden="true" />{text.write}</li>}
                 </ul>
               </div>
+              {!view.grant.canWrite && editAddress && (
+                <p>{text.editSetup} <button type="button" onClick={() => void copyAddress(editAddress)}>{text.copyEditAddress}</button></p>
+              )}
               <p>{text.disclosure}</p>
               <div className={styles.actions}>
                 <button type="button" className={styles.primary} disabled={pending} onClick={() => void decide(true)}>{view.grant.canWrite ? text.allowWrite : text.allow}</button>
@@ -189,14 +201,20 @@ export default function AiConnection({ resource }: { resource: string }) {
               {view.kind === "resume" && <button type="button" className={styles.primary} onClick={() => void reload()}>{text.review}</button>}
               {view.kind === "unavailable" && <p role="alert">{text.unavailable}</p>}
               {view.kind === "account-mismatch" && <p role="alert">{text.accountMismatch}</p>}
+              {view.kind === "edit-scope-required" && (
+                <>
+                  <p role="alert">{text.editRequired}</p>
+                  {editAddress && <p>{text.editSetup} <button type="button" onClick={() => void copyAddress(editAddress)}>{text.copyEditAddress}</button></p>}
+                </>
+              )}
               {view.kind === "error" && <><p role="alert">{text.error}</p><button type="button" onClick={() => void reload()}>{text.retry}</button></>}
               {view.kind === "connections" && (
                 <>
                   <div className={styles.setup}>
                     <label htmlFor="mcp-address">{text.address}</label>
                     <div className={styles.actions}>
-                      <input id="mcp-address" type="url" value={resource} readOnly onFocus={(event) => event.currentTarget.select()} />
-                      <button type="button" onClick={() => void copyAddress()}>{text.copy}</button>
+                      <input id="mcp-address" type="url" value={connectionAddress} readOnly onFocus={(event) => event.currentTarget.select()} />
+                      <button type="button" onClick={() => void copyAddress(connectionAddress)}>{text.copy}</button>
                     </div>
                     <p>{text.instructions}</p>
                   </div>

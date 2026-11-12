@@ -6,12 +6,12 @@ import { config, contentSecurityPolicy, proxy } from "./proxy";
 describe("security proxy", () => {
   it("limits the public development ingress to MCP and its discovery document", () => {
     const host = "tuclasscheck-mcp-dev.vercel.app";
-    for (const path of ["/", "/connect/ai", "/api/courses", "/api/schedule", "/_next/static/chunk.js", "/icon.png"]) {
+    for (const path of ["/", "/connect/ai", "/api/mcp/consent", "/api/courses", "/api/schedule", "/_next/static/chunk.js", "/icon.png"]) {
       const url = `https://${host}${path}`;
       expect(unstable_doesMiddlewareMatch({ config, url, headers: { host } })).toBe(true);
       expect(proxy(new NextRequest(url)).status).toBe(404);
     }
-    for (const path of ["/api/mcp", "/.well-known/oauth-protected-resource/api/mcp"]) {
+    for (const path of ["/api/mcp", "/api/mcp/edit", "/.well-known/oauth-protected-resource/api/mcp", "/.well-known/oauth-protected-resource/api/mcp/edit"]) {
       const url = `https://${host}${path}`;
       expect(unstable_doesMiddlewareMatch({ config, url, headers: { host } })).toBe(true);
       expect(proxy(new NextRequest(url)).headers.get("x-middleware-next")).toBe("1");

@@ -64,9 +64,24 @@ describe("MCP consent", () => {
 
   it("distinguishes an account mismatch from a grant that is gone", async () => {
     sameOrigin.mockResolvedValueOnce(Response.json({ code: "account-mismatch" }, { status: 403 }));
-    await expect(loadGrant("test-grant", "test-student")).rejects.toMatchObject({ accountMismatch: true });
+    await expect(loadGrant("test-grant", "test-student")).rejects.toMatchObject({ reason: "account-mismatch" });
     sameOrigin.mockResolvedValueOnce(Response.json({ code: "grant-unavailable" }, { status: 404 }));
     await expect(loadGrant("test-grant", "test-student")).rejects.toBeInstanceOf(ConnectionRequestUnavailable);
+  });
+
+  it("resumes an edit request with its distinct resource and rejects a read-only request to it", async () => {
+    const dev = "https://tuclasscheck-mcp-dev.vercel.app/api/mcp";
+    const params = new URLSearchParams({
+      client_id: "test-app", redirect_uri: callback, response_type: "code", state: "callback-state",
+      code_challenge_method: "S256", code_challenge: "x".repeat(43), resource: `${dev}/edit`, scope: readScope,
+    });
+    await expect(resumeAuthorization(params, dev)).rejects.toMatchObject({ reason: "edit-scope-required" });
+    expect(call).not.toHaveBeenCalled();
+    params.set("scope", writeScope);
+    call.mockResolvedValue({ grantId: "test-grant" });
+    await expect(resumeAuthorization(params, dev)).resolves.toEqual({ grantId: "test-grant" });
+    expect(call).toHaveBeenLastCalledWith("post", expect.any(URL), expect.anything(),
+      expect.objectContaining({ resource: [`${dev}/edit`], scope: writeScope }));
   });
 
   it("lists only the student's MCP consents and revokes through the Appwrite Account API", async () => {

@@ -1,11 +1,18 @@
 export const MCP_PATH = "/api/mcp";
 export const MCP_DEV_HOST = "tuclasscheck-mcp-dev.vercel.app";
-export const MCP_METADATA_PATH = `/.well-known/oauth-protected-resource${MCP_PATH}`;
+export const MCP_EDIT_PATH = `${MCP_PATH}/edit`;
+const MCP_METADATA_PREFIX = "/.well-known/oauth-protected-resource";
+export const MCP_METADATA_PATH = `${MCP_METADATA_PREFIX}${MCP_PATH}`;
+export const MCP_EDIT_METADATA_PATH = `${MCP_METADATA_PREFIX}${MCP_EDIT_PATH}`;
 export const MCP_CONSENT_PATH = "/connect/ai";
 export const MCP_CONSENT_API_PATH = "/api/mcp/consent";
 export const MCP_READ_SCOPE = "tucc.schedule.read";
 export const MCP_WRITE_SCOPE = "tucc.schedule.write";
 export const MCP_SCOPES = [MCP_READ_SCOPE, MCP_WRITE_SCOPE] as const;
+
+export function devEditResource(resource: URL) {
+  return resource.origin === `https://${MCP_DEV_HOST}` ? new URL(MCP_EDIT_PATH, resource) : null;
+}
 
 export const appwriteOAuthId = /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,35}$/;
 

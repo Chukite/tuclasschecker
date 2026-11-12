@@ -1,6 +1,6 @@
 import { consumeRateLimit, enforceRequestRateLimit } from "@/lib/api-rate-limit";
 import { AppwriteServerError, appwriteServerFetch } from "@/lib/appwrite-server";
-import { getMcpConfig } from "@/lib/mcp/config";
+import { getMcpConfig, type McpConfig } from "@/lib/mcp/config";
 import { appwriteOAuthId, callbackUrl, MCP_WRITE_SCOPE, plannerScopes, validatedCallback, type ConnectionGrant } from "@/lib/mcp/shared";
 import { readBearerToken, readLimitedText, readRequestJson, requireSameOrigin, RequestSecurityError } from "@/lib/request-security";
 import { requireVerifiedUser } from "@/lib/user-auth";
@@ -23,10 +23,10 @@ async function requestAsUser<T>(url: string, projectId: string, jwt: string, bod
   return JSON.parse(await readLimitedText(response.body, 32_768)) as T;
 }
 
-function hasPlannerAccess(grant: Grant, grantId: string, resource: string) {
-  return grant.$id === grantId && Array.isArray(grant.resources) && grant.resources.length === 1
-    && grant.resources[0] === resource && plannerScopes(grant.scopes).length > 0
-    && !(typeof grant.expire === "string" && Date.parse(grant.expire) <= Date.now());
+function grantTarget(grant: Grant, grantId: string, configs: McpConfig[]) {
+  if (grant.$id !== grantId || !Array.isArray(grant.resources) || grant.resources.length !== 1
+    || (typeof grant.expire === "string" && Date.parse(grant.expire) <= Date.now())) return undefined;
+  return configs.find((config) => config.resource === grant.resources[0]);
 }
 
 function grantUnavailable(error: unknown) {
@@ -36,6 +36,8 @@ function grantUnavailable(error: unknown) {
 export async function POST(request: Request) {
   const config = getMcpConfig();
   if (!config || new URL(request.url).origin === config.origin) return json({ code: "not-found" }, 404);
+  const editConfig = getMcpConfig("edit");
+  const configs = editConfig ? [config, editConfig] : [config];
   try {
     requireSameOrigin(request);
     const jwt = readBearerToken(request);
@@ -60,15 +62,19 @@ export async function POST(request: Request) {
       const hidden = await appwriteServerFetch<Grant>(`/oauth2/${encodeURIComponent(config.projectId)}${grantPath}`, {
         redirect: "error",
       }).catch(() => null);
-      if (hidden && hasPlannerAccess(hidden, grantId, config.resource) && hidden.userId !== user.$id) {
+      if (hidden && grantTarget(hidden, grantId, configs) && plannerScopes(hidden.scopes).length && hidden.userId !== user.$id) {
         return json({ code: "account-mismatch" }, 403);
       }
       return json({ code: "grant-unavailable" }, 404);
     }
-    if (!hasPlannerAccess(grant, grantId, config.resource)) return json({ code: "grant-unavailable" }, 404);
+    const target = grantTarget(grant, grantId, configs);
+    if (!target) return json({ code: "grant-unavailable" }, 404);
     if (grant.userId !== user.$id) return json({ code: "account-mismatch" }, 403);
-    const url = callbackUrl(grant.redirectUri);
     const scopes = plannerScopes(grant.scopes);
+    const canWrite = scopes.includes(MCP_WRITE_SCOPE);
+    if (target.requiresWrite && !canWrite) return json({ code: "edit-scope-required" }, 403);
+    if (!scopes.length) return json({ code: "grant-unavailable" }, 404);
+    const url = callbackUrl(grant.redirectUri);
 
     if (action === "review") {
       let name = url.host;
@@ -78,7 +84,7 @@ export async function POST(request: Request) {
         ).catch(() => null);
         if (typeof app?.name === "string") name = app.name.trim().slice(0, 80) || name;
       }
-      const reviewed: ConnectionGrant = { grantId, userId: user.$id, redirectUri: url.href, destination: url.host, name, canWrite: scopes.includes(MCP_WRITE_SCOPE) };
+      const reviewed: ConnectionGrant = { grantId, userId: user.$id, redirectUri: url.href, destination: url.host, name, canWrite };
       return json({ grant: reviewed });
     }
 

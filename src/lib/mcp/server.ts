@@ -50,11 +50,6 @@ async function limitCatalog() {
   if (!await consumeRateLimit("mcp-catalog-day", "all", 60, 86_400_000)) throw new RequestSecurityError(429);
 }
 
-const readOnly = {
-  annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
-  _meta: { securitySchemes: [{ type: "oauth2", scopes: [MCP_READ_SCOPE] }] },
-};
-
 function writeTool(destructiveHint: boolean) {
   return {
     annotations: { readOnlyHint: false, destructiveHint, idempotentHint: true, openWorldHint: false },
@@ -62,8 +57,16 @@ function writeTool(destructiveHint: boolean) {
   };
 }
 
-export function createAdvisorServer({ userId, canWrite }: McpAccountAccess, metadataUrl: string) {
-  const server = new McpServer({ name: "tu-class-check", title: "TU Class Check", version: "1.1.0" }, {
+export function createAdvisorServer({ userId, canWrite }: McpAccountAccess, metadataUrl: string, requiresWrite: boolean) {
+  const readOnly = {
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    _meta: { securitySchemes: [{ type: "oauth2", scopes: [requiresWrite ? MCP_WRITE_SCOPE : MCP_READ_SCOPE] }] },
+  };
+  const server = new McpServer({
+    name: requiresWrite ? "tu-class-check-edit" : "tu-class-check",
+    title: requiresWrite ? "TU Class Check Dev Edit" : "TU Class Check",
+    version: "1.1.0",
+  }, {
     instructions: [
       "TU Class Check planner and course catalog. Answer in the student's language.",
       "Change the synced plan only when the student asks. Resolve the exact course, section and planner slot first; ask if ambiguous.",

@@ -3,9 +3,11 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { GET as metadata } from "@/app/.well-known/oauth-protected-resource/api/mcp/route";
+import { GET as editMetadata } from "@/app/.well-known/oauth-protected-resource/api/mcp/edit/route";
 import { resetApiRateLimitsForTests } from "@/lib/api-rate-limit";
 import type { CurriculumProgram } from "@/lib/curriculum";
 import { GET, POST } from "./route";
+import { POST as editPost } from "./edit/route";
 
 vi.mock("@/lib/curriculum-data-server", () => {
   const program = {
@@ -35,8 +37,8 @@ const activeClaims = () => ({
   exp: Math.floor(Date.now() / 1000) + 3600, scope, sub: "student-one",
 });
 
-function jsonRpc(method: string, params?: unknown, accessToken: string | null = token, headers: Record<string, string> = {}) {
-  return new Request(resource, {
+function jsonRpc(method: string, params?: unknown, accessToken: string | null = token, headers: Record<string, string> = {}, target = resource) {
+  return new Request(target, {
     method: "POST",
     headers: {
       accept: "application/json, text/event-stream", "content-type": "application/json",
@@ -212,6 +214,35 @@ describe("TU Class Check MCP", () => {
     expect(response.status).toBe(401);
     expect(response.headers.get("www-authenticate")).toContain(`scope="${scope} ${writeScope}"`);
     expect(seen).toEqual([]);
+  });
+
+  it("advertises only the edit scope on the separate dev resource and requires a token issued to it", async () => {
+    const devUrl = "https://tuclasscheck-mcp-dev.vercel.app/api/mcp";
+    const editUrl = `${devUrl}/edit`;
+    expect(editMetadata().status).toBe(404);
+    vi.stubEnv("TUCC_MCP_URL", devUrl);
+    await expect(editMetadata().json()).resolves.toMatchObject({
+      resource: editUrl, authorization_servers: [issuer], scopes_supported: [writeScope],
+    });
+    const connect = (accessToken: string | null = token) => editPost(jsonRpc("tools/list", undefined, accessToken, {}, editUrl));
+    const challenge = await connect(null);
+    expect(challenge.status).toBe(401);
+    expect(challenge.headers.get("www-authenticate")).toContain(`scope="${writeScope}"`);
+    expect(challenge.headers.get("www-authenticate")).toContain("/oauth-protected-resource/api/mcp/edit");
+
+    introspection = { aud: [devUrl], scope: `${scope} ${writeScope}` };
+    expect((await connect()).status).toBe(401);
+    introspection = { aud: [editUrl], scope };
+    expect((await connect()).status).toBe(403);
+    expect(seen.every(({ path }) => path.endsWith("/introspect"))).toBe(true);
+
+    introspection = { aud: [editUrl], scope: writeScope };
+    const response = await connect();
+    expect(response.status).toBe(200);
+    const { result } = await response.json();
+    expect(result.tools.map(({ name }: { name: string }) => name)).toContain("edit_schedule_course");
+    expect(result.tools.every((tool: { _meta: { securitySchemes: { scopes: string[] }[] } }) =>
+      tool._meta.securitySchemes[0].scopes.join(" ") === writeScope)).toBe(true);
   });
 
   it.each([
