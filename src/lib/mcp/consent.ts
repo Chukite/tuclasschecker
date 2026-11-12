@@ -10,8 +10,9 @@ function request<T>(method: "get" | "post" | "delete", path: string, payload?: R
   const { endpoint, project } = appwriteClient.config;
   return appwriteClient.call(method, new URL(endpoint + path), {
     "X-Appwrite-Project": project,
-    "Content-Type": "application/json",
-    Accept: "application/json",
+    // The Web SDK checks the lowercase key before serializing the JSON body.
+    "content-type": "application/json",
+    accept: "application/json",
   }, payload);
 }
 

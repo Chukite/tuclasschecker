@@ -1,3 +1,4 @@
+import { Client } from "appwrite";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { decideGrant, disconnectConnection, listConnections, loadGrant, resumeAuthorization } from "./consent";
 
@@ -14,7 +15,7 @@ const validGrant = {
   scopes: [scope, "profile", "project:all"], resources: [resource], redirectUri: callback,
 };
 
-beforeEach(() => call.mockReset());
+beforeEach(() => { call.mockReset(); });
 
 describe("MCP consent", () => {
   it("preserves the requested resource and PKCE challenge when continuing after login", async () => {
@@ -58,5 +59,23 @@ describe("MCP consent", () => {
     await disconnectConnection("this-consent");
     expect(call).toHaveBeenLastCalledWith("delete", new URL("https://auth.study.example/v1/account/consents/this-consent"),
       expect.anything(), undefined);
+  });
+
+  it("sends the grant ID and read scope in the browser SDK's HTTP request body", async () => {
+    const client = new Client().setEndpoint("https://auth.study.example/v1").setProject("test-project");
+    const upstream = vi.fn().mockResolvedValue(Response.json({ redirectUrl: `${callback}?code=sample-code` }));
+    vi.stubGlobal("fetch", upstream);
+    call.mockImplementation(client.call.bind(client));
+    try {
+      await decideGrant({
+        grantId: "test-grant", userId: "test-student", redirectUri: callback,
+        destination: "127.0.0.1:1455", name: "Test AI client",
+      }, true);
+      const [url, init] = upstream.mock.calls[0];
+      expect(String(url)).toBe("https://auth.study.example/v1/oauth2/test-project/approve");
+      expect(JSON.parse(init.body)).toEqual({ grant_id: "test-grant", scope });
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });
