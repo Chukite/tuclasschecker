@@ -23,7 +23,7 @@ const copy = {
     request: "แอปนี้ขอสิทธิ์เข้าถึงแผนการเรียนของบัญชี",
     readOnly: "อ่านอย่างเดียว", timetable: "ตารางเรียนที่ซิงก์ไว้", progress: "หลักสูตรและความคืบหน้าในการเรียน",
     readWrite: "อ่านและแก้ไขแผน", write: "เพิ่ม ย้าย เปลี่ยนกลุ่มเรียน หรือลบรายวิชาจากแผนที่ซิงก์ไว้",
-    editSetup: "หากต้องการแก้ไขแผน ให้เพิ่มเซิร์ฟเวอร์ MCP แบบกำหนดเองใน ChatGPT ด้วยที่อยู่สำหรับแก้ไขแผน",
+    editSetup: "หากต้องการแก้ไขแผน ให้เพิ่มเซิร์ฟเวอร์ MCP แบบกำหนดเองใน ChatGPT บนเว็บ ด้วยที่อยู่สำหรับแก้ไขแผน",
     copyEditAddress: "คัดลอกที่อยู่สำหรับแก้ไขแผน",
     editRequired: "แอปไม่ได้ขอสิทธิ์แก้ไขแผน ซึ่งจำเป็นสำหรับการเชื่อมต่อนี้",
     disclosure: "ข้อมูลที่แอปอ่านอาจปรากฏในบทสนทนาของคุณ แอปลงทะเบียนเรียนกับมหาวิทยาลัยแทนคุณไม่ได้",
@@ -34,7 +34,10 @@ const copy = {
     accountMismatch: "คำขอนี้เป็นของบัญชี TU Class Check อื่น ให้เปิดหน้าต่างส่วนตัว เข้าสู่บัญชีที่ต้องการ แล้วเริ่มเชื่อมต่อใหม่จาก ChatGPT หรือ Codex",
     actionError: "ทำรายการไม่สำเร็จ กรุณาลองอีกครั้ง", retry: "ลองอีกครั้ง", allow: "อนุญาตให้อ่านแผน", allowWrite: "อนุญาตให้อ่านและแก้ไขแผน", deny: "ไม่อนุญาต",
     address: "ที่อยู่สำหรับเชื่อมต่อ", copy: "คัดลอก", copied: "คัดลอกแล้ว",
-    instructions: "เพิ่มที่อยู่นี้เป็นเซิร์ฟเวอร์ MCP แบบกำหนดเองใน ChatGPT หรือ Codex แล้วเลือกเข้าสู่ระบบผ่าน OAuth",
+    instructions: "คัดลอกที่อยู่ด้านบน แล้วเปิด ChatGPT บนเว็บ เลือก Plugins → + → Add custom MCP server วางที่อยู่ เลือก OAuth แล้วสร้างปลั๊กอิน",
+    openChatGpt: "เปิด ChatGPT Plugins",
+    mobile: "หลังติดตั้งและเชื่อมต่อแล้ว ให้เปิดแชตใหม่ในแอป ChatGPT บนมือถือด้วยบัญชีและเวิร์กสเปซเดิม แล้วพิมพ์ @ เพื่อเลือกปลั๊กอิน หากบัญชีของคุณรองรับ",
+    codex: "หากใช้ Codex ให้เพิ่มที่อยู่เดียวกันใน Settings → MCP servers",
     connected: "แอปที่เชื่อมต่อแล้ว", empty: "ยังไม่มีแอปที่เชื่อมต่อ", disconnect: "ยกเลิกการเชื่อมต่อ",
     disconnected: "ยกเลิกการเชื่อมต่อแล้ว", historyNote: "การยกเลิกจะหยุดการเข้าถึงครั้งต่อไป ข้อมูลที่แชร์ในบทสนทนาเดิมจะยังอยู่",
   },
@@ -44,7 +47,7 @@ const copy = {
     request: "This app is asking for study plan access for",
     readOnly: "Read-only access", timetable: "Synced class timetable", progress: "Curriculum and degree progress",
     readWrite: "Read and edit access", write: "Add, move, change sections, or remove courses in your synced plan",
-    editSetup: "To edit your plan, add a new custom MCP server in ChatGPT using the editing address.",
+    editSetup: "To edit your plan, add a new custom MCP server in ChatGPT on the web using the editing address.",
     copyEditAddress: "Copy editing address",
     editRequired: "This connection requires edit access, but the app didn’t request it.",
     disclosure: "Data the app reads may appear in your chats. The app cannot register you for classes with the university.",
@@ -55,7 +58,10 @@ const copy = {
     accountMismatch: "This request is for a different TU Class Check account. Sign in to the account you want to connect in a private browser window, then start a fresh connection from ChatGPT or Codex.",
     actionError: "This action could not be completed. Try again.", retry: "Try again", allow: "Allow plan access", allowWrite: "Allow reading and editing my plan", deny: "Decline",
     address: "Server address", copy: "Copy", copied: "Copied",
-    instructions: "Add this address as a custom MCP server in ChatGPT or Codex, then sign in using OAuth.",
+    instructions: "Copy the address above. In ChatGPT on the web, go to Plugins → + → Add custom MCP server, paste the address, select OAuth, and create the plugin.",
+    openChatGpt: "Open ChatGPT Plugins",
+    mobile: "After installing and connecting, start a new chat in the ChatGPT mobile app with the same account and workspace. Type @ to select the plugin if it’s available to you.",
+    codex: "In Codex, add the same address under Settings → MCP servers.",
     connected: "Connected apps", empty: "No apps connected yet.", disconnect: "Disconnect",
     disconnected: "App disconnected.", historyNote: "Disconnecting stops future access. Information already shared may remain in your chats.",
   },
@@ -217,6 +223,9 @@ export default function AiConnection({ resource }: { resource: string }) {
                       <button type="button" onClick={() => void copyAddress(connectionAddress)}>{text.copy}</button>
                     </div>
                     <p>{text.instructions}</p>
+                    <a href="https://chatgpt.com/plugins" target="_blank" rel="noopener noreferrer" className={styles.primary}>{text.openChatGpt}</a>
+                    <p>{text.mobile}</p>
+                    <p>{text.codex}</p>
                   </div>
                   <h2>{text.connected}</h2>
                   {view.connections.length ? (
