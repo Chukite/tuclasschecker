@@ -1,8 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { parseCampusId } from "@/lib/campus";
 import { getPublicMaintenanceMode } from "@/lib/content-store";
-import { enforceRequestRateLimit } from "@/lib/api-rate-limit";
-import { RequestSecurityError } from "@/lib/request-security";
 
 import {
   appwriteQuery, asNumber, asText, BROAD_SEARCH_LIMIT, courseCacheHeaders,
@@ -44,15 +42,10 @@ function preferExactRows(rows: AppwriteRow[], attribute: "course_code" | "sectio
   return exact.length > 0 ? exact : rows;
 }
 
+// Course search is deliberately not rate-limited. It serves public, cached
+// catalog reads; a per-visitor limit behind an untrusted proxy collapses every
+// visitor into one shared bucket and blocks search for everyone at peak load.
 export async function GET(request: NextRequest) {
-  try {
-    await enforceRequestRateLimit(request, "course-search");
-  } catch (error) {
-    const status = error instanceof RequestSecurityError ? error.status : 503;
-    return NextResponse.json({ error: "Course search is temporarily unavailable." }, {
-      status, headers: { "Cache-Control": "no-store", ...(status === 429 ? { "Retry-After": "60" } : {}) },
-    });
-  }
   if ((await getPublicMaintenanceMode()).enabled) {
     return NextResponse.json(
       { code: "maintenance", error: "TU Class Check is temporarily under update." },
@@ -83,7 +76,10 @@ export async function GET(request: NextRequest) {
   const isSuggestion = request.nextUrl.searchParams.get("suggest") === "1";
   const isSectionLookup = /^\d+$/.test(codeOrSection);
   const isAlphabeticPrefix = /^[A-Z]{2,4}$/.test(codeOrSection);
-  const isCourseLookup = normalizedQuery === codeOrSection && (
+  // "CN 101" and "CN-101" are how codes often get typed; treat them as CN101
+  // instead of sending them to the name search, which never matches.
+  const isSeparatedCourseCode = /^[A-Z]{1,4}[\s-]+\d[A-Z0-9]*$/.test(normalizedQuery);
+  const isCourseLookup = (normalizedQuery === codeOrSection || isSeparatedCourseCode) && (
     isAlphabeticPrefix
     || /^[A-Z]{1,4}\d[A-Z0-9]*$/.test(codeOrSection)
   );

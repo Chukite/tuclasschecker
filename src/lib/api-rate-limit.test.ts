@@ -1,8 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({ fetch: vi.fn() }));
 vi.mock("./appwrite-server", async () => ({ ...await vi.importActual<typeof import("./appwrite-server")>("./appwrite-server"), appwriteServerFetch: mocks.fetch }));
-import { AppwriteServerError } from "./appwrite-server";
-import { consumeSharedRateLimit, rateLimitIdentifier, resetApiRateLimitsForTests, trustedClientAddress } from "./api-rate-limit";
+import { consumeRateLimit, enforceRequestRateLimit, rateLimitIdentifier, resetApiRateLimitsForTests, trustedClientAddress } from "./api-rate-limit";
 
 beforeEach(() => {
   resetApiRateLimitsForTests();
@@ -13,30 +12,33 @@ beforeEach(() => {
   vi.stubEnv("VERCEL", "");
   vi.stubEnv("TRUSTED_PROXY_SECRET", "");
   mocks.fetch.mockReset();
+  vi.stubGlobal("fetch", vi.fn());
 });
-afterEach(() => vi.unstubAllEnvs());
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
+});
 
-describe("distributed API rate limits", () => {
-  it("counts concurrent attempts atomically across callers", async () => {
-    const counts = new Map<string, number>();
-    mocks.fetch.mockImplementation(async (path: string, init: { method: string; body: { max?: number; rowId?: string } }) => {
-      if (init.method === "DELETE") return {};
-      if (init.method === "POST") {
-        if (counts.has(init.body.rowId!)) throw new AppwriteServerError(409);
-        counts.set(init.body.rowId!, 1); return {};
-      }
-      const id = path.split("/").at(-3)!;
-      if (!counts.has(id)) throw new AppwriteServerError(404, undefined, "row_not_found");
-      if (counts.get(id)! >= init.body.max!) throw new AppwriteServerError(400, undefined, "column_limit_exceeded");
-      counts.set(id, counts.get(id)! + 1); return {};
-    });
-    const results = await Promise.all(Array.from({ length: 20 }, () => consumeSharedRateLimit("feedback", "same-client", 5, 600_000)));
-    expect(results.filter(Boolean)).toHaveLength(5);
-    expect([...counts.values()]).toEqual([5]);
+describe("process-local API rate limits", () => {
+  it("never reads or writes Appwrite rows, even in production", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    for (let attempt = 0; attempt < 10; attempt++) await consumeRateLimit("search", "client", 5, 60_000);
+    await enforceRequestRateLimit(new Request("https://site.test"), "schedule-read");
+
+    expect(mocks.fetch).not.toHaveBeenCalled();
+    expect(fetch).not.toHaveBeenCalled();
   });
-  it("fails closed when shared storage fails", async () => {
-    mocks.fetch.mockRejectedValue(new AppwriteServerError(503));
-    await expect(consumeSharedRateLimit("feedback", "client", 5, 600_000)).rejects.toMatchObject({ status: 503 });
+  it("caps attempts within a window and allows them again once it expires", async () => {
+    const start = 1_000_000;
+    const results = await Promise.all(Array.from({ length: 8 }, () => consumeRateLimit("feedback", "same-client", 5, 60_000, start)));
+    expect(results.filter(Boolean)).toHaveLength(5);
+    expect(await consumeRateLimit("feedback", "other-client", 5, 60_000, start)).toBe(true);
+    expect(await consumeRateLimit("feedback", "same-client", 5, 60_000, start + 60_000)).toBe(true);
+  });
+  it("rejects with 429 once a request limit is reached", async () => {
+    const request = new Request("https://site.test");
+    await enforceRequestRateLimit(request, "admin-session", 1, 10);
+    await expect(enforceRequestRateLimit(request, "admin-session", 1, 10)).rejects.toMatchObject({ status: 429 });
   });
   it("never trusts a visitor-supplied Cloudflare or forwarded IP header", () => {
     const a = new Request("https://site.test", { headers: { "cf-connecting-ip": "192.0.2.1", "x-forwarded-for": "192.0.2.1" } });
@@ -51,15 +53,5 @@ describe("distributed API rate limits", () => {
     expect(trustedClientAddress(req)).toBe("unknown");
     req.headers.set("x-tucc-proxy-secret", "s".repeat(40));
     expect(trustedClientAddress(req)).toBe("192.0.2.1");
-  });
-  it("limits cleanup to expired counter rows, preserving schedules and leases", async () => {
-    mocks.fetch.mockResolvedValue({});
-    await consumeSharedRateLimit("search", "client", 5, 60_000);
-    const cleanup = mocks.fetch.mock.calls.find(([, init]) => init.method === "DELETE");
-    expect(cleanup?.[0]).toContain("/tables/security_state/rows");
-    expect(cleanup?.[1].body.queries.map((value: string) => JSON.parse(value))).toEqual(expect.arrayContaining([
-      expect.objectContaining({ method: "equal", attribute: "kind", values: ["rate"] }),
-      expect.objectContaining({ method: "lessThan", attribute: "expires_at" }),
-    ]));
   });
 });

@@ -1,6 +1,6 @@
 import "server-only";
-import { consumeSharedRateLimit } from "./api-rate-limit";
 
+// Process-local only: feedback limits must not spend Appwrite write quota.
 export interface FeedbackRateLimiter {
   consume(identifier: string, now?: number): Promise<boolean>;
 }
@@ -27,9 +27,6 @@ class InMemoryFeedbackRateLimiter implements FeedbackRateLimiter {
   }
 
   async consume(identifier: string, now = Date.now()) {
-    if (process.env.NODE_ENV === "production") {
-      return consumeSharedRateLimit("feedback", identifier, MAX_SUBMISSIONS, WINDOW_MS, now);
-    }
     if (now >= this.nextSweepAt) this.sweepExpired(now);
     const current = this.attempts.get(identifier);
     if (!current && this.attempts.size >= MAX_IDENTIFIERS) return false;
@@ -52,7 +49,7 @@ class InMemoryFeedbackRateLimiter implements FeedbackRateLimiter {
 
 const globalRateLimit = globalThis as typeof globalThis & { __tuFeedbackRateLimiter?: InMemoryFeedbackRateLimiter };
 export const feedbackRateLimiter = globalRateLimit.__tuFeedbackRateLimiter ?? new InMemoryFeedbackRateLimiter();
-if (process.env.NODE_ENV !== "production") globalRateLimit.__tuFeedbackRateLimiter = feedbackRateLimiter;
+globalRateLimit.__tuFeedbackRateLimiter = feedbackRateLimiter;
 
 export function resetFeedbackRateLimitForTests() {
   if (process.env.NODE_ENV === "test") feedbackRateLimiter.reset();

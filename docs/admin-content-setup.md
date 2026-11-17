@@ -145,7 +145,7 @@ Inspection reads server-saved data only. Unsynced plans, local recovery snapshot
 
 Create a webhook in the private Discord channel that should receive feedback and store it only in `DISCORD_FEEDBACK_WEBHOOK_URL`. The route uses an embed with `allowed_mentions.parse = []`, also inserts a zero-width separator after `@`, removes page query strings, and never forwards request headers or cookies.
 
-The default feedback limiter allows five accepted attempts per privacy-preserving identifier per ten minutes, plus a shared global ceiling. It HMACs the trusted connecting address and never logs the address or full message. Production limits use atomic counters in the private Appwrite `security_state` table; development and tests use a bounded local store. Complete the [security migration](./security.md#private-data-and-shared-limit-migration) before deployment. Visitor-supplied IP headers are ignored; Vercel supplies a platform-owned address, while another proxy must authenticate its overwritten address header with the configured server secret.
+The default feedback limiter allows five accepted attempts per privacy-preserving identifier per ten minutes, plus a shared global ceiling. It HMACs the trusted connecting address and never logs the address or full message. Limits use a bounded in-memory store in every environment and never spend Appwrite read or write quota; they apply per server instance. Visitor-supplied IP headers are ignored; Vercel supplies a platform-owned address, while another proxy must authenticate its overwritten address header with the configured server secret.
 
 ## Deployment checks
 
