@@ -140,6 +140,32 @@ describe("course API caching", () => {
     expect(queries).toContainEqual({ method: "limit", values: [80] });
   });
 
+  it("serves repeated production searches without rate-limit writes or 429s", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    try {
+      for (let attempt = 0; attempt < 150; attempt++) {
+        vi.mocked(fetch).mockResolvedValueOnce(appwriteResponse());
+        const response = await GET(new NextRequest("https://tucc.test/api/courses?q=CS101&year=2569&semester=1"));
+        expect(response.status).toBe(200);
+      }
+      // One course read per search; nothing touches the security table.
+      expect(fetch).toHaveBeenCalledTimes(150);
+      for (const [url] of vi.mocked(fetch).mock.calls) expect(String(url)).not.toContain("security_state");
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it.each(["CS 101", "cs-101"])("treats a separated course code (%s) as a code lookup", async (term) => {
+    const response = await GET(new NextRequest(`https://tucc.test/api/courses?q=${encodeURIComponent(term)}&year=2569&semester=1`));
+    const [url] = vi.mocked(fetch).mock.calls[0];
+    const queries = new URL(String(url)).searchParams.getAll("queries[]").map((query) => JSON.parse(query));
+
+    expect(response.status).toBe(200);
+    expect(queries).toContainEqual({ method: "equal", attribute: "course_code", values: ["CS101"] });
+    expect(JSON.stringify(queries)).not.toContain("\"contains\"");
+  });
+
   it.each([
     "year=not-a-year&semester=1",
     "year=2400&semester=1",
