@@ -53,6 +53,7 @@ import {
   type TimetableStyle,
 } from "@/lib/appwrite";
 import { CAMPUSES, type CampusFilter, type CampusId } from "@/lib/campus";
+import { isRealtimeSyncEnabled } from "@/lib/realtime-sync-flag";
 import { loadCurriculumCatalog } from "@/lib/curriculum-client";
 import { createICalendar } from "@/lib/ical";
 import { courseNeedsQuotaCheck, findConflicts, parseExams, parseMeetings } from "@/lib/schedule";
@@ -614,7 +615,8 @@ export default function Planner() {
   }, [selected, exemptedCourses, activePlanYear, activePlanTerm, language, hasLoaded, user, hasCloudLoadSettled]);
 
     useEffect(() => {
-    if (!hasLoaded || !user || !realtimeSync) return;
+    // A saved "on" preference is ignored while the feature is switched off.
+    if (!isRealtimeSyncEnabled() || !hasLoaded || !user || !realtimeSync) return;
     const currentUserId = user.$id;
     let isCancelled = false;
     let heartbeatTimer: number | null = null;

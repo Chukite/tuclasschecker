@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { consumeRateLimit, enforceRequestRateLimit } from "@/lib/api-rate-limit";
 import { readUserSchedule, writeUserSchedule } from "@/lib/cloud-schedule-store";
 import { realtimeLeaseActive } from "@/lib/realtime-sync-store";
+import { isRealtimeSyncEnabled } from "@/lib/realtime-sync-flag";
 import { readBearerToken, readRequestJson, requireSameOrigin, RequestSecurityError } from "@/lib/request-security";
 import { requireVerifiedUser } from "@/lib/user-auth";
 
@@ -16,10 +17,13 @@ function failure(error: unknown) {
 export async function GET(request: Request) {
   try {
     await enforceRequestRateLimit(request, "schedule-read", 180, 6_000);
+    const url = new URL(request.url);
+    // A deviceId marks a realtime background poll. With realtime sync off,
+    // refuse it before any Appwrite call; older open tabs then stop polling.
+    if (url.searchParams.has("deviceId") && !isRealtimeSyncEnabled()) throw new RequestSecurityError(403);
     const user = await requireVerifiedUser(readBearerToken(request));
     if (request.headers.get("x-schedule-owner") !== user.$id) throw new RequestSecurityError(403);
     if (!await consumeRateLimit("schedule-read-user", user.$id, 60, 60_000)) throw new RequestSecurityError(429);
-    const url = new URL(request.url);
     for (const key of url.searchParams.keys()) if (key !== "deviceId") throw new RequestSecurityError(400);
     const deviceId = url.searchParams.get("deviceId");
     if (deviceId !== null && (!/^[a-zA-Z0-9._-]{1,128}$/.test(deviceId) || !await realtimeLeaseActive(user.$id, deviceId))) throw new RequestSecurityError(403);
