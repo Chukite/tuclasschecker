@@ -13,9 +13,30 @@ beforeEach(() => {
   _resetStoreForTesting(); resetApiRateLimitsForTests();
   vi.stubEnv("APPWRITE_ENDPOINT", "https://appwrite.test/v1");
   vi.stubEnv("APPWRITE_PROJECT_ID", "project");
+  vi.stubEnv("NEXT_PUBLIC_REALTIME_SYNC_ENABLED", "true");
   vi.stubGlobal("fetch", vi.fn().mockImplementation(async () => Response.json({ $id: "user-abc", email: "user@example.test", emailVerification: true })));
 });
 afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); });
+
+describe("/api/realtime-sync/session route while realtime sync is disabled", () => {
+  beforeEach(() => { vi.stubEnv("NEXT_PUBLIC_REALTIME_SYNC_ENABLED", ""); });
+
+  it("refuses join and heartbeat from older open tabs without contacting Appwrite", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    for (const action of ["join", "heartbeat", "leave"]) {
+      const res = await POST(request(action));
+      expect(res.status).toBe(410);
+      expect(await res.json()).toEqual({ ok: false, error: "disabled" });
+    }
+    expect(fetch).not.toHaveBeenCalled();
+  });
+  it("reports a disabled status without contacting Appwrite", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    const res = await GET(new Request("http://localhost/api/realtime-sync/session", { headers: { Authorization: "Bearer test-jwt" } }));
+    expect(await res.json()).toMatchObject({ enabled: false, userActive: false, deviceCount: 0 });
+    expect(fetch).not.toHaveBeenCalled();
+  });
+});
 
 describe("/api/realtime-sync/session route", () => {
   it("GET returns only aggregate status for an unauthenticated caller", async () => {

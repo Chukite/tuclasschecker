@@ -35,6 +35,7 @@ import {
   type TimetableStyle,
 } from "@/lib/appwrite";
 import { RANGSIT_CAMPUS_ID, type CampusFilter, type CampusId } from "@/lib/campus";
+import { isRealtimeSyncEnabled } from "@/lib/realtime-sync-flag";
 import {
   consumeGoogleOAuthResult,
   type GoogleOAuthCallback,
@@ -315,7 +316,7 @@ export default function AuthMenu({
   }, [isDialogOpen, signedInUserId]);
 
   useEffect(() => {
-    if (!isDialogOpen || !user) return;
+    if (!isRealtimeSyncEnabled() || !isDialogOpen || !user) return;
     let cancelled = false;
     fetch("/api/realtime-sync/session")
       .then((res) => (res.ok ? res.json() : null))
@@ -1064,7 +1065,7 @@ export default function AuthMenu({
                 <section aria-label={labels.settings} className={styles.authSettings}>
                   <AccountDisplaySettings campusId={campusId} isSavingSetting={isSavingSetting} language={language} onCampusChange={(value) => void changeCampus(value)} onTimetableChange={(value) => void changeTimetableStyle(value)} timetableStyle={timetableStyle} />
 
-                  <div className={styles.authToggleRow}>
+                  {isRealtimeSyncEnabled() && <div className={styles.authToggleRow}>
                     <span className={styles.authToggleIcon}><Radio size={15} /></span>
                     <div>
                       <span className={styles.authToggleTitle}>
@@ -1099,7 +1100,7 @@ export default function AuthMenu({
                     >
                       <span aria-hidden="true" />
                     </button>
-                  </div>
+                  </div>}
 
                   {settingError && <div aria-live="assertive" className={styles.authError} role="alert">{settingError}</div>}
                 </section>

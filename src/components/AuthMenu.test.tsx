@@ -165,6 +165,7 @@ describe("AuthMenu account settings", () => {
 
   afterEach(() => {
     vi.useRealTimers();
+    vi.unstubAllEnvs();
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
   });
@@ -695,7 +696,20 @@ describe("AuthMenu account settings", () => {
     await waitFor(() => expect(dialog.getByRole("button", { name: "Back to login" })).toHaveFocus());
   });
 
+  it("hides realtime sync and skips its status request while the feature is switched off", async () => {
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => ({}) });
+    vi.stubGlobal("fetch", fetchMock);
+    renderMenu();
+    await screen.findByRole("switch", { name: /ซิงก์ตารางแบบเรียลไทม์/i }).then(
+      () => { throw new Error("realtime switch should be hidden"); },
+      () => undefined,
+    );
+    expect(fetchMock.mock.calls.some(([url]) => String(url).includes("/api/realtime-sync/session"))).toBe(false);
+  });
+
   it("keeps realtime sync off by default and saves it when toggled", async () => {
+
+    vi.stubEnv("NEXT_PUBLIC_REALTIME_SYNC_ENABLED", "true");
     appwrite.saveRealtimeSyncPreference.mockResolvedValueOnce({
       ...user,
       prefs: { ...user.prefs, realtimeScheduleSync: true },
@@ -713,6 +727,9 @@ describe("AuthMenu account settings", () => {
   });
 
   it("describes realtime sync without requiring a page refresh in both languages", () => {
+
+
+    vi.stubEnv("NEXT_PUBLIC_REALTIME_SYNC_ENABLED", "true");
     const thaiMenu = renderMenu();
     expect(screen.getByText("ซิงก์ตารางระหว่าง 2 อุปกรณ์ทันทีแบบไม่ต้องรีหน้าเว็บ")).toBeInTheDocument();
 
@@ -722,6 +739,9 @@ describe("AuthMenu account settings", () => {
   });
 
   it("displays realtime active capacity when session status resolves", async () => {
+
+
+    vi.stubEnv("NEXT_PUBLIC_REALTIME_SYNC_ENABLED", "true");
     const originalFetch = global.fetch;
     global.fetch = vi.fn().mockImplementation((url) => {
       if (typeof url === "string" && url.includes("/api/realtime-sync/session")) {

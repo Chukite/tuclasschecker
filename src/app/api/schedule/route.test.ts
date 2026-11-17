@@ -53,9 +53,23 @@ describe("private schedule API", () => {
     expect(mocks.write).not.toHaveBeenCalled();
   });
   it("refuses background updates after a device lease expires", async () => {
+    vi.stubEnv("NEXT_PUBLIC_REALTIME_SYNC_ENABLED", "true");
     mocks.lease.mockResolvedValue(false);
     expect((await GET(request("GET", undefined, "?deviceId=device-1"))).status).toBe(403);
     expect(mocks.read).not.toHaveBeenCalled();
+  });
+  it("serves a leased background update while realtime sync is enabled", async () => {
+    vi.stubEnv("NEXT_PUBLIC_REALTIME_SYNC_ENABLED", "true");
+    expect((await GET(request("GET", undefined, "?deviceId=device-1"))).status).toBe(200);
+    expect(mocks.lease).toHaveBeenCalledWith("owner", "device-1");
+  });
+  it("refuses realtime background polls while realtime sync is disabled, before any Appwrite call", async () => {
+    expect((await GET(request("GET", undefined, "?deviceId=device-1"))).status).toBe(403);
+    expect(fetch).not.toHaveBeenCalled();
+    expect(mocks.lease).not.toHaveBeenCalled();
+    expect(mocks.read).not.toHaveBeenCalled();
+    // Ordinary loads still work.
+    expect((await GET(request())).status).toBe(200);
   });
   it("rejects cross-site writes before using the bearer token", async () => {
     const req = request("PUT", schedule);

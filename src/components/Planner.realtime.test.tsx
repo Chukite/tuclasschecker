@@ -98,6 +98,7 @@ describe("Planner realtime schedule sync", () => {
     sessionStorage.clear();
     realtimeCallback = null;
     unsubscribeFn.mockReset();
+    appwrite.subscribeScheduleRealtime.mockClear();
     originalFetch = global.fetch;
 
     global.fetch = vi.fn().mockImplementation((url) => {
@@ -133,9 +134,24 @@ describe("Planner realtime schedule sync", () => {
 
   afterEach(() => {
     global.fetch = originalFetch;
+    vi.unstubAllEnvs();
+  });
+
+  it("never joins or polls while the feature is switched off, even with the saved preference on", async () => {
+    render(<Planner />);
+
+    await waitFor(() => {
+      expect(screen.getByTestId("auth-user")).toHaveTextContent("User: a@example.com");
+    });
+    await waitFor(() => expect(appwrite.loadCloudSchedule).toHaveBeenCalled());
+    await new Promise((resolve) => setTimeout(resolve, 50));
+
+    expect(appwrite.subscribeScheduleRealtime).not.toHaveBeenCalled();
+    expect(vi.mocked(global.fetch).mock.calls.some(([url]) => String(url).includes("/api/realtime-sync/session"))).toBe(false);
   });
 
   it("joins session and subscribes to Appwrite Realtime when user is authenticated with realtimeSync enabled", async () => {
+    vi.stubEnv("NEXT_PUBLIC_REALTIME_SYNC_ENABLED", "true");
     render(<Planner />);
 
     await waitFor(() => {
@@ -158,6 +174,7 @@ describe("Planner realtime schedule sync", () => {
   });
 
   it("updates schedule and displays toast when a realtime row update is received", async () => {
+    vi.stubEnv("NEXT_PUBLIC_REALTIME_SYNC_ENABLED", "true");
     render(<Planner />);
 
     await waitFor(() => {
