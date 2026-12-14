@@ -44,3 +44,7 @@ next-env.d.ts
 # Python caches used by curriculum maintenance scripts
 __pycache__/
 *.py[cod]
+
+# Local assistant settings and instructions
+.claude/
+[Cc][Ll][Aa][Uu][Dd][Ee].md

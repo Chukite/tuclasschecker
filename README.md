@@ -2,6 +2,8 @@
 
 เว็บจัดตารางเรียนสำหรับนักศึกษามหาวิทยาลัยธรรมศาสตร์ ค้นหารายวิชาจาก Appwrite เลือกกลุ่มเรียน และตรวจสอบเวลาเรียนหรือเวลาสอบที่ชนกันอัตโนมัติ รองรับภาษาไทยเป็นหลักและสลับเป็นภาษาอังกฤษได้
 
+[Contributing](CONTRIBUTING.md) · [MIT license](LICENSE) · [Security guidance](docs/security.md)
+
 ## Features
 
 Public user statistics remain at `/stats`, with a button opening the independent [Better Stack status page](https://tuclasscheck.betteruptime.com). Status is hosted separately: the application has no status poller, proxy or database probes. All Appwrite-facing monitors are paused to avoid scheduled Appwrite quota usage; incident and maintenance updates are manual. See [status operations](docs/status-operations.md).
@@ -31,7 +33,7 @@ Public user statistics remain at `/stats`, with a button opening the independent
 
 ### Curriculum data coverage
 
-The faculty and major selector is generated from `E:\Chukite\TU Faculty\TU-Faculty-Major-Inventory.csv` and currently includes all 162 inventory rows across 26 faculties. Verified curriculum documents are mapped to exact degree totals and, where the source exposes enough course detail, to requirement groups and course codes. Architecture/Planning and TEP/TEPE programs expose an explicit pathway selector when the official total changes by route.
+The faculty and major selector is generated from `TU-Faculty-Major-Inventory.csv` and currently includes all 162 inventory rows across 26 faculties. Verified curriculum documents are mapped to exact degree totals and, where the source exposes enough course detail, to requirement groups and course codes. Architecture/Planning and TEP/TEPE programs expose an explicit pathway selector when the official total changes by route.
 
 Programs listed in the inventory without an authoritative current total remain catalog-only in the UI and link to their official source page; the app shows that source coverage is incomplete instead of guessing a 120-credit default. Refresh the selector inventory with:
 
@@ -55,15 +57,16 @@ python scripts/generate-curriculum-courses.py "E:/Chukite/TU Faculty"
 
 Some saved sources are overview pages or scanned PDFs without readable course lists. Those programs remain in the faculty/major selector and link to their official source; the report leaves the course list empty rather than guessing.
 
-The source manifest and unresolved-source list remain in `E:\Chukite\TU Faculty` so future curriculum updates can be added without changing the planner data model.
+The source manifest and unresolved-source list remain outside this repository so future curriculum updates can be added without changing the planner data model.
 
 ## Run locally
 
 Use the pinned pnpm 10.34.7 for local and deployment installs. `corepack pnpm install` uses that version without changing your global pnpm. Regenerate and commit `pnpm-lock.yaml` with the pinned version whenever dependency or patch settings change; deployment installs should keep using the frozen lockfile.
 
 ```bash
-pnpm install
+pnpm install --frozen-lockfile
 cp .env.example .env.local
+# Configure your own Appwrite project as described below.
 pnpm dev
 ```
 
@@ -200,3 +203,7 @@ The app includes public active-notification and published-supporter APIs, a veri
 The application-wide threat model, sensitive callback handling, security headers, production controls, and release checklist are documented in [`docs/security.md`](docs/security.md).
 
 The protected admin page is intentionally absent from public navigation. Use `/admin/login` to establish the short-lived server-validated admin session; unauthorized requests to `/admin` receive the normal 404 page.
+
+## License
+
+The [MIT license](LICENSE) covers original project code. Third-party code retains its own license, including the [ASCII component](src/components/ascii/LICENSE). The code license excludes course and curriculum data, fonts, logos, and images. Check redistribution rights for those materials before publishing a copy.
