@@ -38,13 +38,13 @@ The faculty and major selector is generated from `TU-Faculty-Major-Inventory.csv
 Programs listed in the inventory without an authoritative current total remain catalog-only in the UI and link to their official source page; the app shows that source coverage is incomplete instead of guessing a 120-credit default. Refresh the selector inventory with:
 
 ```bash
-node scripts/generate-curriculum-catalog.mjs "E:/Chukite/TU Faculty/TU-Faculty-Major-Inventory.csv" src/data/curriculum-catalog.json
+node scripts/generate-curriculum-catalog.mjs "../TU Faculty/TU-Faculty-Major-Inventory.csv" src/data/curriculum-catalog.json
 ```
 
 Refresh source-backed credit groups from local PDFs (requires Python and `pypdf`) with:
 
 ```bash
-python scripts/generate-curriculum-structure-groups.py "E:/Chukite/TU Faculty"
+python scripts/generate-curriculum-structure-groups.py "../TU Faculty"
 ```
 
 The extractor keeps only category totals that reconcile with the curriculum total. Where the source does not provide a complete course-code list, students can assign planned courses to the published groups to track their credit totals.
@@ -52,7 +52,7 @@ The extractor keeps only category totals that reconcile with the curriculum tota
 The Study Report’s **Courses in curriculum** view lists source-backed course names, codes, credits, and requirement categories where the saved curriculum provides them. Shared multi-major documents are filtered to the selected major, and track headings remain visible in the course catalog. Official HTML tables that publish course names without codes are shown without invented codes. The UDDI entry uses the official 2025 undergraduate course-offering snapshot because its full curriculum PDF endpoint is unavailable; the report labels that list as offerings rather than degree requirements. Refresh the course catalog with:
 
 ```bash
-python scripts/generate-curriculum-courses.py "E:/Chukite/TU Faculty"
+python scripts/generate-curriculum-courses.py "../TU Faculty"
 ```
 
 Some saved sources are overview pages or scanned PDFs without readable course lists. Those programs remain in the faculty/major selector and link to their official source; the report leaves the course list empty rather than guessing.
@@ -207,6 +207,10 @@ The app includes public active-notification and published-supporter APIs, a veri
 The application-wide threat model, sensitive callback handling, security headers, production controls, and release checklist are documented in [`docs/security.md`](docs/security.md).
 
 The protected admin page is intentionally absent from public navigation. Use `/admin/login` to establish the short-lived server-validated admin session; unauthorized requests to `/admin` receive the normal 404 page.
+
+## Author
+
+[Chukite](https://github.com/Chukite) created and maintains TU Class Check with development assistance from Codex.
 
 ## License
 

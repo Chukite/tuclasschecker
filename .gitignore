@@ -48,3 +48,6 @@ __pycache__/
 # Local assistant settings and instructions
 .claude/
 [Cc][Ll][Aa][Uu][Dd][Ee].md
+
+# Local promotional materials
+/ads/
