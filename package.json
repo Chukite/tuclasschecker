@@ -1,6 +1,7 @@
 {
   "name": "tu-class-check",
   "version": "0.1.0",
+  "author": "Chukite (https://github.com/Chukite)",
   "private": true,
   "packageManager": "pnpm@10.34.7",
   "scripts": {
