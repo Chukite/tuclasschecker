@@ -4,7 +4,6 @@
 
 **Prepared:** 2026-10-10
 
-**Canonical checkout:** `E:\Chukite\tuclasschecker`
 
 **Status:** Implemented and live-validated in local development on 2026-10-10. Production secrets and release remain pending.
 

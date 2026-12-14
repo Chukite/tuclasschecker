@@ -1,4 +1,4 @@
-# Agent Guide
+# Codex guide
 
 ## Project at a glance
 
@@ -10,8 +10,7 @@ The app uses Next.js App Router, React, TypeScript, and pnpm. Appwrite provides 
 
 - Development is hosted on Vercel.
 - Production is hosted on Appwrite.
-- The canonical local-development checkout is `E:\Chukite\tuclasschecker`. The developer normally runs the app locally from this folder.
-- If a task is done in another Git worktree, bring the finished task changes back into `E:\Chukite\tuclasschecker` so they are available to the local development server. Check both worktrees first and preserve unrelated or uncommitted user changes; do not overwrite files wholesale.
+- Preserve unrelated local changes when working across checkouts.
 - Run the local app with `pnpm dev` and open `http://localhost:3000`. Use `.env.example` as the reference for local configuration; keep actual credentials in ignored local env files.
 - Before changing hosting or deployment configuration, inspect the current deployment files and docs (including `vercel.json`) and follow the requested environment target.
 

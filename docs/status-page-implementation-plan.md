@@ -26,7 +26,7 @@ An external button does not make normal app visits use zero hosting resources. L
 
 ## 3. Repository and hosting boundaries
 
-- Work in `E:\Chukite\tuclasschecker` and preserve unrelated changes.
+- Work in the repository root and preserve unrelated changes.
 - Keep Next.js App Router, React, TypeScript and existing component patterns.
 - Development remains Vercel; production remains Appwrite. No cron or hosting migration is required.
 - Keep Appwrite API keys and other secrets server-only. The integration needs only a public status URL.

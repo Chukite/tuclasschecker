@@ -2,7 +2,6 @@
 
 **Intended implementer:** Luna  
 **Project:** TU Class Check  
-**Canonical checkout:** `E:\Chukite\tuclasschecker`  
 **Prepared:** 2026-10-09  
 **Status:** Updated locally on 2026-10-10; not deployed. Release version and publication date remain unconfirmed.
 
@@ -25,7 +24,7 @@ The central design idea is **a study plan coming into focus**. Course cards, tim
 
 ## 2. Follow the existing project
 
-Work in `E:\Chukite\tuclasschecker` and follow [AGENTS.md](../AGENTS.md).
+Work in the repository root and follow [AGENTS.md](../AGENTS.md).
 
 The repository currently uses Next.js App Router, React, TypeScript, CSS Modules, and Lucide icons. It already provides:
 

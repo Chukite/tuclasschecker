@@ -59,7 +59,7 @@ python data/sync-20261009/apply.py                      # writes and live readba
 
 The before snapshot, fresh TU data, detail cache, identity mappings, validated
 delta, write journal, and verification summary are stored in the ignored
-directory `E:\Chukite\tu-classinfo-tui\data\sync-20261009`. Credentials were
+directory `tu-classinfo-tui/data/sync-20261009`. Credentials were
 read in memory and were not included in these artifacts.
 
 The applied delta SHA-256 is
